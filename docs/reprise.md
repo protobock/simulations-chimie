@@ -3,7 +3,7 @@
 ## Où on en est (4 décembre 2026)
 
 `titrage/index.html` est utilisable en classe. Il est publié :
-- sur GitHub Pages : https://protobock.github.io/simulations-chimie/titrage/
+- sur GitHub Pages : https://simulations.truan.ch/titrage/
 - comme artefact claude.ai privé de Pascal : https://claude.ai/artifact/Nhp2GKSdpDtYPsHskThgCM (slug `afc2a410-165e-458a-8c0a-ac0b1dcb314e`), à republier avec le même fichier après chaque changement tant qu'il sert.
 
 ### Fonctions du titrage
@@ -33,7 +33,7 @@ Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `
 ## Procédures
 - **Tester** : Playwright headless (`python3` + `playwright`) : ouvrir `file://…/titrage/index.html`, vérifier `pageerror`, faire des captures. Contrôles de référence (20 mL, tout à 0,1 M) : CH₃COOH/NaOH → pH 2,88 / 4,75 / 8,72 ; H₂SO₄/NaOH → un seul saut à 40 mL (pH 7,29) ; Na₂CO₃/HCℓ → 11,62 / 8,30 (20 mL) ; HCℓ + CH₃COOH / NaOH → équivalences 20 et 40 mL.
 - **Régénérer les indicateurs** : `python3 outils/extraire_indicateurs.py` puis recopier `outils/donnees/indicateurs.json` dans la constante `IND`.
-- **Publier** : commit sur `main` → GitHub Pages se met à jour.
+- **Publier** : commit sur `main` → GitHub Pages se met à jour. Domaine personnalisé `simulations.truan.ch` (fichier `CNAME` à la racine, ne pas le supprimer ; DNS : CNAME `simulations` → `protobock.github.io`). L'ancienne adresse protobock.github.io/simulations-chimie/ redirige.
 
 ## Idées en attente
 - Signaler dans le tableau les équivalences sans saut visible (pKa trop proches).

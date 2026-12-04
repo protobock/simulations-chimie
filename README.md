@@ -2,7 +2,7 @@
 
 Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gymnase), dans l'esprit de PhET. Chaque simulation est une page HTML autonome : elle s'ouvre dans n'importe quel navigateur, sans installation, et fonctionne hors ligne (seules les polices viennent d'internet).
 
-**En ligne :** https://protobock.github.io/simulations-chimie/
+**En ligne :** https://simulations.truan.ch/
 
 ## Simulations
 
@@ -12,7 +12,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 
 ## Utilisation en classe
 
-- **Lien direct** : `https://protobock.github.io/simulations-chimie/titrage/` (à mettre dans Moodle).
+- **Lien direct** : `https://simulations.truan.ch/titrage/` (à mettre dans Moodle).
 - **Hors ligne / Moodle « Fichier »** : télécharger `titrage/index.html` (un seul fichier) et l'ouvrir dans un navigateur.
 
 ## Organisation du dépôt
