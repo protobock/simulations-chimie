@@ -50,9 +50,16 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
-.opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:15px;cursor:pointer;background:var(--bg)}.opts label:has(input:checked){border-color:var(--ink);background:var(--panel)}.ogrp{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:10px;border-left:2px solid var(--line);margin-left:4px}.glab{font-size:15px;font-weight:600}.ogrp:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
-.opts .ogrp button{min-height:40px;border-radius:20px;font-size:15px}.pej{display:inline-flex;gap:4px}.pej button{min-height:36px;padding:0 10px;font-size:14px}.pej button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.opts input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}
+.og{display:flex;align-items:center;gap:8px}.og .glab{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}.tg [hidden]{display:none!important}
+.tg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.tg>label,.tg>button,.tg .pej button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;cursor:pointer;background:var(--bg);color:var(--ink);white-space:nowrap}
+.tg>:first-child{border-left:0}.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg label::before{content:'';width:14px;height:14px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
+.tg label:has(input:checked){background:var(--ink);color:var(--bg)}.tg label:has(input:checked)::before{background:var(--bg);border-color:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
+.tg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
+.tg .sub{font-size:13.5px}.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
+.tg.act>button:hover,.tg .pej button:hover{background:var(--panel)}.pej{display:contents}.tg .pej button.on{background:var(--ink);color:var(--bg)}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .mix{display:grid;gap:8px}.mix:empty{display:none}.mrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;align-items:end}.mrow button{padding:0;font-size:20px}
@@ -127,15 +134,21 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{background:var(--panel);border-radius:14px;padding:8px 12px;display:grid;gap:8px}
+.ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:6px}.rob{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tg.r label::before{display:none}.tg.r label{font-size:14px;padding:0 10px}
+#tap{min-height:38px;border-radius:10px;border:1.5px solid var(--acc);color:var(--acc);background:var(--bg);font-weight:600}#tap.on{background:var(--acc);color:#fff}
+#xmsg{align-self:center}
 .read{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .read b{font:600 clamp(22px,2.4vw,28px)/1 "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap}
 #rV{display:inline-block;width:5.1em;font-variant-numeric:tabular-nums}#rP{display:inline-block;width:2.9em;font-variant-numeric:tabular-nums}.read{flex:none}
 .read span{display:block;font-size:13px;color:var(--mute)}
 .sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-#speedg{flex:0 1 auto}#speedg label{min-height:44px;font-size:14px;padding:0 10px}
-.pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.pm button{border:0;border-radius:0;font-size:22px;padding:0 14px}.pm span{font-size:15px;padding:0 4px;white-space:nowrap}
+
+.pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.pm button{border:0;border-radius:0;font-size:20px;font-weight:600;padding:0 9px;min-height:38px;color:var(--acc);background:var(--bg)}.pm button:hover{background:var(--panel)}.pm span{font-size:14px;font-weight:600;padding:0 2px;white-space:nowrap;min-width:3.9em;text-align:center}
 .sl{flex:1 1 240px;display:flex}
 .sl input{width:100%;height:44px;accent-color:var(--acc);margin:0}
 @keyframes spin{50%{transform:scaleX(.12)}}
@@ -156,15 +169,16 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <button id="bfs">Plein écran</button>
   </div>
   <p class="warn" id="warn" style="margin:0"></p>
-  <div class="opts" role="group" aria-label="Affichage du graphique">
-    <label><input type="checkbox" id="oTh">Courbe théorique</label>
-    <label><input type="checkbox" id="oEq">Équivalences</label>
-    <label><input type="checkbox" id="oZ">Zone de virage</label>
-    <label><input type="checkbox" id="oD">Dérivée</label>
-    <label><input type="checkbox" id="oS">Espèces</label>
+  <div class="opts" role="group" aria-label="Affichage">
+    <div class="og"><span class="glab">Graphique</span><div class="tg">
+      <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label></div></div>
+    <div class="og"><span class="glab">Équivalences</span><div class="tg">
+      <label><input type="checkbox" id="oEq">PE</label><label class="sub" id="oEhl"><input type="checkbox" id="oEh">demi-PE</label></div></div>
     <input type="checkbox" id="oE" checked hidden>
-    <span class="ogrp" role="group" aria-label="Équations de réaction"><span class="glab">Équations :</span><label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>avec les %</label></span>
-    <span class="ogrp" role="group" aria-label="Construction du point d'équivalence"><span class="glab">PE :</span><button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></span>
+    <div class="og"><span class="glab">Équations</span><div class="tg">
+      <label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>avec les %</label></div></div>
+    <div class="og"><span class="glab">Construction du PE</span><div class="tg act">
+      <button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></div></div>
   </div>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -201,27 +215,28 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     </div>
   </div>
   <div class="eqs" id="eqs" aria-live="polite"></div>
-  <div class="bar">
-    <div class="read">
-      <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
-      <div><span>pH</span><b id="rP">–</b></div>
-      <div class="sw" id="rC" title="Couleur de la solution"></div>
+  <div class="ctl">
+    <div class="ctl1">
+      <div class="read">
+        <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
+        <div><span>pH</span><b id="rP">–</b></div>
+        <div class="sw" id="rC" title="Couleur de la solution"></div>
+      </div>
+      <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
     </div>
-    <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
-  </div>
-  <div class="bar" aria-label="Verser le titrant">
-    <div class="pm"><button data-add="-0.05" aria-label="Retirer une goutte">−</button><span>1 goutte</span><button data-add="0.05" aria-label="Ajouter une goutte">+</button></div>
-    <div class="pm"><button data-add="-0.1" aria-label="Retirer 0,1 mL">−</button><span>0,1 mL</span><button data-add="0.1" aria-label="Ajouter 0,1 mL">+</button></div>
-    <div class="pm"><button data-add="-0.5" aria-label="Retirer 0,5 mL">−</button><span>0,5 mL</span><button data-add="0.5" aria-label="Ajouter 0,5 mL">+</button></div>
-    <div class="pm"><button data-add="-1" aria-label="Retirer 1 mL">−</button><span>1 mL</span><button data-add="1" aria-label="Ajouter 1 mL">+</button></div>
-    <div class="pm"><button data-add="-5" aria-label="Retirer 5 mL">−</button><span>5 mL</span><button data-add="5" aria-label="Ajouter 5 mL">+</button></div>
-    <button id="tap">Ouvrir le robinet</button>
-    <div class="seg" role="radiogroup" aria-label="Débit" id="speedg"><label><input type="radio" name="speed" value="0.02">goutte à goutte</label><label><input type="radio" name="speed" value="0.1" checked>lent</label><label><input type="radio" name="speed" value="0.4">rapide</label></div>
-    <button id="undo">Annuler</button>
-    <button id="reset">Recommencer</button>
-    <button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button>
-    <button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">Copier les points</button>
-    <span class="small" id="xmsg" aria-live="polite"></span>
+    <div class="ctl2">
+      <div class="og"><span class="glab">Verser</span><div class="steps">
+        <div class="pm"><button data-add="-0.05" aria-label="Retirer une goutte">−</button><span>1 goutte</span><button data-add="0.05" aria-label="Ajouter une goutte">+</button></div>
+<div class="pm"><button data-add="-0.1" aria-label="Retirer 0,1 mL">−</button><span>0,1 mL</span><button data-add="0.1" aria-label="Ajouter 0,1 mL">+</button></div>
+<div class="pm"><button data-add="-0.5" aria-label="Retirer 0,5 mL">−</button><span>0,5 mL</span><button data-add="0.5" aria-label="Ajouter 0,5 mL">+</button></div>
+<div class="pm"><button data-add="-1" aria-label="Retirer 1 mL">−</button><span>1 mL</span><button data-add="1" aria-label="Ajouter 1 mL">+</button></div>
+<div class="pm"><button data-add="-5" aria-label="Retirer 5 mL">−</button><span>5 mL</span><button data-add="5" aria-label="Ajouter 5 mL">+</button></div>
+      </div></div>
+      <div class="og"><span class="glab">Robinet</span><div class="rob"><button id="tap">Ouvrir le robinet</button><div class="tg r" role="radiogroup" aria-label="Débit" id="speedg"><label><input type="radio" name="speed" value="0.02">goutte à goutte</label><label><input type="radio" name="speed" value="0.1" checked>lent</label><label><input type="radio" name="speed" value="0.4">rapide</label></div></div></div>
+      <div class="og"><span class="glab">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
+      <div class="og"><span class="glab">Exporter</span><div class="tg act"><button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button><button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">Copier les points</button></div></div>
+      <span class="small" id="xmsg" aria-live="polite"></span>
+    </div>
   </div>
 </section>
 <style>
@@ -827,6 +842,7 @@ function draw(){
   if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
   // équivalences
   if($('oEq').checked){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
+  if($('oEq').checked&&$('oEh').checked){ctx.setLineDash([2,5]);ctx.lineWidth=1.5;ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{const h=((k?EQ[k-1]:0)+v)/2;if(h>S.xmax)return;ctx.beginPath();ctx.moveTo(X(h),T);ctx.lineTo(X(h),T+ph);ctx.stroke();ctx.fillText('½ Éq. '+(k+1),Math.min(X(h),L+pw-30),T+2)});ctx.setLineDash([]);ctx.lineWidth=1}
   // théorique
   clip();if($('oTh').checked){ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(TH.ys[i]);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;0}
   // mesures
@@ -921,7 +937,7 @@ $('ind').onchange=()=>{readParams();update()};
 $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;$('ind').value=b.dataset.ind;readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
-['oTh','oEq','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);
+['oTh','oEq','oEh','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);
 document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{$('views').dataset.v=r.value;requestAnimationFrame(draw)});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
