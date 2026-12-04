@@ -50,7 +50,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
-.opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:15px;cursor:pointer;background:var(--bg)}.opts label:has(input:checked){border-color:var(--ink);background:var(--panel)}.ogrp{display:inline-flex;gap:4px;align-items:center;border:1px dashed var(--line);border-radius:22px;padding:2px}.opts .sub{min-height:36px;font-size:14px}.ogrp:has(#oE:not(:checked)) .sub{opacity:.45}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:15px;cursor:pointer;background:var(--bg)}.opts label:has(input:checked){border-color:var(--ink);background:var(--panel)}.ogrp{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:10px;border-left:2px solid var(--line);margin-left:4px}.glab{font-size:15px;font-weight:600}.ogrp:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
 .opts input{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -156,8 +156,8 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <label><input type="checkbox" id="oZ" checked>Zone de virage</label>
     <label><input type="checkbox" id="oD">Dérivée</label>
     <label><input type="checkbox" id="oS">Espèces</label>
-    <span class="ogrp"><label><input type="checkbox" id="oE" checked>Équations</label><label class="sub"><input type="checkbox" id="oEb" checked>en bas</label><label class="sub"><input type="checkbox" id="oEg" checked>sur le graphique</label></span>
-    <label><input type="checkbox" id="oB" checked>%</label>
+    <input type="checkbox" id="oE" checked hidden>
+    <span class="ogrp" role="group" aria-label="Équations de réaction"><span class="glab">Équations :</span><label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>avec les %</label></span>
   </div>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -226,7 +226,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pkl{overflow:auto;padding:4px 14px 16px;overscroll-behavior:contain}.pkl h4{margin:14px 0 6px;font-size:14px;color:var(--mute)}
 .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .pki{min-height:48px;padding:6px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;line-height:1.25}
-.pki b{font-weight:600;font-size:16px}.pki span{font-size:13px;color:var(--mute)}.pki i{display:block;width:100%;height:8px;border-radius:3px;margin-top:4px}
+.pki b{font-weight:600;font-size:16px}.pki .pkv{color:var(--acc);font-weight:500}.pki span{font-size:13px;color:var(--mute)}.pki i{display:block;width:100%;height:8px;border-radius:3px;margin-top:4px}
 .pki.on{border-color:var(--acc);background:var(--panel);color:var(--ink)}
 </style>
 <div class="pk" id="pk" hidden><div class="pkp" role="dialog" aria-modal="true" aria-labelledby="pkt"><div class="pkh"><b id="pkt"></b><input id="pks" type="search" placeholder="Rechercher…" autocomplete="off"><button id="pkx" type="button">Fermer</button></div><div class="pkl" id="pkl"></div></div></div>
@@ -430,9 +430,18 @@ const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
 
+// pKa (acides) ou pKb (bases) des protons échangés, dans l'ordre
+function pK(sb){const P=parts(sb);if(!P.fam)return {key:99,txt:'',fort:false};const n=Math.max(1,Math.round(sb.h/P.st)),v=[];
+  const nf=x=>String(+x.toFixed(2)).replace('.',',');
+  if(sb.k==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];v.push(p==null?null:p)}
+    const txt='pKa '+v.map(p=>p==null||p<=-10?'fort':nf(p)).join(' ; ');return {key:v[0]==null?-99:v[0],txt,fort:v[0]!=null&&v[0]<=-10}}
+  for(let q=1;q<=n;q++){const p=P.fam.w?15.74:P.fam.p[P.i0-q];v.push(p==null?null:14-p)}
+  const fort=P.fam.w;return {key:fort?-99:v[0],txt:'pKb '+v.map(b=>fort?'forte':nf(b)).join(' ; '),fort}}
 function fillSel(){
   const m=S.mode,o=m==='a'?'b':'a';
-  const opt=k=>Object.keys(G).filter(g=>g[0]===k).map(g=>`<optgroup label="${G[g]}">`+SUB.filter(s=>s.k===k&&s.g===g).map(s=>`<option value="${s.i}">${s.f} – ${s.n}</option>`).join('')+'</optgroup>').join('');
+  const opt=k=>{const L=SUB.filter(s=>s.k===k).map(s=>({s,...pK(s)})).sort((a,b)=>a.key-b.key);
+    const grp=(lab,arr)=>arr.length?`<optgroup label="${lab}">`+arr.map(x=>`<option value="${x.s.i}">${x.s.f} – ${x.s.n} – ${x.txt}</option>`).join('')+'</optgroup>':'';
+    return k==='a'?grp('Acides forts',L.filter(x=>x.fort))+grp('Acides faibles, du plus fort au plus faible',L.filter(x=>!x.fort)):grp('Bases fortes',L.filter(x=>x.fort))+grp('Bases faibles, de la plus forte à la plus faible',L.filter(x=>!x.fort))};
   $('tit').innerHTML=opt(m)+'<optgroup label="Autre"><option value="x">Autre : formule et pKa à saisir…</option></optgroup>';$('trt').innerHTML=opt(o);
   $('tit').value=SUB.find(s=>s.n===DEF[m][0]).i;$('trt').value=SUB.find(s=>s.n===DEF[m][1]).i;
   $('ind').value=DEF[m][2];$('mix').innerHTML='';
@@ -443,9 +452,9 @@ function picker(sel,title){sel.style.display='none';const b=document.createEleme
 function syncPk(sel){if(!sel._btn)return;const o=sel.options[sel.selectedIndex];sel._btn.textContent=o?o.text:'—'}
 function syncAll(){document.querySelectorAll('select').forEach(syncPk)}
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function itemHTML(sel,o){const [a,b]=o.text.split(' – ');let bar='';
+function itemHTML(sel,o){const [a,b,c]=o.text.split(' – ');let bar='';
   if(sel.id==='ind'&&IND[o.value]){const c=IND[o.value].c;const g=[];for(let i=0;i<=140;i+=10)g.push('#'+c.substr(i*6,6));bar=`<i style="background:linear-gradient(90deg,${g.join(',')})"></i>`}
-  return `<button type="button" class="pki${o.value===sel.value?' on':''}" data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${bar}</button>`}
+  return `<button type="button" class="pki${o.value===sel.value?' on':''}" data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
 function openPk(sel){PK=sel;$('pkt').textContent=sel._title;$('pks').value='';
   let h='';const kids=[...sel.children];const loose=kids.filter(k=>k.tagName==='OPTION');
   if(loose.length)h+=`<div class="pkg">${loose.map(o=>itemHTML(sel,o)).join('')}</div>`;

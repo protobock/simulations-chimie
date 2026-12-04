@@ -22,9 +22,10 @@
 - Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés) ; les indicateurs proposés sont des boutons : un clic choisit cet indicateur (sans recommencer le titrage), le choisi est mis en évidence.
 - Axe x : « V <titrant> <c> M (mL) ».
 - Export : bouton « ⬇ Excel » = classeur .xlsx sur le modèle de Pascal (`outils/donnees/modele_excel.xlsx` : feuille V / pH + graphique en nuage de points, titre « Titrage de … mL d'une solution de … par … M », axe « Volume de … M [mL] », bornes adaptées) avec les **mesures** (points versés). Généré dans le navigateur sans bibliothèque : parties XML du modèle dans la constante `XLT` (régénérer avec `outils/extraire_modele_excel.py`), zip non compressé (`zip`, `CRC`). Le téléchargement ne marche pas dans l'aperçu claude.ai (bloqué) mais marche sur le site et en local. Bouton « Copier les points » : V et pH séparés par tabulation, à coller dans un tableur.
-- Équations : bouton « Équations » avec deux sous-options « en bas » (bande) et « sur le graphique ».
+- Barre d'options : Courbe théorique, Équivalences, Zone de virage, Dérivée, Espèces | « Équations : » sous l'animation / sur le graphique / avec les % (ce dernier grisé si « sur le graphique » est décoché). La case `oE` reste dans le DOM, cachée et toujours cochée.
 
 ## Choix des substances et de l'indicateur
+Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
 Pas de liste déroulante native (très lente dans OpenBoard) : les `<select>` restent dans le DOM comme réserve de valeurs mais sont masqués ; un bouton ouvre un panneau (`picker`, `openPk`) avec toutes les options en grille, groupées, avec recherche. `syncAll()` met à jour les libellés (appelé dans `readParams`). Idem pour le débit du robinet (boutons radio).
 
 ## Organisation du code (`titrage-acide-base/index.html`)
