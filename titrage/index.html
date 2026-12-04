@@ -561,7 +561,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1-(+$('tr').value)/100;let BH=40,LB=28;
   EQS.forEach((e,k)=>{
-    if(!e)return;const a=k?EQ[k-1]:0,b=EQ[k];if(!(V>a+1e-9)||a>=S.xmax)return;
+    if(!e)return;const a=k?EQ[k-1]:0,b=EQ[k];if((k&&!(V>a+1e-9))||a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-12,L1=segs(e[0],true),R1=segs(e[1],false);
     const va=Math.min(V,b,S.xmax),xp=X(va);
     let lines,z,W,lh,H,x0,top;
