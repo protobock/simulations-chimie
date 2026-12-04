@@ -544,6 +544,29 @@ function custom(){
 }
 
 /* ---------- courbe ---------- */
+function eqOnGraph({X,Y,L,T,pw,ph,ink}){
+  const V=curV();let curK=EQ.findIndex(v=>V<v-1e-9);if(curK<0)curK=EQ.length-1;
+  const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`;
+  const segs=side=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null]);o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null])});return o};
+  EQS.forEach((e,k)=>{
+    if(!e)return;const a=k?EQ[k-1]:0,b=EQ[k];if(!(V>a+1e-9)||a>=S.xmax)return;
+    const lines=[segs(e[0]),[['→ ',null],...segs(e[1])]];
+    const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-8;
+    let z=16,W=0;const wid=(ln,z)=>ln.reduce((t,[x,c])=>{ctx.font=FN(c?600:400,z);return t+ctx.measureText(x).width},0);
+    for(;z>12;z--){W=Math.max(...lines.map(l=>wid(l,z)));if(W<=zw)break}
+    W=Math.max(...lines.map(l=>wid(l,z)));const lh=z*1.3,H=lh*2+8;
+    let cx=(xa+xb)/2;cx=Math.max(L+W/2+6,Math.min(L+pw-W/2-6,cx));
+    let mx=-1,mn=99;TH.xs.forEach((v,i)=>{if(v>=a&&v<=Math.min(b,V)){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
+    let top=Y(mx)-12-H;if(top<T+22)top=Math.min(Y(mn)+12,T+ph-H-4);
+    ctx.globalAlpha=k===curK?1:.5;
+    ctx.fillStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.roundRect(cx-W/2-6,top,W+12,H,6);ctx.fill();
+    ctx.textAlign='left';ctx.textBaseline='middle';
+    lines.forEach((ln,li)=>{const w=wid(ln,z);let x=cx-w/2;const y=top+4+lh*(li+.5);
+      for(const [t,c] of ln){ctx.font=FN(c?600:400,z);ctx.fillStyle=c||ink;ctx.fillText(t,x,y);x+=ctx.measureText(t).width}});
+    ctx.globalAlpha=1;
+  });
+  ctx.font=FN(400,16);
+}
 const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
 
 let geo=null;const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
@@ -581,6 +604,7 @@ function draw(){
   // mesures
   ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
   const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();
+  if($('oE').checked)eqOnGraph({X,Y,L,T,pw,ph,ink});
   
   $('leg').innerHTML=leg.join('');
 }
@@ -609,7 +633,7 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('ind').onchange=()=>{readParams();update()};
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
-$('oE').onchange=showEq;$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
+$('oE').onchange=()=>{showEq();draw()};$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
 ['oTh','oEq','oZ','oD','oS'].forEach(id=>$(id).onchange=draw);
 document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{$('views').dataset.v=r.value;requestAnimationFrame(draw)});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

@@ -16,6 +16,7 @@
 - La courbe théorique, la dérivée et les espèces ne sont tracées que jusqu'au volume versé (toujours).
 - Espèces : traits pleins épais, décalés de 3,2 px chacun pour rester visibles quand ils se superposent ; transparence réglable (défaut 50 %). La marge droite (axe %) est toujours réservée pour que le graphique ne bouge pas.
 - Équations moléculaires par étape, espèces colorées comme leurs courbes ; étape en cours mise en évidence.
+- Les mêmes équations s'affichent aussi sur le graphique (bouton « Équations ») : chacune apparaît dès que sa zone commence, centrée sur sa zone, sur deux lignes (réactifs / → produits), au-dessus de la courbe déjà tracée (ou dessous si elle toucherait le haut) ; police 16 px réduite jusqu'à 12 px si la zone est étroite ; étapes terminées atténuées (`eqOnGraph`).
 - Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés).
 - Axe x : « V <titrant> <c> M (mL) ».
 
