@@ -153,7 +153,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <label><input type="checkbox" id="oD">Dérivée</label>
     <label><input type="checkbox" id="oS">Espèces</label>
     <label><input type="checkbox" id="oE" checked>Équations</label>
-    <label><input type="checkbox" id="oB" checked>Blocs</label>
+    <label><input type="checkbox" id="oB" checked>%</label>
   </div>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -579,8 +579,8 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
       let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
       if(mx<0){mx=mn=pHc}
       const up=Y(mx)-6-(T+20),dn=T+ph-4-(Y(mn)+6);
-      if(H<=up){top=Y(mx)-6-H;break}
-      if(H<=dn){top=Y(mn)+6;break}
+      const above=()=>{top=Y(mx)-6-H},below=()=>{top=Y(mn)+6};
+      if(up>=dn){if(H<=up){above();break}if(H<=dn){below();break}}else{if(H<=dn){below();break}if(H<=up){above();break}}
       top=up>=dn?Math.max(T+2,Y(mx)-6-H):Math.min(T+ph-H-2,Y(mn)+6);
     }
     ctx.globalAlpha=k===curK?1:.5;
