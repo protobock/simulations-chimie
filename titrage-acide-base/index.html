@@ -102,6 +102,11 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
     <div class="ibar" id="ibar" aria-hidden="true"></div>
   </fieldset>
   <fieldset>
+    <legend>Échelle du pH (axe vertical)</legend>
+    <div class="two"><label class="f">de<input id="ymin" type="number" step="0.5" value="0"></label><label class="f">à<input id="ymax" type="number" step="0.5" value="14"></label></div>
+    <div class="two"><button type="button" id="yfit">Ajuster à la courbe</button><button type="button" id="y014">0 à 14</button></div>
+  </fieldset>
+  <fieldset>
     <legend>Courbes des espèces</legend>
     <label class="f">Transparence : <output id="trv">50 %</output><input type="range" id="tr" min="0" max="90" step="5" value="50" style="width:100%;height:44px;accent-color:var(--acc);margin:0"></label>
   </fieldset>
@@ -427,9 +432,10 @@ const pHat=(S,V)=>solve(sysAt(S,V));
 
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
-const S={vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
+const S={ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
 
+const ionOf=sb=>{const P=parts(sb);return P.fam?P.fam.s[P.i0]:sb.f};
 // pKa (acides) ou pKb (bases) des protons échangés, dans l'ordre
 function pK(sb){const P=parts(sb);if(!P.fam)return {key:99,txt:'',fort:false};const n=Math.max(1,Math.round(sb.h/P.st)),v=[];
   const nf=x=>String(+x.toFixed(2)).replace('.',',');
@@ -440,7 +446,7 @@ function pK(sb){const P=parts(sb);if(!P.fam)return {key:99,txt:'',fort:false};co
 function fillSel(){
   const m=S.mode,o=m==='a'?'b':'a';
   const opt=k=>{const L=SUB.filter(s=>s.k===k).map(s=>({s,...pK(s)})).sort((a,b)=>a.key-b.key);
-    const grp=(lab,arr)=>arr.length?`<optgroup label="${lab}">`+arr.map(x=>`<option value="${x.s.i}">${x.s.f} – ${x.s.n} – ${x.txt}</option>`).join('')+'</optgroup>':'';
+    const grp=(lab,arr)=>arr.length?`<optgroup label="${lab}">`+arr.map(x=>{const io=ionOf(x.s);return `<option value="${x.s.i}">${io} – ${x.s.n}${io!==x.s.f?' ('+x.s.f+')':''} – ${x.txt}</option>`}).join('')+'</optgroup>':'';
     return k==='a'?grp('Acides forts',L.filter(x=>x.fort))+grp('Acides faibles, du plus fort au plus faible',L.filter(x=>!x.fort)):grp('Bases fortes',L.filter(x=>x.fort))+grp('Bases faibles, de la plus forte à la plus faible',L.filter(x=>!x.fort))};
   $('tit').innerHTML=opt(m)+'<optgroup label="Autre"><option value="x">Autre : formule et pKa à saisir…</option></optgroup>';$('trt').innerHTML=opt(o);
   $('tit').value=SUB.find(s=>s.n===DEF[m][0]).i;$('trt').value=SUB.find(s=>s.n===DEF[m][1]).i;
@@ -611,7 +617,21 @@ function custom(){
 }
 
 /* ---------- courbe ---------- */
-function eqOnGraph({X,Y,L,T,pw,ph,ink}){
+// étiquette des espèces titrées et de leurs pKa (en haut à gauche pour un acide, en bas pour une base)
+function titLabel({L,T,pw,ph,ink}){
+  const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`,nf=x=>String(+x.toFixed(2)).replace('.',',');
+  const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
+    if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; '),c]}
+    if(P.fam.w)return [io+' '+c3(m.c*P.st)+' M','base forte',c];
+    for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
+  const z=20,lh=z*1.3;ctx.font=FN(700,z);let W=0;lines.forEach(([a,b])=>{ctx.font=FN(700,z);let w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);w+=ctx.measureText(b).width;W=Math.max(W,w)});
+  const H=lines.length*lh+10,x0=L+10,top=S.mode==='a'?T+8:T+ph-H-8;
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.roundRect(x0-6,top,W+12,H,6);ctx.fill();
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  lines.forEach(([a,b,c],i)=>{const y=top+5+lh*(i+.5);ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);ctx.fillStyle=c;ctx.fillText(b,x0+w,y)});
+  ctx.font=FN(400,16);return {x:x0-6,w:W+12,t:top,h:H};
+}
+function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   const V=curV(),pHc=S.pts[S.pts.length-1].pH;let curK=EQ.findIndex(v=>V<v-1e-9);if(curK<0)curK=EQ.length-1;
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`;
   const pct=src=>{for(const F of S.fams){const j=F.s.findIndex(x=>src.includes(x));if(j>=0)return [F,j]}return null};
@@ -632,7 +652,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1-(+$('tr').value)/100;let BH=70,LB=28;
   // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
-  const placed=[],LAY=[];LZ=12;LB=SB?LZ+6:0;const z=16,lh=z*1.35;
+  const placed=pre?[pre]:[],LAY=[];LZ=12;LB=SB?LZ+6:0;const z=16,lh=z*1.35;
   EQS.forEach((e,k)=>{
     if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if(a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),L1=segs(e[0],true),R1=segs(e[1],false);
@@ -681,34 +701,35 @@ function draw(){
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   const ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
   const lim=curV(),vis=i=>TH.xs[i]<=lim+1e-9;const sp=$('oS').checked,L=52,R=58,T=16,B=50,pw=W-L-R,ph=H-T-B;
-  const X=v=>L+v/S.xmax*pw,Y=p=>T+(14-Math.max(0,Math.min(14,p)))/14*ph;
+  const X=v=>L+v/S.xmax*pw,YR=S.ymax-S.ymin,Y=p=>T+(S.ymax-p)/YR*ph;const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T-1,pw,ph+2);ctx.clip()},unclip=()=>ctx.restore();
   geo={X,L,pw};
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';ctx.lineWidth=1;
   // zones de virage
-  if($('oZ').checked&&IND[S.ind]){for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}}
+  if($('oZ').checked&&IND[S.ind]){clip();for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}unclip()}
   // grille
   ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.textAlign='right';ctx.textBaseline='middle';
-  for(let p=0;p<=14;p++){ctx.beginPath();ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));ctx.stroke();if(p%2===0||ph>420)ctx.fillText(p,L-8,Y(p))}
+  const ys=YR<=4?.5:1,lb=ph/YR*ys>=26?1:2;for(let p=Math.ceil(S.ymin/ys)*ys,n=0;p<=S.ymax+1e-9;p+=ys,n++){ctx.beginPath();ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));ctx.stroke();if(Math.round(p/ys)%lb===0)ctx.fillText(String(+p.toFixed(1)).replace('.',','),L-8,Y(p))}
   const step=S.xmax<=15?1:S.xmax<=60?5:10;ctx.textAlign='center';ctx.textBaseline='top';
   for(let v=0;v<=S.xmax+1e-9;v+=step){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();if(W>420||v%10===0)ctx.fillText(v,X(v),T+ph+6)}
   ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText(`V ${S.trt.f} ${String(+S.ct.toPrecision(3)).replace('.',',')} M (mL)`,L+pw/2,T+ph+28);
   ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
   // espèces
   const leg=[];
-  if(sp&&S.fams.length){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mute;for(let k=0;k<=100;k+=50)ctx.fillText(k+' %',L+pw+6,Y(k*.14));
+  if(sp&&S.fams.length){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mute;for(let k=0;k<=100;k+=50)ctx.fillText(k+' %',L+pw+6,Y(S.ymin+k/100*YR));clip();
    const NS=S.fams.reduce((a,F)=>a+F.s.length,0);let si=0;
    for(const F of S.fams){const fr=TH.ys.map(p=>frac(F,p));
-    F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=1-(+$('tr').value)/100;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(fr[i][j]*14)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}}
+    F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=1-(+$('tr').value)/100;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(S.ymin+fr[i][j]*YR)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}unclip()}
   // dérivée
-  if($('oD').checked){const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(x/m*13);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`)}
+  if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
   // équivalences
   if($('oEq').checked){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
   // théorique
-  if($('oTh').checked){ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(TH.ys[i]);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;0}
+  clip();if($('oTh').checked){ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(TH.ys[i]);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;0}
   // mesures
   ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
-  const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();
-  if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink});
+  const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
+  const TL=titLabel({L,T,pw,ph,ink});
+  if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
   
   $('leg').innerHTML=leg.join('');
 }
@@ -769,6 +790,10 @@ let slT=0;$('vs').oninput=e=>{stop();const v=+e.target.value,up=v>curV()+1e-9;se
 $('vs').addEventListener('change',()=>{clearTimeout(slT);slT=setTimeout(()=>{if(!S.run&&$('hdl'))$('hdl').style.transform=''},150)});
 $('undo').onclick=()=>{stop();if(S.pts.length>1){S.pts.pop();update()}};
 $('reset').onclick=reset;
+const setY=(a,b)=>{a=+a;b=+b;if(!(isFinite(a)&&isFinite(b))||b-a<.5)return;S.ymin=a;S.ymax=b;$('ymin').value=a;$('ymax').value=b;draw()};
+['ymin','ymax'].forEach(id=>$(id).addEventListener('change',()=>setY($('ymin').value,$('ymax').value)));
+$('y014').onclick=()=>setY(0,14);
+$('yfit').onclick=()=>{const ys=[...TH.ys,...S.pts.map(p=>p.pH)];setY(Math.max(0,Math.floor(Math.min(...ys))),Math.min(14,Math.ceil(Math.max(...ys))))};
 document.querySelectorAll('input[name=vb]').forEach(r=>r.onchange=()=>{S.vb=+r.value;readParams();reset()});
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;fillSel();readParams();reset()});
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
