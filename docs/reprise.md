@@ -11,7 +11,7 @@
 - ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes, monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
 - Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
 - 13 indicateurs du tableau de Pascal ; couleur de la solution = couleur relevée au pH courant.
-- Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL), robinet cliquable (sur le dessin ou bouton, 3 débits), curseur 0–50 mL, Annuler, Recommencer. Reculer efface les mesures au-delà.
+- Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL), robinet cliquable (sur le dessin ou bouton, 3 débits), curseur 0–50 mL (quand on avance avec le curseur, le robinet du dessin s'ouvre et des gouttes tombent ; il se referme 0,4 s après le dernier mouvement ou quand on recule), Annuler, Recommencer. Reculer efface les mesures au-delà.
 - Affichage : Montage / Courbe / Les deux ; plein écran ; réglages dans un tiroir ; options du graphique en boutons toujours visibles (courbe théorique, équivalences, zone de virage, dérivée |dpH/dV|, espèces, équations).
 - La courbe théorique, la dérivée et les espèces ne sont tracées que jusqu'au volume versé (toujours).
 - Espèces : traits pleins épais, décalés de 3,2 px chacun pour rester visibles quand ils se superposent ; transparence réglable (défaut 50 %). La marge droite (axe %) est toujours réservée pour que le graphique ne bouge pas.
