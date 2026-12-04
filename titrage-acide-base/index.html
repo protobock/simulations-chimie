@@ -676,8 +676,12 @@ function drawPE({X,Y,L,T,pw,ph,clip,unclip}){
     ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6*Math.min(1,f*3),0,7);ctx.fill()}
   unclip();
   // poignée de rotation (sur la 1re tangente)
-  const hx=Math.min(X(R.p1[0])+90,L+pw-14),hy=Y(R.M*S.ix(hx,X)+R.b1);
-  if(hy>T&&hy<T+ph){PE.hd={x:hx,y:hy,R};ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(hx,hy,3.5,0,7);ctx.fill()}
+  // la poignée reste sur la 1re tangente, à l'intérieur du cadre, quelle que soit la pente
+  const px1=X(R.p1[0]),py1=Y(R.p1[1]),sx=X(1)-X(0),sy=Y(R.M)-Y(0),nn=Math.hypot(sx,sy)||1,ux=sx/nn,uy=sy/nn,mH=22;
+  const room=dirn=>{let t=1e9;const vx=ux*dirn,vy=uy*dirn;if(vx>0)t=Math.min(t,(L+pw-mH-px1)/vx);if(vx<0)t=Math.min(t,(L+mH-px1)/vx);if(vy>0)t=Math.min(t,(T+ph-mH-py1)/vy);if(vy<0)t=Math.min(t,(T+mH-py1)/vy);return t};
+  const rp=room(1),rn=room(-1),dn=rp>=rn?1:-1,dist=Math.max(0,Math.min(80,Math.max(rp,rn)));
+  const hx=px1+ux*dn*dist,hy=py1+uy*dn*dist;
+  if(dist>=20&&hx>L&&hx<L+pw&&hy>T&&hy<T+ph){PE.hd={x:hx,y:hy,R};ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(hx,hy,3.5,0,7);ctx.fill()}
   if(PE.step>=4&&F(4)>=1){const t=`PE (saut ${k+1}) : V = ${fmt(R.Vpe,2)} mL ; pH = ${fmt(R.pHpe,2)}   (calculé : ${fmt(R.Ve,2)} mL)`;ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(t).width;
     const x0=Math.max(L+6,Math.min(L+pw-w-14,X(R.Vpe)-w/2)),y0=T+ph-32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x0-6,y0-4,w+12,28,6);ctx.fill();ctx.fillStyle='#000';ctx.fillText(t,x0,y0)}
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
@@ -843,7 +847,7 @@ $('peX').onclick=()=>{PE.step=0;PE.m=null;peUI();draw()};
 $('peJ').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;PE.k=+b.dataset.k;PE.m=null;if(!PE.step)PE.step=1;PE.as=PE.step;PE.t0=performance.now();peUI();draw()});
 fig.addEventListener('pointerdown',e=>{if(!PE.hd)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(Math.hypot(x-PE.hd.x,y-PE.hd.y)<18){PE.drag=true;fig.setPointerCapture(e.pointerId);e.preventDefault()}});
 fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,R=PE.hd&&PE.hd.R;if(!R)return;
-  const X=geo.X,px1=X(R.p1[0]),py1=geo.Y(R.p1[1]),dx=x-px1,dy=y-py1;if(dx<8)return;const sp=-(dy/dx)*geo.kx/geo.ky*(S.mode==='a'?1:-1);
+  const X=geo.X,px1=X(R.p1[0]),py1=geo.Y(R.p1[1]),dx=x-px1,dy=y-py1;if(Math.abs(dx)<8)return;const sp=-(dy/dx)*geo.kx/geo.ky*(S.mode==='a'?1:-1);
   PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
