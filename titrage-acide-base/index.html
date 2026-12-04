@@ -74,16 +74,16 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
 .warn{color:var(--acc);font-size:14px;font-weight:500}
 .warn:empty{display:none}
 .side{display:none}.sonly{display:none}.side .sonly{display:block}
-.stage.sidev{display:grid;grid-template-columns:clamp(270px,23vw,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
+.stage.sidev{display:grid;grid-template-columns:clamp(240px,19vw,280px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
 .sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqs{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
 .sidev>.side{display:flex;flex-direction:column;gap:5px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
 .side .og{flex-direction:column;align-items:stretch;gap:3px}.side .og .glab{font-size:12px}
 .side .top{flex-direction:row;flex-wrap:wrap;gap:6px}.side .top>button{flex:1;min-height:34px}.side .top .seg{order:3;width:100%}.side .top .seg label{flex:1;padding:0 6px;min-height:32px}
-.side .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:0;background:var(--bg)}
-.side .tg>label,.side .tg>button,.side .tg .pej button{border-left:0;box-shadow:-1px -1px 0 var(--line);min-height:32px;padding:0 8px;font-size:13.5px}
+.side .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:0;background:var(--bg)}
+.side .tg>label,.side .tg>button,.side .tg .pej button{border-left:0;box-shadow:-1px -1px 0 var(--line);min-height:32px;padding:0 7px;font-size:13px;gap:5px;white-space:normal;line-height:1.15}
 .side #speedg{grid-template-columns:repeat(3,auto)}
 .side .rob{flex-direction:column;align-items:stretch}.side #tap{min-height:32px}
-.side .read{display:grid;grid-template-columns:auto auto;gap:6px 14px;justify-content:start}.side .indb{grid-column:1/-1}
+.side .read{display:grid;grid-template-columns:auto auto;gap:6px 12px;justify-content:start}.side .indb{grid-column:1/-1}
 .sidev .ctl{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.sidev .ctl1{flex:1 1 260px}.sidev .ctl2{flex:none}
 @media(max-width:700px){.stage.sidev{display:flex;flex-direction:column}.sidev>.side{max-height:none}}
 </style>
@@ -489,7 +489,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
