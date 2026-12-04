@@ -624,6 +624,7 @@ function titLabel({L,T,pw,ph,ink}){
     if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; '),c]}
     if(P.fam.w)return [io+' '+c3(m.c*P.st)+' M','base forte',c];
     for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
+  if(lines.length)lines[0][0]+=', '+fmt(S.v0,1).replace(/,0$/,'')+' mL';
   {const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
     if(!Q.fam)t='';else if(Q.fam.w)t='titrant, base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='titrant, acide fort';
     else{const n=Math.max(1,Math.round(S.trt.h/Q.st)),pk=[];for(let q=0;q<n;q++){const p=S.mode==='b'?Q.fam.p[Q.i0+q]:Q.fam.p[Q.i0-1-q];if(p!=null)pk.push(nf(p))}t='titrant, pKa '+pk.join(' ; ')}
