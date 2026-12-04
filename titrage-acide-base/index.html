@@ -51,6 +51,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
 .opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:15px;cursor:pointer;background:var(--bg)}.opts label:has(input:checked){border-color:var(--ink);background:var(--panel)}.ogrp{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:10px;border-left:2px solid var(--line);margin-left:4px}.glab{font-size:15px;font-weight:600}.ogrp:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
+.opts .ogrp button{min-height:40px;border-radius:20px;font-size:15px}.pej{display:inline-flex;gap:4px}.pej button{min-height:36px;padding:0 10px;font-size:14px}.pej button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opts input{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -163,6 +164,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <label><input type="checkbox" id="oS">Espèces</label>
     <input type="checkbox" id="oE" checked hidden>
     <span class="ogrp" role="group" aria-label="Équations de réaction"><span class="glab">Équations :</span><label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>avec les %</label></span>
+    <span class="ogrp" role="group" aria-label="Construction du point d'équivalence"><span class="glab">PE :</span><button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></span>
   </div>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -432,7 +434,7 @@ const pHat=(S,V)=>solve(sysAt(S,V));
 
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
-const S={yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
+const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
 
 const ionOf=sb=>{const P=parts(sb);return P.fam?P.fam.s[P.i0]:sb.f};
@@ -498,7 +500,7 @@ function readParams(){
   const st5=VB<=10?1:VB<=25?2.5:VB<=50?5:10;S.xmax=Math.min(VB,Math.max(Math.min(10,VB),Math.ceil(Math.min(EQ[EQ.length-1],VB)*1.4/st5)*st5));
   if(EQ[EQ.length-1]>VB)S.xmax=VB;$('vs').max=VB;$('vs').setAttribute('aria-label',`Curseur du volume versé, 0 à ${VB} mL`);
   const N=500,xs=[],ys=[];for(let i=0;i<=N;i++){const V=S.xmax*i/N;xs.push(V);ys.push(pHat(S,V))}
-  TH={xs,ys};if(S.yauto)autoY();
+  TH={xs,ys};if(S.yauto)autoY();if(PE.k>=EQ.length)PE.k=0;PE.m=null;peUI();
   S.fams=[];S.col=new Map();let ci=0;for(const m of S.comps){const f=parts(m.s).fam;if(f&&!f.w&&!S.fams.includes(f)){S.fams.push(f);f.s.forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
   S.fam=S.fams[0]||null;
   if(IND[S.ind]){const c=IND[S.ind].c;let g=[];for(let i=0;i<=140;i+=4)g.push('#'+c.substr(i*6,6)+' '+(i/1.4).toFixed(1)+'%');$('ibar').style.background=`linear-gradient(90deg,${g.join(',')})`}else $('ibar').style.background='var(--water)';
@@ -619,6 +621,58 @@ function custom(){
 /* ---------- courbe ---------- */
 // étiquette des espèces titrées et de leurs pKa (en haut à gauche pour un acide, en bas pour une base)
 const HITS=[];
+/* ---- construction du PE par la méthode des tangentes parallèles (sur les points mesurés) ---- */
+const PE={step:0,k:0,m:null,drag:false,hd:null};
+function interp(){ // Hermite monotone (Fritsch–Carlson) sur les points mesurés
+  const P=[];for(const p of S.pts){if(P.length&&Math.abs(p.V-P[P.length-1].V)<1e-9)P[P.length-1]=p;else P.push(p)}
+  const n=P.length;if(n<4)return null;const x=P.map(p=>p.V),y=P.map(p=>p.pH),d=[],m=new Array(n);
+  for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],t=a*a+b*b;if(t>9){const k=3/Math.sqrt(t);m[i]=k*a*d[i];m[i+1]=k*b*d[i]}}
+  const N=900,xs=[],ys=[],ds=[];let j=0;
+  for(let q=0;q<=N;q++){const v=x[0]+(x[n-1]-x[0])*q/N;while(j<n-2&&v>x[j+1])j++;const h=x[j+1]-x[j],t=(v-x[j])/h,t2=t*t,t3=t2*t;
+    ys.push((2*t3-3*t2+1)*y[j]+(t3-2*t2+t)*h*m[j]+(-2*t3+3*t2)*y[j+1]+(t3-t2)*h*m[j+1]);
+    ds.push(((6*t2-6*t)*y[j]+(3*t2-4*t+1)*h*m[j]+(-6*t2+6*t)*y[j+1]+(3*t2-2*t)*h*m[j+1])/h);xs.push(v)}
+  return {xs,ys,ds}}
+function peCalc(){
+  const C=interp();if(!C)return {err:'Mesure plus de points (au moins 4).'};
+  const k=PE.k,Ve=EQ[k],a=k?EQ[k-1]:0,b=k<EQ.length-1?EQ[k+1]:Infinity,dir=S.mode==='a'?1:-1;
+  const {xs,ys,ds}=C,sg=ds.map(x=>x*dir),last=xs[xs.length-1];
+  if(last<Ve+.05*(Ve-a))return {err:`Verse du titrant au-delà du saut ${k+1} (≈ ${fmt(Ve,1)} mL).`};
+  const lo=xs.findIndex(v=>v>=a+.3*(Ve-a)),hiEnd=xs.reduce((r,v,i)=>v<=Math.min(b,Ve+1.5*(Ve-a))?i:r,0);
+  let iM=lo;for(let i=lo;i<=hiEnd;i++)if(sg[i]>sg[iM])iM=i; // pente max = saut
+  let i1=lo;for(let i=lo;i<iM;i++)if(sg[i]<sg[i1])i1=i;   // pente min avant le saut
+  let i2=iM;for(let i=iM;i<=hiEnd;i++)if(sg[i]<sg[i2])i2=i; // pente min après le saut
+  if(i2===iM||i2>=hiEnd&&sg[i2]>sg[iM]*.5)return {err:`Verse encore du titrant après le saut ${k+1}.`};
+  const mmin=Math.max(sg[i1],sg[i2])*1.05+1e-6,mmax=sg[iM]*.7;if(!(mmax>mmin))return {err:'Saut trop peu marqué pour la construction.'};
+  if(PE.m==null||PE.m<mmin||PE.m>mmax)PE.m=Math.min(mmax,Math.max(mmin,geo?geo.kx/geo.ky:Math.sqrt(mmin*mmax))); // défaut : tangentes à 45° à l'écran
+  const m=PE.m;let t1=-1,t2=-1;for(let i=i1;i<iM;i++)if(sg[i]>=m){t1=i;break}for(let i=i2;i>iM;i--)if(sg[i]>=m){t2=i;break}
+  if(t1<0||t2<0)return {err:'Construction impossible avec cette pente.'};
+  const M=m*dir,b1=ys[t1]-M*xs[t1],b2=ys[t2]-M*xs[t2],bm=(b1+b2)/2;
+  let ia=t1,ib=t2;const f=i=>ys[i]-(M*xs[i]+bm);for(let i=t1;i<t2;i++)if(f(i)*f(i+1)<=0){ia=i;ib=i+1;break}
+  const fa=f(ia),fb=f(ib),w=fa===fb?0:fa/(fa-fb),Vpe=xs[ia]+w*(xs[ib]-xs[ia]),pHpe=ys[ia]+w*(ys[ib]-ys[ia]);
+  return {M,p1:[xs[t1],ys[t1]],p2:[xs[t2],ys[t2]],b1,b2,bm,Vpe,pHpe,Ve,mmin,mmax}}
+function drawPE({X,Y,L,T,pw,ph,clip,unclip}){
+  PE.hd=null;if(!PE.step)return;const R=peCalc(),k=PE.k;
+  ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
+  if(R.err){ctx.fillStyle='#c2185b';ctx.fillText(R.err,L+10,T+ph-26);return}
+  const c='#1d4ed8',line=(bb,dash,wd)=>{ctx.setLineDash(dash);ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(X(0),Y(R.M*0+bb));ctx.lineTo(X(S.xmax),Y(R.M*S.xmax+bb));ctx.stroke();ctx.setLineDash([])};
+  clip();ctx.strokeStyle=c;
+  if(PE.step>=1){line(R.b1,[],2);ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(R.p1[0]),Y(R.p1[1]),5,0,7);ctx.fill()}
+  if(PE.step>=2){line(R.b2,[],2);ctx.beginPath();ctx.arc(X(R.p2[0]),Y(R.p2[1]),5,0,7);ctx.fill()}
+  if(PE.step>=3){line(R.bm,[8,6],2.5)}
+  if(PE.step>=4){const x=X(R.Vpe),y=Y(R.pHpe);ctx.strokeStyle='#000';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,T+ph);ctx.moveTo(x,y);ctx.lineTo(L,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
+  unclip();
+  // poignée de rotation (sur la 1re tangente)
+  const hx=Math.min(X(R.p1[0])+90,L+pw-14),hy=Y(R.M*S.ix(hx,X)+R.b1);
+  if(hy>T&&hy<T+ph){PE.hd={x:hx,y:hy,R};ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(hx,hy,3.5,0,7);ctx.fill()}
+  if(PE.step>=4){const t=`PE (saut ${k+1}) : V = ${fmt(R.Vpe,2)} mL ; pH = ${fmt(R.pHpe,2)}   (calculé : ${fmt(R.Ve,2)} mL)`;ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(t).width;
+    const x0=Math.max(L+6,Math.min(L+pw-w-14,X(R.Vpe)-w/2)),y0=T+ph-32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x0-6,y0-4,w+12,28,6);ctx.fill();ctx.fillStyle='#000';ctx.fillText(t,x0,y0)}
+  ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
+}
+function peUI(){const J=$('peJ'),n=EQ.length;J.innerHTML=n>1?EQ.map((v,i)=>`<button type="button" data-k="${i}" class="${i===PE.k?'on':''}">saut ${i+1}</button>`).join(''):'';
+  $('peGo').textContent=PE.step>=4?'Construire ▸ (fini)':PE.step?`Construire ▸ ${PE.step}/4`:'Construire ▸';$('peX').hidden=!PE.step}
 function titLabel({L,T,pw,ph,ink}){
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`,nf=x=>String(+x.toFixed(2)).replace('.',',');
   const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
@@ -728,7 +782,7 @@ function draw(){
   const ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
   const lim=curV(),vis=i=>TH.xs[i]<=lim+1e-9;const sp=$('oS').checked,L=52,R=58,T=16,B=50,pw=W-L-R,ph=H-T-B;
   const X=v=>L+v/S.xmax*pw,YR=S.ymax-S.ymin,Y=p=>T+(S.ymax-p)/YR*ph;const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T-1,pw,ph+2);ctx.clip()},unclip=()=>ctx.restore();
-  geo={X,L,pw};
+  geo={X,L,pw,Y,kx:pw/S.xmax,ky:ph/(S.ymax-S.ymin)};
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';ctx.lineWidth=1;
   // zones de virage
   if($('oZ').checked&&IND[S.ind]){clip();for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}unclip()}
@@ -757,6 +811,7 @@ function draw(){
   const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
   // cadre et graduations bien visibles
   ctx.strokeStyle=AX;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
+  drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
   
@@ -765,7 +820,15 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe(fig);
 fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
 const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
-fig.addEventListener('click',e=>{const h=hitAt(e);if(h)h.act()});
+fig.addEventListener('click',e=>{if(PE.moved){PE.moved=false;return}const h=hitAt(e);if(h)h.act()});
+$('peGo').onclick=()=>{PE.step=PE.step>=4?1:PE.step+1;peUI();draw()};
+$('peX').onclick=()=>{PE.step=0;PE.m=null;peUI();draw()};
+$('peJ').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;PE.k=+b.dataset.k;PE.m=null;if(!PE.step)PE.step=1;peUI();draw()});
+fig.addEventListener('pointerdown',e=>{if(!PE.hd)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(Math.hypot(x-PE.hd.x,y-PE.hd.y)<18){PE.drag=true;fig.setPointerCapture(e.pointerId);e.preventDefault()}});
+fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,R=PE.hd&&PE.hd.R;if(!R)return;
+  const X=geo.X,px1=X(R.p1[0]),py1=geo.Y(R.p1[1]),dx=x-px1,dy=y-py1;if(dx<8)return;const sp=-(dy/dx)*geo.kx/geo.ky*(S.mode==='a'?1:-1);
+  PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;draw()});
+fig.addEventListener('pointerup',()=>{PE.drag=false});
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
