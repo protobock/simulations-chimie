@@ -571,25 +571,31 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const adv=(t,c,fj,z)=>{ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':'100 %').width+8)]};
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1-(+$('tr').value)/100;let BH=70,LB=28;
+  // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
+  const placed=[],LAY=[];LZ=12;LB=SB?LZ+6:0;const z=16,lh=z*1.35;
   EQS.forEach((e,k)=>{
-    if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if((k&&!(V>a+1e-9))||a>=S.xmax)return;
-    const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-12,L1=segs(e[0],true),R1=segs(e[1],false);
-    const va=Math.min(V,b,S.xmax),xp=X(va);
-    let lines,z,W,lh,H,x0,top;
-    for(const sc of [1,.9,.8,.7,.6]){
-      LZ=Math.max(9,12*sc);BH=SB?70*sc:0;LB=SB?(LZ*2+4):0;z=16*sc;
-      lines=[[...L1,[' → ',null,null],...R1]];
-      if(wid(lines[0],z)>zw){lines=[L1,[['→ ',null,null],...R1]];const zmin=Math.max(10,12*sc);for(;z>zmin;z--)if(Math.max(...lines.map(l=>wid(l,z)))<=zw)break}
-      W=Math.max(...lines.map(l=>wid(l,z)))+12;lh=z*1.35;H=lines.length*(LB+BH+lh)+8;
-      // ancrage : point courant, sans dépasser le point d'équivalence
-      x0=(xa+xb)/2-W/2;x0=Math.max(L+4,Math.min(L+pw-W-4,x0));
-      let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
-      if(mx<0){mx=mn=pHc}
-      const up=Y(mx)-6-(T+20),dn=T+ph-4-(Y(mn)+6);
-      const above=()=>{top=Y(mx)-6-H},below=()=>{top=Y(mn)+6};
-      if(up>=dn){if(H<=up){above();break}if(H<=dn){below();break}}else{if(H<=dn){below();break}if(H<=up){above();break}}
-      top=up>=dn?Math.max(T+2,Y(mx)-6-H):Math.min(T+ph-H-2,Y(mn)+6);
-    }
+    if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if(a>=S.xmax)return;
+    const xa=X(a),xb=X(Math.min(b,S.xmax)),L1=segs(e[0],true),R1=segs(e[1],false);
+    const lines=[[...L1,[' → ',null,null],...R1]],W=wid(lines[0],z)+12;
+    let x0=(xa+xb)/2-W/2;x0=Math.max(L+4,Math.min(L+pw-W-4,x0));
+    let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
+    if(mx<0){mx=mn=pHc}
+    const yT=Y(mx),yB=Y(mn),up=yT-6-(T+4),dn=T+ph-4-(yB+6),side=up>=dn?'a':'b';
+    // essais : blocs de 70 → 25 px ; on garde la première position sans chevauchement ni coupure de la courbe
+    let R=null;
+    for(const b0 of (SB?[70,55,40,25]:[0])){const H=LB+b0+lh+8,pref=side==='a'?yT-6-H:yB+6;
+      const cands=[yT-6-H,yB+6,...placed.flatMap(r=>[r.t-H-4,r.t+r.h+4])];
+      for(const t0 of cands){const t=Math.max(T+2,Math.min(T+ph-H-2,t0));
+        const ov=placed.some(r=>x0<r.x+r.w+4&&x0+W+4>r.x&&t<r.t+r.h+4&&t+H+4>r.t);
+        const cut=t<yB&&t+H>yT; // coupe la courbe de la zone
+        const sc=(ov?1e6:0)+(cut?1e4:0)+Math.abs(t-pref)+(70-b0)*2;if(!R||sc<R.sc)R={sc,t,H,bh:b0}}
+      if(R.sc<1e4)break}
+    placed.push({x:x0,w:W,t:R.t,h:R.H});LAY[k]={lines,W,H:R.H,x0,top:R.t,bh:R.bh};
+  });
+  // 2) dessin des équations visibles
+  EQS.forEach((e,k)=>{
+    const Q=LAY[k];if(!e||!Q)return;KK=k;const a=k?EQ[k-1]:0;if(k&&!(V>a+1e-9))return;
+    const {lines,W,H,x0,top}=Q;BH=Q.bh;
     ctx.globalAlpha=k===curK?1:.5;
     ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();ctx.roundRect(x0,top,W,H,6);ctx.fill();
     ctx.textAlign='left';ctx.textBaseline='middle';
