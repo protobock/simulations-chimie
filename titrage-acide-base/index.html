@@ -618,6 +618,7 @@ function custom(){
 
 /* ---------- courbe ---------- */
 // étiquette des espèces titrées et de leurs pKa (en haut à gauche pour un acide, en bas pour une base)
+const HITS=[];
 function titLabel({L,T,pw,ph,ink}){
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`,nf=x=>String(+x.toFixed(2)).replace('.',',');
   const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
@@ -641,12 +642,12 @@ function titLabel({L,T,pw,ph,ink}){
   ctx.textAlign='left';ctx.textBaseline='middle';
   const row=([a,b,c],y,dim)=>{ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const w=ctx.measureText(a+'   ').width;ctx.font=FN(dim?400:500,z-2);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
   let y=top+3+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText(multi?'Titrés':'Titré',x0,y);
-  const y1=top+3+hh;lines.forEach((ln,i)=>row(ln,y1+lh*(i+.5)));
+  const y1=top+3+hh;HITS.length=0;lines.forEach((ln,i)=>{row(ln,y1+lh*(i+.5));HITS.push({x:x0-6,y:y1+lh*i,w:Wb,h:lh,sel:i===0?$('tit'):document.querySelectorAll('#mix select')[i-1]})});
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
     ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym)}
   y=y1+lines.length*lh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
-  row(tl,y+hh/2+lh/2,1);
+  row(tl,y+hh/2+lh/2,1);HITS.push({x:x0-6,y:y+hh/2,w:Wb,h:lh,sel:$('trt')});
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H};
 }
 function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
@@ -756,6 +757,9 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);
 fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
+const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>h.sel&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
+fig.addEventListener('click',e=>{const h=hitAt(e);if(h)openPk(h.sel)});
+fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* ---------- tableau ---------- */
