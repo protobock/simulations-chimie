@@ -557,8 +557,15 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const supE=e=>(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[+d]).join('');
   const M=x=>{if(!(x>0))return '0 M';if(x>=.01)return x.toFixed(3).replace('.',',')+' M';const e=Math.floor(Math.log10(x)),m=x/10**e;return m.toFixed(1).replace('.',',')+'·10'+supE(e)+' M'};
   const segs=(side,isL)=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null,null]);const isT=isL&&src.includes(tsp)&&!src.some(x=>S.col.has(x));o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null,isT?['T']:pct(src)])});return o};
+  // répartition analytique (stœchiométrique) : chaque étape progresse de 0 à 1 entre ses deux points d'équivalence
+  const ANA=new Map(),dirA=S.mode==='a'?1:-1,prog={};let acc=0;
+  S.steps.forEach(t=>{const p=Math.max(0,Math.min(1,(V-acc)/t.vol));(prog[t.j]=prog[t.j]||[])[t.k2]=p;acc+=t.vol});
+  S.comps.forEach((m,j)=>{const P=parts(m.s);if(!P.fam||P.fam.w)return;const w=P.st*m.c,arr=ANA.get(P.fam)||P.fam.s.map(()=>0),pr=prog[j]||[],ns=pr.length-1;
+    for(let q=0;q<=Math.max(0,ns);q++){const fr=(q===0?1:pr[q])-(q<ns?pr[q+1]:0),idx=P.i0+dirA*q;if(arr[idx]!==undefined)arr[idx]+=w*fr}
+    ANA.set(P.fam,arr);ANA.get(P.fam).w=(ANA.get(P.fam).w||0)+w});
+  for(const [F,arr] of ANA){const w=arr.w||1;for(let i=0;i<arr.length;i++)arr[i]/=w}
   const last=EQ.length-1,exc=Math.max(0,V-EQ[last])*S.ct*S.trt.h/Vt;let KK=0;
-  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=frac(fj[0],pHc)[fj[1]];return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
+  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;
   const SB=$('oB').checked;
   const adv=(t,c,fj,z)=>{ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':'100 %').width+8)]};
