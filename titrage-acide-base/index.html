@@ -944,7 +944,10 @@ function start(){if(curV()>=S.vb)return;$('hdl').style.transform='rotate(90deg)'
 const tog=()=>S.run?stop():start();$('tap').onclick=tog;
 $('bur').addEventListener('click',e=>{if(e.target.closest('#cock'))tog()});
 $('bur').addEventListener('keydown',e=>{if(e.target.closest('#cock')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog()}});
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));
+let tapT=0;const tapPulse=dv=>{if(S.run)return;const h=$('hdl');if(!h)return;h.style.transform='rotate(90deg)';clearTimeout(tapT);
+  const n=Math.min(6,Math.max(1,Math.round(dv/.5)));for(let i=1;i<n;i++)setTimeout(()=>{dropT=0;drop()},i*130); // quelques gouttes
+  tapT=setTimeout(()=>{if(!S.run&&$('hdl'))$('hdl').style.transform=''},Math.min(900,350+dv*110))};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const dv=+b.dataset.add;add(dv);if(dv>0)tapPulse(dv)});
 let slT=0;$('vs').oninput=e=>{stop();const v=+e.target.value,up=v>curV()+1e-9;setV(v);const h=$('hdl');if(h)h.style.transform=up?'rotate(90deg)':'';clearTimeout(slT);if(up)slT=setTimeout(()=>{if(!S.run&&$('hdl'))$('hdl').style.transform=''},400)};
 $('vs').addEventListener('change',()=>{clearTimeout(slT);slT=setTimeout(()=>{if(!S.run&&$('hdl'))$('hdl').style.transform=''},150)});
 $('undo').onclick=()=>{stop();if(S.pts.length>1){S.pts.pop();update()}};
