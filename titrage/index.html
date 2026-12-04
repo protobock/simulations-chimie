@@ -220,6 +220,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{font-weight:600;color:var(--mute);font-size:14px}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .notes p{margin:0 0 10px;max-width:65ch}
+.ibs{display:flex;flex-wrap:wrap;gap:6px}.ib{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px}.ib.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
@@ -643,7 +644,7 @@ fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingCli
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* ---------- tableau ---------- */
-function okInd(p){return Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>n).join(', ')||'aucun du tableau'}
+function okInd(p){const l=Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>`<button type="button" class="ib${n===S.ind?' on':''}" data-ind="${n}" title="Choisir cet indicateur">${n}</button>`);return l.length?'<span class="ibs">'+l.join('')+'</span>':'aucun du tableau'}
 function table(){
   const r=[['Départ',0,false]];EQ.forEach((v,k)=>{const p0=k?EQ[k-1]:0;r.push([`Demi-équivalence ${k+1}`,(p0+v)/2,false]);r.push([`Équivalence ${k+1}`,v,true])});
   $('pts').innerHTML=r.filter(x=>x[1]<=50).map(([n,v,e])=>{const p=pHat(S,v);return `<tr><td>${n}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(p)}</td><td>${e?okInd(p):''}</td></tr>`}).join('');
@@ -663,6 +664,7 @@ $('reset').onclick=reset;
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;fillSel();readParams();reset()});
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('ind').onchange=()=>{readParams();update()};
+$('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;$('ind').value=b.dataset.ind;readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('oE').onchange=()=>{showEq();draw()};$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
 ['oTh','oEq','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);

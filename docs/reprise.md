@@ -18,7 +18,7 @@
 - Équations moléculaires par étape, espèces colorées comme leurs courbes ; étape en cours mise en évidence.
 - Les mêmes équations s'affichent aussi sur le graphique (bouton « Équations », `eqOnGraph`) : la première dès 0 mL, les suivantes dès que leur zone commence ; position fixe (ne bouge pas pendant le titrage) : centrée sur sa zone, juste au-dessus de la courbe théorique complète de la zone (ou dessous si pas la place) ; sur une ligne si elle tient dans la zone, sinon deux (réactifs / → produits), police 16 px réduite jusqu'à 12 px, puis tout réduit jusqu'à 60 % si besoin ; étapes terminées atténuées ; fond blanc à 78 %.
 - Blocs (bouton « Blocs ») : au-dessus de chaque espèce du couple titré, bloc de sa couleur, hauteur max 70 px proportionnelle à son pourcentage dans son couple au pH courant, pourcentage arrondi écrit. Au-dessus du titrant : seulement après le dernier PE, bloc gris « excès » avec la concentration du titrant en excès (mol/L) = (V − V_PE) · c_titrant · nH⁺ / V_total, hauteur = excès / concentration totale du couple titré (max 100 %). Même transparence que les courbes d'espèces.
-- Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés).
+- Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés) ; les indicateurs proposés sont des boutons : un clic choisit cet indicateur (sans recommencer le titrage), le choisi est mis en évidence.
 - Axe x : « V <titrant> <c> M (mL) ».
 
 ## Organisation du code (`titrage/index.html`)
