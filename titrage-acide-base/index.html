@@ -475,7 +475,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
@@ -504,6 +504,7 @@ function syncPk(sel){if(!sel._btn)return;const o=sel.options[sel.selectedIndex],
 function syncAll(){document.querySelectorAll('select').forEach(syncPk)}
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function itemHTML(sel,o){const [a,b,c]=o.text.split(' – ');let bar='';
+  if(sel.id==='ind'&&!o.value)bar='<i style="background:repeating-linear-gradient(45deg,#d9e1e6 0 6px,#fff 6px 12px);border:1px solid #d9e1e6"></i>';
   if(sel.id==='ind'&&IND[o.value]){const c=IND[o.value].c;const g=[];for(let i=0;i<=140;i+=10)g.push('#'+c.substr(i*6,6));bar=`<i style="background:linear-gradient(90deg,${g.join(',')})"></i>`}
   return `<button type="button" class="pki${o.value===sel.value?' on':''}" data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
 function openPk(sel){PK=sel;$('pkt').textContent=sel._title;$('pks').value='';
@@ -522,7 +523,7 @@ function addRow(){const m=S.mode,r=document.createElement('div');r.className='mr
   r.querySelector('button[aria-label="Retirer ce composant"]').onclick=()=>{r.remove();[...$('mix').children].forEach((x,i)=>x.querySelector('label').firstChild.textContent='Composant '+(i+2));readParams();reset()};
   r.querySelectorAll('select,input').forEach(x=>x.addEventListener('change',()=>{readParams();reset()}));
   readParams();reset()}
-$('ind').innerHTML='<option value="">Aucun</option>'+Object.entries(IND).map(([n,v])=>`<option value="${n}">${n} (${v.z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')})</option>`).join('');
+$('ind').innerHTML='<option value="">Aucun indicateur (solution incolore)</option>'+Object.entries(IND).map(([n,v])=>`<option value="${n}">${n} (${v.z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')})</option>`).join('');
 
 let TH=null,EQ=[],EQS=[];
 function readParams(){
@@ -578,7 +579,7 @@ function update(){
   const y0=(486-h).toFixed(1);liq.setAttribute('d',`M137.5 ${y0} L222.5 ${y0} L222.5 478 Q222.5 484.5 216 484.5 L144 484.5 Q137.5 484.5 137.5 478 Z`);
   liq.setAttribute('fill',col||'var(--water)');liq.setAttribute('fill-opacity',col?.78:1);
   $('rC').style.background=col||'var(--water)';showEq();
-  $('rC').title=S.ind?`Couleur avec ${S.ind}`:'Sans indicateur';$('rI').textContent=S.ind||'aucun';
+  $('rC').title=S.ind?`Couleur avec ${S.ind}`:'Sans indicateur';$('rI').textContent=S.ind||'aucun indicateur';
   {const c=IND[S.ind];let g='var(--line)';if(c){const a=[];for(let i=0;i<=140;i+=10)a.push('#'+c.c.substr(i*6,6));g=`linear-gradient(90deg,${a.join(',')})`}$('rIb').style.background=g}
   draw();
 }
