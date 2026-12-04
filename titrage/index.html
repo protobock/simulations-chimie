@@ -153,6 +153,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <label><input type="checkbox" id="oD">Dérivée</label>
     <label><input type="checkbox" id="oS">Espèces</label>
     <label><input type="checkbox" id="oE" checked>Équations</label>
+    <label><input type="checkbox" id="oB" checked>Blocs</label>
   </div>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -555,40 +556,42 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const supE=e=>(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[+d]).join('');
   const M=x=>{if(!(x>0))return '0 M';if(x>=.01)return x.toFixed(3).replace('.',',')+' M';const e=Math.floor(Math.log10(x)),m=x/10**e;return m.toFixed(1).replace('.',',')+'·10'+supE(e)+' M'};
   const segs=(side,isL)=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null,null]);const isT=isL&&src.includes(tsp)&&!src.some(x=>S.col.has(x));o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null,isT?['T']:pct(src)])});return o};
-  const info=fj=>{const isT=fj[0]==='T',f=isT?Math.min(1,tc/(Cref||1)):frac(fj[0],pHc)[fj[1]],conc=isT?tc:f*(famC.get(fj[0])||0);return {isT,f,l1:isT?tn+' libres':Math.round(f*100)+' %',l2:M(conc)}};
+  const last=EQ.length-1,exc=Math.max(0,V-EQ[last])*S.ct*S.trt.h/Vt;let KK=0;
+  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=frac(fj[0],pHc)[fj[1]];return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;
-  const adv=(t,c,fj,z)=>{ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj)return [w,w];const I=info(fj);ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(I.l1).width+8,ctx.measureText(I.l2).width+8)]};
+  const SB=$('oB').checked;
+  const adv=(t,c,fj,z)=>{ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':'100 %').width+8)]};
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
-  const alpha=1-(+$('tr').value)/100;let BH=40,LB=28;
+  const alpha=1-(+$('tr').value)/100;let BH=70,LB=28;
   EQS.forEach((e,k)=>{
-    if(!e)return;const a=k?EQ[k-1]:0,b=EQ[k];if((k&&!(V>a+1e-9))||a>=S.xmax)return;
+    if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if((k&&!(V>a+1e-9))||a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-12,L1=segs(e[0],true),R1=segs(e[1],false);
     const va=Math.min(V,b,S.xmax),xp=X(va);
     let lines,z,W,lh,H,x0,top;
     for(const sc of [1,.9,.8,.7,.6]){
-      LZ=Math.max(9,12*sc);BH=40*sc;LB=(LZ*2+4);z=16*sc;
+      LZ=Math.max(9,12*sc);BH=SB?70*sc:0;LB=SB?(LZ*2+4):0;z=16*sc;
       lines=[[...L1,[' → ',null,null],...R1]];
       if(wid(lines[0],z)>zw){lines=[L1,[['→ ',null,null],...R1]];const zmin=Math.max(10,12*sc);for(;z>zmin;z--)if(Math.max(...lines.map(l=>wid(l,z)))<=zw)break}
       W=Math.max(...lines.map(l=>wid(l,z)))+12;lh=z*1.35;H=lines.length*(LB+BH+lh)+8;
       // ancrage : point courant, sans dépasser le point d'équivalence
-      x0=xp-W/2;x0=Math.min(x0,xb-W);x0=Math.max(x0,Math.min(xa,xb-W));x0=Math.max(L+4,Math.min(L+pw-W-4,x0));
-      let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(v<=V+1e-9&&x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
+      x0=(xa+xb)/2-W/2;x0=Math.max(L+4,Math.min(L+pw-W-4,x0));
+      let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
       if(mx<0){mx=mn=pHc}
-      const up=Y(mx)-12-(T+20),dn=T+ph-4-(Y(mn)+12);
-      if(H<=up){top=Y(mx)-12-H;break}
-      if(H<=dn){top=Y(mn)+12;break}
-      top=up>=dn?Math.max(T+2,Y(mx)-12-H):Math.min(T+ph-H-2,Y(mn)+12);
+      const up=Y(mx)-6-(T+20),dn=T+ph-4-(Y(mn)+6);
+      if(H<=up){top=Y(mx)-6-H;break}
+      if(H<=dn){top=Y(mn)+6;break}
+      top=up>=dn?Math.max(T+2,Y(mx)-6-H):Math.min(T+ph-H-2,Y(mn)+6);
     }
     ctx.globalAlpha=k===curK?1:.5;
     ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();ctx.roundRect(x0,top,W,H,6);ctx.fill();
     ctx.textAlign='left';ctx.textBaseline='middle';
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
       for(const [t,c,fj] of ln){const [w,A]=adv(t,c,fj,z);const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
-        if(fj){const {isT,f,l1,l2}=info(fj),h=Math.max(1,f*BH),bw=A-4,bx=x+2;
+        if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0,bw=A-4,bx=x+2;
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;
           ctx.font=FN(600,LZ);ctx.fillStyle=ink;ctx.textAlign='center';
           const cx2=x+A/2,g=LZ*1.15;
-          if(h>=2*g+4){ctx.fillText(l1,cx2,base-h/2-g/2);ctx.fillText(l2,cx2,base-h/2+g/2)}else{ctx.fillText(l1,cx2,base-h-g*1.5-2);ctx.fillText(l2,cx2,base-h-g/2-2)}ctx.textAlign='left';ctx.font=FN(c?600:400,z)}
+          const two=!!l2,need=(two?2:1)*g+4;if(h>=need){if(two){ctx.fillText(l1,cx2,base-h/2-g/2);ctx.fillText(l2,cx2,base-h/2+g/2)}else ctx.fillText(l1,cx2,base-h/2)}else{if(two){ctx.fillText(l1,cx2,base-h-g*1.5-2);ctx.fillText(l2,cx2,base-h-g/2-2)}else ctx.fillText(l1,cx2,base-h-g/2-2)}ctx.textAlign='left';ctx.font=FN(c?600:400,z)}
         ctx.fillStyle=c||ink;ctx.fillText(t,xt,y);x+=A}});
     ctx.globalAlpha=1;
   });
@@ -661,7 +664,7 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=
 $('ind').onchange=()=>{readParams();update()};
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('oE').onchange=()=>{showEq();draw()};$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
-['oTh','oEq','oZ','oD','oS'].forEach(id=>$(id).onchange=draw);
+['oTh','oEq','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);
 document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{$('views').dataset.v=r.value;requestAnimationFrame(draw)});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
