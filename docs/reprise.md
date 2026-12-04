@@ -33,6 +33,9 @@ Réglages : sections en cartes à liseré coloré (bécher bleu, burette rouge, 
 Chaque case montre l'espèce active (ion ou molécule : CO₃²⁻, OH⁻, NH₄⁺, CH₃COOH…, via `ionOf`), puis le nom et le composé utilisé entre parenthèses (Na₂CO₃…). Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
 Pas de liste déroulante native (très lente dans OpenBoard) : les `<select>` restent dans le DOM comme réserve de valeurs mais sont masqués ; un bouton ouvre un panneau (`picker`, `openPk`) avec toutes les options en grille, groupées, avec recherche. `syncAll()` met à jour les libellés (appelé dans `readParams`). Idem pour le débit du robinet (boutons radio).
 
+## Compatibilité (OpenBoard / QtWebEngine)
+Le navigateur intégré d'OpenBoard est un Chromium plus ancien. Donc : pas de `light-dark()` (couleurs claires écrites en dur) ; `ctx.roundRect` complété si absent ; les états cochés ne dépendent pas de `:has()` (classe `chk-on` posée par `syncChk`, classes `off1`/`off2`) ; une erreur JavaScript s'affiche dans un cadre rouge en bas à gauche (`#jserr`) pour pouvoir la signaler. Version exacte du moteur d'OpenBoard non vérifiée.
+
 ## Organisation du code (`titrage-acide-base/index.html`)
 Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `<style>`) → un `<script>` final entre `{ }` :
 1. `IND` : indicateurs (141 couleurs hex de pH 0 à 14 + zones), généré par `outils/extraire_indicateurs.py`.

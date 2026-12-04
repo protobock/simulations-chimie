@@ -12,7 +12,7 @@
    PICTURE: le montage (burette, bécher, pH-mètre) et la courbe qui se trace.
    COLOUR and TYPE: blanc, encre bleu-nuit, accent magenta phénolphtaléine ; IBM Plex Sans, afficheur Share Tech Mono.
    LAYOUT: réglages à gauche, montage + courbe à droite ; sur mobile : titre, montage, réglages. */
-:root{color-scheme:light;--bg:light-dark(#ffffff,#0e1419);--ink:light-dark(#13212b,#e6edf2);--mute:light-dark(#5b6b76,#93a3ae);--line:light-dark(#d9e1e6,#2a3742);--panel:light-dark(#f3f6f8,#151e25);--acc:light-dark(#c2185b,#ff5c9a);--glass:light-dark(#9fb4c2,#5d7484);--water:light-dark(#b6daf2,#b6daf2)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b;--glass:#9fb4c2;--water:#b6daf2}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
@@ -47,7 +47,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:center;font-size:15px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label.chk-on,.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
@@ -58,9 +58,9 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .tg>label,.tg>button,.tg .pej button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;cursor:pointer;background:var(--bg);color:var(--ink);white-space:nowrap}
 .tg>:first-child{border-left:0}.tg input{position:absolute;opacity:0;pointer-events:none}
 .tg label::before{content:'';width:14px;height:14px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
-.tg label:has(input:checked){background:var(--ink);color:var(--bg)}.tg label:has(input:checked)::before{background:var(--bg);border-color:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
+.tg label.chk-on,.tg label:has(input:checked){background:var(--ink);color:var(--bg)}.tg label.chk-on::before,.tg label:has(input:checked)::before{background:var(--bg);border-color:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
 .tg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
-.tg .sub{font-size:13.5px}.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
+.tg .sub{font-size:13.5px}.og.off1 #oEhl,.og.off2 #oBl,.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
 .tg.act>button:hover,.tg .pej button:hover{background:var(--panel)}.pej{display:contents}.tg .pej button.on{background:var(--ink);color:var(--bg)}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -153,7 +153,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .stir{transform-origin:180px 478px;transform-box:view-box;animation:spin .6s linear infinite}
 @keyframes fall{0%{transform:translateY(0);opacity:1}90%{opacity:1}100%{transform:translateY(42px);opacity:0}}
 .drop{animation:fall .35s ease-in forwards}
-.eqs{display:grid;gap:2px;font-size:clamp(16px,1.5vw,20px);line-height:1.35}.eqs:empty{display:none}.eqs div{color:var(--mute)}.eqs div:not(.cur) span{opacity:.6}.eqs .cur{color:var(--ink);font-weight:500}.eqs b{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--panel);margin-right:8px;font-size:.8em}.eqs .cur b{background:var(--ink);color:var(--bg)}.eqs .sp{font-weight:600}
+.eqs{flex:none;min-height:1.4em;display:grid;gap:2px;font-size:clamp(16px,1.5vw,20px);line-height:1.35}.eqs:empty{display:none}.eqs div{color:var(--mute)}.eqs div:not(.cur) span{opacity:.6}.eqs .cur{color:var(--ink);font-weight:500}.eqs b{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--panel);margin-right:8px;font-size:.8em}.eqs .cur b{background:var(--ink);color:var(--bg)}.eqs .sp{font-weight:600}
 #cock{outline:none}#cock:focus-visible circle{stroke:var(--acc);stroke-width:3}#cock:hover circle{fill:var(--panel)}
 </style>
 <section class="stage" aria-label="Expérience">
@@ -446,6 +446,12 @@ const pHat=(S,V)=>solve(sysAt(S,V));
 /*END*/
 
 const $=id=>document.getElementById(id);
+// compatibilité avec les navigateurs intégrés plus anciens (OpenBoard / QtWebEngine)
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this};
+const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input[type=checkbox],input[type=radio]');if(i)l.classList.toggle('chk-on',i.checked)});
+  document.querySelectorAll('.og').forEach(g=>{const a=g.querySelector('#oEq'),b=g.querySelector('#oEg');g.classList.toggle('off1',!!a&&!a.checked);g.classList.toggle('off2',!!b&&!b.checked)})};
+document.addEventListener('change',()=>setTimeout(syncChk,0));
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
@@ -948,7 +954,7 @@ $('bfs').onclick=()=>{const d=document.documentElement;try{if(fsEl())(document.e
 const fsLbl=()=>{$('bfs').textContent=fsEl()?'Quitter le plein écran':'Plein écran';requestAnimationFrame(draw)};
 document.addEventListener('fullscreenchange',fsLbl);document.addEventListener('webkitfullscreenchange',fsLbl);
 picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (titrant)');picker($('ind'),'Indicateur coloré');
-fillSel();readParams();reset();
+fillSel();readParams();reset();syncChk();
 }
 </script>
 </body>
