@@ -92,7 +92,7 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
     <select id="trt" aria-label="Titrant"></select>
     <label class="f">Concentration (mol/L)<input id="ct" type="number" min="0.001" max="2" step="0.001" value="0.1"></label>
     <div class="f">Volume de la burette
-      <div class="seg"><label><input type="radio" name="vb" value="10">10 mL</label><label><input type="radio" name="vb" value="25">25 mL</label><label><input type="radio" name="vb" value="50" checked>50 mL</label></div>
+      <div class="seg"><label><input type="radio" name="vb" value="10">10 mL</label><label><input type="radio" name="vb" value="25">25 mL</label><label><input type="radio" name="vb" value="50" checked>50 mL</label><label><input type="radio" name="vb" value="100">100 mL</label></div>
     </div>
   </fieldset>
   <fieldset>
@@ -476,7 +476,7 @@ function readParams(){
   EQ=[];EQS=[];let acc=0;for(const t of ST){acc+=t.vol;EQ.push(acc);const E=eqns(S.comps[t.j].s);EQS.push(E[t.k2-1]||null)}
   S.steps=ST;
   const VB=S.vb;$('warn').textContent=EQ[0]>VB?`Première équivalence à ${fmt(EQ[0])} mL : au-delà de la burette de ${VB} mL. Augmente la concentration du titrant, diminue le volume titré ou prends une burette plus grande.`:(EQ[EQ.length-1]>VB?`Équivalence ${EQ.length} au-delà de ${VB} mL : elle ne sera pas atteinte.`:'');
-  const st5=VB<=10?1:VB<=25?2.5:5;S.xmax=Math.min(VB,Math.max(Math.min(10,VB),Math.ceil(Math.min(EQ[EQ.length-1],VB)*1.4/st5)*st5));
+  const st5=VB<=10?1:VB<=25?2.5:VB<=50?5:10;S.xmax=Math.min(VB,Math.max(Math.min(10,VB),Math.ceil(Math.min(EQ[EQ.length-1],VB)*1.4/st5)*st5));
   if(EQ[EQ.length-1]>VB)S.xmax=VB;$('vs').max=VB;$('vs').setAttribute('aria-label',`Curseur du volume versé, 0 à ${VB} mL`);
   const N=500,xs=[],ys=[];for(let i=0;i<=N;i++){const V=S.xmax*i/N;xs.push(V);ys.push(pHat(S,V))}
   TH={xs,ys};
@@ -664,7 +664,7 @@ function draw(){
   // grille
   ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.textAlign='right';ctx.textBaseline='middle';
   for(let p=0;p<=14;p++){ctx.beginPath();ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));ctx.stroke();if(p%2===0||ph>420)ctx.fillText(p,L-8,Y(p))}
-  const step=S.xmax<=15?1:S.xmax<=30?5:5;ctx.textAlign='center';ctx.textBaseline='top';
+  const step=S.xmax<=15?1:S.xmax<=60?5:10;ctx.textAlign='center';ctx.textBaseline='top';
   for(let v=0;v<=S.xmax+1e-9;v+=step){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();if(W>420||v%10===0)ctx.fillText(v,X(v),T+ph+6)}
   ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText(`V ${S.trt.f} ${String(+S.ct.toPrecision(3)).replace('.',',')} M (mL)`,L+pw/2,T+ph+28);
   ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
