@@ -51,7 +51,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:center;font-size:15px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label.chk-on,.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label.chk-on,.seg label:has(input:checked){background:#dbe6f1;color:#13212b;border-color:#7f9cb8;font-weight:600}
 .seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
@@ -62,10 +62,10 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .tg>label,.tg>button,.tg .pej button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;cursor:pointer;background:var(--bg);color:var(--ink);white-space:nowrap}
 .tg>:first-child{border-left:0}.tg input{position:absolute;opacity:0;pointer-events:none}
 .tg label::before{content:'';width:14px;height:14px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
-.tg label.chk-on,.tg label:has(input:checked){background:var(--ink);color:var(--bg)}.tg label.chk-on::before,.tg label:has(input:checked)::before{background:var(--bg);border-color:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
+.tg label.chk-on,.tg label:has(input:checked){background:#dbe6f1;color:#13212b;font-weight:600}.tg label.chk-on::before,.tg label:has(input:checked)::before{background:#3d6a96;border-color:#3d6a96;box-shadow:inset 0 0 0 2.5px #dbe6f1}
 .tg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
 .tg .sub{font-size:13.5px}.og.off1 #oEhl,.og.off2 #oBl,.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
-.tg.act>button:hover,.tg .pej button:hover{background:var(--panel)}.pej{display:contents}.tg .pej button.on{background:var(--ink);color:var(--bg)}
+.tg.act>button:hover,.tg .pej button:hover{background:var(--panel)}.pej{display:contents}.tg .pej button.on{background:#dbe6f1;color:#13212b;font-weight:600}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .mix{display:grid;gap:8px}.mix:empty{display:none}.mrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:6px;align-items:end;padding-top:8px;border-top:1px dashed var(--line)}.mrow>label{min-width:0}.mrow>button{padding:0;font-size:20px}.mrow .pkb{padding:0 10px}
