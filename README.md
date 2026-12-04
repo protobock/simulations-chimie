@@ -23,7 +23,8 @@ titrage-acide-base/index.html  simulation de titrage (un seul fichier : HTML + C
 titrage/index.html             redirection de l'ancienne adresse vers titrage-acide-base/
 outils/                    scripts de préparation des données
   extraire_indicateurs.py  relève couleurs et zones de virage sur le tableau des indicateurs
-  donnees/                 image source et résultat JSON
+  extraire_modele_excel.py prépare le modèle Excel de l'export (constante XLT)
+  donnees/                 image source, résultat JSON, modèle Excel
 docs/reprise.md            comment reprendre le travail (état, conventions, procédures)
 docs/contexte.md           contexte pédagogique, choix faits et leurs raisons
 CLAUDE.md                  consignes pour Claude
