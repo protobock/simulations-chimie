@@ -555,10 +555,27 @@ function eqns(tit){
   }
   return res}
 function eqHTML(side){return side.map(([f,n,src])=>{const c=src.map(x=>S.col.get(x)).find(Boolean);return `<span${c?` style="color:${c}"`:''} class="${c?'sp':''}">${n>1?n+' ':''}${f}</span>`}).join(' + ')}
+/* ---- état « analytique » : le titrant réagit totalement, réparti entre les couples selon leurs Ka (pKa proches → réactions simultanées) ---- */
+function anaState(V){
+  const Vt=S.v0+V,dir=S.mode==='a'?1:-1,nb=S.ct*V*S.trt.h/Vt;
+  const cs=S.comps.map(m=>{const P=parts(m.s);const F=P.fam?(P.fam.w?{z:0,p:[15.74],s:P.fam.s}:P.fam):null;return {P,F,n:P.st*m.c*S.v0/Vt}}).filter(c=>c.F);
+  const dg=(c,p)=>{const a=frac(c.F,p);let d=0;a.forEach((x,i)=>d+=i*x);return dir*(d-c.P.i0)};
+  const g=p=>cs.reduce((t,c)=>t+c.n*dg(c,p),0);
+  let lo=-45,hi=60;for(let it=0;it<90;it++){const m=(lo+hi)/2,v=g(m);if((v<nb)===(dir>0))lo=m;else hi=m}
+  const p=V<=0?(dir>0?-45:60):(lo+hi)/2;
+  const ana=new Map(),W=new Map();
+  for(const c of cs){if(c.P.fam.w)continue;const a=frac(c.F,p),o=ana.get(c.P.fam)||a.map(()=>0);a.forEach((x,i)=>o[i]+=x*c.n);ana.set(c.P.fam,o);W.set(c.P.fam,(W.get(c.P.fam)||0)+c.n)}
+  for(const [F,o] of ana){const w=W.get(F)||1;o.forEach((x,i)=>o[i]=x/w)}
+  // avancement de chaque étape (ordre de S.steps = ordre de EQS)
+  const prog=S.steps.map(t=>{const m=S.comps[t.j],P=parts(m.s);if(!P.fam)return 0;const F=P.fam.w?{z:0,p:[15.74],s:P.fam.s}:P.fam,a=frac(F,p);
+    let s=0;a.forEach((x,i)=>{if(dir>0?i>=P.i0+t.k2:i<=P.i0-t.k2)s+=x});return s});
+  const act=prog.map(x=>x>.003&&x<.997);if(!act.some(Boolean)){let k=prog.findIndex(x=>x<.997);if(k<0)k=prog.length-1;act[k]=true}
+  return {p,ana,prog,act}
+}
 function showEq(){
   const box=$('eqs');if(!$('oE').checked||!EQS.length){box.innerHTML='';return}
-  const V=curV();let cur=EQ.findIndex(v=>V<v-1e-9);if(cur<0)cur=EQ.length-1;
-  box.innerHTML=EQS.map((e,k)=>e?`<div class="${k===cur?'cur':''}">${EQS.length>1?`<b>${k+1}</b>`:''}${eqHTML(e[0])} → ${eqHTML(e[1])}</div>`:'').join('');
+  const V=curV(),AS=anaState(V);
+  box.innerHTML=EQS.map((e,k)=>e?`<div class="${AS.act[k]?'cur':''}">${EQS.length>1?`<b>${k+1}</b>`:''}${eqHTML(e[0])} → ${eqHTML(e[1])}</div>`:'').join('');
 }
 
 /* ---- acide ou base personnalisé ---- */
@@ -593,12 +610,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   const M=x=>{if(!(x>0))return '0 M';if(x>=.01)return x.toFixed(3).replace('.',',')+' M';const e=Math.floor(Math.log10(x)),m=x/10**e;return m.toFixed(1).replace('.',',')+'·10'+supE(e)+' M'};
   const segs=(side,isL)=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null,null]);const isT=isL&&src.includes(tsp)&&!src.some(x=>S.col.has(x));o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null,isT?['T']:pct(src)])});return o};
   // répartition analytique (stœchiométrique) : chaque étape progresse de 0 à 1 entre ses deux points d'équivalence
-  const ANA=new Map(),dirA=S.mode==='a'?1:-1,prog={};let acc=0;
-  S.steps.forEach(t=>{const p=Math.max(0,Math.min(1,(V-acc)/t.vol));(prog[t.j]=prog[t.j]||[])[t.k2]=p;acc+=t.vol});
-  S.comps.forEach((m,j)=>{const P=parts(m.s);if(!P.fam||P.fam.w)return;const w=P.st*m.c,arr=ANA.get(P.fam)||P.fam.s.map(()=>0),pr=prog[j]||[],ns=pr.length-1;
-    for(let q=0;q<=Math.max(0,ns);q++){const fr=(q===0?1:pr[q])-(q<ns?pr[q+1]:0),idx=P.i0+dirA*q;if(arr[idx]!==undefined)arr[idx]+=w*fr}
-    ANA.set(P.fam,arr);ANA.get(P.fam).w=(ANA.get(P.fam).w||0)+w});
-  for(const [F,arr] of ANA){const w=arr.w||1;for(let i=0;i<arr.length;i++)arr[i]/=w}
+  const AS=anaState(V),ANA=AS.ana;
   const last=EQ.length-1,exc=Math.max(0,V-EQ[last])*S.ct*S.trt.h/Vt;let KK=0;
   const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;
@@ -629,9 +641,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink}){
   });
   // 2) dessin des équations visibles
   EQS.forEach((e,k)=>{
-    const Q=LAY[k];if(!e||!Q)return;KK=k;const a=k?EQ[k-1]:0;if(k&&!(V>a+1e-9))return;
+    const Q=LAY[k];if(!e||!Q)return;KK=k;if(k&&!(AS.prog[k]>.003))return;
     const {lines,W,H,x0,top}=Q;BH=Q.bh;
-    ctx.globalAlpha=k===curK?1:.5;
+    ctx.globalAlpha=AS.act[k]?1:.5;
     ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();ctx.roundRect(x0,top,W,H,6);ctx.fill();
     ctx.textAlign='left';ctx.textBaseline='middle';
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
