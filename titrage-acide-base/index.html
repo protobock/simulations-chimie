@@ -656,22 +656,29 @@ function drawPE({X,Y,L,T,pw,ph,clip,unclip}){
   PE.hd=null;if(!PE.step)return;const R=peCalc(),k=PE.k;
   ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
   if(R.err){ctx.fillStyle='#c2185b';ctx.fillText(R.err,L+10,T+ph-26);return}
-  const c='#1d4ed8',mg=14,line=(bb,dash,wd)=>{ // segment limité au cadre moins une marge
+  // animation : l'étape en cours se trace en 1 s (rien d'animé si « réduire les animations »)
+  const now=performance.now(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pr=PE.as===PE.step&&!RM?Math.min(1,(now-PE.t0)/1000):1;const ez=1-Math.pow(1-pr,3);if(pr<1)requestAnimationFrame(draw);
+  const F=i=>i<PE.step?1:i===PE.step?ez:0;
+  const c='#1d4ed8',mg=14,line=(bb,dash,wd,ox,oy,f=1)=>{ // segment limité au cadre moins une marge, tracé depuis (ox,oy)
     const xa=L+mg,xb=L+pw-mg,ya=T+mg,yb=T+ph-mg,px=v=>X(v),py=v=>Y(R.M*v+bb);
     const x0=px(0),y0=py(0),x1=px(S.xmax),y1=py(S.xmax);let t0=0,t1=1;const dx=x1-x0,dy=y1-y0;
     for(const [p,q] of [[-dx,x0-xa],[dx,xb-x0],[-dy,y0-ya],[dy,yb-y0]]){if(p===0){if(q<0)return}else{const r=q/p;if(p<0){if(r>t1)return;if(r>t0)t0=r}else{if(r<t0)return;if(r<t1)t1=r}}}
-    ctx.setLineDash(dash);ctx.lineWidth=wd;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0+t0*dx,y0+t0*dy);ctx.lineTo(x0+t1*dx,y0+t1*dy);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'};
+    const ax=x0+t0*dx,ay=y0+t0*dy,bx=x0+t1*dx,by=y0+t1*dy,o=Math.max(t0,Math.min(t1,dx?(ox-x0)/dx:0)),Ox=x0+o*dx,Oy=y0+o*dy;
+    if(f<=0)return;ctx.setLineDash(dash);ctx.lineWidth=wd;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(Ox+(ax-Ox)*f,Oy+(ay-Oy)*f);ctx.lineTo(Ox+(bx-Ox)*f,Oy+(by-Oy)*f);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'};
   clip();ctx.strokeStyle=c;
-  if(PE.step>=1){line(R.b1,[],2);ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(R.p1[0]),Y(R.p1[1]),5,0,7);ctx.fill()}
-  if(PE.step>=2){line(R.b2,[],2);ctx.beginPath();ctx.arc(X(R.p2[0]),Y(R.p2[1]),5,0,7);ctx.fill()}
-  if(PE.step>=3){line(R.bm,[8,6],2.5)}
-  if(PE.step>=4){const x=X(R.Vpe),y=Y(R.pHpe);ctx.strokeStyle='#000';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,T+ph);ctx.moveTo(x,y);ctx.lineTo(L,y);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
+  ctx.fillStyle=c;
+  if(PE.step>=1){ctx.beginPath();ctx.arc(X(R.p1[0]),Y(R.p1[1]),5,0,7);ctx.fill();line(R.b1,[],2,X(R.p1[0]),Y(R.p1[1]),F(1))}
+  if(PE.step>=2){ctx.beginPath();ctx.arc(X(R.p2[0]),Y(R.p2[1]),5,0,7);ctx.fill();line(R.b2,[],2,X(R.p2[0]),Y(R.p2[1]),F(2))}
+  if(PE.step>=3){line(R.bm,[8,6],2.5,X(R.Vpe),Y(R.pHpe),F(3))}
+  if(PE.step>=4){const x=X(R.Vpe),y=Y(R.pHpe),f=F(4),fv=Math.min(1,f*2),fh=Math.max(0,f*2-1);ctx.strokeStyle='#000';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(x,y);ctx.lineTo(x,y+(T+ph-y)*fv);if(fh>0){ctx.moveTo(x,y);ctx.lineTo(x+(L-x)*fh,y)}ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6*Math.min(1,f*3),0,7);ctx.fill()}
   unclip();
   // poignée de rotation (sur la 1re tangente)
   const hx=Math.min(X(R.p1[0])+90,L+pw-14),hy=Y(R.M*S.ix(hx,X)+R.b1);
   if(hy>T&&hy<T+ph){PE.hd={x:hx,y:hy,R};ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(hx,hy,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(hx,hy,3.5,0,7);ctx.fill()}
-  if(PE.step>=4){const t=`PE (saut ${k+1}) : V = ${fmt(R.Vpe,2)} mL ; pH = ${fmt(R.pHpe,2)}   (calculé : ${fmt(R.Ve,2)} mL)`;ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(t).width;
+  if(PE.step>=4&&F(4)>=1){const t=`PE (saut ${k+1}) : V = ${fmt(R.Vpe,2)} mL ; pH = ${fmt(R.pHpe,2)}   (calculé : ${fmt(R.Ve,2)} mL)`;ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(t).width;
     const x0=Math.max(L+6,Math.min(L+pw-w-14,X(R.Vpe)-w/2)),y0=T+ph-32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x0-6,y0-4,w+12,28,6);ctx.fill();ctx.fillStyle='#000';ctx.fillText(t,x0,y0)}
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
 }
@@ -831,13 +838,13 @@ const ro=new ResizeObserver(draw);ro.observe(fig);
 fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
 const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
 fig.addEventListener('click',e=>{if(PE.moved){PE.moved=false;return}const h=hitAt(e);if(h)h.act()});
-$('peGo').onclick=()=>{PE.step=PE.step>=4?1:PE.step+1;peUI();draw()};
+$('peGo').onclick=()=>{PE.step=PE.step>=4?1:PE.step+1;PE.as=PE.step;PE.t0=performance.now();peUI();draw()};
 $('peX').onclick=()=>{PE.step=0;PE.m=null;peUI();draw()};
-$('peJ').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;PE.k=+b.dataset.k;PE.m=null;if(!PE.step)PE.step=1;peUI();draw()});
+$('peJ').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;PE.k=+b.dataset.k;PE.m=null;if(!PE.step)PE.step=1;PE.as=PE.step;PE.t0=performance.now();peUI();draw()});
 fig.addEventListener('pointerdown',e=>{if(!PE.hd)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(Math.hypot(x-PE.hd.x,y-PE.hd.y)<18){PE.drag=true;fig.setPointerCapture(e.pointerId);e.preventDefault()}});
 fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,R=PE.hd&&PE.hd.R;if(!R)return;
   const X=geo.X,px1=X(R.p1[0]),py1=geo.Y(R.p1[1]),dx=x-px1,dy=y-py1;if(dx<8)return;const sp=-(dy/dx)*geo.kx/geo.ky*(S.mode==='a'?1:-1);
-  PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;draw()});
+  PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
