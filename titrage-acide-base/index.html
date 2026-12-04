@@ -143,9 +143,9 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
 .views[data-v=m]{grid-template-columns:minmax(0,1fr)}.views[data-v=m] .curve{display:none}
 .views[data-v=c]{grid-template-columns:minmax(0,1fr)}.views[data-v=c] .mont{display:none}
 @media(max-width:700px){.views{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;flex:none}.mont{height:65vh}.fig{min-height:340px}}
-.mont{border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
+.mont{border:2px solid #aebac3;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
 .mont{min-height:0}.mont svg{width:100%;height:100%}
-.curve{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.curve{border:2px solid #aebac3;border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .fig{position:relative;min-height:220px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
@@ -843,7 +843,7 @@ function draw(){
   // zones de virage
   if($('oZ').checked&&IND[S.ind]){clip();for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}unclip()}
   // grille
-  const AX='#000',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[],TKm=[];ctx.font=TF;
+  const AX='#000',AXL='#6b7782',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[],TKm=[];ctx.font=TF;
   // quadrillage secondaire (léger)
   {const ys=YR<=4?.5:1,yminor=ys/(YR<=4?5:2),xst=S.xmax<=15?1:S.xmax<=60?5:10,xminor=xst/(xst===5?5:xst===10?5:2);
     ctx.save();ctx.strokeStyle=line;ctx.globalAlpha=.45;ctx.lineWidth=.8;ctx.beginPath();
@@ -873,7 +873,7 @@ function draw(){
   ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
   const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
   // cadre et graduations bien visibles
-  ctx.strokeStyle=AX;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
+  ctx.strokeStyle=AXL;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
