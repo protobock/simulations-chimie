@@ -8,18 +8,19 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 
 | Dossier | Simulation | État |
 |---|---|---|
-| [`titrage/`](titrage/) | Titrage acide–base : montage, courbe pH = f(V), indicateurs, répartition des espèces, équations, mélanges | utilisable |
+| [`titrage-acide-base/`](titrage-acide-base/) | Titrage acide–base : montage, courbe pH = f(V), indicateurs, répartition des espèces, équations, mélanges | utilisable |
 
 ## Utilisation en classe
 
-- **Lien direct** : `https://simulations.truan.ch/titrage/` (à mettre dans Moodle).
-- **Hors ligne / Moodle « Fichier »** : télécharger `titrage/index.html` (un seul fichier) et l'ouvrir dans un navigateur.
+- **Lien direct** : `https://simulations.truan.ch/titrage-acide-base/` (à mettre dans Moodle).
+- **Hors ligne / Moodle « Fichier »** : télécharger `titrage-acide-base/index.html` (un seul fichier) et l'ouvrir dans un navigateur.
 
 ## Organisation du dépôt
 
 ```
 index.html                 page d'accueil (liste des simulations)
-titrage/index.html         simulation de titrage (un seul fichier : HTML + CSS + JS + données)
+titrage-acide-base/index.html  simulation de titrage (un seul fichier : HTML + CSS + JS + données)
+titrage/index.html             redirection de l'ancienne adresse vers titrage-acide-base/
 outils/                    scripts de préparation des données
   extraire_indicateurs.py  relève couleurs et zones de virage sur le tableau des indicateurs
   donnees/                 image source et résultat JSON

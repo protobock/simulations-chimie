@@ -14,6 +14,7 @@
 | Équivalences décochées par défaut | Même raison. |
 | Volume et pH affichés à largeur fixe | Sinon le curseur se décalait et « clignotait » près des équivalences. |
 | Mode clair forcé | Demande explicite. |
+| Pas de liste déroulante native, panneau de choix en grille | Les listes déroulantes sont très lentes dans OpenBoard (TBI). |
 | Un seul fichier HTML | Utilisable tel quel dans Moodle ou hors ligne. |
 | Mélanges : réactions ordonnées par pKa croissant (acides) ou décroissant (bases) | Ordre chimique attendu ; les volumes d'équivalence s'additionnent. |
 | Pas de précipitation ni de dégazage de CO₂ | Simplification assumée ; Ca(OH)₂ est peu soluble (~0,02 mol/L). |
