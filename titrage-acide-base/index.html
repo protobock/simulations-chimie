@@ -626,28 +626,35 @@ function titLabel({L,T,pw,ph,ink}){
     if(P.fam.w)return [io+' '+c3(m.c*P.st)+' M','base forte',c];
     for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
   const vol=fmt(S.v0,1).replace(/,0$/,'')+' mL',multi=lines.length>1;
-  if(!multi&&lines.length)lines[0][0]+=', '+vol;
+  lines.forEach((ln,i)=>{ln.io=ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
+  if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1}
   let tl;{const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
     if(!Q.fam)t='';else if(Q.fam.w)t='base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='acide fort';
     else{const n=Math.max(1,Math.round(S.trt.h/Q.st)),pk=[];for(let q=0;q<n;q++){const p=S.mode==='b'?Q.fam.p[Q.i0+q]:Q.fam.p[Q.i0-1-q];if(p!=null)pk.push(nf(p))}t='pKa '+pk.join(' ; ')}
-    tl=[f,t,ink]}
+    tl=[f,t,ink];tl.io=S.trt.f;tl.sel=$('trt');tl.cin=$('ct')}
   const z=20,lh=z*1.3,hz=13,hh=18,mute='#5b6b76';
   const lw=([a,b])=>{ctx.font=FN(700,z);let w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);return w+ctx.measureText(b).width};
   const tw=Math.max(0,...lines.map(lw));ctx.font=FN(700,z-2);const vw=multi?ctx.measureText(vol).width:0,brace=multi?22:0;
-  const W=Math.max(tw+brace+vw,lw(tl),60),H=hh+lines.length*lh+6+hh+lh+8,top=T+6,Wb=W+12;
+  const W=Math.max(tw+brace+vw,lw(tl),60),H=hh+lines.length*lh+hh+6+hh+lh+8,top=T+6,Wb=W+12;
   // toujours en haut : position horizontale (gauche, milieu, droite) où la courbe théorique gêne le moins
   const xs=[L+10,L+(pw-Wb)/2+6,L+pw-Wb+4],Xv=v=>L+v/S.xmax*pw,Yv=p=>T+(S.ymax-p)/(S.ymax-S.ymin)*ph;
   let x0=xs[0],best=1e9;for(const xc of xs){let n=0;TH.xs.forEach((v,i)=>{const x=Xv(v),y=Yv(TH.ys[i]);if(x>=xc-10&&x<=xc+Wb&&y>=top-4&&y<=top+H+4)n++});if(n<best-1e-9){best=n;x0=xc}}
   ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.roundRect(x0-6,top,Wb,H,6);ctx.fill();
   ctx.textAlign='left';ctx.textBaseline='middle';
-  const row=([a,b,c],y,dim)=>{ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const w=ctx.measureText(a+'   ').width;ctx.font=FN(dim?400:500,z-2);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
+  const row=(ln,y,dim)=>{const [a,b,c]=ln;ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const m=t=>ctx.measureText(t).width,w=m(a+'   '),yt=y-lh/2;
+    if(ln.io&&a.startsWith(ln.io)){const i1=m(ln.io),i2=m(ln.io+' '),rest=a.slice(ln.io.length+1),ci=rest.indexOf(' M')+2,i3=m(ln.io+' '+rest.slice(0,ci));
+      HITS.push({x:x0+i2-2,y:yt,w:i3-i2+4,h:lh,act:()=>openField(ln.cin)});
+      if(ln.vol)HITS.push({x:x0+m(ln.io+' '+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(ln.io+' '+rest.slice(0,ci)+', ')+4,h:lh,act:()=>openField($('v0'))});}
+    HITS.push({x:x0-6,y:yt,w:Wb,h:lh,act:()=>openPk(ln.sel)});
+    ctx.font=FN(dim?400:500,z-2);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
   let y=top+3+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText(multi?'Titrés':'Titré',x0,y);
-  const y1=top+3+hh;HITS.length=0;lines.forEach((ln,i)=>{row(ln,y1+lh*(i+.5));HITS.push({x:x0-6,y:y1+lh*i,w:Wb,h:lh,sel:i===0?$('tit'):document.querySelectorAll('#mix select')[i-1]})});
+  const y1=top+3+hh;HITS.length=0;lines.forEach((ln,i)=>row(ln,y1+lh*(i+.5)));
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
-    ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym)}
-  y=y1+lines.length*lh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
-  row(tl,y+hh/2+lh/2,1);HITS.push({x:x0-6,y:y+hh/2,w:Wb,h:lh,sel:$('trt')});
+    ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>openField($('v0'))})}
+  {const ya=y1+lines.length*lh+hh/2;ctx.font=FN(600,14);ctx.fillStyle='#c2185b';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
+  y=y1+lines.length*lh+hh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
+  row(tl,y+hh/2+lh/2,1);
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H};
 }
 function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
@@ -757,8 +764,9 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);
 fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
-const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>h.sel&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
-fig.addEventListener('click',e=>{const h=hitAt(e);if(h)openPk(h.sel)});
+const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
+fig.addEventListener('click',e=>{const h=hitAt(e);if(h)h.act()});
+function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
