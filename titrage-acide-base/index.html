@@ -656,7 +656,11 @@ function drawPE({X,Y,L,T,pw,ph,clip,unclip}){
   PE.hd=null;if(!PE.step)return;const R=peCalc(),k=PE.k;
   ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
   if(R.err){ctx.fillStyle='#c2185b';ctx.fillText(R.err,L+10,T+ph-26);return}
-  const c='#1d4ed8',line=(bb,dash,wd)=>{ctx.setLineDash(dash);ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(X(0),Y(R.M*0+bb));ctx.lineTo(X(S.xmax),Y(R.M*S.xmax+bb));ctx.stroke();ctx.setLineDash([])};
+  const c='#1d4ed8',mg=14,line=(bb,dash,wd)=>{ // segment limité au cadre moins une marge
+    const xa=L+mg,xb=L+pw-mg,ya=T+mg,yb=T+ph-mg,px=v=>X(v),py=v=>Y(R.M*v+bb);
+    const x0=px(0),y0=py(0),x1=px(S.xmax),y1=py(S.xmax);let t0=0,t1=1;const dx=x1-x0,dy=y1-y0;
+    for(const [p,q] of [[-dx,x0-xa],[dx,xb-x0],[-dy,y0-ya],[dy,yb-y0]]){if(p===0){if(q<0)return}else{const r=q/p;if(p<0){if(r>t1)return;if(r>t0)t0=r}else{if(r<t0)return;if(r<t1)t1=r}}}
+    ctx.setLineDash(dash);ctx.lineWidth=wd;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0+t0*dx,y0+t0*dy);ctx.lineTo(x0+t1*dx,y0+t1*dy);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'};
   clip();ctx.strokeStyle=c;
   if(PE.step>=1){line(R.b1,[],2);ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(R.p1[0]),Y(R.p1[1]),5,0,7);ctx.fill()}
   if(PE.step>=2){line(R.b2,[],2);ctx.beginPath();ctx.arc(X(R.p2[0]),Y(R.p2[1]),5,0,7);ctx.fill()}
@@ -787,7 +791,13 @@ function draw(){
   // zones de virage
   if($('oZ').checked&&IND[S.ind]){clip();for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}unclip()}
   // grille
-  const AX='#000',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[];ctx.font=TF;
+  const AX='#000',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[],TKm=[];ctx.font=TF;
+  // quadrillage secondaire (léger)
+  {const ys=YR<=4?.5:1,yminor=ys/(YR<=4?5:2),xst=S.xmax<=15?1:S.xmax<=60?5:10,xminor=xst/(xst===5?5:xst===10?5:2);
+    ctx.save();ctx.strokeStyle=line;ctx.globalAlpha=.45;ctx.lineWidth=.8;ctx.beginPath();
+    for(let p=Math.ceil(S.ymin/yminor)*yminor;p<=S.ymax+1e-9;p+=yminor){ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));TKm.push([L-4,Y(p),L,Y(p)])}
+    for(let v=0;v<=S.xmax+1e-9;v+=xminor){ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);TKm.push([X(v),T+ph,X(v),T+ph+4])}
+    ctx.stroke();ctx.restore()}
   ctx.strokeStyle=line;ctx.fillStyle=AX;ctx.textAlign='right';ctx.textBaseline='middle';
   const ys=YR<=4?.5:1,lb=ph/YR*ys>=26?1:2;for(let p=Math.ceil(S.ymin/ys)*ys,n=0;p<=S.ymax+1e-9;p+=ys,n++){ctx.beginPath();ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));ctx.stroke();if(Math.round(p/ys)%lb===0){ctx.fillText(String(+p.toFixed(1)).replace('.',','),L-10,Y(p));TK.push([L-7,Y(p),L,Y(p)])}}
   const step=S.xmax<=15?1:S.xmax<=60?5:10;ctx.textAlign='center';ctx.textBaseline='top';
@@ -810,7 +820,7 @@ function draw(){
   ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
   const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
   // cadre et graduations bien visibles
-  ctx.strokeStyle=AX;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
+  ctx.strokeStyle=AX;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
