@@ -15,6 +15,11 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 - **Lien direct** : `https://simulations.truan.ch/titrage-acide-base/` (à mettre dans Moodle).
 - **Hors ligne / Moodle « Fichier »** : télécharger `titrage-acide-base/index.html` (un seul fichier) et l'ouvrir dans un navigateur.
 
+## Branches
+
+- `main` : version stable, publiée sur le site.
+- `dev` : développement en cours ; fusionnée dans `main` quand elle est validée.
+
 ## Organisation du dépôt
 
 ```

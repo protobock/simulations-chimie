@@ -4,7 +4,7 @@
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
-- comme artefact claude.ai privé de Pascal : https://claude.ai/artifact/Nhp2GKSdpDtYPsHskThgCM (slug `afc2a410-165e-458a-8c0a-ac0b1dcb314e`), à republier avec le même fichier après chaque changement tant qu'il sert.
+- comme artefact claude.ai privé de Pascal (aperçu de la branche `dev`) : https://claude.ai/artifact/Nhp2GKSdpDtYPsHskThgCM (slug `afc2a410-165e-458a-8c0a-ac0b1dcb314e`), à republier avec le même fichier après chaque changement tant qu'il sert.
 
 ### Fonctions du titrage
 - Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette.
@@ -55,6 +55,7 @@ Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `
 8. Dessin : `draw` (canvas), `update` (montage SVG + lectures), burette `buretteTicks`.
 
 ## Procédures
+- **Branches** : travailler sur `dev` ; `main` = site des collègues (simulations.truan.ch), mis à jour seulement quand Pascal demande la mise en production (`git checkout main && git merge --ff-only dev && git push`, puis revenir sur `dev`). La page claude.ai sert d'aperçu de `dev`.
 - **Tester** : Playwright headless (`python3` + `playwright`) : ouvrir `file://…/titrage-acide-base/index.html`, vérifier `pageerror`, faire des captures. Contrôles de référence (20 mL, tout à 0,1 M) : CH₃COOH/NaOH → pH 2,88 / 4,75 / 8,72 ; H₂SO₄/NaOH → un seul saut à 40 mL (pH 7,29) ; Na₂CO₃/HCℓ → 11,62 / 8,30 (20 mL) ; HCℓ + CH₃COOH / NaOH → équivalences 20 et 40 mL.
 - **Régénérer les indicateurs** : `python3 outils/extraire_indicateurs.py` puis recopier `outils/donnees/indicateurs.json` dans la constante `IND`.
 - **Publier** : commit sur `main` → GitHub Pages se met à jour. Domaine personnalisé `simulations.truan.ch` (fichier `CNAME` à la racine, ne pas le supprimer ; DNS : CNAME `simulations` → `protobock.github.io`). L'ancienne adresse protobock.github.io/simulations-chimie/ redirige.
