@@ -30,7 +30,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 <body>
 <style>
 .app{display:flex;flex-direction:column;gap:10px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px);background:var(--bg)}
-.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top .seg{flex:1 1 280px}
+.top{gap:6px}.top>button{min-height:38px;padding:0 12px;border-radius:10px;font-size:14.5px}.top .seg{flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.top .seg label{min-height:36px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;padding:0 14px}.top .seg label:first-child{border-left:0}
 .bk{position:fixed;inset:0;background:rgba(10,20,30,.35);z-index:19;display:none}.bk.on{display:block}
 @media(max-width:700px){.app{height:auto}}
 </style>
@@ -153,7 +153,7 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl{background:var(--panel);border-radius:14px;padding:8px 12px;display:grid;gap:8px}
-.ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .steps{display:flex;flex-wrap:wrap;gap:6px}.rob{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tg.r label::before{display:none}.tg.r label{font-size:14px;padding:0 10px}
 #tap{min-height:38px;border-radius:10px;border:1.5px solid var(--acc);color:var(--acc);background:var(--bg);font-weight:600}#tap.on{background:var(--acc);color:#fff}
@@ -168,7 +168,7 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 
 .pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
-.pm button{border:0;border-radius:0;font-size:20px;font-weight:600;padding:0 9px;min-height:38px;color:var(--acc);background:var(--bg)}.pm button:hover{background:var(--panel)}.pm span{font-size:14px;font-weight:600;padding:0 2px;white-space:nowrap;min-width:3.9em;text-align:center}
+.pm button{border:0;border-radius:0;font-size:20px;font-weight:600;padding:0 7px;min-height:38px;color:var(--acc);background:var(--bg)}.pm button:hover{background:var(--panel)}.pm span{font-size:14px;font-weight:600;padding:0 2px;white-space:nowrap;min-width:3.6em;text-align:center}
 .sl{flex:1 1 240px;display:flex}
 .sl input{width:100%;height:44px;accent-color:var(--acc);margin:0}
 @keyframes spin{50%{transform:scaleX(.12)}}
@@ -179,17 +179,16 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #cock{outline:none}#cock:focus-visible circle{stroke:var(--acc);stroke-width:3}#cock:hover circle{fill:var(--panel)}
 </style>
 <section class="stage" aria-label="Expérience">
-  <div class="top">
+  <div class="opts" role="group" aria-label="Affichage">
+    <div class="og top">
     <button id="bset" aria-controls="ctrl">☰ Réglages</button>
-    <div class="seg" role="radiogroup" aria-label="Affichage">
+    <div class="seg" role="radiogroup" aria-label="Vue">
       <label><input type="radio" name="view" value="m">Montage</label>
       <label><input type="radio" name="view" value="c">Courbe</label>
       <label><input type="radio" name="view" value="mc" checked>Les deux</label>
     </div>
     <button id="bfs">Plein écran</button>
-  </div>
-  <p class="warn" id="warn" style="margin:0"></p>
-  <div class="opts" role="group" aria-label="Affichage">
+    </div>
     <div class="og"><span class="glab">Graphique</span><div class="tg">
       <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label></div></div>
     <div class="og"><span class="glab">Équivalences</span><div class="tg">
@@ -200,6 +199,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <div class="og"><span class="glab">Construction du PE</span><div class="tg act">
       <button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></div></div>
   </div>
+  <p class="warn" id="warn" style="margin:0"></p>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
       <svg id="svg" viewBox="0 0 360 544" role="img" aria-label="Montage de titrage : burette, bécher sur agitateur magnétique, pH-mètre">
@@ -243,6 +243,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
         <button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button>
       </div>
       <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
+      <div class="og"><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
     </div>
     <div class="ctl2">
       <div class="og"><span class="glab">Verser</span><div class="steps">
@@ -253,8 +254,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 <div class="pm"><button data-add="-5" aria-label="Retirer 5 mL">−</button><span>5 mL</span><button data-add="5" aria-label="Ajouter 5 mL">+</button></div>
       </div></div>
       <div class="og"><span class="glab">Robinet</span><div class="rob"><button id="tap">Ouvrir le robinet</button><div class="tg r" role="radiogroup" aria-label="Débit" id="speedg"><label><input type="radio" name="speed" value="0.02">goutte à goutte</label><label><input type="radio" name="speed" value="0.1" checked>lent</label><label><input type="radio" name="speed" value="0.4">rapide</label></div></div></div>
-      <div class="og"><span class="glab">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
-      <div class="og"><span class="glab">Exporter</span><div class="tg act"><button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button><button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">Copier les points</button></div></div>
+      <div class="og"><div class="tg act" aria-label="Exporter les mesures"><button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button><button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">⧉ Copier</button></div></div>
       <span class="small" id="xmsg" aria-live="polite"></span>
     </div>
   </div>
@@ -475,7 +475,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
