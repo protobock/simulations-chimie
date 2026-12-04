@@ -545,24 +545,34 @@ function custom(){
 
 /* ---------- courbe ---------- */
 function eqOnGraph({X,Y,L,T,pw,ph,ink}){
-  const V=curV();let curK=EQ.findIndex(v=>V<v-1e-9);if(curK<0)curK=EQ.length-1;
+  const V=curV(),pHc=S.pts[S.pts.length-1].pH;let curK=EQ.findIndex(v=>V<v-1e-9);if(curK<0)curK=EQ.length-1;
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`;
-  const segs=side=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null]);o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null])});return o};
+  const pct=src=>{for(const F of S.fams){const j=F.s.findIndex(x=>src.includes(x));if(j>=0)return [F,j]}return null};
+  const segs=side=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null,null]);o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null,pct(src)])});return o};
+  const wid=(ln,z)=>ln.reduce((t,[x,c])=>{ctx.font=FN(c?600:400,z);return t+ctx.measureText(x).width},0);
+  const BH=40,alpha=1-(+$('tr').value)/100;
   EQS.forEach((e,k)=>{
     if(!e)return;const a=k?EQ[k-1]:0,b=EQ[k];if(!(V>a+1e-9)||a>=S.xmax)return;
-    const lines=[segs(e[0]),[['→ ',null],...segs(e[1])]];
-    const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-8;
-    let z=16,W=0;const wid=(ln,z)=>ln.reduce((t,[x,c])=>{ctx.font=FN(c?600:400,z);return t+ctx.measureText(x).width},0);
-    for(;z>12;z--){W=Math.max(...lines.map(l=>wid(l,z)));if(W<=zw)break}
-    W=Math.max(...lines.map(l=>wid(l,z)));const lh=z*1.3,H=lh*2+8;
-    let cx=(xa+xb)/2;cx=Math.max(L+W/2+6,Math.min(L+pw-W/2-6,cx));
-    let mx=-1,mn=99;TH.xs.forEach((v,i)=>{if(v>=a&&v<=Math.min(b,V)){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
-    let top=Y(mx)-12-H;if(top<T+22)top=Math.min(Y(mn)+12,T+ph-H-4);
+    const xa=X(a),xb=X(Math.min(b,S.xmax)),zw=xb-xa-12,L1=segs(e[0]),R1=segs(e[1]);
+    let lines=[[...L1,[' → ',null,null],...R1]],z=16;
+    if(wid(lines[0],16)>zw){lines=[L1,[['→ ',null,null],...R1]];for(;z>12;z--)if(Math.max(...lines.map(l=>wid(l,z)))<=zw)break}
+    const W=Math.max(...lines.map(l=>wid(l,z)))+12,lh=z*1.35,H=lines.length*(BH+lh)+8;
+    // ancrage : point courant, sans dépasser le point d'équivalence
+    const va=Math.min(V,b,S.xmax),xp=X(va);
+    let x0=xp-W/2;x0=Math.min(x0,xb-W);x0=Math.max(x0,Math.min(xa,xb-W));x0=Math.max(L+4,Math.min(L+pw-W-4,x0));
+    let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(v<=V+1e-9&&x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
+    if(mx<0){mx=mn=pHc}
+    let top=Y(mx)-12-H;if(top<T+20)top=Math.min(Y(mn)+12,T+ph-H-4);
     ctx.globalAlpha=k===curK?1:.5;
-    ctx.fillStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.roundRect(cx-W/2-6,top,W+12,H,6);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x0,top,W,H,6);ctx.fill();
     ctx.textAlign='left';ctx.textBaseline='middle';
-    lines.forEach((ln,li)=>{const w=wid(ln,z);let x=cx-w/2;const y=top+4+lh*(li+.5);
-      for(const [t,c] of ln){ctx.font=FN(c?600:400,z);ctx.fillStyle=c||ink;ctx.fillText(t,x,y);x+=ctx.measureText(t).width}});
+    lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(BH+lh)+BH,y=base+lh/2;
+      for(const [t,c,fj] of ln){ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;
+        if(fj){const [F,j]=fj,f=frac(F,pHc)[j],h=Math.max(1,f*BH),bw=w;
+          const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=c;ctx.fillRect(x,base-h,bw,h);ctx.globalAlpha=ga;
+          ctx.font=FN(600,12);ctx.fillStyle=ink;ctx.textAlign='center';const lab=(f*100<1&&f>0?'<1':Math.round(f*100))+' %';
+          ctx.fillText(lab,x+bw/2,h>16?base-h/2:base-h-8);ctx.textAlign='left';ctx.font=FN(600,z)}
+        ctx.fillStyle=c||ink;ctx.fillText(t,x,y);x+=w}});
     ctx.globalAlpha=1;
   });
   ctx.font=FN(400,16);
