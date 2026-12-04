@@ -8,6 +8,7 @@ Pascal Truan, enseignant de chimie au Gymnase de Nyon. Répondre en français, d
 ## Branches
 - `main` = version utilisée par les collègues : publiée automatiquement sur https://simulations.truan.ch (GitHub Pages). On n'y committe pas directement.
 - `dev` = développement : toutes les modifications s'y font. Aperçu pour Pascal : la page claude.ai (voir `docs/reprise.md`), republiée à chaque changement depuis `dev`.
+- **Une version à chaque modification** : incrémenter `VERSION` dans le fichier (affichée en bas des réglages), committer et pousser sur `dev`, republier la page claude.ai, puis donner à Pascal le lien figé du commit : `https://raw.githack.com/protobock/simulations-chimie/<sha complet>/titrage-acide-base/index.html` (le lien `/dev/` de githack reste en cache quelques minutes).
 - Mise en production seulement quand Pascal le demande : fusion `dev` → `main` (fast-forward), puis push.
 
 ## Règles du dépôt
