@@ -624,11 +624,18 @@ function titLabel({L,T,pw,ph,ink}){
     if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; '),c]}
     if(P.fam.w)return [io+' '+c3(m.c*P.st)+' M','base forte',c];
     for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
+  {const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
+    if(!Q.fam)t='';else if(Q.fam.w)t='titrant, base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='titrant, acide fort';
+    else{const n=Math.max(1,Math.round(S.trt.h/Q.st)),pk=[];for(let q=0;q<n;q++){const p=S.mode==='b'?Q.fam.p[Q.i0+q]:Q.fam.p[Q.i0-1-q];if(p!=null)pk.push(nf(p))}t='titrant, pKa '+pk.join(' ; ')}
+    lines.push([f,t,ink,1])}
   const z=20,lh=z*1.3;ctx.font=FN(700,z);let W=0;lines.forEach(([a,b])=>{ctx.font=FN(700,z);let w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);w+=ctx.measureText(b).width;W=Math.max(W,w)});
-  const H=lines.length*lh+10,x0=L+10,top=S.mode==='a'?T+8:T+ph-H-8;
+  const H=lines.length*lh+10,top=T+6,Wb=W+12;
+  // toujours en haut : on prend la position horizontale (gauche, milieu, droite) où la courbe théorique gêne le moins
+  const xs=[L+10,L+(pw-Wb)/2+6,L+pw-Wb+4],Xv=v=>L+v/S.xmax*pw,Yv=p=>T+(S.ymax-p)/(S.ymax-S.ymin)*ph;
+  let x0=xs[0],best=1e9;for(const xc of xs){let n=0;TH.xs.forEach((v,i)=>{const x=Xv(v),y=Yv(TH.ys[i]);if(x>=xc-10&&x<=xc+Wb&&y>=top-4&&y<=top+H+4)n++});if(n<best-1e-9){best=n;x0=xc}}
   ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.roundRect(x0-6,top,W+12,H,6);ctx.fill();
   ctx.textAlign='left';ctx.textBaseline='middle';
-  lines.forEach(([a,b,c],i)=>{const y=top+5+lh*(i+.5);ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);ctx.fillStyle=c;ctx.fillText(b,x0+w,y)});
+  lines.forEach(([a,b,c,isT],i)=>{const y=top+5+lh*(i+.5);ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const w=ctx.measureText(a+'   ').width;ctx.font=FN(isT?400:500,z-2);ctx.fillStyle=isT?'#5b6b76':c;ctx.fillText(b,x0+w,y)});
   ctx.font=FN(400,16);return {x:x0-6,w:W+12,t:top,h:H};
 }
 function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
