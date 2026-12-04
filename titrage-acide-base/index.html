@@ -43,7 +43,11 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .ctrl fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:12px;display:grid;gap:10px;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .ctrl legend{font-weight:700;font-size:15px;padding:2px 10px;margin-left:-4px;border-radius:8px;background:var(--panel);color:var(--ink)}
 .ctrl fieldset.cb{border-left:5px solid #2b7bd6}.ctrl fieldset.cu{border-left:5px solid #c2185b}.ctrl fieldset.ci{border-left:5px solid #22a06b}.ctrl fieldset.ce{border-left:5px solid #8a99a6}
-.ctrl .pkb{background:var(--bg)}
+.ctrl .pkb{background:var(--bg)}.ctrl fieldset.cs{border-left:5px solid #9b3fd1}
+.lnk{display:flex;gap:6px}.lnk input{flex:1;min-width:0;font-size:14px}.lnk button{flex:none}
+.svl{display:grid;gap:4px}.svl:empty{display:none}.svr{display:flex;gap:4px}.svr button:first-child{flex:1;text-align:left;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.svr button:last-child{width:44px;padding:0}
+.chk2{display:flex;align-items:center;gap:8px;font-size:15px}.chk2 input{width:18px;height:18px;accent-color:var(--acc)}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:16px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:center;font-size:15px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
@@ -115,6 +119,21 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
     <legend>Échelle du pH (axe vertical)</legend>
     <div class="two"><label class="f">de<input id="ymin" type="number" step="0.5" value="0"></label><label class="f">à<input id="ymax" type="number" step="0.5" value="14"></label></div>
     <div class="two"><button type="button" id="yfit">Automatique</button><button type="button" id="y014">0 à 14</button></div>
+  </fieldset>
+  <fieldset class="cs">
+    <legend>Sauvegarde des réglages</legend>
+    <label class="chk2"><input type="checkbox" id="svP"> inclure les points mesurés</label>
+    <div class="f">Lien vers ces réglages (Moodle, collègues)
+      <div class="lnk"><input id="svL" type="text" readonly aria-label="Lien vers ces réglages"><button type="button" id="svLc">Copier</button></div>
+    </div>
+    <div class="f">Préréglages enregistrés sur cet ordinateur
+      <div class="lnk"><input id="svN" type="text" placeholder="Nom, ex. HCℓ + CH₃COOH / NaOH" autocomplete="off"><button type="button" id="svS">Enregistrer</button></div>
+      <div id="svList" class="svl"></div>
+    </div>
+    <div class="two"><button type="button" id="svE">Exporter (fichier)</button><label class="filebtn">Importer…<input type="file" id="svI" accept=".json,application/json" hidden></label></div>
+    <button type="button" id="svD">Revenir aux réglages par défaut</button>
+    <p class="small" id="svM" aria-live="polite" style="margin:0"></p>
+    <p class="small" style="margin:0">Les derniers réglages sont retrouvés automatiquement à la prochaine ouverture (même ordinateur, même navigateur).</p>
   </fieldset>
 </aside>
 
@@ -955,6 +974,58 @@ const fsLbl=()=>{$('bfs').textContent=fsEl()?'Quitter le plein écran':'Plein é
 document.addEventListener('fullscreenchange',fsLbl);document.addEventListener('webkitfullscreenchange',fsLbl);
 picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (titrant)');picker($('ind'),'Indicateur coloré');
 fillSel();readParams();reset();syncChk();
+/* ---- sauvegarde : état, lien, mémoire automatique, préréglages ---- */
+const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB'];
+function getState(wp){
+  const rows=[...document.querySelectorAll('#mix .mrow')];const cu=$('tit').value==='x';
+  return {v:1,m:S.mode,
+    t:[{n:cu?null:SUB[+$('tit').value].n,x:cu?{f:$('cf').value,z:$('cz').value,p:$('cp').value,s:$('cs').value}:undefined,c:+$('c0').value},
+       ...rows.map(r=>({n:SUB[+r.querySelector('select').value].n,c:+r.querySelector('input').value}))],
+    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:$('ind').value,y:S.yauto?null:[S.ymin,S.ymax],
+    o:OPTS.map(id=>$(id).checked?1:0).join(''),vw:$('views').dataset.v,sp:(document.querySelector('input[name=speed]:checked')||{}).value,
+    p:wp?S.pts.slice(1).map(p=>+p.V.toFixed(4)):undefined}}
+const findSub=(n,k)=>SUB.find(x=>x.n===n&&x.k===k);
+function applyState(st){
+  if(!st||st.v!==1)return false;
+  S.mode=st.m==='b'?'b':'a';const mr=document.querySelector(`input[name=mode][value=${S.mode}]`);if(mr)mr.checked=true;
+  fillSel();const o=S.mode==='a'?'b':'a';
+  const t=st.t||[];if(t[0]){if(t[0].x){$('tit').value='x';$('cf').value=t[0].x.f;$('cz').value=t[0].x.z;$('cp').value=t[0].x.p;$('cs').value=t[0].x.s}else{const sb=findSub(t[0].n,S.mode);if(sb)$('tit').value=sb.i}
+    if(t[0].c>0)$('c0').value=t[0].c}
+  if(st.v0>0)$('v0').value=st.v0;const tr=findSub(st.tr,o);if(tr)$('trt').value=tr.i;if(st.ct>0)$('ct').value=st.ct;
+  if([10,25,50,100].includes(st.vb)){S.vb=st.vb;const r=document.querySelector(`input[name=vb][value="${st.vb}"]`);if(r)r.checked=true}
+  if(st.ind!==undefined&&(st.ind===''||IND[st.ind]))$('ind').value=st.ind;
+  if(typeof st.o==='string')OPTS.forEach((id,i)=>{if(st.o[i]!==undefined)$(id).checked=st.o[i]==='1'});
+  if(st.vw){const r=document.querySelector(`input[name=view][value="${st.vw}"]`);if(r){r.checked=true;$('views').dataset.v=st.vw}}
+  if(st.sp){const r=document.querySelector(`input[name=speed][value="${st.sp}"]`);if(r)r.checked=true}
+  readParams();
+  for(const c of t.slice(1)){const sb=findSub(c.n,S.mode);if(!sb)continue;addRow();const r=[...document.querySelectorAll('#mix .mrow')].pop();r.querySelector('select').value=sb.i;r.querySelector('input').value=c.c}
+  readParams();reset();
+  if(Array.isArray(st.y))setY(st.y[0],st.y[1]);else{S.yauto=true;autoY()}
+  if(Array.isArray(st.p)){for(const V of st.p){if(V>0&&V<=S.vb&&V>curV())S.pts.push({V,pH:pHat(S,V)})}}
+  update();syncAll();syncChk();peUI();showEq();return true}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const KL='titrage-ab:dernier',KP='titrage-ab:prereglages';
+function linkNow(){const base=location.href.split('#')[0];$('svL').value=base+'#r='+enc(getState($('svP').checked))}
+let svT=0;const saveLast=()=>{clearTimeout(svT);svT=setTimeout(()=>{store.set(KL,getState(false));linkNow()},300)};
+const msg=t=>{$('svM').textContent=t};
+function listP(){const P=store.get(KP)||{};$('svList').innerHTML=Object.keys(P).sort().map(n=>`<div class="svr"><button type="button" data-load="${encodeURIComponent(n)}" title="Charger"></button><button type="button" data-del="${encodeURIComponent(n)}" aria-label="Supprimer">×</button></div>`).join('');
+  $('svList').querySelectorAll('[data-load]').forEach(b=>b.textContent=decodeURIComponent(b.dataset.load))}
+$('svS').onclick=()=>{const n=$('svN').value.trim();if(!n){msg('Donne un nom au préréglage.');$('svN').focus();return}const P=store.get(KP)||{};P[n]=getState($('svP').checked);if(store.set(KP,P)){msg(`« ${n} » enregistré.`);$('svN').value='';listP()}else msg('Enregistrement impossible dans ce navigateur.')};
+$('svList').addEventListener('click',e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]'),P=store.get(KP)||{};
+  if(l){const n=decodeURIComponent(l.dataset.load);if(applyState(P[n]))msg(`« ${n} » chargé.`)}
+  if(d){const n=decodeURIComponent(d.dataset.del);if(d.dataset.ok){delete P[n];store.set(KP,P);listP();msg(`« ${n} » supprimé.`)}else{d.dataset.ok=1;d.textContent='?';d.title='Cliquer encore pour supprimer';setTimeout(()=>{if(d.isConnected){delete d.dataset.ok;d.textContent='×'}},2500)}}});
+$('svLc').onclick=async()=>{linkNow();const t=$('svL').value;try{await navigator.clipboard.writeText(t);msg('Lien copié.')}catch(e){$('svL').select();msg('Copie refusée : sélectionne le lien et copie-le (Ctrl+C).')}};
+$('svL').onfocus=()=>$('svL').select();$('svP').onchange=linkNow;
+$('svE').onclick=()=>{const P=store.get(KP)||{};const b=new Blob([JSON.stringify(P,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Prereglages titrage.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);msg(`${Object.keys(P).length} préréglage(s) exporté(s).`)};
+$('svI').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const Q=JSON.parse(await f.text()),P=store.get(KP)||{};let n=0;for(const k in Q)if(Q[k]&&Q[k].v===1){P[k]=Q[k];n++}store.set(KP,P);listP();msg(`${n} préréglage(s) importé(s).`)}catch(err){msg('Fichier illisible.')}e.target.value=''};
+$('svD').onclick=()=>{S.mode='a';document.querySelector('input[name=mode][value=a]').checked=true;S.vb=50;document.querySelector('input[name=vb][value="50"]').checked=true;$('c0').value=.1;$('v0').value=20;$('ct').value=.1;
+  OPTS.forEach(id=>$(id).checked=['oEb','oEg','oB'].includes(id));fillSel();readParams();reset();S.yauto=true;autoY();draw();syncAll();syncChk();msg('Réglages par défaut rétablis.')};
+document.addEventListener('change',saveLast);document.addEventListener('click',saveLast);
+// au chargement : lien (#r=…) sinon derniers réglages
+{let ok=false;const h=location.hash.match(/^#r=([\w-]+)/);if(h){try{ok=applyState(dec(h[1]))}catch(e){}}
+  if(!ok)applyState(store.get(KL));listP();linkNow()}
 }
 </script>
 </body>

@@ -33,8 +33,15 @@ Réglages : sections en cartes à liseré coloré (bécher bleu, burette rouge, 
 Chaque case montre l'espèce active (ion ou molécule : CO₃²⁻, OH⁻, NH₄⁺, CH₃COOH…, via `ionOf`), puis le nom et le composé utilisé entre parenthèses (Na₂CO₃…). Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
 Pas de liste déroulante native (très lente dans OpenBoard) : les `<select>` restent dans le DOM comme réserve de valeurs mais sont masqués ; un bouton ouvre un panneau (`picker`, `openPk`) avec toutes les options en grille, groupées, avec recherche. `syncAll()` met à jour les libellés (appelé dans `readParams`). Idem pour le débit du robinet (boutons radio).
 
+## Sauvegarde des réglages (carte « Sauvegarde des réglages » dans le tiroir)
+- État = `getState(avecPoints)` : type, titré(s) (par **nom** de substance, saisie personnalisée complète), concentrations, volume, titrant, burette, indicateur, échelle du pH (null = automatique), options d'affichage (chaîne de 0/1 dans l'ordre `OPTS`), vue, débit, et éventuellement les volumes mesurés (pH recalculés). `applyState` le rétablit.
+- Lien : `…/titrage-acide-base/#r=<JSON en base64url>` (case « inclure les points mesurés »), copié ou sélectionné à la main. Au chargement, un `#r=` est prioritaire.
+- Mémoire automatique : `localStorage['titrage-ab:dernier']` (sans les points), réécrit à chaque changement.
+- Préréglages : `localStorage['titrage-ab:prereglages']` = {nom: état} ; enregistrer, charger, supprimer (double clic sur ×), exporter / importer en .json. « Revenir aux réglages par défaut ».
+- Ne pas renommer les substances de `SUB` : liens et préréglages les retrouvent par leur nom (une substance introuvable est ignorée).
+
 ## Compatibilité (OpenBoard / QtWebEngine)
-Le navigateur intégré d'OpenBoard est un Chromium plus ancien. Donc : pas de `light-dark()` (couleurs claires écrites en dur) ; `ctx.roundRect` complété si absent ; les états cochés ne dépendent pas de `:has()` (classe `chk-on` posée par `syncChk`, classes `off1`/`off2`) ; une erreur JavaScript s'affiche dans un cadre rouge en bas à gauche (`#jserr`) pour pouvoir la signaler. Version exacte du moteur d'OpenBoard non vérifiée.
+Le navigateur intégré d'OpenBoard est un Chromium plus ancien. Donc : pas de `light-dark()` (couleurs claires écrites en dur) ; `ctx.roundRect` complété si absent ; les états cochés ne dépendent pas de `:has()` (classe `chk-on` posée par `syncChk`, classes `off1`/`off2`) ; une erreur JavaScript s'affiche dans un cadre rouge en bas à gauche (`#jserr`) pour pouvoir la signaler. Testé par Pascal dans OpenBoard 1.7.7 : la bande d'équations sous l'animation ne s'affiche toujours pas (cause inconnue, laissé tel quel).
 
 ## Organisation du code (`titrage-acide-base/index.html`)
 Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `<style>`) → un `<script>` final entre `{ }` :
