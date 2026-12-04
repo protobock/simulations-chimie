@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Titrage acide–base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: paillasse de labo, précise et calme, pour la classe.
+   IDEA: la fiche de TP posée à côté du montage réel.
+   PICTURE: le montage (burette, bécher, pH-mètre) et la courbe qui se trace.
+   COLOUR and TYPE: blanc, encre bleu-nuit, accent magenta phénolphtaléine ; IBM Plex Sans, afficheur Share Tech Mono.
+   LAYOUT: réglages à gauche, montage + courbe à droite ; sur mobile : titre, montage, réglages. */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e1419);--ink:light-dark(#13212b,#e6edf2);--mute:light-dark(#5b6b76,#93a3ae);--line:light-dark(#d9e1e6,#2a3742);--panel:light-dark(#f3f6f8,#151e25);--acc:light-dark(#c2185b,#ff5c9a);--glass:light-dark(#9fb4c2,#5d7484);--water:light-dark(#b6daf2,#b6daf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.small{font-size:13px;color:var(--mute)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;flex-direction:column;gap:10px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px);background:var(--bg)}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top .seg{flex:1 1 280px}
+.bk{position:fixed;inset:0;background:rgba(10,20,30,.35);z-index:19;display:none}.bk.on{display:block}
+@media(max-width:700px){.app{height:auto}}
+</style>
+<main class="app">
+<div class="bk" id="bk"></div>
+<style>
+.ctrl{background:var(--panel);padding:18px;display:grid;gap:16px;align-content:start;position:fixed;top:0;left:0;bottom:0;width:min(370px,92vw);overflow-y:auto;z-index:20;border-radius:0 14px 14px 0;transform:translateX(-105%);transition:transform .25s;box-shadow:0 10px 40px rgba(0,0,0,.25);visibility:hidden}
+.ctrl.open{transform:none;visibility:visible}
+.chead{display:flex;justify-content:space-between;align-items:center}.chead b{font-size:20px}
+.ctrl fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.ctrl legend{font-weight:600;margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:center;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+.ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:15px;cursor:pointer;background:var(--bg)}.opts label:has(input:checked){border-color:var(--ink);background:var(--panel)}.opts input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
+input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mix{display:grid;gap:8px}.mix:empty{display:none}.mrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;align-items:end}.mrow button{padding:0;font-size:20px}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.warn{color:var(--acc);font-size:14px;font-weight:500}
+.warn:empty{display:none}
+</style>
+<aside class="ctrl" id="ctrl" aria-label="Réglages">
+  <div class="chead"><b>Réglages</b><button id="bclose" aria-label="Fermer les réglages">Fermer</button></div>
+  <fieldset>
+    <legend>Type de titrage</legend>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="a" checked>Acide titré par une base</label>
+      <label><input type="radio" name="mode" value="b">Base titrée par un acide</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Dans le bécher (titré)</legend>
+    <select id="tit" aria-label="Substance titrée"></select>
+    <div id="cust" hidden class="cust">
+      <label class="f">Formule de la forme la plus acide (ex. H2C2O4, NH4)<input id="cf" type="text" value="H2C2O4" autocomplete="off"></label>
+      <div class="two">
+        <label class="f">Charge de cette forme<select id="cz"><option value="-1">−1</option><option value="0" selected>0</option><option value="1">+1</option><option value="2">+2</option></select></label>
+        <label class="f">pKa (séparés par ;)<input id="cp" type="text" value="1,25 ; 4,27" autocomplete="off"></label>
+      </div>
+      <label class="f">Formes successives, facultatif (séparées par ;)<input id="cs" type="text" placeholder="automatique" autocomplete="off"></label>
+      <p class="small" id="cinfo" style="margin:0"></p>
+    </div>
+    <div class="two">
+      <label class="f">Concentration (mol/L)<input id="c0" type="number" min="0.001" max="2" step="0.001" value="0.1"></label>
+      <label class="f">Volume (mL)<input id="v0" type="number" min="1" max="80" step="1" value="20"></label>
+    </div>
+    <div id="mix" class="mix"></div>
+    <button id="addc" type="button">+ Ajouter un composant (mélange)</button>
+  </fieldset>
+  <fieldset>
+    <legend>Dans la burette (titrant)</legend>
+    <select id="trt" aria-label="Titrant"></select>
+    <label class="f">Concentration (mol/L)<input id="ct" type="number" min="0.001" max="2" step="0.001" value="0.1"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Indicateur coloré</legend>
+    <select id="ind" aria-label="Indicateur"></select>
+    <div class="ibar" id="ibar" aria-hidden="true"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Courbes des espèces</legend>
+    <label class="f">Transparence : <output id="trv">50 %</output><input type="range" id="tr" min="0" max="90" step="5" value="50" style="width:100%;height:44px;accent-color:var(--acc);margin:0"></label>
+  </fieldset>
+</aside>
+
+<style>
+.stage{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.views[data-v=m]{grid-template-columns:minmax(0,1fr)}.views[data-v=m] .curve{display:none}
+.views[data-v=c]{grid-template-columns:minmax(0,1fr)}.views[data-v=c] .mont{display:none}
+@media(max-width:700px){.views{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;flex:none}.mont{height:65vh}.fig{min-height:340px}}
+.mont{border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
+.mont{min-height:0}.mont svg{width:100%;height:100%}
+.curve{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.fig{position:relative;min-height:220px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
+.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.read{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.read b{font:600 clamp(22px,2.4vw,28px)/1 "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap}
+#rV{display:inline-block;width:5.1em;font-variant-numeric:tabular-nums}#rP{display:inline-block;width:2.9em;font-variant-numeric:tabular-nums}.read{flex:none}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#speed{width:auto}
+.pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pm button{border:0;border-radius:0;font-size:22px;padding:0 14px}.pm span{font-size:15px;padding:0 4px;white-space:nowrap}
+.sl{flex:1 1 240px;display:flex}
+.sl input{width:100%;height:44px;accent-color:var(--acc);margin:0}
+@keyframes spin{50%{transform:scaleX(.12)}}
+.stir{transform-origin:180px 478px;transform-box:view-box;animation:spin .6s linear infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:1}90%{opacity:1}100%{transform:translateY(42px);opacity:0}}
+.drop{animation:fall .35s ease-in forwards}
+.eqs{display:grid;gap:2px;font-size:clamp(16px,1.5vw,20px);line-height:1.35}.eqs:empty{display:none}.eqs div{color:var(--mute)}.eqs div:not(.cur) span{opacity:.6}.eqs .cur{color:var(--ink);font-weight:500}.eqs b{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--panel);margin-right:8px;font-size:.8em}.eqs .cur b{background:var(--ink);color:var(--bg)}.eqs .sp{font-weight:600}
+#cock{outline:none}#cock:focus-visible circle{stroke:var(--acc);stroke-width:3}#cock:hover circle{fill:var(--panel)}
+</style>
+<section class="stage" aria-label="Expérience">
+  <div class="top">
+    <button id="bset" aria-controls="ctrl">☰ Réglages</button>
+    <div class="seg" role="radiogroup" aria-label="Affichage">
+      <label><input type="radio" name="view" value="m">Montage</label>
+      <label><input type="radio" name="view" value="c">Courbe</label>
+      <label><input type="radio" name="view" value="mc" checked>Les deux</label>
+    </div>
+    <button id="bfs">Plein écran</button>
+  </div>
+  <p class="warn" id="warn" style="margin:0"></p>
+  <div class="opts" role="group" aria-label="Affichage du graphique">
+    <label><input type="checkbox" id="oTh" checked>Courbe théorique</label>
+    <label><input type="checkbox" id="oEq">Équivalences</label>
+    <label><input type="checkbox" id="oZ" checked>Zone de virage</label>
+    <label><input type="checkbox" id="oD">Dérivée</label>
+    <label><input type="checkbox" id="oS">Espèces</label>
+    <label><input type="checkbox" id="oE" checked>Équations</label>
+  </div>
+  <div class="views" id="views" data-v="mc">
+    <div class="mont">
+      <svg id="svg" viewBox="0 0 360 544" role="img" aria-label="Montage de titrage : burette, bécher sur agitateur magnétique, pH-mètre">
+        <defs>
+          <clipPath id="bk"><path d="M122 398 L122 478 Q122 486 130 486 L230 486 Q238 486 238 478 L238 398 Z"/></clipPath>
+        </defs>
+        <rect x="20" y="512" width="320" height="14" rx="3" fill="var(--glass)" opacity=".7"/>
+        <rect x="52" y="18" width="8" height="496" rx="3" fill="var(--glass)"/>
+        <rect x="56" y="70" width="118" height="7" rx="3" fill="var(--glass)"/>
+        <rect x="56" y="250" width="118" height="7" rx="3" fill="var(--glass)"/>
+        <g id="bur"></g>
+        <g id="dropg"></g>
+        <rect x="104" y="488" width="152" height="24" rx="5" fill="var(--ink)" opacity=".85"/>
+        <circle cx="236" cy="500" r="5" fill="var(--acc)"/>
+        <text x="116" y="505" font-size="13" fill="var(--bg)">agitateur</text>
+        <path id="liq"/>
+        <g id="stirg"><rect class="stir" x="166" y="475" width="28" height="6" rx="3" fill="var(--ink)"/></g>
+        <path d="M132 392 L136 398 L136 478 Q136 486 144 486 L216 486 Q224 486 224 478 L224 398 L228 392" fill="none" stroke="var(--glass)" stroke-width="3"/>
+        <path d="M300 352 C300 400 250 380 228 378 L210 378" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="203" y="372" width="10" height="98" rx="4" fill="var(--glass)" opacity=".95"/>
+        <circle cx="208" cy="472" r="6.5" fill="var(--glass)"/>
+        <rect x="262" y="270" width="88" height="84" rx="8" fill="var(--ink)"/>
+        <rect x="270" y="282" width="72" height="38" rx="4" fill="#cfe8c8"/>
+        <text id="phd" x="338" y="310" text-anchor="end" font-family="Share Tech Mono,monospace" font-size="21" fill="#13212b">7,00</text>
+        <text x="306" y="343" text-anchor="middle" font-size="13" fill="var(--bg)">pH-mètre</text>
+        <text id="lbT" x="180" y="538" text-anchor="middle" font-size="14" fill="var(--mute)"></text>
+        <text id="lbB" x="200" y="40" font-size="14" fill="var(--mute)"></text>
+      </svg>
+    </div>
+    <div class="curve">
+      <div class="fig" id="fig"><canvas id="cv" aria-label="Courbe de titrage pH en fonction du volume versé"></canvas><div class="tip" id="tip"></div></div>
+      <div class="leg" id="leg"></div>
+    </div>
+  </div>
+  <div class="eqs" id="eqs" aria-live="polite"></div>
+  <div class="bar">
+    <div class="read">
+      <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
+      <div><span>pH</span><b id="rP">–</b></div>
+      <div class="sw" id="rC" title="Couleur de la solution"></div>
+    </div>
+    <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
+  </div>
+  <div class="bar" aria-label="Verser le titrant">
+    <div class="pm"><button data-add="-0.05" aria-label="Retirer une goutte">−</button><span>1 goutte</span><button data-add="0.05" aria-label="Ajouter une goutte">+</button></div>
+    <div class="pm"><button data-add="-0.1" aria-label="Retirer 0,1 mL">−</button><span>0,1 mL</span><button data-add="0.1" aria-label="Ajouter 0,1 mL">+</button></div>
+    <div class="pm"><button data-add="-0.5" aria-label="Retirer 0,5 mL">−</button><span>0,5 mL</span><button data-add="0.5" aria-label="Ajouter 0,5 mL">+</button></div>
+    <div class="pm"><button data-add="-1" aria-label="Retirer 1 mL">−</button><span>1 mL</span><button data-add="1" aria-label="Ajouter 1 mL">+</button></div>
+    <div class="pm"><button data-add="-5" aria-label="Retirer 5 mL">−</button><span>5 mL</span><button data-add="5" aria-label="Ajouter 5 mL">+</button></div>
+    <button id="tap">Ouvrir le robinet</button>
+    <select id="speed" aria-label="Débit"><option value="0.02">goutte à goutte</option><option value="0.1" selected>lent</option><option value="0.4">rapide</option></select>
+    <button id="undo">Annuler</button>
+    <button id="reset">Recommencer</button>
+  </div>
+</section>
+</main>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr);max-width:1000px;gap:28px;border-top:1px solid var(--line)}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.notes p{margin:0 0 10px;max-width:65ch}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="band res">
+  <div>
+    <h2>Points remarquables (calculés)</h2>
+    <table class="stack"><thead><tr><th>Point</th><th>V (mL)</th><th>pH</th><th>Indicateurs qui virent ici</th></tr></thead><tbody id="pts"></tbody></table>
+    <p class="small">* pKa absent de la table : valeur usuelle de la littérature (Harris, <i>Quantitative Chemical Analysis</i>).</p>
+  </div>
+</section>
+
+<script>
+{
+const IND={"Violet de méthyle":{"c":"effc0be4f810c9f21baeeb299ae63480df4166d8504bd35e3cce673bc17840af9148a2a54c99b4548cc85b7ddf616ef36469fc6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff","z":[[0.0,1.6]]},"Bleu de thymol":{"c":"ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0300ff1305ff280dff3e13ff4d1aff6520ff7927ff882eff992fffa52fffb328ffbd1fffc918ffdb12ffec0dfff605fffe00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00fbfd02e8fb0bcdf417b0ee269ce82f82e03d64d94f47d35b38cb6538c17740b18b45a69b4c99af528cc65980d85f75e76468fb6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff","z":[[1.2,2.8],[8.0,9.6]]},"Rouge congo":{"c":"6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6866ff7066fa7b66f48466f08e66e99966e6a466dfae66d9b766d8c366d1cc47e4cf2de4bf2bc19b248bc51f85e81b7eeb1669ef0f48f50c2efa0612fd0204ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000","z":[[3.0,5.0]]},"Méthylorange":{"c":"ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6600ff6a08ff7227ff784bff7d67ff898aff91b2ff99c3ffaaafffba89ffcd61ffdd45ffef1ffffd06ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00","z":[[3.2,4.4]]},"Vert de bromocrésol":{"c":"ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00f5fc06d3f316b9ee249ee63282df3f67d84a53d6543bd06133cc6635ca6a38c5753db58a45a69f4c9ead508fc55780d85e72eb6468f76666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff","z":[[3.9,5.7]]},"Rouge de méthyle":{"c":"ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0a10ff2230ff384bff5570ff6d97ff85b4ff9dc0ffafa5ffbe7effcf61ffe33bfff518fffe04ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00","z":[[4.7,6.0]]},"Alizarine":{"c":"ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00fffc08fff219ffe337ffd856ffc870ffbc84ffafa1ffa1bcff92c1ff86b0ff6f97ff5c7aff4361ff3549ff2129ff0d11ff0404ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff000aff002eff005fff008cff00aeff00dbff00f8ff00fffa00fded00f7de00ebca00e2ba00dda900d49b00cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc9900cc","z":[[5.6,7.2],[11.0,12.4]]},"Bleu de bromothymol":{"c":"ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00f6fd06e5fa0fc8f11eadea2b90e3397be04360d84e44d25c36ce6433cc6635ca6c3bbd7f41b19148a3a44e96b85388ce5a7cde626eef6666fd6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff","z":[[5.9,7.8]]},"Rouge de phénol":{"c":"ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00fff80dffeb27ffdb4effc775ffb991ffa6b1ff9cc9ff99ccff92c4ff7da5ff6281ff475bff313fff151cff0404ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000ff0000","z":[[6.7,8.2]]},"Phénolphtaléine":{"c":"fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffafcfff0f7ffe6f4ffd8ebffcae4ffb8dcffadd9ffa1d9ff94d1ff8bc7ff7dbdff6fb7ff61b0ff56acff4ba6ff3ea0ff359bff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399ff3399","z":[[8.2,9.8]]},"Thymolphtaléine":{"c":"fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff6f8ffe6edffcbd8ffadc7ff94b5ff7ca8ff6f99ff668fff6685ff667eff6676ff666eff6668ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff","z":[[9.3,10.1]]},"Jaune d'alizarine":{"c":"ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00ffff00fffc02ffe812ffd125ffc030ffac3dff9652ff815fff6e6dff587fff4091ff3799fa3aa0f340a6ee44aaeb45abe54cb2df52b8d858bed75cc2d163c9cc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cccc66cc","z":[[10.0,11.9]]},"Carmin d'indigo":{"c":"6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6666ff6469fc5f73ef5d79e25784d45192c14e9cb44aa8a245b29140bc8138c47539cc6649d25c5ad8516edf4787e23d9be635b3eb2ac2f322daf715edfb07edfb07","z":[[12.0,13.9]]}};
+
+// Couples : z = charge de la forme la plus protonée, p = pKa successifs (-20 = acide fort), s = formes, w = eau (hors calcul)
+const FAM={
+ oh:{z:0,p:[],s:['H₂O','OH⁻'],w:1},
+ hcl:{z:0,p:[-20],s:['HCℓ','Cℓ⁻']},hbr:{z:0,p:[-20],s:['HBr','Br⁻']},hi:{z:0,p:[-20],s:['HI','I⁻']},
+ hno3:{z:0,p:[-20],s:['HNO₃','NO₃⁻']},hclo4:{z:0,p:[-20],s:['HCℓO₄','CℓO₄⁻']},hclo3:{z:0,p:[-20],s:['HCℓO₃','CℓO₃⁻']},
+ h2so4:{z:0,p:[-20,1.92],s:['H₂SO₄','HSO₄⁻','SO₄²⁻']},
+ picr:{z:0,p:[0.38],s:['C₆H₂(NO₂)₃OH','C₆H₂(NO₂)₃O⁻']},
+ tca:{z:0,p:[0.7],s:['CCℓ₃COOH','CCℓ₃COO⁻']},
+ hclo2:{z:0,p:[1.95],s:['HCℓO₂','CℓO₂⁻']},
+ hf:{z:0,p:[3.17],s:['HF','F⁻']},
+ hno2:{z:0,p:[3.2],s:['HNO₂','NO₂⁻']},
+ form:{z:0,p:[3.75],s:['HCOOH','HCOO⁻']},
+ lact:{z:0,p:[3.86],s:['CH₃CHOHCOOH','CH₃CHOHCOO⁻']},
+ benz:{z:0,p:[4.19],s:['C₆H₅COOH','C₆H₅COO⁻']},
+ ac:{z:0,p:[4.75],s:['CH₃COOH','CH₃COO⁻']},
+ hclo:{z:0,p:[7.5],s:['HCℓO','CℓO⁻']},
+ nh4:{z:1,p:[9.22],s:['NH₄⁺','NH₃']},
+ hcn:{z:0,p:[9.22],s:['HCN','CN⁻']},
+ phen:{z:0,p:[9.89],s:['C₆H₅OH','C₆H₅O⁻']},
+ so3:{z:0,p:[1.8,7.2],s:['H₂SO₃','HSO₃⁻','SO₃²⁻']},
+ co3:{z:0,p:[6.35,10.25],s:['H₂CO₃','HCO₃⁻','CO₃²⁻']},
+ h2s:{z:0,p:[7.04,11.96],s:['H₂S','HS⁻','S²⁻']},
+ po4:{z:0,p:[2.12,7.2,12.37],s:['H₃PO₄','H₂PO₄⁻','HPO₄²⁻','PO₄³⁻']},
+ // valeurs de la littérature (hors table, marquées *)
+ hio3:{z:0,p:[0.77],s:['HIO₃','IO₃⁻']},
+ clac:{z:0,p:[2.865],s:['CH₂CℓCOOH','CH₂CℓCOO⁻']},
+ glyc:{z:0,p:[3.831],s:['HOCH₂COOH','HOCH₂COO⁻']},
+ prop:{z:0,p:[4.874],s:['C₂H₅COOH','C₂H₅COO⁻']},
+ buta:{z:0,p:[4.818],s:['C₃H₇COOH','C₃H₇COO⁻']},
+ bor:{z:0,p:[9.237],s:['H₃BO₃','H₂BO₃⁻']},
+ ani:{z:1,p:[4.601],s:['C₆H₅NH₃⁺','C₆H₅NH₂']},
+ pyr:{z:1,p:[5.20],s:['C₅H₅NH⁺','C₅H₅N']},
+ hya:{z:1,p:[5.96],s:['NH₃OH⁺','NH₂OH']},
+ imi:{z:1,p:[6.993],s:['C₃H₃N₂H₂⁺','C₃H₃N₂H']},
+ tris:{z:1,p:[8.072],s:['TrisH⁺','Tris']},
+ etoa:{z:1,p:[9.498],s:['HOC₂H₄NH₃⁺','HOC₂H₄NH₂']},
+ tma:{z:1,p:[9.800],s:['(CH₃)₃NH⁺','(CH₃)₃N']},
+ ma:{z:1,p:[10.645],s:['CH₃NH₃⁺','CH₃NH₂']},
+ ea:{z:1,p:[10.636],s:['C₂H₅NH₃⁺','C₂H₅NH₂']},
+ dma:{z:1,p:[10.774],s:['(CH₃)₂NH₂⁺','(CH₃)₂NH']},
+ oxa:{z:0,p:[1.250,4.266],s:['H₂C₂O₄','HC₂O₄⁻','C₂O₄²⁻']},
+ male:{z:0,p:[1.92,6.27],s:['H₂C₄H₂O₄','HC₄H₂O₄⁻','C₄H₂O₄²⁻']},
+ malo:{z:0,p:[2.847,5.696],s:['H₂C₃H₂O₄','HC₃H₂O₄⁻','C₃H₂O₄²⁻']},
+ phta:{z:0,p:[2.950,5.408],s:['H₂C₈H₄O₄','HC₈H₄O₄⁻','C₈H₄O₄²⁻']},
+ fuma:{z:0,p:[3.053,4.494],s:['H₂C₄H₂O₄','HC₄H₂O₄⁻','C₄H₂O₄²⁻']},
+ tart:{z:0,p:[3.036,4.366],s:['H₂C₄H₄O₆','HC₄H₄O₆⁻','C₄H₄O₆²⁻']},
+ succ:{z:0,p:[4.207,5.636],s:['H₂C₄H₄O₄','HC₄H₄O₄⁻','C₄H₄O₄²⁻']},
+ asc:{z:0,p:[4.10,11.79],s:['H₂C₆H₆O₆','HC₆H₆O₆⁻','C₆H₆O₆²⁻']},
+ en:{z:2,p:[6.848,9.928],s:['C₂H₄(NH₃)₂²⁺','H₂NC₂H₄NH₃⁺','C₂H₄(NH₂)₂']},
+ cit:{z:0,p:[3.128,4.761,6.396],s:['H₃C₆H₅O₇','H₂C₆H₅O₇⁻','HC₆H₅O₇²⁻','C₆H₅O₇³⁻']},
+ ars:{z:0,p:[2.24,6.96,11.50],s:['H₃AsO₄','H₂AsO₄⁻','HAsO₄²⁻','AsO₄³⁻']}
+};
+// [groupe, nom, formule, type a/b, nb de H⁺ échangés, composants [stœchiométrie, couple ou ion spectateur], * = pKa hors table]
+const G={af:'Acides forts',am:'Monoacides faibles',ap:'Polyacides',ai:'Ions acides (sels)',bf:'Bases fortes',bm:'Monobases faibles',bp:'Polybases',bi:'Ions basiques (sels)'};
+const SUB=[
+ ['af','Acide chlorhydrique','HCℓ','a',1,[[1,'hcl']]],
+ ['af','Acide nitrique','HNO₃','a',1,[[1,'hno3']]],
+ ['af','Acide perchlorique','HCℓO₄','a',1,[[1,'hclo4']]],
+ ['af','Acide bromhydrique','HBr','a',1,[[1,'hbr']]],
+ ['af','Acide iodhydrique','HI','a',1,[[1,'hi']]],
+ ['af','Acide chlorique','HCℓO₃','a',1,[[1,'hclo3']]],
+ ['am','Acide picrique','C₆H₂(NO₂)₃OH','a',1,[[1,'picr']]],
+ ['am','Acide trichloracétique','CCℓ₃COOH','a',1,[[1,'tca']]],
+ ['am','Acide iodique *','HIO₃','a',1,[[1,'hio3']]],
+ ['am','Acide chloreux','HCℓO₂','a',1,[[1,'hclo2']]],
+ ['am','Acide chloracétique *','CH₂CℓCOOH','a',1,[[1,'clac']]],
+ ['am','Acide fluorhydrique','HF','a',1,[[1,'hf']]],
+ ['am','Acide nitreux','HNO₂','a',1,[[1,'hno2']]],
+ ['am','Acide formique','HCOOH','a',1,[[1,'form']]],
+ ['am','Acide glycolique *','HOCH₂COOH','a',1,[[1,'glyc']]],
+ ['am','Acide lactique','CH₃CHOHCOOH','a',1,[[1,'lact']]],
+ ['am','Acide benzoïque','C₆H₅COOH','a',1,[[1,'benz']]],
+ ['am','Acide acétique','CH₃COOH','a',1,[[1,'ac']]],
+ ['am','Acide butanoïque *','C₃H₇COOH','a',1,[[1,'buta']]],
+ ['am','Acide propanoïque *','C₂H₅COOH','a',1,[[1,'prop']]],
+ ['am','Acide hypochloreux','HCℓO','a',1,[[1,'hclo']]],
+ ['am','Acide borique *','H₃BO₃','a',1,[[1,'bor']]],
+ ['am','Acide cyanhydrique','HCN','a',1,[[1,'hcn']]],
+ ['am','Phénol','C₆H₅OH','a',1,[[1,'phen']]],
+ ['ap','Acide sulfurique','H₂SO₄','a',2,[[1,'h2so4']]],
+ ['ap','Acide oxalique *','H₂C₂O₄','a',2,[[1,'oxa']]],
+ ['ap','Acide maléique *','H₂C₄H₂O₄','a',2,[[1,'male']]],
+ ['ap','Acide sulfureux','H₂SO₃','a',2,[[1,'so3']]],
+ ['ap','Acide malonique *','H₂C₃H₂O₄','a',2,[[1,'malo']]],
+ ['ap','Acide phtalique *','H₂C₈H₄O₄','a',2,[[1,'phta']]],
+ ['ap','Acide fumarique *','H₂C₄H₂O₄','a',2,[[1,'fuma']]],
+ ['ap','Acide tartrique *','H₂C₄H₄O₆','a',2,[[1,'tart']]],
+ ['ap','Acide succinique *','H₂C₄H₄O₄','a',2,[[1,'succ']]],
+ ['ap','Acide ascorbique *','H₂C₆H₆O₆','a',2,[[1,'asc']]],
+ ['ap','Acide carbonique','H₂CO₃','a',2,[[1,'co3']]],
+ ['ap','Acide sulfhydrique','H₂S','a',2,[[1,'h2s']]],
+ ['ap','Acide phosphorique','H₃PO₄','a',3,[[1,'po4']]],
+ ['ap','Acide arsénique *','H₃AsO₄','a',3,[[1,'ars']]],
+ ['ap','Acide citrique *','H₃C₆H₅O₇','a',3,[[1,'cit']]],
+ ['ai','Hydrogénosulfate de sodium','NaHSO₄','a',1,[[1,'Na⁺'],[1,'h2so4']]],
+ ['ai','Hydrogénophtalate de potassium *','KHC₈H₄O₄','a',1,[[1,'K⁺'],[1,'phta']]],
+ ['ai','Chlorure d\'anilinium *','C₆H₅NH₃Cℓ','a',1,[[1,'ani'],[1,'Cℓ⁻']]],
+ ['ai','Chlorure de pyridinium *','C₅H₅NHCℓ','a',1,[[1,'pyr'],[1,'Cℓ⁻']]],
+ ['ai','Dihydrogénophosphate de sodium','NaH₂PO₄','a',2,[[1,'Na⁺'],[1,'po4']]],
+ ['ai','Hydrogénosulfite de sodium','NaHSO₃','a',1,[[1,'Na⁺'],[1,'so3']]],
+ ['ai','Chlorure d\'ammonium','NH₄Cℓ','a',1,[[1,'nh4'],[1,'Cℓ⁻']]],
+ ['ai','Hydrogénocarbonate de sodium','NaHCO₃','a',1,[[1,'Na⁺'],[1,'co3']]],
+ ['ai','Hydrogénosulfure de sodium','NaHS','a',1,[[1,'Na⁺'],[1,'h2s']]],
+ ['ai','Hydrogénophosphate de sodium','Na₂HPO₄','a',1,[[2,'Na⁺'],[1,'po4']]],
+ ['bf','Hydroxyde de sodium','NaOH','b',1,[[1,'Na⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de potassium','KOH','b',1,[[1,'K⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de lithium','LiOH','b',1,[[1,'Li⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de baryum','Ba(OH)₂','b',2,[[1,'Ba²⁺'],[2,'oh']]],
+ ['bf','Hydroxyde de strontium','Sr(OH)₂','b',2,[[1,'Sr²⁺'],[2,'oh']]],
+ ['bf','Hydroxyde de calcium','Ca(OH)₂','b',2,[[1,'Ca²⁺'],[2,'oh']]],
+ ['bm','Ammoniac','NH₃','b',1,[[1,'nh4']]],
+ ['bm','Méthylamine *','CH₃NH₂','b',1,[[1,'ma']]],
+ ['bm','Éthylamine *','C₂H₅NH₂','b',1,[[1,'ea']]],
+ ['bm','Diméthylamine *','(CH₃)₂NH','b',1,[[1,'dma']]],
+ ['bm','Triméthylamine *','(CH₃)₃N','b',1,[[1,'tma']]],
+ ['bm','Éthanolamine *','HOC₂H₄NH₂','b',1,[[1,'etoa']]],
+ ['bm','Tris *','Tris','b',1,[[1,'tris']]],
+ ['bm','Imidazole *','C₃H₄N₂','b',1,[[1,'imi']]],
+ ['bm','Hydroxylamine *','NH₂OH','b',1,[[1,'hya']]],
+ ['bm','Pyridine *','C₅H₅N','b',1,[[1,'pyr']]],
+ ['bm','Aniline *','C₆H₅NH₂','b',1,[[1,'ani']]],
+ ['bp','Éthylènediamine *','C₂H₄(NH₂)₂','b',2,[[1,'en']]],
+ ['bi','Acétate de sodium','CH₃COONa','b',1,[[1,'Na⁺'],[1,'ac']]],
+ ['bi','Formiate de sodium','HCOONa','b',1,[[1,'Na⁺'],[1,'form']]],
+ ['bi','Benzoate de sodium','C₆H₅COONa','b',1,[[1,'Na⁺'],[1,'benz']]],
+ ['bi','Lactate de sodium','CH₃CHOHCOONa','b',1,[[1,'Na⁺'],[1,'lact']]],
+ ['bi','Fluorure de sodium','NaF','b',1,[[1,'Na⁺'],[1,'hf']]],
+ ['bi','Nitrite de sodium','NaNO₂','b',1,[[1,'Na⁺'],[1,'hno2']]],
+ ['bi','Hypochlorite de sodium','NaCℓO','b',1,[[1,'Na⁺'],[1,'hclo']]],
+ ['bi','Cyanure de sodium','NaCN','b',1,[[1,'Na⁺'],[1,'hcn']]],
+ ['bi','Cyanure de potassium','KCN','b',1,[[1,'K⁺'],[1,'hcn']]],
+ ['bi','Phénolate de sodium','C₆H₅ONa','b',1,[[1,'Na⁺'],[1,'phen']]],
+ ['bi','Hydrogénocarbonate de sodium','NaHCO₃','b',1,[[1,'Na⁺'],[1,'co3']]],
+ ['bi','Hydrogénosulfite de sodium','NaHSO₃','b',1,[[1,'Na⁺'],[1,'so3']]],
+ ['bi','Hydrogénosulfure de sodium','NaHS','b',1,[[1,'Na⁺'],[1,'h2s']]],
+ ['bi','Dihydrogénophosphate de sodium','NaH₂PO₄','b',1,[[1,'Na⁺'],[1,'po4']]],
+ ['bp','Carbonate de sodium','Na₂CO₃','b',2,[[2,'Na⁺'],[1,'co3']]],
+ ['bp','Carbonate de potassium','K₂CO₃','b',2,[[2,'K⁺'],[1,'co3']]],
+ ['bp','Sulfite de sodium','Na₂SO₃','b',2,[[2,'Na⁺'],[1,'so3']]],
+ ['bp','Sulfure de sodium','Na₂S','b',2,[[2,'Na⁺'],[1,'h2s']]],
+ ['bp','Oxalate de sodium *','Na₂C₂O₄','b',2,[[2,'Na⁺'],[1,'oxa']]],
+ ['bp','Hydrogénophosphate de sodium','Na₂HPO₄','b',2,[[2,'Na⁺'],[1,'po4']]],
+ ['bp','Phosphate de sodium','Na₃PO₄','b',3,[[3,'Na⁺'],[1,'po4']]],
+ ['bp','Citrate de sodium *','Na₃C₆H₅O₇','b',3,[[3,'Na⁺'],[1,'cit']]]
+].map(([g,n,f,k,h,c],i)=>({i,g,n,f,k,h,c}));
+const SPC=['#2b7bd6','#e08a1e','#22a06b','#9b3fd1','#d23c3c','#0f9bb0','#b58a00','#d14fa0','#5a6cff','#6b8e23','#8c564b','#17becf'];
+const DEF={a:['Acide acétique','Hydroxyde de sodium','Phénolphtaléine'],b:['Ammoniac','Acide chlorhydrique','Rouge de méthyle']};
+
+/* ---- notation chimique ---- */
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBD='₀₁₂₃₄₅₆₇₈₉';
+const ch=f=>{const m=f.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])$/);if(!m)return 0;const n=m[1]?+[...m[1]].map(c=>SUP.indexOf(c)).join(''):1;return m[2]==='⁺'?n:-n};
+const bare=f=>f.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$/,'');
+const sub=n=>String(n).split('').map(d=>SUBD[+d]).join('');
+const sup=z=>z===0?'':(Math.abs(z)>1?String(Math.abs(z)).split('').map(d=>SUP[+d]).join(''):'')+(z>0?'⁺':'⁻');
+const poly=f=>(f.match(/[A-Z]/g)||[]).length>1||/[₀-₉]/.test(f);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function parts(s){let fam=null,fk=null,st=1;const sp=[];for(const [n,k] of s.c){if(FAM[k]){fam=FAM[k];fk=k;st=n}else sp.push([k,n])}
+  const q=sp.reduce((a,[k,n])=>a+n*ch(k),0);return {fam,fk,st,sp,i0:fam?Math.round(fam.z+q/st):0}}
+
+/*MODEL*/
+const frac=(fam,pH)=>{const l=[0];let s=0;for(const pk of fam.p){s+=pH-pk;l.push(s)}const m=Math.max(...l);const e=l.map(x=>10**(x-m));const t=e.reduce((a,b)=>a+b,0);return e.map(x=>x/t)};
+const charge=(sys,pH)=>{let q=10**-pH-10**(pH-14);for(const [c,z,fam] of sys){if(!fam)q+=c*z;else{const a=frac(fam,pH);let d=0;a.forEach((x,i)=>d+=i*x);q+=c*(fam.z-d)}}return q};
+const solve=sys=>{let lo=-2,hi=16;for(let i=0;i<55;i++){const m=(lo+hi)/2;if(charge(sys,m)>0)lo=m;else hi=m}return (lo+hi)/2};
+const build=(sb,n)=>sb.c.flatMap(([st,x])=>FAM[x]?(FAM[x].w?[]:[[st*n,0,FAM[x]]]):[[st*n,ch(x),null]]);
+const sysAt=(S,V)=>{const T=S.v0+V;return [...S.comps.flatMap(m=>build(m.s,m.c*S.v0/T)),...(V>0?build(S.trt,S.ct*V/T):[])]};
+const pHat=(S,V)=>solve(sysAt(S,V));
+/*END*/
+
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const S={mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
+const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
+
+function fillSel(){
+  const m=S.mode,o=m==='a'?'b':'a';
+  const opt=k=>Object.keys(G).filter(g=>g[0]===k).map(g=>`<optgroup label="${G[g]}">`+SUB.filter(s=>s.k===k&&s.g===g).map(s=>`<option value="${s.i}">${s.f} – ${s.n}</option>`).join('')+'</optgroup>').join('');
+  $('tit').innerHTML=opt(m)+'<optgroup label="Autre"><option value="x">Autre : formule et pKa à saisir…</option></optgroup>';$('trt').innerHTML=opt(o);
+  $('tit').value=SUB.find(s=>s.n===DEF[m][0]).i;$('trt').value=SUB.find(s=>s.n===DEF[m][1]).i;
+  $('ind').value=DEF[m][2];$('mix').innerHTML='';
+}
+function addRow(){const m=S.mode,r=document.createElement('div');r.className='mrow';
+  r.innerHTML=`<label class="f">Composant ${$('mix').children.length+2}<select aria-label="Composant du mélange">${$('tit').innerHTML.replace(/<optgroup label="Autre">.*<\/optgroup>/,'')}</select></label><label class="f">mol/L<input type="number" min="0" max="2" step="0.001" value="0.1"></label><button type="button" aria-label="Retirer ce composant">×</button>`;
+  const sel=r.querySelector('select');sel.value=SUB.find(s=>s.n===(m==='a'?'Acide chlorhydrique':'Hydroxyde de sodium')).i;
+  $('mix').appendChild(r);
+  r.querySelector('button').onclick=()=>{r.remove();[...$('mix').children].forEach((x,i)=>x.querySelector('label').firstChild.textContent='Composant '+(i+2));readParams();reset()};
+  r.querySelectorAll('select,input').forEach(x=>x.addEventListener('change',()=>{readParams();reset()}));
+  readParams();reset()}
+$('ind').innerHTML='<option value="">Aucun</option>'+Object.entries(IND).map(([n,v])=>`<option value="${n}">${n} (${v.z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')})</option>`).join('');
+
+let TH=null,EQ=[],EQS=[];
+function readParams(){
+  const cu=$('tit').value==='x';$('cust').hidden=!cu;S.trt=SUB[+$('trt').value];S.tit=cu?custom():SUB[+$('tit').value];
+  S.c0=Math.max(.0001,+$('c0').value||.1);S.v0=Math.max(1,+$('v0').value||20);S.ct=Math.max(.0001,+$('ct').value||.1);S.ind=$('ind').value;
+  S.comps=[{s:S.tit,c:S.c0},...[...document.querySelectorAll('#mix .mrow')].map(r=>({s:SUB[+r.querySelector('select').value],c:Math.max(0,+r.querySelector('input').value||0)}))].filter(m=>m.c>0);
+  if(!S.comps.length)S.comps=[{s:S.tit,c:S.c0||.1}];
+  const ST=[];S.comps.forEach((m,j)=>{const P=parts(m.s),ns=Math.max(1,Math.round(m.s.h/P.st)),E=eqns(m.s);
+    for(let k=1;k<=ns;k++){const i=S.mode==='a'?P.i0+k-1:P.i0-k;let pk=P.fam&&!P.fam.w?P.fam.p[i]:100;if(pk==null)pk=S.mode==='a'?-20:100;
+      ST.push({j,k,pk,vol:P.st*m.c*S.v0/(S.trt.h*S.ct),eq:E[k-1]})}});
+  ST.sort((a,b)=>a.j===b.j?a.k-b.k:(S.mode==='a'?a.pk-b.pk:b.pk-a.pk));
+  // garder l'ordre interne de chaque composant
+  const byJ={};ST.forEach(t=>(byJ[t.j]=byJ[t.j]||[]).push(t));Object.values(byJ).forEach(l=>{const ks=l.map(t=>t.k).sort((a,b)=>a-b);l.forEach((t,i)=>{t.k2=ks[i]})});
+  EQ=[];EQS=[];let acc=0;for(const t of ST){acc+=t.vol;EQ.push(acc);const E=eqns(S.comps[t.j].s);EQS.push(E[t.k2-1]||null)}
+  S.steps=ST;
+  $('warn').textContent=EQ[0]>50?`Première équivalence à ${fmt(EQ[0])} mL : au-delà de la burette de 50 mL. Augmente la concentration du titrant ou diminue le volume titré.`:(EQ[EQ.length-1]>50?`Équivalence ${EQ.length} au-delà de 50 mL : elle ne sera pas atteinte.`:'');
+  S.xmax=Math.min(50,Math.max(10,Math.ceil(Math.min(EQ[EQ.length-1],50)*1.4/5)*5));
+  if(EQ[EQ.length-1]>50)S.xmax=50;
+  const N=500,xs=[],ys=[];for(let i=0;i<=N;i++){const V=S.xmax*i/N;xs.push(V);ys.push(pHat(S,V))}
+  TH={xs,ys};
+  S.fams=[];S.col=new Map();let ci=0;for(const m of S.comps){const f=parts(m.s).fam;if(f&&!f.w&&!S.fams.includes(f)){S.fams.push(f);f.s.forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
+  S.fam=S.fams[0]||null;
+  if(IND[S.ind]){const c=IND[S.ind].c;let g=[];for(let i=0;i<=140;i+=4)g.push('#'+c.substr(i*6,6)+' '+(i/1.4).toFixed(1)+'%');$('ibar').style.background=`linear-gradient(90deg,${g.join(',')})`}else $('ibar').style.background='var(--water)';
+  table();
+}
+function reset(){stop();S.pts=[{V:0,pH:pHat(S,0)}];buretteTicks();update()}
+const curV=()=>S.pts[S.pts.length-1].V;
+function setV(V){V=Math.max(0,Math.min(50,+(+V).toFixed(4)));const up=V>curV()+1e-9;if(Math.abs(V-curV())<1e-9)return false;S.pts=S.pts.filter(p=>p.V<V-1e-9);S.pts.push({V,pH:pHat(S,V)});if(up)drop();update();return true}
+function add(dv){if(!setV(curV()+dv)||curV()>=50)stop()}
+
+function buretteTicks(){
+  let h=`<rect x="172" y="30" width="16" height="300" rx="4" fill="var(--bg)" stroke="var(--glass)" stroke-width="2.5"/>
+  <rect id="bl" x="174" y="40" width="12" height="288" fill="var(--water)"/>`;
+  for(let v=0;v<=50;v++){const y=40+v*5.6,mj=v%5===0;h+=`<line x1="${mj?172:180}" x2="188" y1="${y}" y2="${y}" stroke="var(--mute)" stroke-width="${mj?1.2:.6}"/>`;if(v%10===0)h+=`<text x="168" y="${y+4}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`}
+  h+=`<path d="M174 330 L186 330 L182.5 352 L181.5 388 L178.5 388 L177.5 352 Z" fill="var(--water)" stroke="var(--glass)" stroke-width="2"/>
+  <g id="cock" role="button" tabindex="0" aria-label="Robinet de la burette : cliquer pour ouvrir ou fermer" style="cursor:pointer"><rect x="140" y="332" width="80" height="44" fill="transparent"/><g id="hdl" style="transform-origin:180px 354px;transform-box:view-box;transition:transform .25s"><rect x="158" y="350" width="44" height="8" rx="4" fill="var(--ink)"/></g><circle cx="180" cy="354" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/></g>
+  <text x="168" y="24" text-anchor="end" font-size="12" fill="var(--mute)">mL</text>`;
+  $('bur').innerHTML=h;
+  $('lbB').textContent=`${S.trt.f}  ${fmt(S.ct,3)} mol/L`;
+  $('lbT').textContent=S.comps.map(m=>`${m.s.f} ${fmt(m.c,3)}`).join(' + ')+` mol/L · ${fmt(S.v0,0)} mL`;
+}
+let dropT=0;
+function drop(){const now=performance.now();if(now-dropT<200)return;dropT=now;const g=$('dropg');g.innerHTML='<ellipse class="drop" cx="180" cy="394" rx="3" ry="4.5" fill="var(--water)" stroke="var(--glass)"/>';}
+
+function liquidColor(pH){const c=indCol(S.ind,pH);return !c||c==='#ffffff'?null:c}
+function update(){
+  const V=curV(),pH=S.pts[S.pts.length-1].pH;
+  $('rV').textContent=fmt(V)+' mL';$('vs').value=V;$('rP').textContent=fmt(pH);$('phd').textContent=fmt(pH);
+  $('bl').setAttribute('y',40+V*5.6);$('bl').setAttribute('height',Math.max(0,288-V*5.6));
+  const tot=S.v0+V,h=Math.min(84,tot/100*80);
+  const liq=$('liq'),col=liquidColor(pH);
+  const y0=(486-h).toFixed(1);liq.setAttribute('d',`M137.5 ${y0} L222.5 ${y0} L222.5 478 Q222.5 484.5 216 484.5 L144 484.5 Q137.5 484.5 137.5 478 Z`);
+  liq.setAttribute('fill',col||'var(--water)');liq.setAttribute('fill-opacity',col?.78:1);
+  $('rC').style.background=col||'var(--water)';showEq();
+  $('rC').title=S.ind?`Couleur avec ${S.ind}`:'Sans indicateur';
+  draw();
+}
+
+
+/* ---- équations moléculaires ---- */
+function msAdd(ms,f,n){if(!n)return;const e=ms.find(x=>x[0]===f);e?e[1]+=n:ms.push([f,n])}
+function compounds(ms){
+  const out=[],C=[],A=[];
+  for(const [f,n] of ms){if(n<=1e-9)continue;const z=ch(f);if(!z)out.push([f,n,[f]]);else (z>0?C:A).push([f,n,z])}
+  const P=(f,k)=>k>1?(poly(f)?'('+f+')':f)+sub(k):f;
+  if(A.length===1&&C.length>1){const a=A[0],r=C.map(c=>c[1]/a[1]);if(r.every(x=>Math.abs(x-Math.round(x))<1e-9)&&C.reduce((t,c,i)=>t+c[2]*r[i],0)===-a[2]){out.push([C.map((c,i)=>P(bare(c[0]),Math.round(r[i]))).join('')+bare(a[0]),a[1],[...C.map(c=>c[0]),a[0]]]);C.length=0;A.length=0}}
+  while(C.length&&A.length){const c=C[0],a=A[0],zc=c[2],za=-a[2],g=gcd(zc,za),x=za/g,y=zc/g,u=Math.min(c[1]/x,a[1]/y);
+    const cf=bare(c[0]),af=bare(a[0]),org=/COO$|C₆H₅O$/.test(af);
+    out.push([org?P(af,y)+P(cf,x):P(cf,x)+P(af,y),u,[c[0],a[0]]]);
+    c[1]-=u*x;a[1]-=u*y;if(c[1]<1e-9)C.shift();if(a[1]<1e-9)A.shift()}
+  for(const r of [...C,...A])out.push([r[0],r[1],[r[0]]]);
+  return out}
+function eqns(tit){
+  const P=parts(tit),Q=parts(S.trt);if(!P.fam||!Q.fam)return [];
+  const dir=S.mode==='a'?1:-1,ht=S.trt.h,ns=Math.max(1,Math.round(tit.h/P.st)),qEnd=Q.i0-dir*ht/Q.st;
+  if(!Q.fam.s[qEnd])return [];
+  const state=k=>{const ms=[];msAdd(ms,P.fam.s[P.i0+dir*k],P.st*ht);P.sp.forEach(([f,n])=>msAdd(ms,f,n*ht));const u=k*P.st;msAdd(ms,Q.fam.s[qEnd],Q.st*u);Q.sp.forEach(([f,n])=>msAdd(ms,f,n*u));return ms};
+  const tm=[];msAdd(tm,Q.fam.s[Q.i0],Q.st);Q.sp.forEach(([f,n])=>msAdd(tm,f,n));const tmol=compounds(tm);
+  const merge=a=>{const o=[];for(const t of a){const e=o.find(x=>x[0]===t[0]);e?e[1]+=t[1]:o.push([t[0],t[1],t[2]])}return o};
+  const res=[];
+  for(let k=1;k<=ns;k++){
+    if(!P.fam.s[P.i0+dir*k])break;
+    let L=compounds(state(k-1)),R=compounds(state(k));
+    tmol.forEach(([f,n,src])=>L.push([f,n*P.st,src]));
+    L=merge(L);R=merge(R);
+    for(const l of L){const r=R.find(x=>x[0]===l[0]);if(r){const m=Math.min(l[1],r[1]);l[1]-=m;r[1]-=m}}
+    L=L.filter(x=>x[1]>1e-9);R=R.filter(x=>x[1]>1e-9);
+    let f=1;for(;f<12;f++)if([...L,...R].every(x=>Math.abs(x[1]*f-Math.round(x[1]*f))<1e-6))break;
+    const g=[...L,...R].map(x=>Math.round(x[1]*f)).reduce(gcd);
+    for(const x of [...L,...R])x[1]=Math.round(x[1]*f)/g;
+    R.sort((x,y)=>(x[0]==='H₂O')-(y[0]==='H₂O'));
+    res.push([L,R]);
+  }
+  return res}
+function eqHTML(side){return side.map(([f,n,src])=>{const c=src.map(x=>S.col.get(x)).find(Boolean);return `<span${c?` style="color:${c}"`:''} class="${c?'sp':''}">${n>1?n+' ':''}${f}</span>`}).join(' + ')}
+function showEq(){
+  const box=$('eqs');if(!$('oE').checked||!EQS.length){box.innerHTML='';return}
+  const V=curV();let cur=EQ.findIndex(v=>V<v-1e-9);if(cur<0)cur=EQ.length-1;
+  box.innerHTML=EQS.map((e,k)=>e?`<div class="${k===cur?'cur':''}">${EQS.length>1?`<b>${k+1}</b>`:''}${eqHTML(e[0])} → ${eqHTML(e[1])}</div>`:'').join('');
+}
+
+/* ---- acide ou base personnalisé ---- */
+function dropH(f){let last=null;for(const m of f.matchAll(/H([₀-₉]*)(?![a-zℓ])/g))last=m;if(!last)return f;
+  const n=last[1]?+[...last[1]].map(c=>SUBD.indexOf(c)).join(''):1;const r=n-1===0?'':n-1===1?'H':'H'+sub(n-1);
+  return f.slice(0,last.index)+r+f.slice(last.index+last[0].length)}
+const toF=t=>t.trim().replace(/Cl/g,'Cℓ').replace(/\d/g,d=>SUBD[+d]);
+function custom(){
+  const f0=toF($('cf').value.replace(/[+\-]+\s*$/,''))||'HA',z=+$('cz').value;
+  let p=$('cp').value.split(';').map(x=>parseFloat(x.trim().replace(',','.'))).filter(x=>isFinite(x)).sort((a,b)=>a-b);
+  if(!p.length)p=[4.75];
+  const n=p.length;let s=$('cs').value.split(';').map(x=>x.trim()).filter(Boolean);
+  if(s.length===n+1)s=s.map((x,i)=>{const b=toF(x.replace(/[+\-]+\s*$/,''));return b+sup(z-i)});
+  else{s=[f0+sup(z)];let c=f0;for(let i=1;i<=n;i++){c=dropH(c);s.push(c+sup(z-i))}}
+  FAM.cust={z,p,s};
+  const i0=S.mode==='b'?n:0,q=-(z-i0),sp=q>0?[[q,'Na⁺']]:q<0?[[-q,'Cℓ⁻']]:[];
+  const ms=[[s[i0],1],...sp.map(([k,f])=>[f,k])];const f=compounds(ms).map(x=>x[0]).join(' + ');
+  $('cinfo').textContent=`Formes : ${s.join(' / ')} · pKa ${p.map(x=>fmt(x,2)).join(' ; ')} · dans le bécher : ${f}`;
+  return {i:'x',g:'',n:'Personnalisé',f,k:S.mode,h:n,c:[[1,'cust'],...sp.map(([k,f])=>[k,f])]};
+}
+
+/* ---------- courbe ---------- */
+const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
+
+let geo=null;const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+function draw(){
+  if(!TH)return;
+  const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
+  const lim=curV(),vis=i=>TH.xs[i]<=lim+1e-9;const sp=$('oS').checked,L=52,R=58,T=16,B=50,pw=W-L-R,ph=H-T-B;
+  const X=v=>L+v/S.xmax*pw,Y=p=>T+(14-Math.max(0,Math.min(14,p)))/14*ph;
+  geo={X,L,pw};
+  ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';ctx.lineWidth=1;
+  // zones de virage
+  if($('oZ').checked&&IND[S.ind]){for(const [a,b] of IND[S.ind].z){const g=ctx.createLinearGradient(0,Y(a),0,Y(b));for(let p=a;p<=b+1e-6;p+=.1)g.addColorStop(Math.min(1,(p-a)/(b-a||1)),indCol(S.ind,p));ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,Y(b),pw,Y(a)-Y(b));ctx.globalAlpha=1}}
+  // grille
+  ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let p=0;p<=14;p++){ctx.beginPath();ctx.moveTo(L,Y(p));ctx.lineTo(L+pw,Y(p));ctx.stroke();if(p%2===0||ph>420)ctx.fillText(p,L-8,Y(p))}
+  const step=S.xmax<=15?1:S.xmax<=30?5:5;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let v=0;v<=S.xmax+1e-9;v+=step){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();if(W>420||v%10===0)ctx.fillText(v,X(v),T+ph+6)}
+  ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText(`V ${S.trt.f} ${String(+S.ct.toPrecision(3)).replace('.',',')} M (mL)`,L+pw/2,T+ph+28);
+  ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
+  // espèces
+  const leg=[];
+  if(sp&&S.fams.length){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mute;for(let k=0;k<=100;k+=50)ctx.fillText(k+' %',L+pw+6,Y(k*.14));
+   const NS=S.fams.reduce((a,F)=>a+F.s.length,0);let si=0;
+   for(const F of S.fams){const fr=TH.ys.map(p=>frac(F,p));
+    F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=1-(+$('tr').value)/100;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(fr[i][j]*14)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}}
+  // dérivée
+  if($('oD').checked){const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(x/m*13);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`)}
+  // équivalences
+  if($('oEq').checked){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
+  // théorique
+  if($('oTh').checked){ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(TH.ys[i]);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;0}
+  // mesures
+  ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
+  const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();
+  
+  $('leg').innerHTML=leg.join('');
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
+fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
+
+/* ---------- tableau ---------- */
+function okInd(p){return Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>n).join(', ')||'aucun du tableau'}
+function table(){
+  const r=[['Départ',0,false]];EQ.forEach((v,k)=>{const p0=k?EQ[k-1]:0;r.push([`Demi-équivalence ${k+1}`,(p0+v)/2,false]);r.push([`Équivalence ${k+1}`,v,true])});
+  $('pts').innerHTML=r.filter(x=>x[1]<=50).map(([n,v,e])=>{const p=pHat(S,v);return `<tr><td>${n}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(p)}</td><td>${e?okInd(p):''}</td></tr>`}).join('');
+}
+
+/* ---------- robinet ---------- */
+function stop(){if(S.run){clearInterval(S.run);S.run=null}const h=$('hdl');if(h)h.style.transform='';$('tap').textContent='Ouvrir le robinet';$('tap').classList.remove('on');$('stirg').style.display='';}
+function start(){if(curV()>=50)return;$('hdl').style.transform='rotate(90deg)';S.run=setInterval(()=>add(+$('speed').value),120);$('tap').textContent='Fermer le robinet';$('tap').classList.add('on')}
+const tog=()=>S.run?stop():start();$('tap').onclick=tog;
+$('bur').addEventListener('click',e=>{if(e.target.closest('#cock'))tog()});
+$('bur').addEventListener('keydown',e=>{if(e.target.closest('#cock')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog()}});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));
+$('vs').oninput=e=>{stop();setV(e.target.value)};
+$('undo').onclick=()=>{stop();if(S.pts.length>1){S.pts.pop();update()}};
+$('reset').onclick=reset;
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;fillSel();readParams();reset()});
+['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
+$('ind').onchange=()=>{readParams();update()};
+['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
+$('oE').onchange=showEq;$('tr').oninput=()=>{$('trv').textContent=$('tr').value+' %';draw()};$('addc').onclick=addRow;
+['oTh','oEq','oZ','oD','oS'].forEach(id=>$(id).onchange=draw);
+document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{$('views').dataset.v=r.value;requestAnimationFrame(draw)});
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const drawer=o=>{$('ctrl').classList.toggle('open',o);$('bk').classList.toggle('on',o);if(o)$('bclose').focus()};
+$('bset').onclick=()=>drawer(true);$('bclose').onclick=()=>drawer(false);$('bk').onclick=()=>drawer(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+$('bfs').onclick=()=>{const d=document.documentElement;try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>{$('bfs').textContent='Plein écran indisponible'})}}catch(e){$('bfs').textContent='Plein écran indisponible'}};
+const fsLbl=()=>{$('bfs').textContent=fsEl()?'Quitter le plein écran':'Plein écran';requestAnimationFrame(draw)};
+document.addEventListener('fullscreenchange',fsLbl);document.addEventListener('webkitfullscreenchange',fsLbl);
+fillSel();readParams();reset();
+}
+</script>
+</body>
+</html>

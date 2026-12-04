@@ -1,0 +1,23 @@
+# Contexte et choix
+
+## Public et usage
+Élèves de gymnase (Gymnase de Nyon), projeté en classe ou utilisé sur ordinateur/tablette. L'enseignant veut pouvoir montrer l'expérience (montage) et/ou la courbe, faire avancer et reculer le titrage, et cacher ce qui n'a pas encore été « mesuré ».
+
+## Choix et raisons
+| Choix | Raison |
+|---|---|
+| pH calculé par électroneutralité exacte, avec dilution, activités = concentrations, 25 °C, Kw = 1,0·10⁻¹⁴ | Juste pour mono/poly-acides, mélanges, acides et bases faibles ou forts, sans cas particuliers. |
+| Acides forts = couple de pKa −20 | Un seul modèle pour tous ; donne aussi les formes (HCℓ / Cℓ⁻) pour les équations. |
+| pKa de la table de l'école ; autres valeurs marquées * (Harris) | Cohérence avec ce que les élèves ont à l'examen. Les valeurs * ont été reprises de mémoire : à vérifier. |
+| Zones de virage relevées sur le tableau des indicateurs fourni (pas la littérature) | Cohérence avec le document des élèves (ex. phénolphtaléine 8,2–9,8 ; rouge de méthyle 4,7–6,0). |
+| Courbe théorique seulement jusqu'au volume versé | Ne pas dévoiler la suite (demande de Pascal). |
+| Équivalences décochées par défaut | Même raison. |
+| Volume et pH affichés à largeur fixe | Sinon le curseur se décalait et « clignotait » près des équivalences. |
+| Mode clair forcé | Demande explicite. |
+| Un seul fichier HTML | Utilisable tel quel dans Moodle ou hors ligne. |
+| Mélanges : réactions ordonnées par pKa croissant (acides) ou décroissant (bases) | Ordre chimique attendu ; les volumes d'équivalence s'additionnent. |
+| Pas de précipitation ni de dégazage de CO₂ | Simplification assumée ; Ca(OH)₂ est peu soluble (~0,02 mol/L). |
+
+## Sources fournies par Pascal
+- *Tables pour examen de chimie – version 2022* (PDF, non versionné ici) : pKa p. 5.
+- Tableau des indicateurs (`outils/donnees/indicateurs.gif`).

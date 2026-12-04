@@ -1,0 +1,41 @@
+# Reprise du projet
+
+## Où on en est (4 décembre 2026)
+
+`titrage/index.html` est utilisable en classe. Il est publié :
+- sur GitHub Pages : https://protobock.github.io/simulations-chimie/titrage/
+- comme artefact claude.ai privé de Pascal : https://claude.ai/artifact/Nhp2GKSdpDtYPsHskThgCM (slug `afc2a410-165e-458a-8c0a-ac0b1dcb314e`), à republier avec le même fichier après chaque changement tant qu'il sert.
+
+### Fonctions du titrage
+- Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette de 50 mL.
+- ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes, monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
+- Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
+- 13 indicateurs du tableau de Pascal ; couleur de la solution = couleur relevée au pH courant.
+- Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL), robinet cliquable (sur le dessin ou bouton, 3 débits), curseur 0–50 mL, Annuler, Recommencer. Reculer efface les mesures au-delà.
+- Affichage : Montage / Courbe / Les deux ; plein écran ; réglages dans un tiroir ; options du graphique en boutons toujours visibles (courbe théorique, équivalences, zone de virage, dérivée |dpH/dV|, espèces, équations).
+- La courbe théorique, la dérivée et les espèces ne sont tracées que jusqu'au volume versé (toujours).
+- Espèces : traits pleins épais, décalés de 3,2 px chacun pour rester visibles quand ils se superposent ; transparence réglable (défaut 50 %). La marge droite (axe %) est toujours réservée pour que le graphique ne bouge pas.
+- Équations moléculaires par étape, espèces colorées comme leurs courbes ; étape en cours mise en évidence.
+- Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés).
+- Axe x : « V <titrant> <c> M (mL) ».
+
+## Organisation du code (`titrage/index.html`)
+Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `<style>`) → un `<script>` final entre `{ }` :
+1. `IND` : indicateurs (141 couleurs hex de pH 0 à 14 + zones), généré par `outils/extraire_indicateurs.py`.
+2. `FAM` : couples (z = charge de la forme la plus protonée, p = pKa, −20 = fort, s = formes, w = eau hors calcul).
+3. `SUB` : substances `[groupe, nom, formule, a/b, nb H⁺ échangés, composants]` ; un composant est `[stœchiométrie, clé FAM ou ion spectateur « Na⁺ »]`.
+4. Modèle (`/*MODEL*/`) : `frac` (fractions molaires), `charge` (électroneutralité), `solve` (dichotomie sur le pH), `sysAt`, `pHat`.
+5. `readParams` : composants, étapes triées par pKa, volumes d'équivalence `EQ`, équations `EQS`, courbe théorique `TH`, couleurs `S.col`.
+6. Équations : `compounds` (assemble ions → formules de sels), `eqns(substance)`, `showEq`.
+7. `custom()` : substance saisie par l'utilisateur.
+8. Dessin : `draw` (canvas), `update` (montage SVG + lectures), burette `buretteTicks`.
+
+## Procédures
+- **Tester** : Playwright headless (`python3` + `playwright`) : ouvrir `file://…/titrage/index.html`, vérifier `pageerror`, faire des captures. Contrôles de référence (20 mL, tout à 0,1 M) : CH₃COOH/NaOH → pH 2,88 / 4,75 / 8,72 ; H₂SO₄/NaOH → un seul saut à 40 mL (pH 7,29) ; Na₂CO₃/HCℓ → 11,62 / 8,30 (20 mL) ; HCℓ + CH₃COOH / NaOH → équivalences 20 et 40 mL.
+- **Régénérer les indicateurs** : `python3 outils/extraire_indicateurs.py` puis recopier `outils/donnees/indicateurs.json` dans la constante `IND`.
+- **Publier** : commit sur `main` → GitHub Pages se met à jour.
+
+## Idées en attente
+- Signaler dans le tableau les équivalences sans saut visible (pKa trop proches).
+- Saisie personnalisée aussi pour la burette et les composants ajoutés.
+- Autres simulations possibles : pH et dilution, tampons, dosage redox, piles.
