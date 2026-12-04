@@ -652,7 +652,7 @@ function titLabel({L,T,pw,ph,ink}){
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
     ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>openField($('v0'))})}
-  {const ya=y1+lines.length*lh+hh/2;ctx.font=FN(600,14);ctx.fillStyle='#c2185b';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
+  {const ya=y1+lines.length*lh+hh/2;ctx.font=FN(500,14);ctx.fillStyle='rgba(19,33,43,.2)';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
   y=y1+lines.length*lh+hh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
   row(tl,y+hh/2+lh/2,1);
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H};
