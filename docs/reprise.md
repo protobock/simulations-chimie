@@ -10,6 +10,7 @@
 - Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette.
 - ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes, monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
 - Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
+- Indicateur affiché en bas à côté du pH : pastille de la couleur de la solution + nom + barre de ses couleurs ; un clic ouvre le choix de l'indicateur (`indB`).
 - 13 indicateurs du tableau de Pascal (défaut : bleu de bromothymol, pour les deux types de titrage) ; couleur de la solution = couleur relevée au pH courant.
 - Burette de 10, 25, 50 ou 100 mL (réglage, défaut 50 mL) : graduations, curseur, limites et avertissements suivent.
 - Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL), robinet cliquable (sur le dessin ou bouton, 3 débits en boutons), curseur 0–V burette (les boutons + ouvrent brièvement le robinet du dessin, 0,35 à 0,9 s selon le volume, avec quelques gouttes ; quand on avance avec le curseur, le robinet du dessin s'ouvre et des gouttes tombent ; il se referme 0,4 s après le dernier mouvement ou quand on recule), Annuler, Recommencer. Reculer efface les mesures au-delà.
