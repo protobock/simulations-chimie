@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.2)
+## Où on en est (5 décembre 2026, version 1.0.3)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -12,10 +12,11 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Solutions mères (`SOL`) : CuSO₄ 0,500, KMnO₄ 0,0100, K₂Cr₂O₇ 0,100, NiSO₄ 1,00, NaCℓ 1,00 mol/L (c₁ modifiable). Couleur = spectre d'absorption × c × épaisseur (Beer-Lambert) → sRGB, code `CMFW`/`specHex` repris du titrage (`colOf`).
 - Choix du matériel (1.0.1) : seulement après un calcul de V₁ juste (« Vérifier ») ; pipette jaugée (1, 2, 5, 10, 20, 25, 50 mL) et ballon jaugé (50, 100, 200, 250, 500 mL) choisis puis « Valider le matériel » (`S.mat`) ; on ne peut plus en changer ensuite (sauf « Recommencer » / nouvel énoncé).
 - Prélèvement directement dans le flacon de solution mère (1.0.1, demande de Pascal : pas de bécher) ; la pointe de la pipette plonge d'environ 2 cm sous la surface (1.0.2, `pipXY`) ; le bouchon est posé à côté du flacon une fois le matériel validé ; l'étiquette du flacon est dessinée par-dessus la pipette.
+- Traits de jauge (1.0.3) dessinés d'une paroi à l'autre, sans dépasser du col ou de la tige.
 - Ballon jaugé (1.0.1, « ballon » partout au lieu de « ballon ») : panse sphérique à fond plat, raccord arrondi vers le col (largeur = √(sphère² + col²)).
 - Verrerie : pipette jaugée + propipette, flacon, ballon jaugé, pissette.
 - Récipients décrits par un profil intérieur [hauteur, largeur] (`vessel`) : volume ∝ ∫ largeur² dh, calé pour que le trait corresponde au volume nominal ; `lev(V)` donne la hauteur du liquide.
-- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) », « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
+- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) » (1.0.3 : débit min(V/2,2 par s ; 35 px de montée du ménisque par s), donc ralentit dans la tige étroite), « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
 - Plusieurs prélèvements possibles (V₁ total = somme). Eau refusée tant que la pipette est dans le ballon. Débordement limité au haut du col (signalé).
 - Ballon : couches (`S.lay`, {V, n}) tant qu'on n'a pas homogénéisé : la solution concentrée reste en bas, l'eau ajoutée au-dessus (dégradé) ; homogénéiser fusionne les couches.
 - Loupe ×8 (1 cm réel = 80 px) sur le trait de la pipette (quand elle est dans le flacon ou contient du liquide au-dessus du ballon) sinon du ballon : ménisque concave, bas du ménisque = niveau. Sections réelles au trait : tige de pipette Ø 2 / 3,6 / 4,4 mm, col de ballon Ø 10–18 mm (`pipA`, `fioA`). Option « Aide » : écart au trait en mm.

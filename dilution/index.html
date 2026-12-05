@@ -172,7 +172,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -291,7 +291,7 @@ function render(){
       stops.forEach(([o,c])=>el('stop',{offset:o.toFixed(3),'stop-color':c},lg));
       el('polygon',{points:P(shape(v,XFIO,yb,lv)),fill:`url(#${gid})`},g);const w=v.wAt(lv);el('line',{x1:XFIO-w/2,x2:XFIO+w/2,y1:yb-lv,y2:yb-lv,stroke:'rgba(19,33,43,.45)','stroke-width':1.5},g)}
     el('path',{d:vessPath(v,XFIO,yb,top),fill:'url(#gls)',stroke:'#6f8797','stroke-width':3,'stroke-linejoin':'round'},g);
-    el('line',{x1:XFIO-v.n/2-4,x2:XFIO+v.n/2+4,y1:yb-v.markH,y2:yb-v.markH,stroke:'#13212b','stroke-width':2},g);
+    el('line',{x1:XFIO-v.n/2+1.5,x2:XFIO+v.n/2-1.5,y1:yb-v.markH,y2:yb-v.markH,stroke:'#13212b','stroke-width':2},g);
     txt(XFIO,yb-v.B*.32,v.Vn+' mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d4a55'},g);
     if(S.anim&&S.anim.k==='mix')el('rect',{x:XFIO-v.n/2-3,y:yb-top-14,width:v.n+6,height:20,rx:3,fill:'#2b4f73'},g);
     txt(XFIO,BY+22,'Ballon jaugé',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});
@@ -314,7 +314,7 @@ function render(){
     const g=el('g',{});
     if(S.pipV>0)el('polygon',{points:P(shape(v,cx,tip,lv)),fill:c},g);
     el('path',{d:vessPath(v,cx,tip,v.H),fill:'url(#gls)',stroke:'#6f8797','stroke-width':2.2,'stroke-linejoin':'round'},g);
-    el('line',{x1:cx-6,x2:cx+6,y1:tip-v.markH,y2:tip-v.markH,stroke:'#13212b','stroke-width':2},g);
+    el('line',{x1:cx-v.wAt(v.markH)/2+1,x2:cx+v.wAt(v.markH)/2-1,y1:tip-v.markH,y2:tip-v.markH,stroke:'#13212b','stroke-width':2},g);
     if(v.bulb)txt(cx,tip-v.bulb[0]-12-v.bulb[2]/2+5,v.Vn+' mL',{'text-anchor':'middle','font-size':v.bulb[1]>28?13:11,'font-weight':700,fill:'#3d4a55',transform:`rotate(-90 ${cx} ${tip-v.bulb[0]-12-v.bulb[2]/2})`},g);
     else txt(cx+10,tip-60,v.Vn+' mL',{'font-size':12,'font-weight':700,fill:'#3d4a55'},g);
     // propipette
@@ -376,7 +376,8 @@ const ACT={
 function aspire(d){const lim=S.pv.vol(S.pv.H-8);if(S.pipV+d>lim){S.pipV=lim;warn('Stop ! Le liquide arrive dans la propipette.');S.hold=null;return false}
   S.pipV+=d;return true}
 // actions maintenues (débit en mL/s)
-const HOLD={asp:dt=>{if(S.pos==='flacon')aspire(S.pip/2.2*dt)},
+// aspiration maintenue : débit limité pour que le ménisque ne monte pas à plus de 35 px/s (ralentit dans la tige étroite)
+const HOLD={asp:dt=>{if(S.pos!=='flacon')return;const v=S.pv,h=v.lev(S.pipV),dVdh=v.vol(h+1)-v.vol(h);aspire(Math.min(S.pip/2.2,35*dVdh)*dt)},
   wjet:dt=>{if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette du ballon.');S.hold=null;return}addFio(S.fio/6*dt,0)},
   up:null,down:null,wdrop:null};
 
