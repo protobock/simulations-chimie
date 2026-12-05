@@ -8,7 +8,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
 - comme artefact claude.ai privé de Pascal (aperçu de la branche `dev`) : https://claude.ai/artifact/Nhp2GKSdpDtYPsHskThgCM (slug `afc2a410-165e-458a-8c0a-ac0b1dcb314e`), à republier avec le même fichier après chaque changement tant qu'il sert.
 
-- guide pour les collègues (Claude Docs, document de Pascal) : « Simulation de titrage acide–base — mode d'emploi », https://claude.ai/artifact/E8zLwx6uDTQtrpoeDPRU9d (rév. 21, à jour pour 1.0.41 : couleurs calculées à partir des spectres, jus de chou rouge, sauvegarde et partage des réglages). Le mettre à jour quand une fonction visible change.
+- guide pour les collègues (Claude Docs, document de Pascal) : « Simulation de titrage acide–base — mode d'emploi », https://claude.ai/artifact/E8zLwx6uDTQtrpoeDPRU9d (rév. 22, à jour pour 1.0.42). Le mettre à jour quand une fonction visible change.
 
 ### Fonctions du titrage
 - Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette.
