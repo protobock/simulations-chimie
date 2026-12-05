@@ -4,7 +4,8 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (5 décembre 2026, version 1.0.0)
 
-Première version de `dilution/index.html`, sur `dev` seulement (pas encore en production). Aperçu claude.ai : voir ci-dessous (slug à noter ici).
+Première version de `dilution/index.html`, sur `dev` seulement (pas encore en production).
+- Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
 
 ### Fonctions
 - Énoncé : préparer V₂ mL de solution à c₂ à partir d'une solution mère à c₁. Saisie de V₁ par l'élève + « Vérifier » (tolérance 1 %, message si erreur d'unité mL/L). « Nouvel énoncé » = énoncé aléatoire tel que V₁ soit une pipette jaugée (`randTask`) ; énoncé libre dans les réglages (solution, c₁, V₂, c₂).
