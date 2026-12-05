@@ -185,7 +185,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -510,13 +510,13 @@ const GOAL={calc:'calculer V₁, puis cliquer sur « Vérifier ».',mat:'choisir
   homog:'boucher et homogénéiser.',ctrl:'contrôler la solution obtenue.',fini:'lire le contrôle de la solution.'};
 const QUEST={calc:'Quel volume V₁ de solution mère faut-il prélever pour préparer la solution demandée ?',
   mat:'Quelle pipette jaugée et quel ballon jaugé faut-il choisir d\'après l\'énoncé et ton calcul ?',
-  air:'La poire de la propipette peut-elle aspirer tant qu\'elle est pleine d\'air ? Que faut-il faire d\'abord ?',
-  air2:'La poire a repris sa forme : peut-elle encore aspirer ?',
+  air:'La poire est pleine d\'air et ne peut pas aspirer : appuie sur le bon bouton de la propipette (A, S ou E) pour chasser l\'air de la poire.',
+  air2:'La poire a repris sa forme et ne peut plus aspirer : appuie sur le bon bouton de la propipette (A, S ou E) pour chasser de nouveau l\'air.',
   plonger:'Où doit se trouver la pointe de la pipette pour prélever la solution ?',
-  aspirer:'Comment faire monter la solution dans la pipette ? Jusqu\'où ?',
-  ajuster:'Le ménisque est au-dessus du trait : comment amener le bas du ménisque exactement sur le trait ?',
+  aspirer:'Appuie sur le bon bouton de la propipette (A, S ou E) pour aspirer la solution un peu au-dessus du trait de jauge.',
+  ajuster:'Le ménisque est au-dessus du trait : appuie sur le bon bouton de la propipette (A, S ou E) pour laisser couler la solution jusqu\'à ce que le bas du ménisque soit sur le trait.',
   transf:'Le volume V₁ est mesuré : où faut-il maintenant mettre cette solution ?',
-  vider:'Comment faire passer la solution de la pipette dans le ballon ?',
+  vider:'Appuie sur le bon bouton de la propipette (A, S ou E) pour laisser s\'écouler la solution dans le ballon.',
   ranger:'Le transfert est terminé : que faire de la pipette ?',
   eau:'Le ballon contient la bonne quantité de soluté : que faut-il ajouter, et jusqu\'où ? Comment ne pas dépasser ?',
   trop1:'Il y a un peu trop d\'eau, restée pure en surface : comment l\'enlever sans perdre de soluté ?',
