@@ -1,7 +1,7 @@
 """Relève les couleurs et zones de virage des indicateurs sur le tableau
-outils/donnees/indicateurs.gif (fourni par Pascal Truan) et écrit outils/donnees/indicateurs.json.
+outils/titrage-acide-base/donnees/indicateurs.gif (fourni par Pascal Truan) et écrit outils/titrage-acide-base/donnees/indicateurs.json.
 
-Usage : python3 outils/extraire_indicateurs.py
+Usage : python3 outils/titrage-acide-base/extraire_indicateurs.py
 Le résultat (constante IND) est à recopier dans titrage/index.html.
 """
 import json, pathlib

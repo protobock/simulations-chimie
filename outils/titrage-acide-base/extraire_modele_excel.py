@@ -1,8 +1,8 @@
-"""Transforme outils/donnees/modele_excel.xlsx (modèle de Pascal : colonnes V / pH + graphique
+"""Transforme outils/titrage-acide-base/donnees/modele_excel.xlsx (modèle de Pascal : colonnes V / pH + graphique
 en nuage de points) en constante JS `XLT` (parties XML avec repères {{…}}) pour l'export Excel
 de titrage-acide-base/index.html.
 
-Usage : python3 outils/extraire_modele_excel.py > /tmp/xlt.js, puis remplacer la ligne `const XLT=…;`.
+Usage : python3 outils/titrage-acide-base/extraire_modele_excel.py > /tmp/xlt.js, puis remplacer la ligne `const XLT=…;`.
 Repères : {{SHEET}} nom de feuille, {{N}} dernière ligne, {{ROWS}} lignes, {{XC}}/{{YC}} caches du
 graphique, {{TITLE}}, {{XT}} titre de l'axe x, {{XMAX}}/{{YMIN}}/{{YMAX}} bornes des axes.
 """

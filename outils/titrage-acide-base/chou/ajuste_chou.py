@@ -1,5 +1,5 @@
 """Ajuste les paramètres du jus de chou rouge sur les couleurs relevées sur les photos de Pascal (tubes pH 3–11, couleurs ramenées au fond blanc : variable tgt).
-Lancer depuis outils/chou : python3 ajuste_chou.py (nécessite colour-science, scipy, pillow). Écrit fit2.json ; facteur d intensité retenu = 1,6 × x[0]."""
+Lancer depuis outils/titrage-acide-base/chou : python3 ajuste_chou.py (nécessite colour-science, scipy, pillow). Écrit fit2.json ; facteur d intensité retenu = 1,6 × x[0]."""
 import numpy as np,colour,json
 exec(open('ajustement_base.py').read().split("x0=[")[0])
 def hexA(Aa):
