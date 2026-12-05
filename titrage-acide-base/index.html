@@ -57,7 +57,11 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
 .opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}
-.og{display:flex;align-items:center;gap:8px}.og .glab{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}.tg [hidden]{display:none!important}
+.og{display:flex;align-items:center;gap:8px}
+.og.gc{padding:3px 5px 3px 6px;border-left:4px solid var(--gk);border-radius:9px;background:var(--gb)}
+.g1{--gk:#2b7bd6;--gb:#e9f2fd}.g2{--gk:#9b3fd1;--gb:#f4ebfc}.g3{--gk:#22a06b;--gb:#e8f6ee}.g4{--gk:#d98a00;--gb:#fcf1dd}.g5{--gk:#8a99a6;--gb:#eef2f5}.g6{--gk:#c2185b;--gb:#fbe9f0}.g7{--gk:#0f8f8f;--gb:#e5f5f5}.g8{--gk:#7a5c3e;--gb:#f5eee7}
+.side .og.gc{padding:2px 5px 3px 6px;gap:1px}.side .g7 .glab{display:none}.side .og .glab{line-height:1.15;font-size:11.5px}.side .sonly{display:none!important}.side .tg.act button{white-space:nowrap;padding:0 6px}.side #speedg{grid-template-columns:auto auto auto}.side #speedg label{white-space:nowrap;padding:0 6px}
+.og .glab{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}.tg [hidden]{display:none!important}
 .tg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 .tg>label,.tg>button,.tg .pej button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;cursor:pointer;background:var(--bg);color:var(--ink);white-space:nowrap}
 .tg>:first-child{border-left:0}.tg input{position:absolute;opacity:0;pointer-events:none}
@@ -85,7 +89,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .arw{width:2.2em;height:.75em;margin:0 .35em;vertical-align:-.05em;color:var(--ink,#1c2630)}.side{display:none}.sonly{display:none}.side .sonly{display:block}
 .stage.sidev{display:grid;grid-template-columns:clamp(240px,19vw,280px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
 .sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqs{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
-.sidev>.side{display:flex;flex-direction:column;gap:5px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
+.sidev>.side{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
 .side .og{flex-direction:column;align-items:stretch;gap:3px}.side .og .glab{font-size:12px}
 .side .top{flex-direction:row;flex-wrap:wrap;gap:6px}.side .top>button{flex:1;min-height:34px}.side .top .seg{order:3;width:100%}.side .top .seg label{flex:1;padding:0 6px;min-height:32px}
 .side .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:0;background:var(--bg)}
@@ -176,7 +180,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl{background:var(--panel);border-radius:14px;padding:8px 12px;display:grid;gap:8px}
-.ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ctl2>small:empty{display:none}
 .steps{display:flex;flex-wrap:wrap;gap:6px}.rob{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tg.r label::before{display:none}.tg.r label{font-size:14px;padding:0 10px}
 #tap{min-height:38px;border-radius:10px;border:1.5px solid var(--acc);color:var(--acc);background:var(--bg);font-weight:600}#tap.on{background:var(--acc);color:#fff}
@@ -213,14 +217,14 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     </div>
     <button id="bfs">Plein écran</button>
     </div>
-    <div class="og"><span class="glab">Graphique</span><div class="tg">
+    <div class="og gc g1"><span class="glab">Graphique</span><div class="tg">
       <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label><button type="button" class="dd" id="ddS" data-m="mS" data-p="oS" title="Unité des courbes d'espèces">% réels ▾</button></div></div>
-    <div class="og"><span class="glab">Équivalences</span><div class="tg">
+    <div class="og gc g2"><span class="glab">Équivalences</span><div class="tg">
       <label><input type="checkbox" id="oEq">PE</label><label class="sub" id="oEhl"><input type="checkbox" id="oEh">demi-PE</label></div></div>
     <input type="checkbox" id="oE" checked hidden>
-    <div class="og"><span class="glab">Équations</span><div class="tg">
+    <div class="og gc g3"><span class="glab">Équations</span><div class="tg">
       <label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>blocs</label><button type="button" class="dd" id="ddB" data-m="mB" data-p="oB" title="Unité des blocs">% analytiques ▾</button></div></div>
-    <div class="og"><span class="glab">Construction du PE</span><div class="tg act">
+    <div class="og gc g4"><span class="glab">Construction du PE</span><div class="tg act">
       <button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></div></div>
   </div>
   <div class="ddm" id="mS" hidden><b>Courbes des espèces</b>
@@ -275,18 +279,18 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
         <button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button>
       </div>
       <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
-      <div class="og"><span class="glab sonly">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
+      <div class="og gc g5"><span class="glab sonly">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
     </div>
     <div class="ctl2">
-      <div class="og"><span class="glab">Verser</span><div class="steps">
+      <div class="og gc g6"><span class="glab">Verser</span><div class="steps">
         <div class="pm"><button data-add="-0.05" aria-label="Retirer une goutte">−</button><span>1 goutte</span><button data-add="0.05" aria-label="Ajouter une goutte">+</button></div>
 <div class="pm"><button data-add="-0.1" aria-label="Retirer 0,1 mL">−</button><span>0,1 mL</span><button data-add="0.1" aria-label="Ajouter 0,1 mL">+</button></div>
 <div class="pm"><button data-add="-0.5" aria-label="Retirer 0,5 mL">−</button><span>0,5 mL</span><button data-add="0.5" aria-label="Ajouter 0,5 mL">+</button></div>
 <div class="pm"><button data-add="-1" aria-label="Retirer 1 mL">−</button><span>1 mL</span><button data-add="1" aria-label="Ajouter 1 mL">+</button></div>
 <div class="pm"><button data-add="-5" aria-label="Retirer 5 mL">−</button><span>5 mL</span><button data-add="5" aria-label="Ajouter 5 mL">+</button></div>
       </div></div>
-      <div class="og"><span class="glab">Robinet</span><div class="rob"><button id="tap">Ouvrir le robinet</button><div class="tg r" role="radiogroup" aria-label="Débit" id="speedg"><label><input type="radio" name="speed" value="0.02">goutte à goutte</label><label><input type="radio" name="speed" value="0.1" checked>lent</label><label><input type="radio" name="speed" value="0.4">rapide</label></div></div></div>
-      <div class="og"><span class="glab sonly">Exporter</span><div class="tg act" aria-label="Exporter les mesures"><button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button><button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">⧉ Copier</button></div></div>
+      <div class="og gc g7"><span class="glab">Robinet</span><div class="rob"><button id="tap">Ouvrir le robinet</button><div class="tg r" role="radiogroup" aria-label="Débit" id="speedg"><label><input type="radio" name="speed" value="0.02">goutte à goutte</label><label><input type="radio" name="speed" value="0.1" checked>lent</label><label><input type="radio" name="speed" value="0.4">rapide</label></div></div></div>
+      <div class="og gc g8"><span class="glab sonly">Exporter</span><div class="tg act" aria-label="Exporter les mesures"><button id="xls" title="Télécharger les mesures dans un classeur Excel avec graphique">⬇ Excel</button><button id="cpy" title="Copier les mesures (V et pH) pour les coller dans un tableur">⧉ Copier</button></div></div>
       <span class="small" id="xmsg" aria-live="polite"></span>
     </div>
   </div>
@@ -507,7 +511,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.27'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.28'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
