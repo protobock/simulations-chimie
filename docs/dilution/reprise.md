@@ -2,22 +2,25 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.0)
+## Où on en est (5 décembre 2026, version 1.0.1)
 
-Première version de `dilution/index.html`, sur `dev` seulement (pas encore en production).
+Version 1.0.1 de `dilution/index.html`, sur `dev` seulement (pas encore en production).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
 
 ### Fonctions
 - Énoncé : préparer V₂ mL de solution à c₂ à partir d'une solution mère à c₁. Saisie de V₁ par l'élève + « Vérifier » (tolérance 1 %, message si erreur d'unité mL/L). « Nouvel énoncé » = énoncé aléatoire tel que V₁ soit une pipette jaugée (`randTask`) ; énoncé libre dans les réglages (solution, c₁, V₂, c₂).
 - Solutions mères (`SOL`) : CuSO₄ 0,500, KMnO₄ 0,0100, K₂Cr₂O₇ 0,100, NiSO₄ 1,00, NaCℓ 1,00 mol/L (c₁ modifiable). Couleur = spectre d'absorption × c × épaisseur (Beer-Lambert) → sRGB, code `CMFW`/`specHex` repris du titrage (`colOf`).
-- Verrerie : pipettes jaugées 1, 2, 5, 10, 20, 25, 50 mL ; fioles jaugées 50, 100, 200, 250, 500 mL ; bécher de prélèvement, flacon, pissette, propipette.
+- Choix du matériel (1.0.1) : seulement après un calcul de V₁ juste (« Vérifier ») ; pipette jaugée (1, 2, 5, 10, 20, 25, 50 mL) et ballon jaugé (50, 100, 200, 250, 500 mL) choisis puis « Valider le matériel » (`S.mat`) ; on ne peut plus en changer ensuite (sauf « Recommencer » / nouvel énoncé).
+- Prélèvement directement dans le flacon de solution mère (1.0.1, demande de Pascal : pas de bécher) ; le bouchon est posé à côté du flacon une fois le matériel validé ; l'étiquette du flacon est dessinée par-dessus la pipette.
+- Ballon jaugé (1.0.1, « ballon » partout au lieu de « ballon ») : panse sphérique à fond plat, raccord arrondi vers le col (largeur = √(sphère² + col²)).
+- Verrerie : pipette jaugée + propipette, flacon, ballon jaugé, pissette.
 - Récipients décrits par un profil intérieur [hauteur, largeur] (`vessel`) : volume ∝ ∫ largeur² dh, calé pour que le trait corresponde au volume nominal ; `lev(V)` donne la hauteur du liquide.
-- Actions contextuelles (panneau « Actions », `acts`) : verser la solution mère dans le bécher ; plonger la pipette, « Aspirer (maintenir) », « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), vider dans le bécher, placer au-dessus de la fiole, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider la fiole ; « Contrôler la solution obtenue ».
-- Plusieurs prélèvements possibles (V₁ total = somme). Eau refusée tant que la pipette est dans la fiole. Débordement limité au haut du col (signalé).
-- Fiole : couches (`S.lay`, {V, n}) tant qu'on n'a pas homogénéisé : la solution concentrée reste en bas, l'eau ajoutée au-dessus (dégradé) ; homogénéiser fusionne les couches.
-- Loupe ×8 (1 cm réel = 80 px) sur le trait de la pipette (quand elle est dans le bécher ou contient du liquide au-dessus de la fiole) sinon de la fiole : ménisque concave, bas du ménisque = niveau. Sections réelles au trait : tige de pipette Ø 2 / 3,6 / 4,4 mm, col de fiole Ø 10–18 mm (`pipA`, `fioA`). Option « Aide » : écart au trait en mm.
-- Mode opératoire (8 étapes, cochées automatiquement, étape en cours surlignée) en surimpression en haut à gauche de la scène ; réductible à l'étape en cours (réduit d'office si la fenêtre fait moins de 1200 px).
-- Contrôle : n = c₁·V₁ (mmol), volume dans la fiole, c = n/V, écart en %, liste ✓/✗ (bonne fiole, volume prélevé, ménisque au trait ±1 mm, homogénéisé, débordement).
+- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) », « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider la ballon ; « Contrôler la solution obtenue ».
+- Plusieurs prélèvements possibles (V₁ total = somme). Eau refusée tant que la pipette est dans le ballon. Débordement limité au haut du col (signalé).
+- Ballon : couches (`S.lay`, {V, n}) tant qu'on n'a pas homogénéisé : la solution concentrée reste en bas, l'eau ajoutée au-dessus (dégradé) ; homogénéiser fusionne les couches.
+- Loupe ×8 (1 cm réel = 80 px) sur le trait de la pipette (quand elle est dans le bécher ou contient du liquide au-dessus de la ballon) sinon de la ballon : ménisque concave, bas du ménisque = niveau. Sections réelles au trait : tige de pipette Ø 2 / 3,6 / 4,4 mm, col de ballon Ø 10–18 mm (`pipA`, `fioA`). Option « Aide » : écart au trait en mm.
+- Mode opératoire (7 étapes, cochées automatiquement, étape en cours surlignée) en surimpression en haut à gauche de la scène ; réductible à l'étape en cours (réduit d'office si la fenêtre fait moins de 1200 px).
+- Contrôle : n = c₁·V₁ (mmol), volume dans la ballon, c = n/V, écart en %, liste ✓/✗ (bonne ballon, volume prélevé, ménisque au trait ±1 mm, homogénéisé, débordement).
 - Options : loupe, afficher les volumes (barre du haut) ; réglages : afficher la réponse (V₁ et facteur de dilution), aide.
 
 ### Organisation du code (`dilution/index.html`)
@@ -25,10 +28,10 @@ CSS → HTML (énoncé, actions, scène SVG, bilan, mode opératoire, tiroir de 
 
 ## Procédures propres
 - Lien figé : `https://raw.githack.com/protobock/simulations-chimie/<sha complet>/dilution/index.html`.
-- Contrôle de référence : CuSO₄ 0,500 → 100 mL à 0,0500 mol/L : pipette 10 mL au trait, fiole 100 mL au trait, homogénéisée → c = 0,0500 mol/L, écart 0,0 %.
+- Contrôle de référence : CuSO₄ 0,500 → 100 mL à 0,0500 mol/L : pipette 10 mL au trait, ballon 100 mL au trait, homogénéisée → c = 0,0500 mol/L, écart 0,0 %.
 
 ## Idées / à faire
 - Pipettes graduées (volumes non standard), burette.
-- Vue « particules » (même n dans la pipette et dans la fiole).
+- Vue « particules » (même n dans la pipette et dans la ballon).
 - Préparation à partir d'un solide (balance, sel pesé).
 - Sauvegarde des réglages / lien d'énoncé comme le titrage.

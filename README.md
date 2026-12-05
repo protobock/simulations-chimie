@@ -9,7 +9,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | Dossier | Simulation | État |
 |---|---|---|
 | [`titrage-acide-base/`](titrage-acide-base/) | Titrage acide–base : montage, courbe pH = f(V), indicateurs, répartition des espèces, équations, mélanges | utilisable |
-| [`dilution/`](dilution/) | Préparation d'une solution diluée : calcul c₁V₁ = c₂V₂, pipette et fiole jaugées, ménisque à la loupe, homogénéisation, contrôle | en développement |
+| [`dilution/`](dilution/) | Préparation d'une solution diluée : calcul c₁V₁ = c₂V₂, pipette et ballon jaugés, ménisque à la loupe, homogénéisation, contrôle | en développement |
 
 ## Utilisation en classe
 

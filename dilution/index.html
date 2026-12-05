@@ -124,16 +124,15 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
     <label><input type="checkbox" id="oV">Afficher les volumes</label>
     <span class="rd" id="rd"></span>
   </div>
-  <svg id="sc" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Paillasse : flacon de solution mère, bécher, pipette, fiole jaugée, pissette"></svg>
+  <svg id="sc" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Paillasse : flacon de solution mère, pipette, ballon jaugé, pissette"></svg>
   <div class="bilan" id="bilan" hidden></div>
   <section class="card c-st stov" id="stov">
       <h2 id="sth" role="button" tabindex="0" title="Afficher / réduire">Mode opératoire <span id="stc">▴ réduire</span></h2>
       <ol class="steps" id="steps">
         <li>Calculer le volume V₁ à prélever</li>
-        <li>Choisir la pipette et la fiole jaugées</li>
-        <li>Verser de la solution mère dans un bécher</li>
+        <li>Choisir la pipette et le ballon jaugés</li>
         <li>Prélever V₁ (ménisque sur le trait)</li>
-        <li>Vider la pipette dans la fiole</li>
+        <li>Vider la pipette dans le ballon</li>
         <li>Compléter à l'eau jusqu'au trait de jauge</li>
         <li>Boucher et homogénéiser</li>
         <li>Contrôler la solution obtenue</li>
@@ -173,7 +172,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -219,27 +218,27 @@ function shape(v,cx,yb,h){const L=[],R=[];for(const [ph,w] of v.pts){if(ph>=h)br
 const P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 
 const PIPS=[1,2,5,10,20,25,50], FIOLES=[50,100,200,250,500];
-// section réelle (cm²) au niveau du trait : tige de pipette, col de fiole (diamètres usuels)
+// section réelle (cm²) au niveau du trait : tige de pipette, col de ballon (diamètres usuels)
 const pipA=Vn=>Vn<=2?0.031:Vn<=10?0.10:0.15;              // Ø ≈ 2 / 3,6 / 4,4 mm
 const fioA=Vf=>({50:0.79,100:1.13,200:1.54,250:1.77,500:2.54})[Vf]; // Ø 10 / 12 / 14 / 15 / 18 mm
 function pipVessel(Vn){const bw=Vn<=2?0:Math.round(10+7*Math.cbrt(Vn)),bh=Vn<=2?0:Math.round(40+16*Math.cbrt(Vn)),sw=Vn<=2?4:5;
   const pts=[[0,1.6],[16,sw]];let h=90;pts.push([h,sw]);if(bw){pts.push([h+12,bw],[h+12+bh,bw],[h+24+bh,sw]);h+=24+bh}
   pts.push([330,sw]);return Object.assign(vessel(pts,Math.min(285,h+65),Vn),{bulb:bw?[90,bw,bh]:null})}
-function fioVessel(Vf){const q=Math.cbrt(Vf/100),B=Math.round(92*q),n=Math.round(13+5*q),nl=Math.round(95+35*q);
-  const pts=[[0,B*.78],[B*.12,B],[B*.42,B],[B*.66,B*.72],[B*.82,B*.36],[B*.9,n],[B*.9+nl,n]].map(p=>[Math.round(p[0]),p[1]]);
-  return Object.assign(vessel(pts,Math.round(B*.9+nl*.55),Vf),{B,n})}
-const BEC=vessel([[0,112],[140,112]],140,150);
+// ballon jaugé : panse sphérique à fond plat, raccord arrondi vers le col (largeur = √(sphère² + col²))
+function fioVessel(Vf){const q=Math.cbrt(Vf/100),B=Math.round(92*q),n=Math.round(13+5*q),nl=Math.round(95+35*q),R=B/2,c=R*.8,hn=Math.round(c+R*1.12);
+  const pts=[];for(let h=0;h<=hn;h+=2){const d=h-c,ws=d*d<R*R?2*Math.sqrt(R*R-d*d):0;pts.push([h,Math.sqrt(ws*ws+n*n*Math.min(1,(h/(c+R))**6))])}
+  pts.push([hn+nl,n]);return Object.assign(vessel(pts,Math.round(hn+nl*.55),Vf),{B,n})}
 
 /* ---------- Géométrie de la scène ---------- */
-const BY=670, XBOT=95, XBEC=265, XRACK=450, XFIO=680, LUP={x:878,y:140,r:112};
+const BY=670, XBOT=150, XRACK=400, XFIO=660, LUP={x:878,y:140,r:112};
 
 /* ---------- État ---------- */
 const S={sol:'CuSO4',c1:0.5,V2:100,c2:0.05,
-  pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,becV:0,becT:0,
-  deliv:[],calcOK:false,bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]};
+  pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,
+  deliv:[],calcOK:false,mat:false,bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]};
 let O={loupe:true,vols:false,rep:false,aide:false};
 
-function reset(keepTask=true){Object.assign(S,{pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,becV:0,becT:0,deliv:[],bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]});
+function reset(keepTask=true){Object.assign(S,{mat:false,pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,deliv:[],bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]});
   if(!keepTask){S.calcOK=false;$('v1').value='';$('fb').textContent=''}renderAll()}
 
 function randTask(){const ks=Object.keys(SOL).filter(k=>k!=='NaCl'||Math.random()<.3),k=ks[Math.floor(Math.random()*ks.length)];
@@ -271,25 +270,19 @@ function render(){
   const gl=el('linearGradient',{id:'gls',x1:0,x2:1,y1:0,y2:0},defs);[['0','#fff',.0],['.15','#fff',.55],['.3','#fff',0],['.85','#fff',0],['1','#fff',.35]].forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a},gl));
   const g0=el('g',{});drawStatic(g0);
 
-  // --- Flacon de solution mère
+  // --- Flacon de solution mère (étiquette dessinée après la pipette)
+  let botLab=null;
   {const x=XBOT,w=118,h=190,yb=BY;
    el('path',{d:`M${x-w/2} ${yb} V${yb-h+30} Q${x-w/2} ${yb-h} ${x-18} ${yb-h-8} V${yb-h-34} H${x+18} V${yb-h-8} Q${x+w/2} ${yb-h} ${x+w/2} ${yb-h+30} V${yb} Z`,fill:'#fff',stroke:'#6f8797','stroke-width':3});
    el('rect',{x:x-w/2+2,y:yb-h+44,width:w-4,height:h-46,fill:sol.b.length?colOf(S.sol,S.c1,2.5):WATER});
    el('rect',{x:x-w/2+2,y:yb-h+44,width:w-4,height:h-46,fill:'url(#gls)'});
-   el('rect',{x:x-21,y:yb-h-52,width:42,height:22,rx:4,fill:'#3d4a55'});
-   el('rect',{x:x-46,y:yb-120,width:92,height:62,rx:5,fill:'#fffdf5',stroke:'#c9b98f'});
+   if(S.mat)el('rect',{x:x+68,y:yb-22,width:42,height:22,rx:4,fill:'#3d4a55'});else el('rect',{x:x-21,y:yb-h-52,width:42,height:22,rx:4,fill:'#3d4a55'});
+   botLab=()=>{el('rect',{x:x-46,y:yb-120,width:92,height:62,rx:5,fill:'#fffdf5',stroke:'#c9b98f',opacity:S.pos==='flacon'?.93:1});
    txt(x,yb-96,sol.f,{'text-anchor':'middle','font-size':19,'font-weight':700});
-   txt(x,yb-73,sig(S.c1)+' mol/L',{'text-anchor':'middle','font-size':15});
+   txt(x,yb-73,sig(S.c1)+' mol/L',{'text-anchor':'middle','font-size':15})};
    txt(x,BY+22,'Solution mère',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
 
-  // --- Bécher de prélèvement
-  {const yb=BY-2,lv=BEC.lev(S.becV);
-   if(S.becV>0)el('polygon',{points:P(shape(BEC,XBEC,yb,lv)),fill:sol.b.length?colOf(S.sol,S.c1,2.5):WATER});
-   el('path',{d:`M${XBEC-58} ${yb-150} L${XBEC-56} ${yb-146} V${yb} H${XBEC+56} V${yb-146} L${XBEC+62} ${yb-152}`,fill:'none',stroke:'#6f8797','stroke-width':3,'stroke-linejoin':'round'});
-   for(let i=1;i<=5;i++){const y=yb-BEC.lev(i*25);el('line',{x1:XBEC-56,x2:XBEC-44,y1:y,y2:y,stroke:'#8a99a6','stroke-width':1.5})}
-   txt(XBEC,BY+22,'Bécher',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
-
-  // --- Fiole jaugée
+  // --- Ballon jaugé
   if(S.fv){const v=S.fv,yb=BY-2,top=v.H,V=fioV(),lv=v.lev(V);
     const g=el('g',{id:'gfio'});if(S.anim&&S.anim.k==='mix')g.setAttribute('transform',`rotate(${S.anim.ang.toFixed(1)} ${XFIO} ${yb-v.B*.5})`);
     if(V>0){const gid='fg';const lg=el('linearGradient',{id:gid,x1:0,x2:0,y1:1,y2:0,gradientUnits:'objectBoundingBox'},defs);
@@ -301,9 +294,9 @@ function render(){
     el('line',{x1:XFIO-v.n/2-4,x2:XFIO+v.n/2+4,y1:yb-v.markH,y2:yb-v.markH,stroke:'#13212b','stroke-width':2},g);
     txt(XFIO,yb-v.B*.32,v.Vn+' mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d4a55'},g);
     if(S.anim&&S.anim.k==='mix')el('rect',{x:XFIO-v.n/2-3,y:yb-top-14,width:v.n+6,height:20,rx:3,fill:'#2b4f73'},g);
-    txt(XFIO,BY+22,'Fiole jaugée',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});
+    txt(XFIO,BY+22,'Ballon jaugé',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});
   }else{el('rect',{x:XFIO-55,y:BY-120,width:110,height:110,rx:12,fill:'none',stroke:'#aebac3','stroke-width':2,'stroke-dasharray':'6 6'});
-    txt(XFIO,BY-70,'Choisir une',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'});txt(XFIO,BY-52,'fiole jaugée',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'})}
+    txt(XFIO,BY-70,'Choisir un',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'});txt(XFIO,BY-52,'ballon jaugé',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'})}
 
   // --- Pissette
   {const x=885,yb=BY-2,act=S.hold&&(S.hold.id==='wjet'||S.hold.id==='wdrop');
@@ -332,18 +325,19 @@ function render(){
   }else{txt(XRACK,BY-40,'',{});}
   for(const d of S.dropT.filter(d=>!S.pv))el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c});
 
+  botLab();
   if(O.loupe)drawLoupe(defs);
 }
-function pipXY(){const v=S.pv;if(S.pos==='becher')return [XBEC,BY-10];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
+function pipXY(){const v=S.pv;if(S.pos==='flacon')return [XBOT,BY-12];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
 
-/* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou de la fiole */
-function loupeTarget(){if(S.pv&&(S.pos==='becher'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
+/* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou du ballon */
+function loupeTarget(){if(S.pv&&(S.pos==='flacon'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
 function drawLoupe(defs){const t=loupeTarget();if(!t)return;const {x,y,r}=LUP,Z=80;
   const cp=el('clipPath',{id:'lc'},defs);el('circle',{cx:x,cy:y,r},cp);
   const g=el('g',{'clip-path':'url(#lc)'});el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fbfcfd'},g);
   let A,dmm,col,lab;
   if(t==='pip'){A=pipA(S.pip);dmm=pipDmm();col=S.pipV>0?(SOL[S.sol].b.length?colOf(S.sol,S.c1,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Pipette '+S.pip+' mL';if(S.pipV<=0)dmm=-1e9}
-  else{A=fioA(S.fio);dmm=fioDmm();const top=S.lay[S.lay.length-1];col=top?(top.n>0?colOf(S.sol,top.n/top.V,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Fiole '+S.fio+' mL';if(!S.lay.length)dmm=-1e9}
+  else{A=fioA(S.fio);dmm=fioDmm();const top=S.lay[S.lay.length-1];col=top?(top.n>0?colOf(S.sol,top.n/top.V,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Ballon '+S.fio+' mL';if(!S.lay.length)dmm=-1e9}
   const D=Math.sqrt(A*4/Math.PI)*Z,wl=x-D/2,wr=x+D/2,ly=y-dmm/10*Z;
   // liquide avec ménisque concave (bas du ménisque = niveau)
   if(col&&ly<y+r+10){const yy=Math.max(ly,y-r-20),m=Math.min(14,D*.18);
@@ -362,51 +356,53 @@ function drawLoupe(defs){const t=loupeTarget();if(!t)return;const {x,y,r}=LUP,Z=
 
 /* ---------- Actions ---------- */
 function warn(s){S.warn=s;$('warn').textContent=s}
-function addFio(V,n){if(!S.fv||V<=0)return;const room=S.fv.Vmax-fioV();if(V>room){V=room;n=n*room/Math.max(V,1e-9);S.spill=true;warn('La fiole déborde !')}
+function addFio(V,n){if(!S.fv||V<=0)return;const room=S.fv.Vmax-fioV();if(V>room){n=n*room/V;V=room;S.spill=true;warn('Le ballon déborde !')}
   const top=S.lay[S.lay.length-1];if(top&&(n===0)===(top.n===0)){top.V+=V;top.n+=n}else S.lay.push({V,n});if(S.lay.length>1)S.mixed=false}
 function drop(x,y,c){S.dropT.push({x,y,c,v:0})}
 const ACT={
-  bec(){if(S.becT>=150){warn('Le bécher est plein.');return}S.becT=Math.min(150,S.becT+60);warn('')},
-  pip(Vn){if(S.pipV>0)return;S.pip=Vn;S.pv=pipVessel(Vn);S.pos='rack';warn('')},
-  fio(Vf){if(fioV()>0)return;S.fio=Vf;S.fv=fioVessel(Vf);S.mixed=true;warn('')},
-  toBec(){if(S.becV<3){warn('Verser d\'abord de la solution mère dans le bécher.');return}S.pos='becher';warn('')},
-  toFio(){if(!S.fv){warn('Choisir d\'abord une fiole jaugée.');return}S.pos='fiole';warn('')},
+  pip(Vn){if(S.mat)return;S.pip=Vn;S.pv=pipVessel(Vn);S.pos='rack';warn('')},
+  fio(Vf){if(S.mat)return;S.fio=Vf;S.fv=fioVessel(Vf);S.mixed=true;warn('')},
+  toBec(){S.pos='flacon';warn('')},
+  toFio(){if(!S.fv){warn('Choisir d\'abord un ballon jaugé.');return}S.pos='fiole';warn('')},
   toRack(){if(S.pipV>0)return;S.pos='rack'},
-  up(){if(S.pos!=='becher')return;const d=pipA(S.pip)*0.04;aspire(d)},
-  down(){if(S.pipV<=0)return;const d=Math.min(S.pipV,pipA(S.pip)*0.04);S.pipV-=d;if(S.pos==='becher')S.becV+=d;else addFio(d,d*S.c1);const [x,t]=pipXY();drop(x,t+2,SOL[S.sol].b.length?colOf(S.sol,S.c1,.5):'#b9d3e6');if(S.pipV<1e-6)S.pipV=0},
+  up(){if(S.pos!=='flacon')return;const d=pipA(S.pip)*0.04;aspire(d)},
+  down(){if(S.pipV<=0)return;const d=Math.min(S.pipV,pipA(S.pip)*0.04);S.pipV-=d;if(S.pos!=='flacon')addFio(d,d*S.c1);const [x,t]=pipXY();drop(x,t+2,SOL[S.sol].b.length?colOf(S.sol,S.c1,.5):'#b9d3e6');if(S.pipV<1e-6)S.pipV=0},
   empty(){if(S.pipV>0)S.anim={k:'drain',r:Math.max(4,S.pip/2.5)};},
-  wdrop(){if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette de la fiole.');S.hold=null;return}addFio(0.05,0);drop(XFIO,BY-2-S.fv.H-6,'#b9d3e6');warn('')},
-  mix(){if(!S.fv||!S.lay.length)return;if(S.pos==='fiole')S.pos=S.pipV>0?'becher':'rack';S.anim={k:'mix',t:0,ang:0}},
-  fioEmpty(){S.lay=[];S.deliv=[];S.mixed=true;S.spill=false;S.bilan=false;warn('Fiole vidée et rincée à l\'eau distillée.')},
+  wdrop(){if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette du ballon.');S.hold=null;return}addFio(0.05,0);drop(XFIO,BY-2-S.fv.H-6,'#b9d3e6');warn('')},
+  mix(){if(!S.fv||!S.lay.length)return;if(S.pos==='fiole')S.pos=S.pipV>0?'flacon':'rack';S.anim={k:'mix',t:0,ang:0}},
+  fioEmpty(){S.lay=[];S.deliv=[];S.mixed=true;S.spill=false;S.bilan=false;warn('Ballon vidé et rincé à l\'eau distillée.')},
+  matOK(){if(S.pip&&S.fio){S.mat=true;S.pos='rack';warn('')}},
   bilan(){S.bilan=true}};
-function aspire(d){const room=S.becV-0.5;if(room<=0){warn('Le bécher ne contient plus assez de solution : en reverser.');S.hold=null;return false}
-  d=Math.min(d,room);const lim=S.pv.vol(S.pv.H-8);if(S.pipV+d>lim){S.pipV=lim;warn('Stop ! Le liquide arrive dans la propipette.');S.hold=null;return false}
-  S.pipV+=d;S.becV-=d;S.becT=Math.min(S.becT,S.becV);return true}
+function aspire(d){const lim=S.pv.vol(S.pv.H-8);if(S.pipV+d>lim){S.pipV=lim;warn('Stop ! Le liquide arrive dans la propipette.');S.hold=null;return false}
+  S.pipV+=d;return true}
 // actions maintenues (débit en mL/s)
-const HOLD={asp:dt=>{if(S.pos==='becher')aspire(S.pip/2.2*dt)},
-  wjet:dt=>{if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette de la fiole.');S.hold=null;return}addFio(S.fio/6*dt,0)},
+const HOLD={asp:dt=>{if(S.pos==='flacon')aspire(S.pip/2.2*dt)},
+  wjet:dt=>{if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette du ballon.');S.hold=null;return}addFio(S.fio/6*dt,0)},
   up:null,down:null,wdrop:null};
 
 /* ---------- Panneau d'actions (contextuel) ---------- */
 let actSig='';
 function acts(){const a=[];const has=!!S.pv;
-  a.push(['g','Solution mère']);a.push(['b','bec','Verser de la solution mère dans le bécher']);
-  a.push(['g','Pipette jaugée'+(S.pip&&S.pipV>0?' ('+S.pip+' mL)':' (mL)')]);
-  if(S.pipV===0&&!S.anim)a.push(['pk','pip',PIPS,S.pip,'']);
-  if(has){if(S.pos==='rack')a.push(['r',['toBec','Plonger dans le bécher'],['toFio','Au-dessus de la fiole',S.pipV<=0&&!S.fv]]);
-    if(S.pos==='becher'){a.push(['r',['H:asp','Aspirer (maintenir)']]);a.push(['r',['R:up','▲ Aspirer un peu'],['R:down','▼ Laisser couler un peu']]);
-      a.push(['r',['toFio','Placer au-dessus de la fiole',!S.fv||S.pipV<=0],['empty','Vider dans le bécher',S.pipV<=0]]);
-      if(S.pipV<=0)a.push(['r',['toRack','Reposer la pipette']])}
-    if(S.pos==='fiole'){a.push(['r',['empty','Laisser s\'écouler dans la fiole',S.pipV<=0,'main']]);a.push(['r',['toBec','Retour au bécher'],['toRack','Reposer',S.pipV>0]])}}
-  a.push(['g','Fiole jaugée'+(S.fio&&fioV()>0?' ('+S.fio+' mL)':' (mL)')]);
-  if(fioV()===0&&!S.anim)a.push(['pk','fio',FIOLES,S.fio,'']);
-  if(S.fv){a.push(['r',['H:wjet','Pissette : jet (maintenir)'],['R:wdrop','+ 1 goutte d\'eau']]);
-    a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider la fiole',!S.lay.length]]);}
+  if(!S.mat){a.push(['g','Choix du matériel']);
+    if(!S.calcOK){a.push(['n','Calculer d\'abord V₁ et cliquer sur « Vérifier ».']);return a}
+    a.push(['n','Pipette jaugée (mL)']);a.push(['pk','pip',PIPS,S.pip,'']);
+    a.push(['n','Ballon jaugé (mL)']);a.push(['pk','fio',FIOLES,S.fio,'']);
+    a.push(['r',['matOK','Valider le matériel',!(S.pip&&S.fio),'main']]);return a}
+  a.push(['g','Pipette jaugée de '+S.pip+' mL']);
+  if(S.pos==='rack')a.push(['r',['toBec','Plonger dans le flacon'],['toFio','Au-dessus du ballon',S.pipV<=0]]);
+  if(S.pos==='flacon'){a.push(['r',['H:asp','Aspirer (maintenir)']]);a.push(['r',['R:up','▲ Aspirer un peu'],['R:down','▼ Laisser couler un peu']]);
+    a.push(['r',['toFio','Placer au-dessus du ballon',S.pipV<=0],['empty','Reverser dans le flacon',S.pipV<=0]]);
+    if(S.pipV<=0)a.push(['r',['toRack','Reposer la pipette']])}
+  if(S.pos==='fiole'){a.push(['r',['empty','Laisser s\'écouler dans le ballon',S.pipV<=0,'main']]);a.push(['r',['toBec','Retour au flacon'],['toRack','Reposer',S.pipV>0]])}
+  a.push(['g','Ballon jaugé de '+S.fio+' mL']);
+  a.push(['r',['H:wjet','Pissette : jet (maintenir)'],['R:wdrop','+ 1 goutte d\'eau']]);
+  a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider le ballon',!S.lay.length]]);
   a.push(['r',['bilan','Contrôler la solution obtenue',!S.lay.length,'main']]);
   return a}
 function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;const box=$('acts');box.textContent='';let grp=null;
   for(const it of a){if(it[0]==='g'){grp=document.createElement('div');grp.className='grp';const l=document.createElement('div');l.className='glab';l.textContent=it[1];grp.appendChild(l);box.appendChild(grp);continue}
     if(it[0]==='b'){grp.appendChild(btn(it[1],it[2]));continue}
+    if(it[0]==='n'){const p=document.createElement('p');p.className='note';p.textContent=it[1];grp.appendChild(p);continue}
     if(it[0]==='pk'){const d=document.createElement('div');d.className='pk';for(const v of it[2]){const b=document.createElement('button');b.textContent=v+it[4];if(v===it[3])b.className='on';b.onclick=()=>{ACT[it[1]](v);renderAll()};d.appendChild(b)}grp.appendChild(d);continue}
     if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(dis||S.anim)b.disabled=true;d.appendChild(b)}grp.appendChild(d)}}}
 function btn(id,lab,cl){const b=document.createElement('button');b.textContent=lab;if(cl)b.className=cl;
@@ -419,29 +415,29 @@ function stopHold(){document.querySelectorAll('button.hold.act').forEach(b=>b.cl
 addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);addEventListener('blur',stopHold);
 
 /* ---------- Étapes, énoncé, lecture, bilan ---------- */
-function renderSteps(){const d=[S.calcOK,!!(S.pip&&S.fio),S.becV>0||S.deliv.length>0,(S.pipV>0&&Math.abs(pipDmm())<=TOLP)||S.deliv.length>0,S.deliv.length>0,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF&&S.mixed&&!S.anim,S.bilan];
+function renderSteps(){const d=[S.calcOK,S.mat,(S.pipV>0&&Math.abs(pipDmm())<=TOLP)||S.deliv.length>0,S.deliv.length>0,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF&&S.mixed&&!S.anim,S.bilan];
   let cur=-1;[...$('steps').children].forEach((li,i)=>{li.classList.toggle('done',d[i]);const c=!d[i]&&cur<0;if(c)cur=i;li.classList.toggle('cur',c)})}
 function renderEnonce(){const s=SOL[S.sol];
   $('enonce').innerHTML=`Préparer <b>${sig(S.V2,3)} mL</b> de solution de ${s.nom} (${s.f}) à <b>c₂ = ${sig(S.c2)} mol/L</b> à partir de la solution mère à <b>c₁ = ${sig(S.c1)} mol/L</b>.`;
   const r=$('rep');r.hidden=!O.rep;r.innerHTML=`c₁ · V₁ = c₂ · V₂ ⇒ V₁ = ${sig(S.c2)} · ${sig(S.V2,3)} / ${sig(S.c1)} = <b>${sig(V1th(),3)} mL</b> ; facteur de dilution F = c₁ / c₂ = ${sig(S.c1/S.c2,3)}`}
-function renderRead(){const t=[];if(O.vols){if(S.pv)t.push('Pipette : '+fr(S.pipV,2)+' mL');t.push('Bécher : '+fr(S.becV,0)+' mL');if(S.fv)t.push('Fiole : '+fr(fioV(),2)+' mL')}$('rd').textContent=t.join('   ·   ')}
+function renderRead(){const t=[];if(O.vols){if(S.pv)t.push('Pipette : '+fr(S.pipV,2)+' mL');if(S.fv)t.push('Ballon : '+fr(fioV(),2)+' mL')}$('rd').textContent=t.join('   ·   ')}
 function renderBilan(){const b=$('bilan');b.hidden=!S.bilan;if(!S.bilan)return;
   const V=fioV(),n=fioN(),c=V>0?n/V:0,V1=S.deliv.reduce((a,x)=>a+x,0),e=(c-S.c2)/S.c2*100,dF=fioDmm(),s=SOL[S.sol];
   const okP=S.deliv.length>0&&S.deliv.every(x=>Math.abs(x-S.deliv[0])<1e-9)&&Math.abs(V1-V1th())/V1th()<0.003;
   const L=[];
-  L.push([S.fio===S.V2,`Fiole jaugée de ${S.fio} mL`+(S.fio===S.V2?'':` (énoncé : ${sig(S.V2,3)} mL)`)]);
+  L.push([S.fio===S.V2,`Ballon jaugé de ${S.fio} mL`+(S.fio===S.V2?'':` (énoncé : ${sig(S.V2,3)} mL)`)]);
   L.push([Math.abs(V1-V1th())/V1th()<0.003,`Volume prélevé : ${fr(V1,2)} mL`+(S.deliv.length>1?` (${S.deliv.length} prélèvements)`:'')+` ; attendu ${sig(V1th(),3)} mL`]);
-  L.push([Math.abs(dF)<=TOLF,Math.abs(dF)<=TOLF?'Ménisque de la fiole sur le trait de jauge':`Ménisque de la fiole ${fr(Math.abs(dF),1)} mm ${dF>0?'au-dessus':'au-dessous'} du trait`]);
-  L.push([S.mixed,S.mixed?'Solution homogénéisée':'Solution pas homogène : boucher et retourner la fiole']);
-  if(S.spill)L.push([false,'La fiole a débordé : de la solution a été perdue']);
+  L.push([Math.abs(dF)<=TOLF,Math.abs(dF)<=TOLF?'Ménisque du ballon sur le trait de jauge':`Ménisque du ballon ${fr(Math.abs(dF),1)} mm ${dF>0?'au-dessus':'au-dessous'} du trait`]);
+  L.push([S.mixed,S.mixed?'Solution homogénéisée':'Solution pas homogène : boucher et retourner le ballon']);
+  if(S.spill)L.push([false,'Le ballon a débordé : de la solution a été perdue']);
   b.innerHTML=`<h3>Contrôle de la solution obtenue</h3>
   <table><tr><td>Quantité de ${s.f} prélevée : n = c₁ · V₁</td><td>${sig(n,3)} mmol</td></tr>
-  <tr><td>Volume de solution dans la fiole</td><td>${fr(V,2)} mL</td></tr>
+  <tr><td>Volume de solution dans le ballon</td><td>${fr(V,2)} mL</td></tr>
   <tr><td>Concentration obtenue : c = n / V</td><td class="big">${sig(c,3)} mol/L</td></tr>
   <tr><td>Concentration demandée c₂</td><td>${sig(S.c2,3)} mol/L</td></tr>
   <tr><td>Écart</td><td style="color:${Math.abs(e)<0.5?'#17794f':'#c2185b'}">${e>=0?'+':'−'}${fr(Math.abs(e),Math.abs(e)<10?1:0)} %</td></tr></table>
   <ul>${L.map(([o,t])=>`<li class="${o?'ok':'ko'}">${o?'✓':'✗'} ${t}</li>`).join('')}</ul>
-  ${S.mixed?'':'<p class="note">Tant que la solution n\'est pas homogène, la concentration n\'est pas la même partout dans la fiole.</p>'}
+  ${S.mixed?'':'<p class="note">Tant que la solution n\'est pas homogène, la concentration n\'est pas la même partout dans le ballon.</p>'}
   <div class="row"><button id="bbc">Fermer</button></div>`;
   $('bbc').onclick=()=>{S.bilan=false;renderAll()};}
 function renderAll(){render();renderActs();renderSteps();renderEnonce();renderRead();renderBilan()}
@@ -449,19 +445,18 @@ function renderAll(){render();renderActs();renderSteps();renderEnonce();renderRe
 /* ---------- Boucle d'animation ---------- */
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ch=false;
-  if(S.becV<S.becT){S.becV=Math.min(S.becT,S.becV+60*dt);ch=true}
   if(S.hold){const h=S.hold;if(h.rep){if(now-h.t>380){h.n+=dt*8;while(h.n>=1){h.n--;ACT[h.id]()}ch=true}}else if(HOLD[h.id]){HOLD[h.id](dt);ch=true}}
   if(S.anim){const a=S.anim;ch=true;
-    if(a.k==='drain'){const d=Math.min(S.pipV,a.r*dt);S.pipV-=d;if(S.pos==='fiole'){addFio(d,d*S.c1);a.tot=(a.tot||0)+d}else S.becV+=d;
+    if(a.k==='drain'){const d=Math.min(S.pipV,a.r*dt);S.pipV-=d;if(S.pos==='fiole'){addFio(d,d*S.c1);a.tot=(a.tot||0)+d}
       if(S.pipV<=1e-9){S.pipV=0;if(S.pos==='fiole'&&a.tot)S.deliv.push(a.tot);S.anim=null}}
     else if(a.k==='mix'){a.t+=dt;const T=2.4;a.ang=180*(1-Math.cos(Math.min(1,a.t/T)*Math.PI*6))/2;if(a.t>T){S.anim=null;S.lay=S.lay.length?[{V:fioV(),n:fioN()}]:[];S.mixed=true}}}
   if(S.dropT.length){for(const d of S.dropT){d.v+=900*dt;d.y+=d.v*dt}S.dropT=S.dropT.filter(d=>d.y<BY);ch=true}
   if(ch)renderAll();requestAnimationFrame(loop)}
 
 /* ---------- Énoncé : vérification du calcul ---------- */
-$('bv1').onclick=()=>{const v=num($('v1').value),f=$('fb');if(!isFinite(v)){f.className='fb ko';f.textContent='Entrer un volume en mL.';return}
-  const ok=Math.abs(v-V1th())/V1th()<0.01;S.calcOK=ok;f.className='fb '+(ok?'ok':'ko');
-  f.textContent=ok?'Juste ! Choisir la pipette jaugée de ce volume.':(Math.abs(v*1000-V1th())/V1th()<0.01||Math.abs(v/1000-V1th())/V1th()<0.01?'Vérifier les unités (mL ou L).':'Pas tout à fait : c₁ · V₁ = c₂ · V₂.');renderSteps()};
+$('bv1').onclick=()=>{actSig='';const v=num($('v1').value),f=$('fb');if(!isFinite(v)){f.className='fb ko';f.textContent='Entrer un volume en mL.';return}
+  const ok=Math.abs(v-V1th())/V1th()<0.01;S.calcOK=S.calcOK||ok;f.className='fb '+(ok?'ok':'ko');
+  f.textContent=ok?'Juste ! Choisir maintenant le matériel.':(Math.abs(v*1000-V1th())/V1th()<0.01||Math.abs(v/1000-V1th())/V1th()<0.01?'Vérifier les unités (mL ou L).':'Pas tout à fait : c₁ · V₁ = c₂ · V₂.');renderAll()};
 $('v1').addEventListener('keydown',e=>{if(e.key==='Enter')$('bv1').click()});
 
 /* ---------- Réglages ---------- */
