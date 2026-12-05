@@ -10,6 +10,8 @@ Montrer et faire faire le mode opératoire d'une dilution (pipette jaugée → b
 |---|---|
 | Actions par boutons (maintenir pour aspirer / remplir), pas de glisser-déposer | Utilisable au TBI (OpenBoard) et sur tablette. |
 | Pipette jaugée = elle délivre tout son contenu (volume « au trait » si le ménisque est bien placé) | Usage réel d'une pipette jaugée à un trait ; l'erreur de lecture se répercute sur V₁. |
+| Propipette à trois valves (A, S, E) à manipuler, objectif affiché mais pas la valve à utiliser | Demande de Pascal (1.0.6) : l'élève doit savoir sur quelle valve appuyer. Dessin SVG plutôt que la photo fournie (dépôt public, photo d'un produit de marque ; lettres cliquables). |
+| Goutte laissée dans la pointe, mise en évidence | Demande de Pascal (1.0.6) : pipette jaugée étalonnée « pour écouler ». |
 | Prélèvement directement dans le flacon de solution mère, sans bécher | Demande de Pascal (1.0.1). |
 | Matériel choisi une fois pour toutes, après le calcul de V₁ | Demande de Pascal (1.0.1) : l'élève choisit la verrerie d'après son calcul. |
 | Loupe à l'échelle réelle (×8) et tolérance de lecture : pipette ±0,5 mm, ballon ±1 mm | Le ménisque se lit vraiment ; l'écart en volume dépend du diamètre de la tige / du col comme en vrai. |

@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.5)
+## Où on en est (5 décembre 2026, version 1.0.6)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -16,7 +16,9 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Ballon jaugé (1.0.1, « ballon » partout au lieu de « ballon ») : panse sphérique à fond plat, raccord arrondi vers le col (largeur = √(sphère² + col²)).
 - Verrerie : pipette jaugée + propipette, flacon, ballon jaugé, pissette.
 - Récipients décrits par un profil intérieur [hauteur, largeur] (`vessel`) : volume ∝ ∫ largeur² dh, calé pour que le trait corresponde au volume nominal ; `lev(V)` donne la hauteur du liquide.
-- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) » (1.0.3 : débit min(V/2,2 par s ; 35 px de montée du ménisque par s), donc ralentit dans la tige étroite), « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
+- Propipette à trois valves (1.0.6, dessinée d'après la photo de Pascal, lettres A/S/E en pastilles blanches) dans le panneau Actions (`ppWidget`, `drawPP`) et sur la pipette de la scène : A = chasser l'air de la poire (clic ; la poire s'aplatit, réserve d'aspiration `S.vac` = 1,6 × V pipette), S = aspirer (clic = un peu, maintenu = continu ; seulement si la poire est aplatie et la pointe dans le flacon), E = laisser écouler (idem ; dans le flacon pour ajuster, au-dessus du ballon pour vider). Clic sur la poire seule → erreur (« il faut appuyer sur A »), ou « ne pas souffler » s'il ne reste que la goutte. Objectif de l'étape affiché à côté (`goal`) : l'élève doit trouver la bonne valve ; valve inutile → fenêtre d'erreur.
+- Reste de solution dans la pointe après vidage dans le ballon (1.0.6, `S.res`) : dessiné en couleur dans la pointe, encadré « Il reste un peu de solution dans la pointe : c'est normal, la pipette est étalonnée ainsi. Ne pas souffler ! » ; le volume délivré est V pipette (volume au trait).
+- Actions contextuelles (panneau « Actions », `acts`) — avant 1.0.6, boutons Aspirer / un peu / laisser s'écouler, remplacés par la propipette : plonger la pipette dans le flacon, « Aspirer (maintenir) » (1.0.3 : débit min(V/2,2 par s ; 35 px de montée du ménisque par s), donc ralentit dans la tige étroite), « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
 - Plusieurs prélèvements possibles (V₁ total = somme). Pissette refusée tant que la pipette n'est pas rangée sur son support (1.0.4, `pipRangee`, message « Ranger d'abord la pipette… »).
 - Pissette (1.0.4, d'après la photo de Pascal) : flacon souple blanc, bouchon cannelé, tube qui monte, se recourbe et descend en biais ; la pointe est juste au-dessus de l'ouverture du col et le jet tombe dans le col (1.0.5).
 - Flacon de solution mère (1.0.5) : 250 mL au départ (`S.botV`, 0,576 px/mL) ; le niveau baisse quand on aspire et remonte quand on reverse ; la pointe de la pipette suit la surface (≈ 45 px dessous, `pipXY`) ; flacon presque vide → erreur, recommencer.
