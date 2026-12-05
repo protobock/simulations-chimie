@@ -59,9 +59,9 @@ ol.steps li.cur{background:#c9ead8;color:var(--ink);font-weight:600}ol.steps li.
 button.hold{background:#fbe9f0;border-color:#e6a5bd;font-weight:600}
 button.hold.act{background:#c2185b;color:#fff;border-color:#c2185b}
 button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
-.ppw{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:center}.ppw svg{width:118px;height:206px;touch-action:none}
+.ppw{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start}.ppw svg{width:118px;height:206px;touch-action:none}
 .vlv{cursor:pointer}.vlv:hover circle{fill:#fff3b0}.vlv.act circle{fill:#ffd54a}.vlv:focus-visible{outline:none}.vlv:focus-visible circle{stroke:#c2185b;stroke-width:3}
-.ppside{display:grid;gap:6px}.ppside b{font-size:14px}.ppside span{font-size:15px;font-weight:700;color:#9c1149;background:#fff;border:1.5px solid #e6a5bd;border-radius:8px;padding:6px 8px}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.ppside{display:grid;gap:6px}.ppside svg{width:100%;max-width:160px;height:auto;justify-self:center}.ppside b{font-size:14px}.ppside span{font-size:15px;font-weight:700;color:#9c1149;background:#fff;border:1.5px solid #e6a5bd;border-radius:8px;padding:6px 8px}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .note{font-size:13.5px;color:var(--mute);margin:0}
 .warn{font-size:14px;font-weight:600;color:var(--acc);min-height:0}.warn:empty{display:none}
 
@@ -180,7 +180,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -347,15 +347,15 @@ function render(){
     el('line',{x1:bx+250,y1:by+40,x2:cx-3,y2:tip-6,stroke:'#c2185b','stroke-width':2.5});el('circle',{cx,cy:tip-6,r:9,fill:'none',stroke:'#c2185b','stroke-width':2.5});
     el('rect',{x:bx,y:by,width:250,height:84,rx:10,fill:'#fff',stroke:'#c2185b','stroke-width':2.5});
     ['Il reste un peu de solution','dans la pointe : c\'est normal,','la pipette est étalonnée ainsi.','Ne pas souffler !'].forEach((t,i)=>txt(bx+12,by+22+i*19,t,{'font-size':15,'font-weight':i===3?700:500,fill:i===3?'#c2185b':'#13212b'}))}
-  if(O.loupe)drawLoupe(defs);
+  if(O.loupe)drawLoupe(defs,S.mat?(S.fv?'fio':null):loupeTarget(),sc,LUP,'lc',1);
 }
 function pipXY(){const v=S.pv;if(S.pos==='flacon')return [XBOT,BY-2-Math.max(10,botH()-45)];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
 
 /* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou du ballon */
 function loupeTarget(){if(S.pv&&(S.pos==='flacon'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
-function drawLoupe(defs){const t=loupeTarget();if(!t)return;const {x,y,r}=LUP,Z=80;
-  const cp=el('clipPath',{id:'lc'},defs);el('circle',{cx:x,cy:y,r},cp);
-  const g=el('g',{'clip-path':'url(#lc)'});el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fbfcfd'},g);
+function drawLoupe(defs,t,R,L,cid,f){if(!t)return;const {x,y,r}=L,Z=80;f=f||1;
+  const cp=el('clipPath',{id:cid},defs);el('circle',{cx:x,cy:y,r},cp);
+  const g=el('g',{'clip-path':`url(#${cid})`},R);el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fbfcfd'},g);
   let A,dmm,col,lab;
   if(t==='pip'){A=pipA(S.pip);dmm=pipDmm();col=S.pipV>0?(SOL[S.sol].b.length?colOf(S.sol,S.c1,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Pipette '+S.pip+' mL';if(S.pipV<=0)dmm=-1e9}
   else{A=fioA(S.fio);dmm=fioDmm();const top=S.lay[S.lay.length-1];col=top?(top.n>0?colOf(S.sol,top.n/top.V,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Ballon '+S.fio+' mL';if(!S.lay.length)dmm=-1e9}
@@ -366,13 +366,13 @@ function drawLoupe(defs){const t=loupeTarget();if(!t)return;const {x,y,r}=LUP,Z=
     el('path',{d:`M${wl} ${yy-m} Q${wl+D*.12} ${yy} ${x} ${yy} Q${wr-D*.12} ${yy} ${wr} ${yy-m}`,fill:'none',stroke:'rgba(19,33,43,.55)','stroke-width':2},g)}
   el('line',{x1:wl,x2:wl,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);el('line',{x1:wr,x2:wr,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);
   el('line',{x1:wl-14,x2:wr+14,y1:y,y2:y,stroke:'#13212b','stroke-width':2.5},g);
-  txt(wr+18,y+5,'trait',{'font-size':14,'font-weight':600,fill:'#13212b'},g);
-  if(col&&ly<y-r-4)txt(x,y-r+38,'▲ ménisque au-dessus',{'text-anchor':'middle','font-size':13,fill:'#9c1149','font-weight':600},g);
-  if(col&&ly>y+r+4)txt(x,y+r-30,'▼ ménisque plus bas',{'text-anchor':'middle','font-size':13,fill:'#9c1149','font-weight':600},g);
-  if(!col)txt(x,y+r-14,'vide',{'text-anchor':'middle','font-size':13,fill:'#8a99a6'},g);
-  el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#3d4a55','stroke-width':5});
-  txt(x,y+r+22,'Loupe ×8 : '+lab,{'text-anchor':'middle','font-size':14,'font-weight':600,fill:'#3d4a55'});
-  if(O.aide&&col)txt(x,y+r+42,(Math.abs(dmm)<0.05?'au trait':(dmm>0?'+':'−')+fr(Math.abs(dmm),1)+' mm'),{'text-anchor':'middle','font-size':14,fill:'#1d5fae','font-weight':700});
+  txt(wr+18,y+5,'trait',{'font-size':14*f,'font-weight':600,fill:'#13212b'},g);
+  if(col&&ly<y-r-4)txt(x,y-r+38,f>1?'▲ plus haut':'▲ ménisque au-dessus',{'text-anchor':'middle','font-size':13*f,fill:'#9c1149','font-weight':600},g);
+  if(col&&ly>y+r+4)txt(x,y+r-30,f>1?'▼ plus bas':'▼ ménisque plus bas',{'text-anchor':'middle','font-size':13*f,fill:'#9c1149','font-weight':600},g);
+  if(!col)txt(x,y+r-14,'vide',{'text-anchor':'middle','font-size':13*f,fill:'#8a99a6'},g);
+  el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#3d4a55','stroke-width':5},R);
+  txt(x,y+r+22*f,'Loupe ×8 : '+lab,{'text-anchor':'middle','font-size':14*f,'font-weight':600,fill:'#3d4a55'},R);
+  if(O.aide&&col)txt(x,y+r+42*f,(Math.abs(dmm)<0.05?'au trait':(dmm>0?'+':'−')+fr(Math.abs(dmm),1)+' mm'),{'text-anchor':'middle','font-size':14*f,fill:'#1d5fae','font-weight':700},R);
 }
 
 /* ---------- Actions ---------- */
@@ -472,7 +472,7 @@ function drawPP(g,cx,yb,k,w){const R='#c8553d',D='#a4412d',sq=S.vac>0,o={};
   o.A=lab('A',0,tp-24);o.S=lab('S',0,-48);o.E=lab('E',-36,-23);return o}
 function ppWidget(){const d=document.createElement('div');d.className='ppw';
   const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','-80 -235 140 245');sv.id='ppsv';d.appendChild(sv);
-  const side=document.createElement('div');side.className='ppside';side.innerHTML='<b>Propipette</b><span id="ppGoal"></span><small>Cliquer sur A, S ou E (maintenir S ou E pour un écoulement continu).</small>';d.appendChild(side);
+  const side=document.createElement('div');side.className='ppside';side.innerHTML='<b title="Cliquer sur A, S ou E (maintenir S ou E pour un écoulement continu).">Propipette</b><span id="ppGoal"></span>';const lv=document.createElementNS(NS,'svg');lv.id='pploupe';lv.setAttribute('viewBox','0 0 240 262');lv.setAttribute('aria-label','Loupe sur le trait de la pipette');side.appendChild(lv);d.appendChild(side);
   ppDraw(sv);return d}
 function ppDraw(sv){sv=sv||$('ppsv');if(!sv)return;sv.textContent='';const o=drawPP(sv,0,0,1,true),bulb=sv.querySelector('.bulb');
   bulb.addEventListener('click',()=>{ACT.P();renderAll()});
@@ -481,7 +481,8 @@ function ppDraw(sv){sv=sv||$('ppsv');if(!sv)return;sv.textContent='';const o=dra
     g.addEventListener('pointerdown',start);g.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});g.addEventListener('keyup',stopHold);
     if(S.hold&&S.hold.id===k)g.classList.add('act')}}
 let ppSig='';
-function renderPP(){const sv=$('ppsv');if(!sv)return;const sg=(S.vac>0)+'|'+(S.hold&&S.hold.id);if(sg!==ppSig||!sv.childNodes.length){ppSig=sg;ppDraw(sv)}const gl=$('ppGoal');if(gl)gl.textContent=goal()}
+function renderPP(){const sv=$('ppsv');if(!sv)return;const sg=(S.vac>0)+'|'+(S.hold&&S.hold.id);if(sg!==ppSig||!sv.childNodes.length){ppSig=sg;ppDraw(sv)}const gl=$('ppGoal');if(gl)gl.textContent=goal();
+  const lv=$('pploupe');if(lv){lv.textContent='';const df=el('defs',{},lv);if(O.loupe)drawLoupe(df,'pip',lv,{x:120,y:112,r:108},'lcp',1.45);lv.style.display=O.loupe?'':'none'}}
 function goal(){if(S.pos==='rack')return S.vac>0?'Plonger la pipette dans le flacon.':'Chasser l\'air de la poire, avant de plonger la pipette dans le flacon.';
   const d=pipDmm();
   if(S.pos==='flacon'){if(S.pipV<=0&&S.vac<=0)return 'Chasser l\'air de la poire.';if(S.pipV<=0||d<-TOLP)return S.vac>0?'Aspirer la solution un peu au-dessus du trait.':'Chasser de nouveau l\'air de la poire.';if(d>TOLP)return 'Ajuster : bas du ménisque sur le trait.';return 'Placer la pipette au-dessus du ballon (le ménisque est au trait).'}

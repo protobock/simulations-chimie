@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.9)
+## Où on en est (5 décembre 2026, version 1.0.10)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -20,6 +20,7 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Dépassement du trait (1.0.7, `aspire`) : quand l'aspiration (S, clic ou maintenu) fait passer le ménisque de plus de 3 mm sous le trait à 3 mm sous le trait ou plus haut, il saute de 7 à 15 mm (au hasard) au-dessus du trait et l'aspiration s'arrête : il faut toujours ajuster avec E.
 - Toutes les fautes ouvrent la fenêtre d'erreur (1.0.7) : aussi A déjà pressé, V₁ vide, et les actions pas encore possibles (boutons grisés mais cliquables, classe `.dis`, raison dans `DISR`).
 - Trop d'eau (1.0.8, `checkOver`, `overMsg`) : fenêtre qui explique que V > V₂ donc c = n/V trop petite. Si l'excédent a été versé goutte à goutte et que la couche du dessus est de l'eau pure → rattrapable : bouton « Retirer l'eau en trop (compte-gouttes, près de la surface) » (`wout`, 0,05 mL par appui) ; si versé au jet (couches mélangées) ou homogénéisé avec l'excédent → solution fichue, vider le ballon et recommencer.
+- Loupe de la pipette à côté de la propipette (1.0.10, `#pploupe`, dessinée par `drawLoupe` comme celle de la scène, textes ×1,45) ; une fois le matériel validé, la loupe de la scène ne montre plus que le ballon.
 - Erreurs de propipette (1.0.9, `ppErr`) : ce que ferait la valve, puis « À cet instant, on veut : » + objectif (`goal`).
 - Reste de solution dans la pointe après vidage dans le ballon (1.0.6, `S.res`) : dessiné en couleur dans la pointe, encadré « Il reste un peu de solution dans la pointe : c'est normal, la pipette est étalonnée ainsi. Ne pas souffler ! » ; le volume délivré est V pipette (volume au trait).
 - Actions contextuelles (panneau « Actions », `acts`) — avant 1.0.6, boutons Aspirer / un peu / laisser s'écouler, remplacés par la propipette : plonger la pipette dans le flacon, « Aspirer (maintenir) » (1.0.3 : débit min(V/2,2 par s ; 35 px de montée du ménisque par s), donc ralentit dans la tige étroite), « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
