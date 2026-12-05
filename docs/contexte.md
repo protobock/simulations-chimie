@@ -11,6 +11,7 @@
 | pKa de la table de l'école ; autres valeurs marquées * (Harris) | Cohérence avec ce que les élèves ont à l'examen. Les valeurs * ont été reprises de mémoire : à vérifier. |
 | Zones de virage relevées sur le tableau des indicateurs fourni (pas la littérature) | Cohérence avec le document des élèves (ex. phénolphtaléine 8,2–9,8 ; rouge de méthyle 4,7–6,0). |
 | Exception de couleur : BBT basique bleu #1f5fd6 au lieu du lavande #6666ff du tableau (transition vert → bleu recalculée entre pH 6,9 et 7,9) ; `outils/donnees/indicateurs.json` reste l'extraction brute | Demande de Pascal (1.0.16) : le BBT est plus bleu et moins violet en milieu basique. |
+| Couleur d'un mélange d'indicateurs = produit des transmittances RVB linéaires des couleurs du tableau | Loi de Beer-Lambert (absorbances additives) ; qualitativement juste (jaune + bleu = vert), pas une prédiction spectrale exacte d'un indicateur mixte réel. |
 | Courbe théorique seulement jusqu'au volume versé | Ne pas dévoiler la suite (demande de Pascal). |
 | Équivalences décochées par défaut | Même raison. |
 | Volume et pH affichés à largeur fixe | Sinon le curseur se décalait et « clignotait » près des équivalences. |
@@ -28,4 +29,3 @@
 ## Sources fournies par Pascal
 - *Tables pour examen de chimie – version 2022* (PDF, non versionné ici) : pKa p. 5.
 - Tableau des indicateurs (`outils/donnees/indicateurs.gif`).
-| Couleur d'un mélange d'indicateurs = produit des transmittances RVB linéaires des couleurs du tableau | Loi de Beer-Lambert (absorbances additives) ; qualitativement juste (jaune + bleu = vert), pas une prédiction spectrale exacte d'un indicateur mixte réel. |
