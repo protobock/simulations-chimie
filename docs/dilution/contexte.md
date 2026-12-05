@@ -8,7 +8,7 @@ Montrer et faire faire le mode opératoire d'une dilution (pipette jaugée → b
 ## Choix et raisons
 | Choix | Raison |
 |---|---|
-| Actions par boutons (maintenir pour aspirer / remplir), pas de glisser-déposer | Utilisable au TBI (OpenBoard) et sur tablette. |
+| Manipulations dans la scène (1.0.15, demande de Pascal) : glisser la pipette et le bouchon, cliquer sur les boutons de la propipette posée sur la pipette, presser la pissette ; plus de boutons qui décrivent le geste | Faire le geste « en vrai ». Événements pointeur (souris, doigt, stylet) : marche au TBI (OpenBoard) et sur tablette (`touch-action:none` sur la scène). |
 | Pipette jaugée = elle délivre tout son contenu (volume « au trait » si le ménisque est bien placé) | Usage réel d'une pipette jaugée à un trait ; l'erreur de lecture se répercute sur V₁. |
 | Propipette à trois valves (A, S, E) à manipuler, objectif affiché mais pas la valve à utiliser | Demande de Pascal (1.0.6) : l'élève doit savoir sur quelle valve appuyer. Dessin SVG plutôt que la photo fournie (dépôt public, photo d'un produit de marque ; lettres cliquables). |
 | Goutte laissée dans la pointe, mise en évidence | Demande de Pascal (1.0.6) : pipette jaugée étalonnée « pour écouler ». |

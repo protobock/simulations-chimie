@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.14)
+## Où on en est (5 décembre 2026, version 1.0.15)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -22,6 +22,7 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Trop d'eau (1.0.8, `checkOver`, `overMsg`) : fenêtre qui explique que V > V₂ donc c = n/V trop petite. Si l'excédent a été versé goutte à goutte et que la couche du dessus est de l'eau pure → rattrapable : pipette Pasteur dessinée dans le col jusqu'à la surface, cliquable, et bouton « Pipette Pasteur : retirer une goutte d'eau » (1.0.11 ; `wout`, 0,05 mL par clic, ramené à l'écran) ; si versé au jet (couches mélangées) ou homogénéisé avec l'excédent → solution fichue, vider le ballon et recommencer.
 - Loupe de la pipette à côté de la propipette (1.0.10, `#pploupe`, dessinée par `drawLoupe` comme celle de la scène, textes ×1,45) ; une fois le matériel validé, la loupe de la scène ne montre plus que le ballon.
 - Question de l'étape (1.0.13) : en haut du panneau Actions, encadré jaune « ? » qui pose une question sur la prochaine étape sans donner la réponse (`step()` → `QUEST`), d'après l'état complet (calcul, matériel, prélèvement, transfert, eau, homogénéisation, contrôle). La consigne correspondante (`GOAL`) ne sert que dans les fenêtres d'erreur de la propipette.
+- Manipulations dans la scène (1.0.15) : plus de boutons qui décrivent les gestes. Pipette à glisser-déposer (`dragStart`, `dragEnd`, `S.drag` ; lâchée près du flacon, du ballon ou du support selon x ; mêmes refus que les anciens boutons via `DISR`, sinon elle revient). Propipette de la pipette (échelle `PPK` = 0,55, zones de clic élargies `circle.hit`) : A clic, S et E clic ou maintenus, poire cliquée → erreur (la poire sert aussi de poignée). Loupe du trait de la pipette dessinée à côté de la pipette dans la scène (le widget du panneau est supprimé). Pissette : clic court (≤ 300 ms) = une goutte, maintenue = jet (`washDown`, flacon pressé). Bouchon posé sur la paillasse (`XBOU`) à glisser sur le col pour homogénéiser (refusé si ballon vide ou pipette pas rangée). Pipette Pasteur : clic = une goutte, maintenu = plusieurs. Le panneau Actions ne garde que la question, un mode d'emploi court, « Vider le ballon » et « Contrôler ».
 - Étapes de la propipette (1.0.14) : la question demande explicitement « appuie sur le bon bouton de la propipette (A, S ou E) pour … » (chasser l'air, aspirer au-dessus du trait, ajuster, laisser s'écouler), sans dire lequel.
 - Instructions et actions distinguées (1.0.11) : instructions en italique sur fond jaune pâle avec trait ambre (« À faire : … », classe `.instr`), boutons d'action avec ombre portée. Trait des loupes limité aux parois.
 - Erreurs de propipette (1.0.9, `ppErr`) : ce que ferait la valve, puis « À cet instant, on veut : » + objectif (`goal`).

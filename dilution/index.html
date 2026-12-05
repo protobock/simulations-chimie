@@ -59,9 +59,8 @@ ol.steps li.cur{background:#c9ead8;color:var(--ink);font-weight:600}ol.steps li.
 button.hold{background:#fbe9f0;border-color:#e6a5bd;font-weight:600}
 button.hold.act{background:#c2185b;color:#fff;border-color:#c2185b}
 button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
-.ppw{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start}.ppw svg{width:118px;height:206px;touch-action:none}
+.mode{margin:0;padding:0 0 0 2px;list-style:none;display:grid;gap:3px;font-size:13.5px;color:#3d4a55;line-height:1.3}.mode b{color:#13212b}
 .vlv{cursor:pointer}.vlv:hover circle{fill:#fff3b0}.vlv.act circle{fill:#ffd54a}.vlv:focus-visible{outline:none}.vlv:focus-visible circle{stroke:#c2185b;stroke-width:3}
-.ppside{display:grid;gap:6px}.ppside svg{width:100%;max-width:160px;height:auto;justify-self:center}.ppside b{font-size:14px}.ppside span{font-size:14.5px;font-weight:600;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px}.ppside span::before{content:'À faire : ';font-style:normal;font-weight:800}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .note{font-size:13.5px;color:var(--mute);margin:0}
 .instr#goal{font-size:15px;margin:2px 0 6px}.instr#goal::before{content:'? ';display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#d98a00;color:#fff;font-size:13px;vertical-align:1px;font-style:normal;font-weight:800}
 .instr{font-size:14px;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px;margin:0}
@@ -73,7 +72,7 @@ button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
 .optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .optbar .rd{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
 svg#sc{flex:1;min-height:0;width:100%;display:block;touch-action:none}
-svg .pasteur{cursor:pointer}svg .pasteur:hover rect{fill:#f0c060}
+svg .pasteur,svg .wash{cursor:pointer}svg .pipg,svg .bouchon{cursor:grab}svg .drag{cursor:grabbing}svg .vlv circle.hit{fill:transparent!important;stroke:none}svg .wash:hover path{stroke:#6f8797}svg .bouchon:hover rect{fill:#3b6a99}svg .pasteur:hover rect{fill:#f0c060}
 svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 
 .bilan{position:absolute;inset:50px 14px auto auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid var(--line);border-left:5px solid #d98a00;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;z-index:5}
@@ -185,7 +184,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -250,10 +249,10 @@ const BY=670, XBOT=150, XRACK=400, XFIO=660, LUP={x:878,y:140,r:112};
 /* ---------- État ---------- */
 const S={sol:'CuSO4',c1:0.5,V2:100,c2:0.05,
   pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,
-  vac:0,res:false,cur:0,deliv:[],calcOK:false,mat:false,bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]};
+  vac:0,res:false,cur:0,deliv:[],calcOK:false,mat:false,bilan:false,anim:null,hold:null,drag:null,warn:'',spill:false,dropT:[]};
 let O={loupe:true,vols:false,rep:false,aide:false};
 
-function reset(keepTask=true){Object.assign(S,{recov:false,overShown:false,mat:false,pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,vac:0,res:false,cur:0,deliv:[],bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]});
+function reset(keepTask=true){Object.assign(S,{recov:false,overShown:false,mat:false,pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,vac:0,res:false,cur:0,deliv:[],bilan:false,anim:null,hold:null,drag:null,warn:'',spill:false,dropT:[]});
   if(!keepTask){S.calcOK=false;$('v1').value='';$('fb').textContent=''}renderAll()}
 
 function randTask(){const ks=Object.keys(SOL).filter(k=>k!=='NaCl'||Math.random()<.3),k=ks[Math.floor(Math.random()*ks.length)];
@@ -313,37 +312,48 @@ function render(){
   }else{el('rect',{x:XFIO-55,y:BY-120,width:110,height:110,rx:12,fill:'none',stroke:'#aebac3','stroke-width':2,'stroke-dasharray':'6 6'});
     txt(XFIO,BY-70,'Choisir un',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'});txt(XFIO,BY-52,'ballon jaugé',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'})}
 
+  // --- Bouchon du ballon (à glisser sur le col pour homogénéiser)
+  if(S.mat&&!(S.anim&&S.anim.k==='mix')){const dg=S.drag&&S.drag.id==='bouchon'&&S.drag.moved,bx=dg?S.drag.x:XBOU,by=dg?S.drag.y:BY-18;
+    const g=el('g',{class:'bouchon'+(dg?' drag':''),role:'button','aria-label':'Bouchon : le glisser sur le col du ballon pour homogénéiser'});
+    el('rect',{x:bx-16,y:by-10,width:32,height:28,fill:'transparent'},g);el('rect',{x:bx-9,y:by,width:18,height:18,rx:3,fill:'#2b4f73'},g);el('rect',{x:bx-12,y:by-4,width:24,height:6,rx:2,fill:'#2b4f73'},g);
+    if(!dg)txt(XBOU,BY+22,'Bouchon',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});
+    g.addEventListener('pointerdown',e=>dragStart(e,'bouchon'))}
+
   // --- Pissette (flacon souple blanc, bouchon, tube qui monte, se recourbe et descend en biais vers le col)
   {const x=885,yb=BY-2,act=S.hold&&(S.hold.id==='wjet'||S.hold.id==='wdrop');
    const nx=S.fv?XFIO+2:XFIO+30,ny=S.fv?yb-S.fv.H-6:yb-240,top=Math.min(ny-70,yb-230),ct=yb-170;
-   el('path',{d:`M${x-36} ${yb-6} Q${x-36} ${yb} ${x-30} ${yb} H${x+30} Q${x+36} ${yb} ${x+36} ${yb-6} V${yb-118} Q${x+36} ${yb-140} ${x+14} ${yb-150} V${ct+8} H${x-14} V${yb-150} Q${x-36} ${yb-140} ${x-36} ${yb-118} Z`,fill:'#f7f9fa',stroke:'#9fb0bc','stroke-width':2});
-   el('rect',{x:x-33,y:yb-112,width:66,height:108,rx:4,fill:'#e6eef3'});
-   el('rect',{x:x-32,y:yb-140,width:9,height:132,rx:4,fill:'#fff',opacity:.8});
+   const wg=el('g',{class:'wash',role:'button','aria-label':'Pissette : clic = une goutte, maintenir = jet'});const sq=act&&performance.now()-S.hold.t>300;if(sq)wg.setAttribute('transform',`translate(${x} 0) scale(.92 1) translate(${-x} 0)`);
+   wg.addEventListener('pointerdown',washDown);
+   el('path',{d:`M${x-36} ${yb-6} Q${x-36} ${yb} ${x-30} ${yb} H${x+30} Q${x+36} ${yb} ${x+36} ${yb-6} V${yb-118} Q${x+36} ${yb-140} ${x+14} ${yb-150} V${ct+8} H${x-14} V${yb-150} Q${x-36} ${yb-140} ${x-36} ${yb-118} Z`,fill:'#f7f9fa',stroke:'#9fb0bc','stroke-width':2},wg);
+   el('rect',{x:x-33,y:yb-112,width:66,height:108,rx:4,fill:'#e6eef3'},wg);
+   el('rect',{x:x-32,y:yb-140,width:9,height:132,rx:4,fill:'#fff',opacity:.8},wg);
    el('rect',{x:x-17,y:ct,width:34,height:20,rx:3,fill:'#f1f3f4',stroke:'#aab8c2','stroke-width':1.5});
    for(let i=1;i<6;i++)el('line',{x1:x-17+i*34/6,x2:x-17+i*34/6,y1:ct+3,y2:ct+17,stroke:'#c9d3da','stroke-width':1});
    const r=34,dx=nx-(x-r*2),dy=ny-top,L=Math.hypot(dx,dy);
    const tube=`M${x} ${ct} V${top+r} Q${x} ${top} ${x-r} ${top} Q${x-2*r} ${top} ${x-2*r+dx*r/L} ${top+dy*r/L} L${nx} ${ny}`;
    el('path',{d:tube,fill:'none',stroke:'#9fb0bc','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'});
    el('path',{d:tube,fill:'none',stroke:'#f4f7f9','stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'});
-   txt(x,yb-46,'H₂O',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d6a96'});
-   if(act&&S.fv&&S.hold.id==='wjet')el('line',{x1:nx,y1:ny,x2:XFIO+1,y2:yb-S.fv.lev(fioV()),stroke:'#9ec4e0','stroke-width':3});
+   txt(x,yb-46,'H₂O',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d6a96'},wg);
+   if(sq&&S.fv)el('line',{x1:nx,y1:ny,x2:XFIO+1,y2:yb-S.fv.lev(fioV()),stroke:'#9ec4e0','stroke-width':3});
    txt(x,BY+22,'Pissette',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
 
   // --- Pipette (+ propipette)
   if(S.pv){const v=S.pv,[cx,tip]=pipXY(),c=sol.b.length?colOf(S.sol,S.c1,1.2):WATER,lv=v.lev(S.pipV);
-    const g=el('g',{});
+    const g=el('g',{class:'pipg'+(S.drag&&S.drag.id==='pip'&&S.drag.moved?' drag':''),'aria-label':'Pipette : la glisser vers le flacon, le ballon ou le support'});
+    if(S.mat&&!S.anim)g.addEventListener('pointerdown',e=>dragStart(e,'pip'));
+    el('rect',{x:cx-16,y:tip-v.H,width:32,height:v.H,fill:'transparent'},g);
     if(S.pipV>0)el('polygon',{points:P(shape(v,cx,tip,lv)),fill:c},g);
     el('path',{d:vessPath(v,cx,tip,v.H),fill:'url(#gls)',stroke:'#6f8797','stroke-width':2.2,'stroke-linejoin':'round'},g);
     el('line',{x1:cx-v.wAt(v.markH)/2+1,x2:cx+v.wAt(v.markH)/2-1,y1:tip-v.markH,y2:tip-v.markH,stroke:'#13212b','stroke-width':2},g);
     if(v.bulb)txt(cx,tip-v.bulb[0]-12-v.bulb[2]/2+5,v.Vn+' mL',{'text-anchor':'middle','font-size':v.bulb[1]>28?13:11,'font-weight':700,fill:'#3d4a55',transform:`rotate(-90 ${cx} ${tip-v.bulb[0]-12-v.bulb[2]/2})`},g);
     else txt(cx+10,tip-60,v.Vn+' mL',{'font-size':12,'font-weight':700,fill:'#3d4a55'},g);
     // propipette
-    const yt=tip-v.H;drawPP(g,cx,yt,.5);
+    const yt=tip-v.H,o=drawPP(g,cx,yt,PPK,S.mat);if(S.mat)ppWire(o);
     // reste de solution dans la pointe (pipette étalonnée « pour écouler »)
     if(S.res&&S.pipV<=0)el('polygon',{points:P(shape(v,cx,tip,14)),fill:sol.b.length?colOf(S.sol,S.c1,2.5):'#9ec4e0'},g);
     // gouttes
     for(const d of S.dropT){el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c},g)}
-    if(S.hold&&S.hold.id==='E'&&S.pipV>0&&S.pos==='fiole'&&S.fv)el('line',{x1:cx,x2:cx,y1:tip,y2:BY-2-S.fv.lev(fioV()),stroke:c,'stroke-width':2.5},g);
+    if(S.hold&&S.hold.id==='E'&&S.pipV>0&&S.pos==='fiole'&&S.fv&&!S.drag)el('line',{x1:cx,x2:cx,y1:tip,y2:BY-2-S.fv.lev(fioV()),stroke:c,'stroke-width':2.5},g);
   }else{txt(XRACK,BY-40,'',{});}
   for(const d of S.dropT.filter(d=>!S.pv))el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c});
 
@@ -352,15 +362,19 @@ function render(){
   if(S.fv&&S.recov&&fioDmm()>0){const v=S.fv,yb=BY-2,sy=yb-v.lev(fioV()),x=XFIO-3,top=yb-v.H-120,g=el('g',{class:'pasteur',role:'button',tabindex:0,'aria-label':'Pipette Pasteur : retirer une goutte d\'eau'});
     el('path',{d:`M${x-1.5} ${sy-3} L${x-1.5} ${yb-v.H-30} L${x-5} ${yb-v.H-45} V${top+20} H${x+5} V${yb-v.H-45} L${x+1.5} ${yb-v.H-30} L${x+1.5} ${sy-3} Z`,fill:'#eef5f9',stroke:'#6f8797','stroke-width':1.5},g);
     el('rect',{x:x-6,y:top-8,width:12,height:30,rx:6,fill:'#d9a43a',stroke:'#a87b22'},g);
-    txt(x-14,top+6,'Pipette Pasteur',{'text-anchor':'end','font-size':14,'font-weight':700,fill:'#9c1149'},g);txt(x-14,top+24,'clic : retirer une goutte',{'text-anchor':'end','font-size':13,fill:'#9c1149'},g);
-    g.addEventListener('click',()=>{ACT.wout();renderAll()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.wout();renderAll()}})}
-  if(S.pv&&S.pos==='fiole'&&S.res&&S.pipV<=0){const [cx,tip]=pipXY(),bx=cx-330,by=tip-150;
+    txt(x-14,top+6,'Pipette Pasteur',{'text-anchor':'end','font-size':14,'font-weight':700,fill:'#9c1149'},g);txt(x-14,top+24,'clic : retirer une goutte (maintenir : plusieurs)',{'text-anchor':'end','font-size':13,fill:'#9c1149'},g);
+    g.addEventListener('pointerdown',e=>{e.preventDefault();S.hold={id:'wout',rep:true,t:performance.now(),n:0};ACT.wout();renderAll()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.wout();renderAll()}})}
+  // loupe sur le trait de la pipette, à côté de la pipette
+  if(O.loupe&&S.pv&&!(S.drag&&S.drag.moved&&S.drag.id==='pip')&&(S.pos==='flacon'||S.pos==='fiole')){const [cx,tip]=pipXY(),my=tip-S.pv.markH,L={x:cx+(S.pos==='flacon'?185:-185),y:Math.max(92,Math.min(500,my)),r:80};
+    el('line',{x1:cx+(S.pos==='flacon'?6:-6),y1:my,x2:L.x+(S.pos==='flacon'?-L.r:L.r),y2:L.y,stroke:'#3d4a55','stroke-width':1.5,'stroke-dasharray':'4 4'});el('circle',{cx,cy:my,r:7,fill:'none',stroke:'#3d4a55','stroke-width':1.5});
+    drawLoupe(defs,'pip',sc,L,'lcp',.95)}
+  if(S.pv&&S.pos==='fiole'&&S.res&&S.pipV<=0&&!S.drag){const [cx,tip]=pipXY(),bx=cx-330,by=tip-95;
     el('line',{x1:bx+250,y1:by+40,x2:cx-3,y2:tip-6,stroke:'#c2185b','stroke-width':2.5});el('circle',{cx,cy:tip-6,r:9,fill:'none',stroke:'#c2185b','stroke-width':2.5});
     el('rect',{x:bx,y:by,width:250,height:84,rx:10,fill:'#fff',stroke:'#c2185b','stroke-width':2.5});
     ['Il reste un peu de solution','dans la pointe : c\'est normal,','la pipette est étalonnée ainsi.','Ne pas souffler !'].forEach((t,i)=>txt(bx+12,by+22+i*19,t,{'font-size':15,'font-weight':i===3?700:500,fill:i===3?'#c2185b':'#13212b'}))}
   if(O.loupe)drawLoupe(defs,S.mat?(S.fv?'fio':null):loupeTarget(),sc,LUP,'lc',1);
 }
-function pipXY(){const v=S.pv;if(S.pos==='flacon')return [XBOT,BY-2-Math.max(10,botH()-45)];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
+function pipXY(){const v=S.pv;if(S.drag&&S.drag.id==='pip'&&S.drag.moved)return [S.drag.x,S.drag.y];if(S.pos==='flacon')return [XBOT,BY-2-Math.max(10,botH()-45)];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
 
 /* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou du ballon */
 function loupeTarget(){if(S.pv&&(S.pos==='flacon'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
@@ -411,13 +425,13 @@ const ACT={
   E(){if(!valveE())return;flow(pipA(S.pip)*0.04,true)},
   P(){ppErr(S.pos==='fiole'&&S.res&&S.pipV<=0?'Presser la poire pousserait de l\'air dans la pipette et soufflerait la solution restée dans la pointe. Il ne faut pas : la pipette jaugée est étalonnée pour la laisser.':'Presser la poire sans appuyer sur A ne ferait rien : la valve A est fermée, l\'air ne peut pas sortir de la poire.')},
   wdrop(){if(!S.fv)return;if(!pipRangee())return;addFio(0.05,0);checkOver('drop');drop(XFIO+1,BY-2-S.fv.H-4,'#9ec4e0');warn('')},
-  mix(){if(!S.fv||!S.lay.length)return;if(S.pos==='fiole')S.pos=S.pipV>0?'flacon':'rack';S.anim={k:'mix',t:0,ang:0}},
+  mix(){if(!S.fv||!S.lay.length)return;S.anim={k:'mix',t:0,ang:0}},
   wout(){const top=S.lay[S.lay.length-1];if(!top||top.n>0||fioDmm()<=0){err('Il n\'y a pas d\'eau pure en trop à retirer.');return}const d=Math.min(0.05,top.V,fioV()-S.fio);top.V-=d;if(top.V<1e-9)S.lay.pop();if(fioDmm()<=TOLF){S.overShown=false;if(fioDmm()<=0)S.recov=false}},
   fioEmpty(){S.recov=false;S.overShown=false;S.lay=[];S.deliv=[];S.mixed=true;S.spill=false;S.bilan=false;warn('Ballon vidé et rincé à l\'eau distillée.')},
   matOK(){if(S.pip&&S.fio){S.mat=true;S.pos='rack';warn('')}},
   bilan(){S.bilan=true}};
 // pissette : seulement quand la pipette est rangée sur son support
-function pipRangee(){if(S.pv&&S.pos!=='rack'){err(S.pipV>0?'Il faut d\'abord ranger la pipette : la vider dans le ballon ou la reverser dans le flacon, puis la reposer sur son support.':'Il faut d\'abord ranger la pipette sur son support (« Reposer ») avant d\'utiliser la pissette.');return false}return true}
+function pipRangee(){if(S.pv&&S.pos!=='rack'){err(S.pipV>0?'Il faut d\'abord ranger la pipette : la vider dans le ballon ou la reverser dans le flacon, puis la reposer sur son support.':'Il faut d\'abord ranger la pipette sur son support (la glisser sur le support) avant d\'utiliser la pissette.');return false}return true}
 // propipette à trois valves : A = air (chasser l'air de la poire), S = aspirer, E = laisser écouler
 function valveS(){if(S.vac<=0){ppErr('S ouvre le passage entre la pipette et la poire pour aspirer. Mais la poire est encore pleine d\'air : il ne se passerait rien.');return false}
   if(S.pos!=='flacon'){ppErr('S ferait aspirer par la pointe de la pipette. Mais la pointe n\'est pas dans la solution : on aspirerait de l\'air.');return false}return true}
@@ -451,21 +465,17 @@ function acts(){const a=[];const has=!!S.pv;
     a.push(['n','Pipette jaugée (mL)']);a.push(['pk','pip',PIPS,S.pip,'']);
     a.push(['n','Ballon jaugé (mL)']);a.push(['pk','fio',FIOLES,S.fio,'']);
     a.push(['r',['matOK','Valider le matériel',!(S.pip&&S.fio),'main']]);return a}
-  a.push(['g','Pipette jaugée de '+S.pip+' mL']);
-  if(S.pos==='rack')a.push(['r',['toBec','Plonger dans le flacon'],['toFio','Au-dessus du ballon',S.pipV<=0]]);
-  a.push(['pp']);
-  if(S.pos==='flacon')a.push(['r',['toFio','Placer au-dessus du ballon',S.pipV<=0],['toRack','Reposer la pipette',S.pipV>0]]);
-  if(S.pos==='fiole')a.push(['r',['toBec','Retour au flacon'],['toRack','Reposer la pipette',S.pipV>0]]);
+  a.push(['g','Manipuler dans la scène']);
+  a.push(['m',[['Pipette','la glisser (flacon, ballon, support)'],['Propipette','cliquer sur ses boutons, sur la pipette ; maintenir pour un débit continu'],['Pissette','clic : une goutte ; maintenir : jet'],['Bouchon','le glisser sur le col du ballon']]]);
+  if(S.recov&&fioDmm()>0)a.push(['n','Retirer l\'eau en trop avec la pipette Pasteur (dans le col), tout près de la surface, sans agiter : clic = une goutte.']);
   a.push(['g','Ballon jaugé de '+S.fio+' mL']);
-  a.push(['r',['H:wjet','Pissette : jet (maintenir)'],['R:wdrop','+ 1 goutte d\'eau']]);
-  if(S.recov&&fioDmm()>0){a.push(['n','Retirer l\'eau en trop avec la pipette Pasteur, tout près de la surface, sans agiter (clic sur le bouton ou sur la pipette Pasteur).']);a.push(['r',['R:wout','Pipette Pasteur : retirer une goutte d\'eau','','main wout']])}
-  a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider le ballon',!S.lay.length]]);
+  a.push(['r',['fioEmpty','Vider le ballon',!S.lay.length]]);
   a.push(['r',['bilan','Contrôler la solution obtenue',!S.lay.length,'main']]);
   return a}
 function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;setTimeout(()=>{autoMini();const w=document.querySelector('#acts .wout');if(w)w.scrollIntoView({block:'nearest'})});const box=$('acts');box.textContent='';let grp=null;
   for(const it of a){if(it[0]==='g'){grp=document.createElement('div');grp.className='grp';const l=document.createElement('div');l.className='glab';l.textContent=it[1];grp.appendChild(l);box.appendChild(grp);continue}
     if(it[0]==='b'){grp.appendChild(btn(it[1],it[2]));continue}
-    if(it[0]==='pp'){grp.appendChild(ppWidget());continue}
+    if(it[0]==='m'){const u=document.createElement('ul');u.className='mode';for(const [k,t] of it[1]){const li=document.createElement('li');const b=document.createElement('b');b.textContent=k+' : ';li.appendChild(b);li.appendChild(document.createTextNode(t));u.appendChild(li)}grp.appendChild(u);continue}
     if(it[0]==='n'){const p=document.createElement('p');p.className='instr';p.textContent=it[1];grp.appendChild(p);continue}
     if(it[0]==='pk'){const d=document.createElement('div');d.className='pk';for(const v of it[2]){const b=document.createElement('button');b.textContent=v+it[4];if(v===it[3])b.className='on';b.onclick=()=>{ACT[it[1]](v);renderAll()};d.appendChild(b)}grp.appendChild(d);continue}
     if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(S.anim)b.disabled=true;else if(dis){b.classList.add('dis');b.onclick=()=>err(DISR[id]||'Action impossible pour le moment.')}d.appendChild(b)}grp.appendChild(d)}}}
@@ -478,22 +488,31 @@ function drawPP(g,cx,yb,k,w){const R='#c8553d',D='#a4412d',sq=S.vac>0,o={};
   el('ellipse',{cx:cx-16*k,cy:yb+(cy-ry*.35)*k,rx:12*k,ry:ry*.22*k,fill:'#e48a72',opacity:.7,'pointer-events':'none'},g);
   r(-11,tp-46,22,48);
   const lab=(L,x,y)=>{const gg=el('g',w?{class:'vlv',tabindex:0,role:'button','aria-label':'Valve '+L}:{},g);
+    if(w)el('circle',{class:'hit',cx:cx+x*k,cy:yb+y*k,r:Math.max(13*k,12)},gg);
     el('circle',{cx:cx+x*k,cy:yb+y*k,r:13*k,fill:'#fff',stroke:'#13212b','stroke-width':w?2:1},gg);
     txt(cx+x*k,yb+y*k+6*k,L,{'text-anchor':'middle','font-size':17*k,'font-weight':800,fill:'#13212b'},gg);return gg};
   o.A=lab('A',0,tp-24);o.S=lab('S',0,-48);o.E=lab('E',-36,-23);return o}
-function ppWidget(){const d=document.createElement('div');d.className='ppw';
-  const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','-80 -235 140 245');sv.id='ppsv';d.appendChild(sv);
-  const side=document.createElement('div');side.className='ppside';side.innerHTML='<b title="Cliquer sur A, S ou E (maintenir S ou E pour un écoulement continu).">Propipette</b>';const lv=document.createElementNS(NS,'svg');lv.id='pploupe';lv.setAttribute('viewBox','0 0 240 262');lv.setAttribute('aria-label','Loupe sur le trait de la pipette');side.appendChild(lv);d.appendChild(side);
-  ppDraw(sv);return d}
-function ppDraw(sv){sv=sv||$('ppsv');if(!sv)return;sv.textContent='';const o=drawPP(sv,0,0,1,true),bulb=sv.querySelector('.bulb');
-  bulb.addEventListener('click',()=>{ACT.P();renderAll()});
-  o.A.addEventListener('click',()=>{ACT.A();renderAll()});o.A.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.A();renderAll()}});
-  for(const k of ['S','E']){const g=o[k];const start=e=>{e.preventDefault();S.hold={id:k,p:true,t:performance.now(),n:0};g.classList.add('act');ACT[k]();renderAll()};
-    g.addEventListener('pointerdown',start);g.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});g.addEventListener('keyup',stopHold);
+// propipette sur la pipette (scène) : clic sur A, S, E ; S et E maintenus = débit continu ; poire = erreur
+const PPK=.55,XBOU=795;
+function ppWire(o){const bulb=o.A.parentNode.querySelector('.bulb');
+  if(bulb)bulb.addEventListener('pointerdown',e=>{if(S.drag)return;dragStart(e,'pip');if(S.drag)S.drag.bulb=true});
+  o.A.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ACT.A();renderAll()});
+  for(const k of ['S','E']){const g=o[k];g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();S.hold={id:k,p:true,t:performance.now(),n:0};ACT[k]();renderAll()});
     if(S.hold&&S.hold.id===k)g.classList.add('act')}}
-let ppSig='';
-function renderPP(){const sv=$('ppsv');if(!sv)return;const sg=(S.vac>0)+'|'+(S.hold&&S.hold.id);if(sg!==ppSig||!sv.childNodes.length){ppSig=sg;ppDraw(sv)}
-  const lv=$('pploupe');if(lv){lv.textContent='';const df=el('defs',{},lv);if(O.loupe)drawLoupe(df,'pip',lv,{x:120,y:112,r:108},'lcp',1.45);lv.style.display=O.loupe?'':'none'}}
+// glisser-déposer dans la scène (pipette, bouchon)
+function svgPt(e){const m=sc.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return p}
+function dragStart(e,id){if(!S.mat||S.anim||S.hold)return;e.preventDefault();e.stopPropagation();const p=svgPt(e);
+  const [ox,oy]=id==='pip'?pipXY():[XBOU,BY-18];S.drag={id,sx:p.x,sy:p.y,dx:p.x-ox,dy:p.y-oy,x:ox,y:oy,moved:false}}
+addEventListener('pointermove',e=>{const d=S.drag;if(!d)return;const p=svgPt(e);if(!d.moved&&Math.hypot(p.x-d.sx,p.y-d.sy)<6)return;d.moved=true;
+  d.x=Math.max(30,Math.min(970,p.x-d.dx));d.y=Math.max(d.id==='pip'?S.pv.H+130:40,Math.min(BY-10,p.y-d.dy));renderAll()});
+function dragEnd(){const d=S.drag;if(!d)return;S.drag=null;
+  if(!d.moved){if(d.bulb)ACT.P();renderAll();return}
+  if(d.id==='pip'){const t=Math.abs(d.x-XBOT)<100?'flacon':S.fv&&Math.abs(d.x-XFIO)<110?'fiole':Math.abs(d.x-XRACK)<70?'rack':null;
+    if(t&&t!==S.pos){if(t==='flacon')ACT.toBec();else if(t==='fiole'){if(S.pipV<=0)err(DISR.toFio);else ACT.toFio()}else{if(S.pipV>0)err(DISR.toRack);else ACT.toRack()}}}
+  else if(d.id==='bouchon'&&S.fv&&Math.abs(d.x-XFIO)<90&&d.y<BY-S.fv.B*.6){if(!S.lay.length)err(DISR.mix);else if(S.pv&&S.pos==='fiole')err('Il faut d\'abord retirer la pipette du col du ballon.');else if(S.pv&&S.pipV>0)err('Il faut d\'abord ranger la pipette : la vider dans le ballon ou la reverser dans le flacon.');else ACT.mix()}
+  renderAll()}
+// pissette : clic court = une goutte, maintenir = jet
+function washDown(e){e.preventDefault();if(S.anim||!S.mat)return;if(!pipRangee()){renderAll();return}S.hold={id:'wjet',p:true,t:performance.now(),n:0,wash:true}}
 // étape en cours (code) d'après l'état complet ; GOAL = consigne (dans les erreurs), QUEST = question posée à l'élève
 function step(){if(!S.calcOK)return 'calc';if(!S.mat)return 'mat';
   const del=S.deliv.reduce((a,x)=>a+x,0)+S.cur;
@@ -534,8 +553,8 @@ function btn(id,lab,cl){const b=document.createElement('button');b.textContent=l
     b.addEventListener('pointerdown',start);b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});b.addEventListener('keyup',stopHold);
   }else b.onclick=()=>{if(ACT[id])ACT[id]();renderAll()};
   return b}
-function stopHold(){document.querySelectorAll('.hold.act,.vlv.act').forEach(b=>b.classList.remove('act'));if(S.hold){S.hold=null;renderAll()}}
-addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);addEventListener('blur',stopHold);
+function stopHold(){document.querySelectorAll('.hold.act,.vlv.act').forEach(b=>b.classList.remove('act'));if(S.hold){const h=S.hold;S.hold=null;if(h.wash&&performance.now()-h.t<=300)ACT.wdrop();renderAll()}}
+addEventListener('pointerup',e=>{dragEnd();stopHold()});addEventListener('pointercancel',stopHold);addEventListener('blur',stopHold);
 
 /* ---------- Étapes, énoncé, lecture, bilan ---------- */
 function renderSteps(){const d=[S.calcOK,S.mat,(S.pipV>0&&Math.abs(pipDmm())<=TOLP)||S.deliv.length>0,S.deliv.length>0,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF&&S.mixed&&!S.anim,S.bilan];
@@ -563,7 +582,7 @@ function renderBilan(){const b=$('bilan');b.hidden=!S.bilan;if(!S.bilan)return;
   ${S.mixed?'':'<p class="note">Tant que la solution n\'est pas homogène, la concentration n\'est pas la même partout dans le ballon.</p>'}
   <div class="row"><button id="bbc">Fermer</button></div>`;
   $('bbc').onclick=()=>{S.bilan=false;renderAll()};}
-function renderAll(){render();renderActs();renderPP();$('goal').textContent=QUEST[step()];renderSteps();renderEnonce();renderRead();renderBilan()}
+function renderAll(){render();renderActs();$('goal').textContent=QUEST[step()];renderSteps();renderEnonce();renderRead();renderBilan()}
 
 /* ---------- Boucle d'animation ---------- */
 let last=performance.now(),acc=0;
@@ -605,7 +624,7 @@ $('errok').onclick=()=>{$('err').hidden=true};$('err').addEventListener('keydown
 $('ver').textContent='Version '+VERSION;
 renderAll();requestAnimationFrame(loop);
 // pour les tests
-window.__dil={S,ACT,HOLD,fioV,fioN,pipDmm,fioDmm,renderAll,colOf};
+window.__dil={pipXY,S,ACT,HOLD,fioV,fioN,pipDmm,fioDmm,renderAll,colOf};
 }
 </script>
 </body>
