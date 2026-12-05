@@ -184,6 +184,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.leg .sp{cursor:pointer;padding:1px 7px;border-radius:7px;border:1.5px solid transparent}.leg .sp.hl{color:var(--ink);font-weight:700;border-color:currentColor;background:#f1f4f6}.leg .sp.hl i{height:5px}.leg .sp.dim{opacity:.45}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ctl{background:var(--panel);border-radius:14px;padding:8px 12px;display:grid;gap:8px}
 .ctl1{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.ctl2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ctl2>small:empty{display:none}
@@ -520,7 +521,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.41'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.42'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -949,7 +950,8 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
 }
 const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
 
-let geo=null;const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+let geo=null,HL=null;const SPP=[]; // HL = espèce mise en évidence (nom), SPP = tracés des courbes d'espèces [{nm,pts}]
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
 function draw(){
   if(!TH)return;
@@ -979,7 +981,7 @@ function draw(){
   ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText(`V ${S.trt.f} ${String(+S.ct.toPrecision(3)).replace('.',',')} M (mL)`,L+pw/2,T+ph+30);
   ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
   // espèces
-  const leg=[];
+  const leg=[];SPP.length=0;
   if(sp&&S.fams.length){
    // % réels (répartition au pH réel) ou concentrations analytiques en mol/L (répartition stœchiométrique × concentration totale du couple, dilution comprise)
    const SM=$('oSm').checked,SA=$('oSa').checked;let CV=null,cm=1;
@@ -990,7 +992,11 @@ function draw(){
    ctx.save();ctx.translate(L+pw+52,T+ph/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.fillText(SM?'mol/L analytiques':SA?'% analytiques':'% réels',0,0);ctx.restore();clip();
    const NS=S.fams.reduce((a,F)=>a+F.s.length,0);let si=0;
    for(const F of S.fams){const fr=SM||SA?CV.get(F).map(r=>r.map(x=>x/cm)):TH.ys.map(p=>frac(F,p));
-    F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=SPA;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(S.ymin+fr[i][j]*YR)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}unclip()}
+    F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2,pts=[];TH.xs.forEach((v,i)=>{if(vis(i))pts.push([X(v),Y(S.ymin+fr[i][j]*YR)+off])});SPP.push({nm,cc,pts})})}
+   if(HL&&!SPP.some(c=>c.nm===HL))HL=null;
+   // espèce mise en évidence (HL) : tracée en dernier, plus épaisse et opaque ; les autres pâlies
+   ctx.lineJoin='round';[...SPP.filter(c=>c.nm!==HL),...SPP.filter(c=>c.nm===HL)].forEach(c=>{const on=c.nm===HL;ctx.strokeStyle=c.cc;ctx.globalAlpha=HL?(on?1:.18):SPA;ctx.lineWidth=on?5.5:3.2;ctx.beginPath();c.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()});ctx.globalAlpha=1;
+   SPP.forEach((c,k)=>leg.push(`<span class="sp${c.nm===HL?' hl':HL?' dim':''}" data-k="${k}" style="border-color:${c.nm===HL?c.cc:'transparent'}" title="Cliquer pour mettre en évidence cette espèce"><i style="background:${c.cc}"></i>${c.nm}</span>`));unclip()}
   // dérivée
   if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
   // équivalences
@@ -1012,7 +1018,12 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe(fig);
 fig.addEventListener('pointermove',e=>{if(!geo)return;const r=fig.getBoundingClientRect(),x=e.clientX-r.left;const V=(x-geo.L)/geo.pw*S.xmax;const t=$('tip');if(V<0||V>S.xmax){t.style.display='none';return}t.textContent=`V = ${fmt(V)} mL · pH = ${fmt(pHat(S,V))}`;t.style.display='block';t.style.left=Math.min(r.width-t.offsetWidth-4,x+10)+'px';t.style.top=Math.max(4,e.clientY-r.top-32)+'px'});
 const hitAt=e=>{const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return HITS.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)};
-fig.addEventListener('click',e=>{if(PE.moved){PE.moved=false;return}const h=hitAt(e);if(h)h.act()});
+// courbe d'espèce la plus proche du clic (à 9 px au plus)
+const spAt=e=>{if(!SPP.length)return null;const r=fig.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=9;
+  for(const c of SPP){const P=c.pts;for(let i=1;i<P.length;i++){const [ax,ay]=P[i-1],[bx,by]=P[i];if(Math.max(ax,bx)<x-bd||Math.min(ax,bx)>x+bd)continue;const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L2)):0,d=Math.hypot(ax+t*dx-x,ay+t*dy-y);if(d<bd||(d===bd&&c.nm===HL)){bd=d;best=c.nm}}}return best};
+const setHL=nm=>{HL=nm&&nm!==HL?nm:null;draw()};
+fig.addEventListener('click',e=>{if(PE.moved){PE.moved=false;return}const h=hitAt(e);if(h){h.act();return}const nm=spAt(e);if(nm)setHL(nm);else if(HL)setHL(null)});
+$('leg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&SPP[+b.dataset.k])setHL(SPP[+b.dataset.k].nm)});
 $('peGo').onclick=()=>{PE.step=PE.step>=4?1:PE.step+1;PE.as=PE.step;PE.t0=performance.now();peUI();draw()};
 $('peX').onclick=()=>{PE.step=0;PE.m=null;peUI();draw()};
 $('peJ').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;PE.k=+b.dataset.k;PE.m=null;if(!PE.step)PE.step=1;PE.as=PE.step;PE.t0=performance.now();peUI();draw()});
@@ -1022,7 +1033,7 @@ fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getB
   PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
-fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
+fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)||spAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* ---------- tableau ---------- */
