@@ -342,7 +342,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 
 <script>
 {
-const IND={"Violet de méthyle":{"z":[[0.0,1.6]]},"Bleu de thymol":{"z":[[1.2,2.8],[8.0,9.6]]},"Rouge congo":{"z":[[3.0,5.0]]},"Méthylorange":{"z":[[3.2,4.4]]},"Vert de bromocrésol":{"z":[[3.9,5.7]]},"Rouge de méthyle":{"z":[[4.7,6.0]]},"Alizarine":{"z":[[5.6,7.2],[11.0,12.4]]},"Bleu de bromothymol":{"z":[[5.9,7.8]]},"Rouge de phénol":{"z":[[6.7,8.2]]},"Phénolphtaléine":{"z":[[8.2,9.8]]},"Thymolphtaléine":{"z":[[9.3,10.1]]},"Jaune d'alizarine":{"z":[[10.0,11.9]]},"Carmin d'indigo":{"z":[[12.0,13.9]]},"Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*":{"z":[[3.1,4.7],[5.8,7.0],[7.4,8.6],[5.9,10.9]],"g":"chou"},"Anthocyanes monoacylées (35 %)*":{"z":[[3.3,5.1],[5.6,6.8],[7.0,8.2],[6.0,11.0]],"g":"chou"},"Anthocyanes diacylées (48 %)*":{"z":[[3.6,5.6],[5.5,6.7],[6.8,8.0],[6.2,11.2]],"g":"chou"}};
+const IND={"Violet de méthyle":{"z":[[0.0,1.6]]},"Bleu de thymol":{"z":[[1.2,2.8],[8.0,9.6]]},"Rouge congo":{"z":[[3.0,5.0]]},"Méthylorange":{"z":[[3.2,4.4]]},"Vert de bromocrésol":{"z":[[3.9,5.7]]},"Rouge de méthyle":{"z":[[4.7,6.0]]},"Alizarine":{"z":[[5.6,7.2],[11.0,12.4]]},"Bleu de bromothymol":{"z":[[5.9,7.8]]},"Rouge de phénol":{"z":[[6.7,8.2]]},"Phénolphtaléine":{"z":[[8.2,9.8]]},"Thymolphtaléine":{"z":[[9.3,10.1]]},"Jaune d'alizarine":{"z":[[10.0,11.9]]},"Carmin d'indigo":{"z":[[12.0,13.9]]},"Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*":{"z":[[3.1,4.7],[5.8,7.0],[6.6,7.8],[5.9,10.9]],"g":"chou"},"Anthocyanes monoacylées (35 %)*":{"z":[[3.3,5.1],[5.6,6.8],[6.2,7.4],[6.0,11.0]],"g":"chou"},"Anthocyanes diacylées (48 %)*":{"z":[[3.6,5.6],[5.5,6.7],[6.0,7.2],[6.2,11.2]],"g":"chou"}};
 
 // Couples : z = charge de la forme la plus protonée, p = pKa successifs (-20 = acide fort), s = formes, w = eau (hors calcul)
 const FAM={
@@ -520,7 +520,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.39'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.40'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -546,9 +546,9 @@ const SPEC={
  // jus de chou rouge : anthocyanes (dérivés de la cyanidine) regroupées par famille, part = proportion dans le chou (a = 0,92 × part) ;
  // λmax de départ tirés de la littérature, puis zones, intensités et largeurs ajustées sur les photos de Pascal (série pH 3–11) ;
  // formes : flavylium rouge, hémicétal ± incolore, base quinoïdale violette, base anionique bleue, chalcone jaune (pH élevé)
- 'Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*':{a:0.157,z:[[3.1,4.7],[5.8,7.0],[7.4,8.6],[5.9,10.9]],f:[[[520,1,40]],[],[[575,0.21,40]],[[595,1.65,70]],[[400,1.69,55]]]},
- 'Anthocyanes monoacylées (35 %)*':{a:0.323,z:[[3.3,5.1],[5.6,6.8],[7.0,8.2],[6.0,11.0]],f:[[[524,1,40]],[[545,0.22,40]],[[575,0.24,40]],[[600,1.8,70]],[[400,1.69,55]]]},
- 'Anthocyanes diacylées (48 %)*':{a:0.443,z:[[3.6,5.6],[5.5,6.7],[6.8,8.0],[6.2,11.2]],f:[[[532,1,40]],[[555,0.37,40]],[[580,0.27,40]],[[615,1.95,70]],[[400,1.69,55]]]}};
+ 'Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*':{a:0.157,z:[[3.1,4.7],[5.8,7.0],[6.6,7.8],[5.9,10.9]],f:[[[520,1,40]],[],[[575,0.21,40]],[[595,1.65,70]],[[400,1.69,55]]]},
+ 'Anthocyanes monoacylées (35 %)*':{a:0.323,z:[[3.3,5.1],[5.6,6.8],[6.2,7.4],[6.0,11.0]],f:[[[524,1,40]],[[545,0.22,40]],[[575,0.24,40]],[[600,1.8,70]],[[400,1.69,55]]]},
+ 'Anthocyanes diacylées (48 %)*':{a:0.443,z:[[3.6,5.6],[5.5,6.7],[6.0,7.2],[6.2,11.2]],f:[[[532,1,40]],[[555,0.37,40]],[[580,0.27,40]],[[615,1.95,70]],[[400,1.69,55]]]}};
 function specFr(n,pH){const z=SPEC[n].z||IND[n].z,f=[];let acc=1;
   z.forEach(([a,b])=>{const sg=1/(1+10**(((a+b)/2-pH)*2/(b-a)));f.push(acc*(1-sg));acc*=sg});f.push(acc);return f}
 function specAbs(ns,pH){const A=new Float64Array(41);
