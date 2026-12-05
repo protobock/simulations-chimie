@@ -342,7 +342,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 
 <script>
 {
-const IND={"Violet de méthyle":{"z":[[0.0,1.6]]},"Bleu de thymol":{"z":[[1.2,2.8],[8.0,9.6]]},"Rouge congo":{"z":[[3.0,5.0]]},"Méthylorange":{"z":[[3.2,4.4]]},"Vert de bromocrésol":{"z":[[3.9,5.7]]},"Rouge de méthyle":{"z":[[4.7,6.0]]},"Alizarine":{"z":[[5.6,7.2],[11.0,12.4]]},"Bleu de bromothymol":{"z":[[5.9,7.8]]},"Rouge de phénol":{"z":[[6.7,8.2]]},"Phénolphtaléine":{"z":[[8.2,9.8]]},"Thymolphtaléine":{"z":[[9.3,10.1]]},"Jaune d'alizarine":{"z":[[10.0,11.9]]},"Carmin d'indigo":{"z":[[12.0,13.9]]}};
+const IND={"Violet de méthyle":{"z":[[0.0,1.6]]},"Bleu de thymol":{"z":[[1.2,2.8],[8.0,9.6]]},"Rouge congo":{"z":[[3.0,5.0]]},"Méthylorange":{"z":[[3.2,4.4]]},"Vert de bromocrésol":{"z":[[3.9,5.7]]},"Rouge de méthyle":{"z":[[4.7,6.0]]},"Alizarine":{"z":[[5.6,7.2],[11.0,12.4]]},"Bleu de bromothymol":{"z":[[5.9,7.8]]},"Rouge de phénol":{"z":[[6.7,8.2]]},"Phénolphtaléine":{"z":[[8.2,9.8]]},"Thymolphtaléine":{"z":[[9.3,10.1]]},"Jaune d'alizarine":{"z":[[10.0,11.9]]},"Carmin d'indigo":{"z":[[12.0,13.9]]},"Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*":{"z":[[3.0,4.6],[5.8,7.0],[7.2,8.4],[9.5,11.5]],"g":"chou"},"Anthocyanes monoacylées (35 %)*":{"z":[[3.2,5.0],[5.6,6.8],[6.8,8.0],[9.6,11.6]],"g":"chou"},"Anthocyanes diacylées (48 %)*":{"z":[[3.5,5.5],[5.5,6.7],[6.6,7.8],[9.8,11.8]],"g":"chou"}};
 
 // Couples : z = charge de la forme la plus protonée, p = pKa successifs (-20 = acide fort), s = formes, w = eau (hors calcul)
 const FAM={
@@ -520,7 +520,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.37'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.38'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -542,7 +542,12 @@ const SPEC={
  'Phénolphtaléine':{a:.9,f:[[],[[553,1]]]},
  'Thymolphtaléine':{a:1.5,f:[[],[[594,1]]]},
  "Jaune d'alizarine":{a:1.5,f:[[[374,.8,55]],[[496,1,55]]]},
- "Carmin d'indigo":{a:1.5,f:[[[610,1]],[[451,.5]]]}};
+ "Carmin d'indigo":{a:1.5,f:[[[610,1]],[[451,.5]]]},
+ // jus de chou rouge : anthocyanes (dérivés de la cyanidine) regroupées par famille, part = proportion dans le chou (a = 1,6 × part) ;
+ // formes : flavylium rouge, hémicétal ± incolore, base quinoïdale violette, base anionique bleue, chalcone jaune (pH élevé)
+ 'Cyanidine-3-diglucoside-5-glucoside non acylée (17 %)*':{a:0.272,f:[[[520,1,40]],[],[[575,.7,40]],[[595,1.1,45]],[[415,1,55]]]},
+ 'Anthocyanes monoacylées (35 %)*':{a:0.56,f:[[[524,1,40]],[[545,.35,40]],[[575,.8,40]],[[600,1.2,45]],[[415,1,55]]]},
+ 'Anthocyanes diacylées (48 %)*':{a:0.768,f:[[[532,1,40]],[[555,.6,40]],[[580,.9,40]],[[615,1.3,45]],[[415,1,55]]]}};
 function specFr(n,pH){const z=SPEC[n].z||IND[n].z,f=[];let acc=1;
   z.forEach(([a,b])=>{const sg=1/(1+10**(((a+b)/2-pH)*2/(b-a)));f.push(acc*(1-sg));acc*=sg});f.push(acc);return f}
 function specAbs(ns,pH){const A=new Float64Array(41);
@@ -560,6 +565,10 @@ const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Mat
 const MIXC=new Map();
 function mixCol(ns,pH){ns=ns.filter(n=>IND[n]);if(!ns.length)return null;if(ns.length===1)return indCol(ns[0],pH);
   const k=ns.join('|')+'@'+Math.round(pH*20);if(!MIXC.has(k))MIXC.set(k,specHex(specAbs(ns,Math.round(pH*20)/20)));return MIXC.get(k)}
+// zones qui se chevauchent fusionnées ; les trois familles du chou cochées = « Jus de chou rouge »
+const mergeZ=zs=>zs.slice().sort((a,b)=>a[0]-b[0]).reduce((r,z)=>{const l=r[r.length-1];if(l&&z[0]<=l[1])l[1]=Math.max(l[1],z[1]);else r.push([z[0],z[1]]);return r},[]);
+function indName(L=S.inds){const ch=Object.keys(IND).filter(n=>IND[n].g==='chou'),all=ch.every(n=>L.includes(n));
+  return (all?['Jus de chou rouge',...L.filter(n=>!ch.includes(n))]:L).join(' + ')}
 const indsOf=()=>[...$('ind').selectedOptions].map(o=>o.value).filter(v=>IND[v]);
 
 const ionOf=sb=>{const P=parts(sb);return P.fam?P.fam.s[P.i0]:sb.f};
@@ -583,7 +592,7 @@ function fillSel(){
 let PK=null;
 function setInds(a){[...$('ind').options].forEach(o=>o.selected=a.includes(o.value));syncPk($('ind'))}
 function picker(sel,title){sel.style.display='none';const b=document.createElement('button');b.type='button';b.className='pkb';sel.after(b);sel._btn=b;sel._title=title;b.onclick=()=>openPk(sel);syncPk(sel)}
-function syncPk(sel){if(!sel._btn)return;if(sel.multiple){const a=[...sel.selectedOptions].map(o=>o.value).filter(Boolean);sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=a.length?a.join(' + '):'Aucun indicateur (solution incolore)';sel._btn.appendChild(sp);sel._btn.title=sp.textContent;return}const o=sel.options[sel.selectedIndex],t=o?o.text:'—',pp=t.split(' – ');sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=pp.length>2?pp[0]+' – '+pp.slice(1,-1).join(' – '):t;sel._btn.appendChild(sp);sel._btn.title=t}
+function syncPk(sel){if(!sel._btn)return;if(sel.multiple){const a=[...sel.selectedOptions].map(o=>o.value).filter(Boolean);sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=a.length?indName(a):'Aucun indicateur (solution incolore)';sel._btn.appendChild(sp);sel._btn.title=sp.textContent;return}const o=sel.options[sel.selectedIndex],t=o?o.text:'—',pp=t.split(' – ');sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=pp.length>2?pp[0]+' – '+pp.slice(1,-1).join(' – '):t;sel._btn.appendChild(sp);sel._btn.title=t}
 function syncAll(){document.querySelectorAll('select').forEach(syncPk)}
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function itemHTML(sel,o){const [a,b,c]=o.text.split(' – ');let bar='';
@@ -611,7 +620,8 @@ function addRow(){const m=S.mode,r=document.createElement('div');r.className='mr
   r.querySelector('button[aria-label="Retirer ce composant"]').onclick=()=>{r.remove();[...$('mix').children].forEach((x,i)=>x.querySelector('label').firstChild.textContent='Composant '+(i+2));readParams();reset()};
   r.querySelectorAll('select,input').forEach(x=>x.addEventListener('change',()=>{readParams();reset()}));
   readParams();reset()}
-$('ind').innerHTML='<option value="">Aucun indicateur (solution incolore)</option>'+Object.entries(IND).map(([n,v])=>`<option value="${n}">${n} (${v.z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')})</option>`).join('');
+{const op=([n,v])=>`<option value="${n}">${n} (${v.z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')})</option>`,E=Object.entries(IND);
+ $('ind').innerHTML='<option value="">Aucun indicateur (solution incolore)</option>'+E.filter(([n,v])=>!v.g).map(op).join('')+'<optgroup label="Jus de chou rouge (cocher les trois = jus réel)">'+E.filter(([n,v])=>v.g==='chou').map(([n])=>`<option value="${n}">${n}</option>`).join('')+'</optgroup>'}
 
 let TH=null,EQ=[],EQS=[];
 function readParams(){
@@ -669,7 +679,7 @@ function update(){
   const y0=(486-h).toFixed(1);liq.setAttribute('d',`M137.5 ${y0} L222.5 ${y0} L222.5 478 Q222.5 484.5 216 484.5 L144 484.5 Q137.5 484.5 137.5 478 Z`);
   liq.setAttribute('fill',col||'var(--water)');liq.setAttribute('fill-opacity',col?.78:1);
   $('rC').style.background=col||'var(--water)';showEq();
-  $('rC').title=S.inds.length?`Couleur avec ${S.inds.join(' + ')}`:'Sans indicateur';$('rI').textContent=S.inds.join(' + ')||'aucun indicateur';$('indB').classList.toggle('multi',S.inds.length>1);$('indB').title=(S.inds.join(' + ')||'Aucun indicateur')+' — choisir les indicateurs';$('rIz').textContent=S.inds.length?'virage '+S.inds.flatMap(n=>IND[n].z).sort((a,b)=>a[0]-b[0]).map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et '):'';
+  $('rC').title=S.inds.length?`Couleur avec ${indName()}`:'Sans indicateur';$('rI').textContent=indName()||'aucun indicateur';$('indB').classList.toggle('multi',S.inds.length>1);$('indB').title=(S.inds.join(' + ')||'Aucun indicateur')+' — choisir les indicateurs';$('rIz').textContent=S.inds.length?'virage '+mergeZ(S.inds.flatMap(n=>IND[n].z)).map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et '):'';
   {let g='var(--line)';if(S.inds.length){const a=[];for(let i=0;i<=140;i+=10)a.push(mixCol(S.inds,i/10));g=`linear-gradient(90deg,${a.join(',')})`}$('rIb').style.background=g}
   draw();
 }
@@ -1015,7 +1025,7 @@ fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* ---------- tableau ---------- */
-function okInd(p){const l=Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>`<button type="button" class="ib${S.inds.includes(n)?' on':''}" data-ind="${n}" title="Ajouter ou retirer cet indicateur">${n}</button>`);return l.length?'<span class="ibs">'+l.join('')+'</span>':'aucun du tableau'}
+function okInd(p){const l=Object.entries(IND).filter(([n,v])=>!v.g&&v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>`<button type="button" class="ib${S.inds.includes(n)?' on':''}" data-ind="${n}" title="Ajouter ou retirer cet indicateur">${n}</button>`);return l.length?'<span class="ibs">'+l.join('')+'</span>':'aucun du tableau'}
 function table(){
   const r=[['Départ',0,false]];EQ.forEach((v,k)=>{const p0=k?EQ[k-1]:0;r.push([`Demi-équivalence ${k+1}`,(p0+v)/2,false]);r.push([`Équivalence ${k+1}`,v,true])});
   $('pts').innerHTML=r.filter(x=>x[1]<=S.vb).map(([n,v,e])=>{const p=pHat(S,v);return `<tr><td>${n}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(p)}</td><td>${e?okInd(p):''}</td></tr>`}).join('');

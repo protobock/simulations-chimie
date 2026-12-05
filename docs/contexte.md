@@ -49,3 +49,17 @@
 | Jaune d'alizarine | jaune 374 (0,8*, bande large) ; rouge 496 (1, bande large) | [Halochromism of alizarin yellow R (ScienceDirect)](https://www.sciencedirect.com/science/article/abs/pii/S2210271X25004530) |
 | Carmin d'indigo | bleu 610 (1) ; jaune 451 (0,5*) | [Sigma 104724](https://www.sigmaaldrich.com/DE/en/product/mm/104724), [ResearchGate (pH élevé)](https://www.researchgate.net/figure/UV-vis-measurements-of-indigo-carmine-samples-at-adjusted-pH-levels-over-time-i-Samples_fig3_350860658) |
 
+## Jus de chou rouge (1.0.38)
+
+Trois entrées dans la sous-rubrique « Jus de chou rouge » du choix des indicateurs ; les trois cochées = jus réel (affiché « Jus de chou rouge »). Les ~20 anthocyanes du chou rouge sont toutes des dérivés de la cyanidine-3-diglucoside-5-glucoside ; faute de spectres publiés accessibles molécule par molécule, elles sont regroupées en trois familles au comportement spectral distinct (non acylée, monoacylées, diacylées).
+
+| Famille | Part dans le chou frais | Formes : λmax (absorbance relative) et zones de passage * |
+| --- | --- | --- |
+| Cy-3-diG-5-G non acylée | 17 % | rouge 520 (1) → [3,0–4,6] presque incolore → [5,8–7,0] violet 575 (0,7) → [7,2–8,4] bleu 595 (1,1) → [9,5–11,5] jaune 415 (1) |
+| Monoacylées (sinapoyl, féruloyl, p-coumaroyl) | 35 % | rouge 524 (1) → [3,2–5,0] mauve pâle 545 (0,35) → [5,6–6,8] violet 575 (0,8) → [6,8–8,0] bleu 600 (1,2) → [9,6–11,6] jaune 415 (1) |
+| Diacylées (disinapoyl, féruloyl-sinapoyl, diféruloyl…) | 48 % | rouge 532 (1) → [3,5–5,5] mauve 555 (0,6) → [5,5–6,7] violet 580 (0,9) → [6,6–7,8] bleu 615 (1,3) → [9,8–11,8] jaune 415 (1) |
+
+- Parts : somme des teneurs du chou frais par famille ([Tableau 1, PMC11203313](https://pmc.ncbi.nlm.nih.gov/articles/PMC11203313/)).
+- Formes et λmax : flavylium rouge 515–524 nm à pH < 3, base quinoïdale 575 nm à pH 7, anion 590–599 nm à pH > 8, chalcone en milieu basique ; les diacylées vont jusqu'à 626–643 nm à pH 7–8 ([Ahmadiani et al., Food Chem. 2016, 197, 900](https://www.researchgate.net/publication/309957435_Spectral_and_Colorimetric_Characteristics_of_Metal_Chelates_of_Acylated_Cyanidin_Derivatives)) ; jus : 530 nm à pH 1–2, 615 nm à pH 9, puis maximum sous 420 nm ([Wolf 1956](https://openurl.ebsco.com/EPDB:gcd:4:6442116/detailv2?crl=c&id=ebsco%3Agcd%3A15790904&link_origin=none&sid=ebsco%3Aplink%3Ascholar)) ; formes dominantes par pH ([PMC13609543](https://pmc.ncbi.nlm.nih.gov/articles/PMC13609543)) ; les acylées restent colorées en milieu faiblement acide ([Moloney et al.](https://www.semanticscholar.org/paper/Red-cabbage-anthocyanins:-The-influence-of-d-glucose-acylation-by-acids-Moloney-Robbins/54fe02b657f033e1ceb54c430567f89b39fa38cc)).
+- * Estimé : zones de passage, absorbances relatives, largeurs de bande, intensité (absorbance 1,6 × part). Pas dans le tableau de l'école. Exclues des indicateurs proposés au PE.
+
