@@ -14,7 +14,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;font-size:15px;color:var(--ink)}
 button{min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button:hover{border-color:var(--ink)}button:disabled,button.dis{opacity:.4;border-color:var(--line)}button:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input[type=number],input[type=text]{min-height:40px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
@@ -180,7 +180,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -388,7 +388,7 @@ const ACT={
   toBec(){endDel();S.pos='flacon';warn('')},
   toFio(){if(!S.fv){warn('Choisir d\'abord un ballon jaugé.');return}S.pos='fiole';warn('')},
   toRack(){if(S.pipV>0)return;endDel();S.pos='rack'},
-  A(){if(S.vac>0){warn('La poire est déjà vidée de son air.');return}S.vac=1.6*S.pip;warn('Air chassé : la poire est aplatie.')},
+  A(){if(S.vac>0){err('La poire est déjà vidée de son air : inutile d\'appuyer de nouveau sur A.');return}S.vac=1.6*S.pip;warn('Air chassé : la poire est aplatie.')},
   S(){if(!valveS())return;aspire(pipA(S.pip)*0.04)},
   E(){if(!valveE())return;flow(pipA(S.pip)*0.04,true)},
   P(){err(S.pos==='fiole'&&S.res&&S.pipV<=0?'Non ! Il ne faut pas souffler la solution qui reste dans la pointe : la pipette jaugée est étalonnée pour la laisser.':'Presser la poire seule ne sert à rien. Pour chasser l\'air de la poire, il faut appuyer sur A en même temps.')},
@@ -408,7 +408,10 @@ function flow(d,tap){d=Math.min(d,S.pipV);S.pipV-=d;if(S.pos==='fiole'){addFio(d
   if(S.pipV<=1e-9){S.pipV=0;if(S.pos==='fiole'){S.res=true;endDel();S.hold=null;warn('')}}}
 function endDel(){if(S.cur>0){S.deliv.push(S.cur);S.cur=0}}
 function aspire(d){if(S.pos==='flacon'&&botH()-d*BOTK<4){err('Le flacon de solution mère est presque vide : il faut recommencer.');return false}const lim=S.pv.vol(S.pv.H-8);if(S.pipV+d>lim){S.pipV=lim;err('Stop ! Le liquide arrive dans la propipette. Il ne faut jamais aspirer la solution dans la propipette.');return false}
-  S.pipV+=d;S.res=false;if(S.pos==='flacon')S.botV-=d;S.vac-=d;if(S.vac<=0){S.vac=0;S.hold=null;warn('La poire a repris sa forme : chasser de nouveau l\'air (valve A) pour continuer.')}return true}
+  const d0=pipDmm();S.pipV+=d;
+  // l'aspiration ne s'arrête jamais pile au trait : on le dépasse de 7 à 15 mm, puis il faut laisser couler (E)
+  if(d0<-3&&pipDmm()>=-3){const o=7+8*Math.random();d+=S.pip+pipA(S.pip)*o/10-S.pipV;S.pipV=Math.min(lim,S.pip+pipA(S.pip)*o/10);S.hold=null}
+  S.res=false;if(S.pos==='flacon')S.botV-=d;S.vac-=d;if(S.vac<=0){S.vac=0;S.hold=null;warn('La poire a repris sa forme : chasser de nouveau l\'air (valve A) pour continuer.')}return true}
 // actions maintenues (débit en mL/s)
 // aspiration maintenue : débit limité pour que le ménisque ne monte pas à plus de 35 px/s (ralentit dans la tige étroite)
 const dVdh=()=>{const v=S.pv,h=v.lev(S.pipV);return v.vol(h+1)-v.vol(h)};
@@ -443,7 +446,7 @@ function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSi
     if(it[0]==='pp'){grp.appendChild(ppWidget());continue}
     if(it[0]==='n'){const p=document.createElement('p');p.className='note';p.textContent=it[1];grp.appendChild(p);continue}
     if(it[0]==='pk'){const d=document.createElement('div');d.className='pk';for(const v of it[2]){const b=document.createElement('button');b.textContent=v+it[4];if(v===it[3])b.className='on';b.onclick=()=>{ACT[it[1]](v);renderAll()};d.appendChild(b)}grp.appendChild(d);continue}
-    if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(dis||S.anim)b.disabled=true;d.appendChild(b)}grp.appendChild(d)}}}
+    if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(S.anim)b.disabled=true;else if(dis){b.classList.add('dis');b.onclick=()=>err(DISR[id]||'Action impossible pour le moment.')}d.appendChild(b)}grp.appendChild(d)}}}
 /* Propipette (d'après la photo de Pascal) : tige A en haut, poire, valve S, bras latéral E. k = échelle ; w = widget cliquable. */
 function drawPP(g,cx,yb,k,w){const R='#c8553d',D='#a4412d',sq=S.vac>0,o={};
   const r=(x,y,wd,h)=>el('rect',{x:cx+x*k,y:yb+y*k,width:wd*k,height:h*k,rx:3*k,fill:R,stroke:D,'stroke-width':1.5},g);
@@ -472,6 +475,9 @@ function goal(){if(S.pos==='rack')return S.vac>0?'Plonger la pipette dans le fla
   const d=pipDmm();
   if(S.pos==='flacon'){if(S.pipV<=0&&S.vac<=0)return 'Chasser l\'air de la poire.';if(S.pipV<=0||d<-TOLP)return S.vac>0?'Aspirer la solution un peu au-dessus du trait.':'Chasser de nouveau l\'air de la poire.';if(d>TOLP)return 'Ajuster : bas du ménisque sur le trait.';return 'Au trait ! Placer la pipette au-dessus du ballon.'}
   if(S.pipV>0)return 'Laisser s\'écouler la solution dans le ballon.';return 'Pipette vidée : la reposer.'}
+// raison affichée quand on clique sur une action pas encore possible
+const DISR={toFio:'La pipette est vide : il faut d\'abord prélever la solution dans le flacon.',toRack:'La pipette contient encore de la solution : la vider (valve E) avant de la reposer.',
+  mix:'Le ballon est vide : il n\'y a rien à homogénéiser.',fioEmpty:'Le ballon est déjà vide.',bilan:'Le ballon est vide : il n\'y a rien à contrôler.',matOK:'Il faut choisir une pipette jaugée et un ballon jaugé.'};
 function btn(id,lab,cl){const b=document.createElement('button');b.textContent=lab;if(cl)b.className=cl;
   if(id.startsWith('H:')||id.startsWith('R:')){const k=id.slice(2),rep=id[0]==='R';b.classList.add('hold');
     const start=e=>{e.preventDefault();if(b.disabled)return;S.hold={id:k,rep,t:performance.now(),n:0,b};b.classList.add('act');if(rep){ACT[k]();renderAll()}};
@@ -519,7 +525,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ch=false;
   if(ch)renderAll();requestAnimationFrame(loop)}
 
 /* ---------- Énoncé : vérification du calcul ---------- */
-$('bv1').onclick=()=>{actSig='';const v=num($('v1').value),f=$('fb');if(!isFinite(v)){f.className='fb ko';f.textContent='Entrer un volume en mL.';return}
+$('bv1').onclick=()=>{actSig='';const v=num($('v1').value),f=$('fb');if(!isFinite(v)){f.className='fb ko';f.textContent='Entrer un volume en mL.';err('Entrer d\'abord la valeur de V₁ en mL.');return}
   const ok=Math.abs(v-V1th())/V1th()<0.01;S.calcOK=S.calcOK||ok;f.className='fb '+(ok?'ok':'ko');
   f.textContent=ok?'Juste ! Choisir maintenant le matériel.':(Math.abs(v*1000-V1th())/V1th()<0.01||Math.abs(v/1000-V1th())/V1th()<0.01?'Vérifier les unités (mL ou L).':'Pas tout à fait : c₁ · V₁ = c₂ · V₂.');if(!ok)err('V₁ = '+String(v).replace('.',',')+' mL est faux. '+f.textContent);renderAll()};
 $('v1').addEventListener('keydown',e=>{if(e.key==='Enter')$('bv1').click()});
