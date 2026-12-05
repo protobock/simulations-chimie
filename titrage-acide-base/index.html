@@ -114,6 +114,7 @@ input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(
     </div>
     <div id="mix" class="mix"></div>
     <button id="addc" type="button">+ Ajouter un composant (mélange)</button>
+    <label class="chk2"><input type="checkbox" id="oHc"> cacher la concentration du titré (à déterminer)</label>
   </fieldset>
   <fieldset class="cu">
     <legend>Dans la burette (titrant)</legend>
@@ -489,7 +490,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.19'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
@@ -578,7 +579,7 @@ function buretteTicks(){
   <text x="168" y="24" text-anchor="end" font-size="12" fill="var(--mute)">mL</text>`;
   $('bur').innerHTML=h;
   $('lbB').textContent=`${S.trt.f}  ${fmt(S.ct,3)} mol/L`;
-  $('lbT').textContent=S.comps.map(m=>`${m.s.f} ${fmt(m.c,3)}`).join(' + ')+` mol/L · ${fmt(S.v0,0)} mL`;
+  $('lbT').textContent=S.comps.map(m=>`${m.s.f} ${$('oHc').checked?'?':fmt(m.c,3)}`).join(' + ')+` mol/L · ${fmt(S.v0,0)} mL`;
 }
 let dropT=0;
 function drop(){const now=performance.now();if(now-dropT<200)return;dropT=now;const g=$('dropg');g.innerHTML='<ellipse class="drop" cx="180" cy="394" rx="3" ry="4.5" fill="var(--water)" stroke="var(--glass)"/>';}
@@ -753,10 +754,11 @@ function peUI(){const J=$('peJ'),n=EQ.length;J.innerHTML=n>1?EQ.map((v,i)=>`<but
   $('peGo').textContent=PE.step>=4?'Construire ▸ (fini)':PE.step?`Construire ▸ ${PE.step}/4`:'Construire ▸';$('peX').hidden=!PE.step}
 function titLabel({L,T,pw,ph,ink}){
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`,nf=x=>String(+x.toFixed(2)).replace('.',',');
+  const cH=x=>$('oHc').checked?'?':c3(x);
   const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
-    if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; '),c]}
-    if(P.fam.w)return [io+' '+c3(m.c*P.st)+' M','base forte',c];
-    for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+c3(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
+    if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; '),c]}
+    if(P.fam.w)return [io+' '+cH(m.c*P.st)+' M','base forte',c];
+    for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
   const vol=fmt(S.v0,1).replace(/,0$/,'')+' mL',multi=lines.length>1;
   lines.forEach((ln,i)=>{ln.io=ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
   if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1}
@@ -947,7 +949,7 @@ const c3=x=>String(+x.toPrecision(3)).replace('.',',');
 function xlsx(){
   const P=S.pts,N=P.length+1,tit=S.comps.map(m=>m.s.f).join(' + '),trt=S.trt.f;
   const sheet=('CDT '+ascii(S.comps.map(m=>m.s.f).join('+'))+' par '+ascii(trt)).replace(/[\[\]:*?\/\\']/g,'').slice(0,31);
-  const conc=S.comps.map(m=>m.s.f+' '+c3(m.c)+' M').join(' + ');
+  const conc=S.comps.map(m=>m.s.f+' '+($('oHc').checked?'?':c3(m.c))+' M').join(' + ');
   const title=`Titrage de ${fmt(S.v0,1)} mL d'une solution de ${conc} par ${trt} ${c3(S.ct)} M`;
   const pts=k=>`<c:ptCount val="${P.length}"/>`+P.map((p,i)=>`<c:pt idx="${i}"><c:v>${k(p)}</c:v></c:pt>`).join('');
   const ys=P.map(p=>p.pH),ymin=Math.max(0,Math.floor(Math.min(...ys))),ymax=Math.min(14,Math.ceil(Math.max(...ys)));
@@ -994,6 +996,7 @@ $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('addc').onclick=addRow;
 ['oTh','oEq','oEh','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);
+$('oHc').onchange=()=>{buretteTicks();update();draw()};
 // vue « Courbe » : infos et réglages déplacés dans une colonne à gauche (gain de hauteur)
 const SIDE=[document.querySelector('.opts .top'),document.querySelector('.ctl .read'),$('tap').closest('.og'),$('undo').closest('.og'),...[...document.querySelectorAll('.opts>.og:not(.top)')],$('xls').closest('.og'),$('xmsg')];
 SIDE.forEach(e=>{e._ph=document.createComment('');e.before(e._ph)});
@@ -1013,7 +1016,7 @@ picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (ti
 fillSel();readParams();reset();syncChk();
 $('ver').textContent='Version '+VERSION;
 /* ---- sauvegarde : état, lien, mémoire automatique, préréglages ---- */
-const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB'];
+const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc'];
 function getState(wp){
   const rows=[...document.querySelectorAll('#mix .mrow')];const cu=$('tit').value==='x';
   return {v:1,m:S.mode,
