@@ -8,7 +8,7 @@
 
 ### Fonctions du titrage
 - Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette.
-- ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes (seulement NaOH depuis 1.0.20), monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
+- ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes (NaOH, KOH, LiOH, Ba(OH)₂, Sr(OH)₂, Ca(OH)₂), monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
 - Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
 - « Aucun indicateur (solution incolore) » : première case du choix, barre hachurée ; la solution reste bleu pâle (couleur de l'eau du dessin).
 - Indicateur affiché en bas à côté du pH : pastille de la couleur de la solution + nom + zone(s) de virage (« virage 5,9–7,8 ») + barre de ses couleurs ; un clic ouvre le choix de l'indicateur (`indB`).
@@ -25,6 +25,8 @@
 - Tableau des points remarquables (départ, demi-équivalences, équivalences, indicateurs adaptés) ; les indicateurs proposés sont des boutons : un clic choisit cet indicateur (sans recommencer le titrage), le choisi est mis en évidence.
 - Cadres du montage et du graphique : 2 px gris #aebac3. Axes : cadre gris foncé #6b7782 de 2,5 px, graduations sortantes de la même couleur, chiffres en noir (secondaires plus courtes : pH tous les 0,5 — 0,1 si l'écart ≤ 4 —, volume tous les 1 mL pour un pas de 5, 2 mL pour 10, 0,5 mL pour 1 ; quadrillage secondaire léger), chiffres noirs 17 px, titres d'axes en gras 17 px. Axe x : « V <titrant> <c> M (mL) ».
 - Réglages : chaque section a un trait de couleur à gauche et un fond très clair de la même couleur (1.0.20) ; « Type de titrage » en ambre #d98a00 (1.0.21).
+- Étiquette du graphique : une base forte titrée est écrite sous sa forme moléculaire avec sa concentration (« Ca(OH)₂ 0,1 M  base forte (2 OH⁻) ») (1.0.23).
+- Sous-options « mol/L » (1.0.23) : `oSm` (Espèces) = concentrations analytiques au lieu des % réels — répartition `anaState` × concentration totale du couple (dilution comprise), axe de droite gradué en mol/L (arrondi 1/2/2,5/5·10ⁿ) ; `oBm` (blocs des équations, ex-« avec les % », renommé « blocs ») = concentration analytique « 0,023 M », hauteur ∝ concentration / plus grande concentration totale d'un couple. Grisées si l'option parente est décochée (`off3`, `off4`).
 - Clic sur un réactif d'une équation (graphique : zones `HITS` ; sous l'animation : `<span class="rx" data-src>`) → liste de choix correspondante via `reactSel(src)` (titré, composant du mélange ou titrant) (1.0.22).
 - OH⁻ titré (famille `oh`, `w:1`, exclue du calcul du pH et des courbes d'espèces) : `S.famW` lui donne quand même des couleurs (OH⁻, H₂O) et des blocs % dans les équations ; `anaState` calcule aussi sa répartition, `pct` la consulte (1.0.21).
 - Option « cacher la concentration du titré (à déterminer) » (`oHc`, réglages > Dans le bécher, 1.0.19) : « ? » à la place de la concentration du titré sur l'étiquette du graphique, sous le bécher et dans le titre du fichier Excel ; mémorisée (dernier caractère de `o` dans l'état). Les calculs ne changent pas.

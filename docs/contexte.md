@@ -21,7 +21,7 @@
 | Un seul fichier HTML | Utilisable tel quel dans Moodle ou hors ligne. |
 | Mélanges : réactions ordonnées par pKa croissant (acides) ou décroissant (bases) | Ordre chimique attendu ; les volumes d'équivalence s'additionnent. |
 | Pas de précipitation ni de dégazage de CO₂ | Simplification assumée. |
-| Une seule base forte dans les listes : OH⁻ (NaOH) ; KOH, LiOH, Ba(OH)₂, Sr(OH)₂, Ca(OH)₂ retirés (1.0.20) | Demande de Pascal : ne pas répéter OH⁻ plusieurs fois. Un lien ou préréglage qui les citait retombe sur la valeur par défaut. |
+| Bases fortes : les six hydroxydes restent dans les listes (retirés en 1.0.20, rétablis en 1.0.23) ; l'étiquette du graphique donne la forme moléculaire | Demande de Pascal. |
 | Flèches des concentrations : pas de 0,01 mol/L (`min=0`, sinon le pas partirait de 0,001) ; une valeur à 0,001 près reste saisissable au clavier | Demande de Pascal (1.0.20). |
 | Cases à cocher dessinées en CSS (`appearance:none`) : blanches à bord gris si non cochées, bleues avec coche blanche si cochées | Les cases natives paraissaient noires non cochées (1.0.20). |
 

@@ -64,7 +64,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .tg label::before{content:'';width:15px;height:15px;border:1.5px solid #8a99a6;border-radius:4px;flex:none;background:#fff}
 .tg label.chk-on,.tg label:has(input:checked){background:#dbe6f1;color:#13212b;font-weight:600}.tg label.chk-on::before,.tg label:has(input:checked)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
 .tg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
-.tg .sub{font-size:13.5px}.og.off1 #oEhl,.og.off2 #oBl,.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl{opacity:.4;pointer-events:none}
+.tg .sub{font-size:13.5px}.og.off1 #oEhl,.og.off2 #oBl,.og.off2 #oBml,.og.off3 #oSml,.og.off4 #oBml,.og:has(#oEq:not(:checked)) #oEhl,.og:has(#oEg:not(:checked)) #oBl,.og:has(#oEg:not(:checked)) #oBml,.og:has(#oS:not(:checked)) #oSml,.og:has(#oB:not(:checked)) #oBml{opacity:.4;pointer-events:none}
 .tg.act>button:hover,.tg .pej button:hover{background:var(--panel)}.pej{display:contents}.tg .pej button.on{background:#dbe6f1;color:#13212b;font-weight:600}
 .cust{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}.cust[hidden]{display:none}
 input[type=text]{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -206,12 +206,12 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     <button id="bfs">Plein écran</button>
     </div>
     <div class="og"><span class="glab">Graphique</span><div class="tg">
-      <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label></div></div>
+      <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label><label class="sub" id="oSml" title="Coché : concentrations analytiques (mol/L) ; décoché : % réels"><input type="checkbox" id="oSm">mol/L</label></div></div>
     <div class="og"><span class="glab">Équivalences</span><div class="tg">
       <label><input type="checkbox" id="oEq">PE</label><label class="sub" id="oEhl"><input type="checkbox" id="oEh">demi-PE</label></div></div>
     <input type="checkbox" id="oE" checked hidden>
     <div class="og"><span class="glab">Équations</span><div class="tg">
-      <label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>avec les %</label></div></div>
+      <label><input type="checkbox" id="oEb" checked>sous l'animation</label><label><input type="checkbox" id="oEg" checked>sur le graphique</label><label class="sub" id="oBl"><input type="checkbox" id="oB" checked>blocs</label><label class="sub" id="oBml" title="Coché : concentrations analytiques (mol/L) ; décoché : % analytiques"><input type="checkbox" id="oBm">mol/L</label></div></div>
     <div class="og"><span class="glab">Construction du PE</span><div class="tg act">
       <button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></div></div>
   </div>
@@ -420,6 +420,11 @@ const SUB=[
  ['ai','Hydrogénosulfure de sodium','NaHS','a',1,[[1,'Na⁺'],[1,'h2s']]],
  ['ai','Hydrogénophosphate de sodium','Na₂HPO₄','a',1,[[2,'Na⁺'],[1,'po4']]],
  ['bf','Hydroxyde de sodium','NaOH','b',1,[[1,'Na⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de potassium','KOH','b',1,[[1,'K⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de lithium','LiOH','b',1,[[1,'Li⁺'],[1,'oh']]],
+ ['bf','Hydroxyde de baryum','Ba(OH)₂','b',2,[[1,'Ba²⁺'],[2,'oh']]],
+ ['bf','Hydroxyde de strontium','Sr(OH)₂','b',2,[[1,'Sr²⁺'],[2,'oh']]],
+ ['bf','Hydroxyde de calcium','Ca(OH)₂','b',2,[[1,'Ca²⁺'],[2,'oh']]],
  ['bm','Ammoniac','NH₃','b',1,[[1,'nh4']]],
  ['bm','Méthylamine *','CH₃NH₂','b',1,[[1,'ma']]],
  ['bm','Éthylamine *','C₂H₅NH₂','b',1,[[1,'ea']]],
@@ -482,11 +487,11 @@ const $=id=>document.getElementById(id);
 // compatibilité avec les navigateurs intégrés plus anciens (OpenBoard / QtWebEngine)
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this};
 const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.querySelector('input[type=checkbox],input[type=radio]');if(i)l.classList.toggle('chk-on',i.checked)});
-  document.querySelectorAll('.og').forEach(g=>{const a=g.querySelector('#oEq'),b=g.querySelector('#oEg');g.classList.toggle('off1',!!a&&!a.checked);g.classList.toggle('off2',!!b&&!b.checked)})};
+  document.querySelectorAll('.og').forEach(g=>{const a=g.querySelector('#oEq'),b=g.querySelector('#oEg');g.classList.toggle('off1',!!a&&!a.checked);g.classList.toggle('off2',!!b&&!b.checked);const c=g.querySelector('#oS'),d=g.querySelector('#oB');g.classList.toggle('off3',!!c&&!c.checked);g.classList.toggle('off4',!!d&&!d.checked)})};
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.22'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.23'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
@@ -759,10 +764,10 @@ function titLabel({L,T,pw,ph,ink}){
   const cH=x=>$('oHc').checked?'?':c3(x);
   const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
     if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; '),c]}
-    if(P.fam.w)return [io+' '+cH(m.c*P.st)+' M','base forte',c];
+    if(P.fam.w){const r=[m.s.f+' '+cH(m.c)+' M','base forte ('+(P.st>1?P.st+' ':'')+io+')',c];r.hd=m.s.f;return r}
     for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
   const vol=fmt(S.v0,1).replace(/,0$/,'')+' mL',multi=lines.length>1;
-  lines.forEach((ln,i)=>{ln.io=ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
+  lines.forEach((ln,i)=>{ln.io=ln.hd||ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
   if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1}
   let tl;{const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
     if(!Q.fam)t='';else if(Q.fam.w)t='base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='acide fort';
@@ -806,11 +811,13 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   const segs=(side,isL)=>{const o=[];side.forEach(([f,n,src],i)=>{if(i)o.push([' + ',null,null]);const isT=isL&&src.includes(tsp)&&!src.some(x=>S.col.has(x));o.push([(n>1?n+' ':'')+f,src.map(x=>S.col.get(x)).find(Boolean)||null,isT?['T']:pct(src),isL?src:null])});return o};
   // répartition analytique (stœchiométrique) : chaque étape progresse de 0 à 1 entre ses deux points d'équivalence
   const AS=anaState(V),ANA=AS.ana;
+  // blocs en mol/L (analytique) : hauteur ∝ concentration / plus grande concentration totale d'un couple
+  const BM=$('oBm').checked,CM=Math.max(1e-12,...famC.values()),Ma=x=>(x>0?x:0).toFixed(3).replace('.',',')+' M';
   const last=EQ.length-1,exc=Math.max(0,V-EQ[last])*S.ct*S.trt.h/Vt;let KK=0;
-  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
+  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;if(BM){const c=f*(famC.get(fj[0])||0);return {isT:0,f:c/CM,l1:Ma(c),l2:''}}return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;const ARW=' → ';
   const SB=$('oB').checked;
-  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':'100 %').width+8)]};
+  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1;let BH=70,LB=28;
   // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
@@ -890,9 +897,16 @@ function draw(){
   ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
   // espèces
   const leg=[];
-  if(sp&&S.fams.length){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=AX;ctx.font=TF;for(let k=0;k<=100;k+=50)ctx.fillText(k+' %',L+pw+6,Y(S.ymin+k/100*YR));clip();
+  if(sp&&S.fams.length){
+   // % réels (répartition au pH réel) ou concentrations analytiques en mol/L (répartition stœchiométrique × concentration totale du couple, dilution comprise)
+   const SM=$('oSm').checked;let CV=null,cm=1;
+   if(SM){CV=new Map(S.fams.map(F=>[F,[]]));TH.xs.forEach(v=>{const A=anaState(v).ana,Vt=S.v0+v;for(const F of S.fams){let tot=0;for(const m of S.comps){const P=parts(m.s);if(P.fam===F)tot+=P.st*m.c*S.v0/Vt}const a=A.get(F)||F.s.map(()=>0);CV.get(F).push(a.map(x=>x*tot))}});
+     cm=Math.max(1e-12,...[...CV.values()].flatMap(r=>r.flatMap(x=>x)));const st=[1,2,2.5,5,10],e=10**Math.floor(Math.log10(cm));cm=st.find(k=>k*e>=cm*.9999)*e}
+   ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=AX;ctx.font=TF;
+   for(let k=0;k<=100;k+=50)ctx.fillText(SM?String(+(cm*k/100).toPrecision(3)).replace('.',','):k+' %',L+pw+6,Y(S.ymin+k/100*YR));
+   if(SM){ctx.save();ctx.translate(L+pw+52,T+ph/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.fillText('mol/L',0,0);ctx.restore()}clip();
    const NS=S.fams.reduce((a,F)=>a+F.s.length,0);let si=0;
-   for(const F of S.fams){const fr=TH.ys.map(p=>frac(F,p));
+   for(const F of S.fams){const fr=SM?CV.get(F).map(r=>r.map(x=>x/cm)):TH.ys.map(p=>frac(F,p));
     F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=SPA;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(S.ymin+fr[i][j]*YR)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}unclip()}
   // dérivée
   if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
@@ -997,7 +1011,7 @@ $('indB').onclick=()=>openPk($('ind'));
 $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;$('ind').value=b.dataset.ind;readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('addc').onclick=addRow;
-['oTh','oEq','oEh','oZ','oD','oS','oB'].forEach(id=>$(id).onchange=draw);
+['oTh','oEq','oEh','oZ','oD','oS','oB','oSm','oBm'].forEach(id=>$(id).onchange=draw);
 $('oHc').onchange=()=>{buretteTicks();update();draw()};
 // vue « Courbe » : infos et réglages déplacés dans une colonne à gauche (gain de hauteur)
 const SIDE=[document.querySelector('.opts .top'),document.querySelector('.ctl .read'),$('tap').closest('.og'),$('undo').closest('.og'),...[...document.querySelectorAll('.opts>.og:not(.top)')],$('xls').closest('.og'),$('xmsg')];
@@ -1018,7 +1032,7 @@ picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (ti
 fillSel();readParams();reset();syncChk();
 $('ver').textContent='Version '+VERSION;
 /* ---- sauvegarde : état, lien, mémoire automatique, préréglages ---- */
-const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc'];
+const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc','oSm','oBm'];
 function getState(wp){
   const rows=[...document.querySelectorAll('#mix .mrow')];const cu=$('tit').value==='x';
   return {v:1,m:S.mode,
