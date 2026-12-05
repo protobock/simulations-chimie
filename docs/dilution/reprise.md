@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.3)
+## Où on en est (5 décembre 2026, version 1.0.4)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -17,7 +17,8 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Verrerie : pipette jaugée + propipette, flacon, ballon jaugé, pissette.
 - Récipients décrits par un profil intérieur [hauteur, largeur] (`vessel`) : volume ∝ ∫ largeur² dh, calé pour que le trait corresponde au volume nominal ; `lev(V)` donne la hauteur du liquide.
 - Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) » (1.0.3 : débit min(V/2,2 par s ; 35 px de montée du ménisque par s), donc ralentit dans la tige étroite), « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
-- Plusieurs prélèvements possibles (V₁ total = somme). Eau refusée tant que la pipette est dans le ballon. Débordement limité au haut du col (signalé).
+- Plusieurs prélèvements possibles (V₁ total = somme). Pissette refusée tant que la pipette n'est pas rangée sur son support (1.0.4, `pipRangee`, message « Ranger d'abord la pipette… »).
+- Pissette (1.0.4, d'après la photo de Pascal) : flacon souple blanc, bouchon cannelé, tube qui monte, se recourbe et descend en biais jusqu'au col du ballon. Débordement limité au haut du col (signalé).
 - Ballon : couches (`S.lay`, {V, n}) tant qu'on n'a pas homogénéisé : la solution concentrée reste en bas, l'eau ajoutée au-dessus (dégradé) ; homogénéiser fusionne les couches.
 - Loupe ×8 (1 cm réel = 80 px) sur le trait de la pipette (quand elle est dans le flacon ou contient du liquide au-dessus du ballon) sinon du ballon : ménisque concave, bas du ménisque = niveau. Sections réelles au trait : tige de pipette Ø 2 / 3,6 / 4,4 mm, col de ballon Ø 10–18 mm (`pipA`, `fioA`). Option « Aide » : écart au trait en mm.
 - Mode opératoire (7 étapes, cochées automatiquement, étape en cours surlignée) dans la colonne de gauche sous les actions (1.0.2 : n'est plus en surimpression, il cachait la propipette) ; réduit d'office à l'étape en cours quand la colonne déborde (`autoMini`), sauf si on l'a ouvert/réduit à la main.
