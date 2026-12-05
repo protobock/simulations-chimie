@@ -38,4 +38,4 @@ CLAUDE.md                  consignes pour Claude
 ## Données
 
 - pKa : table « Cste d'acidité de quelques couples acide–base à 25 °C » des *Tables pour examen de chimie* (version 2022). Les pKa absents de cette table sont marqués * dans la simulation (valeurs usuelles de la littérature, Harris, *Quantitative Chemical Analysis*) — à vérifier avant usage en évaluation.
-- Indicateurs : couleurs et zones de virage relevées pixel par pixel sur `outils/donnees/indicateurs.gif`.
+- Indicateurs : zones de virage relevées sur `outils/donnees/indicateurs.gif` ; couleurs calculées à partir des spectres d'absorption (sources dans `docs/contexte.md`).

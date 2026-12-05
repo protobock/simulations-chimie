@@ -520,15 +520,46 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.35'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.36'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
+/* ---------- couleurs des indicateurs : spectres d'absorption ----------
+   Chaque forme = bande(s) [λmax (nm), absorbance relative] ; bande asymétrique (σ 55 nm côté bleu, σr côté rouge, 30 nm par défaut).
+   Proportions des formes : sigmoïdes calées sur les zones de virage du tableau (milieu = pKa, zone = 10 %→90 %).
+   Absorbances additives (Beer-Lambert), transmission → XYZ (CIE 1931 2°, D65) → sRGB. a = absorbance au maximum de la forme la plus forte.
+   Sources des λmax et des rapports d'absorbance : voir docs/contexte.md (fiches Merck/Sigma, littérature) ; valeurs * = estimées. */
+const CMFW=[[0.00006,0.00000,0.00031],[0.00022,0.00001,0.00104],[0.00112,0.00003,0.00531],[0.00377,0.00010,0.01795],[0.01188,0.00035,0.05708],[0.02329,0.00095,0.11365],[0.03456,0.00228,0.17336],[0.03722,0.00421,0.19621],[0.03242,0.00669,0.18608],[0.02123,0.00989,0.13995],[0.01049,0.01525,0.08917],[0.00330,0.02142,0.04790],[0.00051,0.03342,0.02815],[0.00095,0.05131,0.01614],[0.00627,0.07040,0.00776],[0.01686,0.08784,0.00430],[0.02869,0.09425,0.00201],[0.04267,0.09796,0.00086],[0.05625,0.09415,0.00037],[0.06947,0.08678,0.00019],[0.08305,0.07886,0.00015],[0.08613,0.06353,0.00009],[0.09047,0.05374,0.00007],[0.08500,0.04265,0.00003],[0.07091,0.03162,0.00002],[0.05063,0.02089,0.00000],[0.03547,0.01386,0.00000],[0.02147,0.00810,-0.00000],[0.01252,0.00463,0.00000],[0.00680,0.00249,0.00000],[0.00346,0.00126,0.00000],[0.00150,0.00054,0.00000],[0.00077,0.00028,0.00000],[0.00041,0.00015,0.00000],[0.00017,0.00006,0.00000],[0.00010,0.00003,0.00000],[0.00005,0.00002,0.00000],[0.00002,0.00001,0.00000],[0.00001,0.00000,0.00000],[0.00001,0.00000,0.00000],[0.00000,0.00000,0.00000]];
+const SPEC={
+ 'Violet de méthyle':{a:1.5,z:[[0,.8],[.8,1.6]],f:[[[420,.35]],[[420,.35],[625,.55]],[[590,1]]]},
+ 'Bleu de thymol':{a:1.5,f:[[[545,1]],[[434,.38]],[[596,.98]]]},
+ 'Rouge congo':{a:1.5,f:[[[568,1,55]],[[497,1,55]]]},
+ 'Méthylorange':{a:1.5,f:[[[502,1,45]],[[469,.73]]]},
+ 'Vert de bromocrésol':{a:1.5,f:[[[441,.48]],[[616,1]]]},
+ 'Rouge de méthyle':{a:1.5,f:[[[524,1]],[[432,.53]]]},
+ 'Alizarine':{a:1.5,f:[[[421,.37]],[[513,.41]],[[556,1]]]},
+ 'Bleu de bromothymol':{a:1.5,f:[[[433,.57]],[[616,1]]]},
+ 'Rouge de phénol':{a:1.5,f:[[[432,.53]],[[558,1]]]},
+ 'Phénolphtaléine':{a:.9,f:[[],[[553,1]]]},
+ 'Thymolphtaléine':{a:1.5,f:[[],[[594,1]]]},
+ "Jaune d'alizarine":{a:1.5,f:[[[374,.8,55]],[[496,1,55]]]},
+ "Carmin d'indigo":{a:1.5,f:[[[610,1]],[[451,.5]]]}};
+function specFr(n,pH){const z=SPEC[n].z||IND[n].z,f=[];let acc=1;
+  z.forEach(([a,b])=>{const sg=1/(1+10**(((a+b)/2-pH)*2/(b-a)));f.push(acc*(1-sg));acc*=sg});f.push(acc);return f}
+function specAbs(ns,pH){const A=new Float64Array(41);
+  for(const n of ns){const d=SPEC[n];if(!d)continue;const fr=specFr(n,pH);
+    d.f.forEach((bands,k)=>{const w=fr[k]*d.a;if(w<1e-6)return;for(const [l,e,sr] of bands)for(let i=0;i<41;i++){const x=380+10*i-l,s=x<0?55:(sr||30);A[i]+=w*e*Math.exp(-.5*(x/s)**2)}})}
+  return A}
+const gam=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+function specHex(A){let X=0,Y=0,Z=0;for(let i=0;i<41;i++){const t=10**-A[i];X+=CMFW[i][0]*t;Y+=CMFW[i][1]*t;Z+=CMFW[i][2]*t}
+  const r=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.2040*Y+1.0570*Z];
+  return '#'+r.map(v=>gam(Math.min(1,Math.max(0,v))).toString(16).padStart(2,'0')).join('')}
+// couleur d'un indicateur seul, précalculée tous les 0,1 pH (remplace les couleurs du tableau)
+for(const n in IND)if(SPEC[n]){let c='';for(let i=0;i<=140;i++)c+=specHex(specAbs([n],i/10)).slice(1);IND[n].c=c}
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
-// mélange d'indicateurs : absorbances additives → transmittances multipliées, canal par canal en sRGB linéaire
-const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},gam=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
-function mixCol(ns,pH){const cs=ns.map(n=>indCol(n,pH)).filter(Boolean);if(!cs.length)return null;if(cs.length===1)return cs[0];
-  const t=[1,1,1];for(const c of cs)for(let k=0;k<3;k++)t[k]*=lin(parseInt(c.substr(1+2*k,2),16));
-  return '#'+t.map(v=>gam(v).toString(16).padStart(2,'0')).join('')}
+// mélange : absorbances additives sur tout le spectre
+const MIXC=new Map();
+function mixCol(ns,pH){ns=ns.filter(n=>IND[n]);if(!ns.length)return null;if(ns.length===1)return indCol(ns[0],pH);
+  const k=ns.join('|')+'@'+Math.round(pH*20);if(!MIXC.has(k))MIXC.set(k,specHex(specAbs(ns,Math.round(pH*20)/20)));return MIXC.get(k)}
 const indsOf=()=>[...$('ind').selectedOptions].map(o=>o.value).filter(v=>IND[v]);
 
 const ionOf=sb=>{const P=parts(sb);return P.fam?P.fam.s[P.i0]:sb.f};
