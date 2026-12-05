@@ -15,12 +15,12 @@ Version 1.0.1 de `dilution/index.html`, sur `dev` seulement (pas encore en produ
 - Ballon jaugé (1.0.1, « ballon » partout au lieu de « ballon ») : panse sphérique à fond plat, raccord arrondi vers le col (largeur = √(sphère² + col²)).
 - Verrerie : pipette jaugée + propipette, flacon, ballon jaugé, pissette.
 - Récipients décrits par un profil intérieur [hauteur, largeur] (`vessel`) : volume ∝ ∫ largeur² dh, calé pour que le trait corresponde au volume nominal ; `lev(V)` donne la hauteur du liquide.
-- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) », « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider la ballon ; « Contrôler la solution obtenue ».
+- Actions contextuelles (panneau « Actions », `acts`) : plonger la pipette dans le flacon, « Aspirer (maintenir) », « ▲ aspirer un peu » / « ▼ laisser couler un peu » (0,4 mm de tige par appui, répétition si maintenu), reverser dans le flacon, placer au-dessus du ballon, laisser s'écouler ; pissette : jet (maintenir, V₂/6 mL/s) ou goutte (0,05 mL) ; « Boucher et homogénéiser » (animation 2,4 s) ; vider le ballon ; « Contrôler la solution obtenue ».
 - Plusieurs prélèvements possibles (V₁ total = somme). Eau refusée tant que la pipette est dans le ballon. Débordement limité au haut du col (signalé).
 - Ballon : couches (`S.lay`, {V, n}) tant qu'on n'a pas homogénéisé : la solution concentrée reste en bas, l'eau ajoutée au-dessus (dégradé) ; homogénéiser fusionne les couches.
 - Loupe ×8 (1 cm réel = 80 px) sur le trait de la pipette (quand elle est dans le flacon ou contient du liquide au-dessus du ballon) sinon du ballon : ménisque concave, bas du ménisque = niveau. Sections réelles au trait : tige de pipette Ø 2 / 3,6 / 4,4 mm, col de ballon Ø 10–18 mm (`pipA`, `fioA`). Option « Aide » : écart au trait en mm.
 - Mode opératoire (7 étapes, cochées automatiquement, étape en cours surlignée) en surimpression en haut à gauche de la scène ; réductible à l'étape en cours (réduit d'office si la fenêtre fait moins de 1200 px).
-- Contrôle : n = c₁·V₁ (mmol), volume dans la ballon, c = n/V, écart en %, liste ✓/✗ (bonne ballon, volume prélevé, ménisque au trait ±1 mm, homogénéisé, débordement).
+- Contrôle : n = c₁·V₁ (mmol), volume dans le ballon, c = n/V, écart en %, liste ✓/✗ (bon ballon, volume prélevé, ménisque au trait ±1 mm, homogénéisé, débordement).
 - Options : loupe, afficher les volumes (barre du haut) ; réglages : afficher la réponse (V₁ et facteur de dilution), aide.
 
 ### Organisation du code (`dilution/index.html`)
@@ -32,6 +32,6 @@ CSS → HTML (énoncé, actions, scène SVG, bilan, mode opératoire, tiroir de 
 
 ## Idées / à faire
 - Pipettes graduées (volumes non standard), burette.
-- Vue « particules » (même n dans la pipette et dans la ballon).
+- Vue « particules » (même n dans la pipette et dans le ballon).
 - Préparation à partir d'un solide (balance, sel pesé).
 - Sauvegarde des réglages / lien d'énoncé comme le titrage.
