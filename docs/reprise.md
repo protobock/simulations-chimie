@@ -62,7 +62,7 @@ Le navigateur intégré d'OpenBoard est un Chromium plus ancien. Donc : pas de `
 
 ## Organisation du code (`titrage-acide-base/index.html`)
 Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `<style>`) → un `<script>` final entre `{ }` :
-1. `IND` : indicateurs (zones de virage du tableau, générées par `outils/extraire_indicateurs.py` ; les 141 couleurs `c` sont recalculées au chargement à partir de `SPEC`), puis `CMFW` (poids CIE × D65, `outils/poids_cie.py`) et `SPEC` (spectres).
+1. `IND` : indicateurs, zones de virage du tableau seulement (`outils/extraire_indicateurs.py` ; depuis 1.0.37 les couleurs du tableau ne sont plus dans le fichier, les 141 couleurs `c` sont calculées au chargement à partir de `SPEC`), puis `CMFW` (poids CIE × D65, `outils/poids_cie.py`) et `SPEC` (spectres).
 2. `FAM` : couples (z = charge de la forme la plus protonée, p = pKa, −20 = fort, s = formes, w = eau hors calcul).
 3. `SUB` : substances `[groupe, nom, formule, a/b, nb H⁺ échangés, composants]` ; un composant est `[stœchiométrie, clé FAM ou ion spectateur « Na⁺ »]`.
 4. Modèle (`/*MODEL*/`) : `frac` (fractions molaires), `charge` (électroneutralité), `solve` (dichotomie sur le pH), `sysAt`, `pHat`.
@@ -74,7 +74,7 @@ Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `
 ## Procédures
 - **Branches** : travailler sur `dev` ; `main` = site des collègues (simulations.truan.ch), mis à jour seulement quand Pascal demande la mise en production (`git checkout main && git merge --ff-only dev && git push`, puis revenir sur `dev`). La page claude.ai sert d'aperçu de `dev`. Chaque modification = une version : `VERSION` incrémentée (affichée en bas des réglages) + lien figé `https://raw.githack.com/protobock/simulations-chimie/<sha>/titrage-acide-base/index.html` donné à Pascal (le lien githack sur `/dev/` est mis en cache plusieurs minutes).
 - **Tester** : Playwright headless (`python3` + `playwright`) : ouvrir `file://…/titrage-acide-base/index.html`, vérifier `pageerror`, faire des captures. Contrôles de référence (20 mL, tout à 0,1 M) : CH₃COOH/NaOH → pH 2,88 / 4,75 / 8,72 ; H₂SO₄/NaOH → un seul saut à 40 mL (pH 7,29) ; Na₂CO₃/HCℓ → 11,62 / 8,30 (20 mL) ; HCℓ + CH₃COOH / NaOH → équivalences 20 et 40 mL.
-- **Régénérer les indicateurs** : `python3 outils/extraire_indicateurs.py` puis recopier `outils/donnees/indicateurs.json` dans la constante `IND`.
+- **Régénérer les zones de virage** : `python3 outils/extraire_indicateurs.py` puis recopier les zones (`z`) de `outils/donnees/indicateurs.json` dans la constante `IND` (sans les couleurs `c`, calculées à partir des spectres).
 - **Publier** : commit sur `main` → GitHub Pages se met à jour. Domaine personnalisé `simulations.truan.ch` (fichier `CNAME` à la racine, ne pas le supprimer ; DNS : CNAME `simulations` → `protobock.github.io`). L'ancienne adresse protobock.github.io/simulations-chimie/ redirige.
 
 ## Idées en attente
