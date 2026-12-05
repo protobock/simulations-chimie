@@ -63,6 +63,7 @@ button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
 .vlv{cursor:pointer}.vlv:hover circle{fill:#fff3b0}.vlv.act circle{fill:#ffd54a}.vlv:focus-visible{outline:none}.vlv:focus-visible circle{stroke:#c2185b;stroke-width:3}
 .ppside{display:grid;gap:6px}.ppside svg{width:100%;max-width:160px;height:auto;justify-self:center}.ppside b{font-size:14px}.ppside span{font-size:14.5px;font-weight:600;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px}.ppside span::before{content:'À faire : ';font-style:normal;font-weight:800}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .note{font-size:13.5px;color:var(--mute);margin:0}
+.instr#goal{font-size:15px;margin:2px 0 6px}.instr#goal::before{content:'? ';display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#d98a00;color:#fff;font-size:13px;vertical-align:1px;font-style:normal;font-weight:800}
 .instr{font-size:14px;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px;margin:0}
 #acts button:not(:disabled):not(.dis){box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3}#acts button:not(:disabled):not(.dis):active{box-shadow:none;transform:translateY(2px)}
 .warn{font-size:14px;font-weight:600;color:var(--acc);min-height:0}.warn:empty{display:none}
@@ -123,6 +124,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
   </section>
   <section class="card c-ac">
     <h2>Actions</h2>
+    <p class="instr" id="goal"></p>
     <div id="acts"></div>
     <div class="warn" id="warn"></div>
   </section>
@@ -183,7 +185,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -421,7 +423,7 @@ function valveS(){if(S.vac<=0){ppErr('S ouvre le passage entre la pipette et la 
   if(S.pos!=='flacon'){ppErr('S ferait aspirer par la pointe de la pipette. Mais la pointe n\'est pas dans la solution : on aspirerait de l\'air.');return false}return true}
 function valveE(){if(S.pipV<=0){ppErr(S.res&&S.pos==='fiole'?'E laisse couler le liquide de la pipette. Mais elle est déjà vidée : il ne se passerait rien. La solution qui reste dans la pointe doit y rester, la pipette est étalonnée ainsi.':'E laisse couler le liquide contenu dans la pipette. Mais elle est vide : il ne se passerait rien.');return false}return true}
 // erreur de propipette : ce que ferait la valve, puis ce qu'on veut faire maintenant
-function ppErr(s){err(s+'\n\nÀ cet instant, on veut : '+goal().replace(/^./,c=>c.toLowerCase()))}
+function ppErr(s){err(s+'\n\nÀ cet instant, on veut : '+goal())}
 function flow(d,tap){d=Math.min(d,S.pipV);S.pipV-=d;if(S.pos==='fiole'){addFio(d,d*S.c1);S.cur+=d}else S.botV+=d;
   if(tap){const [x,t]=pipXY();drop(x,t+2,SOL[S.sol].b.length?colOf(S.sol,S.c1,.5):'#9ec4e0')}
   if(S.pipV<=1e-9){S.pipV=0;if(S.pos==='fiole'){S.res=true;endDel();S.hold=null;warn('')}}}
@@ -481,7 +483,7 @@ function drawPP(g,cx,yb,k,w){const R='#c8553d',D='#a4412d',sq=S.vac>0,o={};
   o.A=lab('A',0,tp-24);o.S=lab('S',0,-48);o.E=lab('E',-36,-23);return o}
 function ppWidget(){const d=document.createElement('div');d.className='ppw';
   const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','-80 -235 140 245');sv.id='ppsv';d.appendChild(sv);
-  const side=document.createElement('div');side.className='ppside';side.innerHTML='<b title="Cliquer sur A, S ou E (maintenir S ou E pour un écoulement continu).">Propipette</b><span id="ppGoal"></span>';const lv=document.createElementNS(NS,'svg');lv.id='pploupe';lv.setAttribute('viewBox','0 0 240 262');lv.setAttribute('aria-label','Loupe sur le trait de la pipette');side.appendChild(lv);d.appendChild(side);
+  const side=document.createElement('div');side.className='ppside';side.innerHTML='<b title="Cliquer sur A, S ou E (maintenir S ou E pour un écoulement continu).">Propipette</b>';const lv=document.createElementNS(NS,'svg');lv.id='pploupe';lv.setAttribute('viewBox','0 0 240 262');lv.setAttribute('aria-label','Loupe sur le trait de la pipette');side.appendChild(lv);d.appendChild(side);
   ppDraw(sv);return d}
 function ppDraw(sv){sv=sv||$('ppsv');if(!sv)return;sv.textContent='';const o=drawPP(sv,0,0,1,true),bulb=sv.querySelector('.bulb');
   bulb.addEventListener('click',()=>{ACT.P();renderAll()});
@@ -490,12 +492,39 @@ function ppDraw(sv){sv=sv||$('ppsv');if(!sv)return;sv.textContent='';const o=dra
     g.addEventListener('pointerdown',start);g.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});g.addEventListener('keyup',stopHold);
     if(S.hold&&S.hold.id===k)g.classList.add('act')}}
 let ppSig='';
-function renderPP(){const sv=$('ppsv');if(!sv)return;const sg=(S.vac>0)+'|'+(S.hold&&S.hold.id);if(sg!==ppSig||!sv.childNodes.length){ppSig=sg;ppDraw(sv)}const gl=$('ppGoal');if(gl)gl.textContent=goal();
+function renderPP(){const sv=$('ppsv');if(!sv)return;const sg=(S.vac>0)+'|'+(S.hold&&S.hold.id);if(sg!==ppSig||!sv.childNodes.length){ppSig=sg;ppDraw(sv)}
   const lv=$('pploupe');if(lv){lv.textContent='';const df=el('defs',{},lv);if(O.loupe)drawLoupe(df,'pip',lv,{x:120,y:112,r:108},'lcp',1.45);lv.style.display=O.loupe?'':'none'}}
-function goal(){if(S.pos==='rack')return S.vac>0?'Plonger la pipette dans le flacon.':'Chasser l\'air de la poire, avant de plonger la pipette dans le flacon.';
+// étape en cours (code) d'après l'état complet ; GOAL = consigne (dans les erreurs), QUEST = question posée à l'élève
+function step(){if(!S.calcOK)return 'calc';if(!S.mat)return 'mat';
+  const del=S.deliv.reduce((a,x)=>a+x,0)+S.cur;
+  if(S.pipV<=0&&del>=V1th()-0.01){const dF=fioDmm();
+    if(S.pos!=='rack')return 'ranger';if(dF<-TOLF)return 'eau';if(dF>TOLF)return S.recov?'trop1':'trop2';if(!S.mixed)return 'homog';return S.bilan?'fini':'ctrl'}
+  if(S.pos==='rack')return S.vac>0?'plonger':'air';
   const d=pipDmm();
-  if(S.pos==='flacon'){if(S.pipV<=0&&S.vac<=0)return 'Chasser l\'air de la poire.';if(S.pipV<=0||d<-TOLP)return S.vac>0?'Aspirer la solution un peu au-dessus du trait.':'Chasser de nouveau l\'air de la poire.';if(d>TOLP)return 'Ajuster : bas du ménisque sur le trait.';return 'Placer la pipette au-dessus du ballon (le ménisque est au trait).'}
-  if(S.pipV>0)return 'Laisser s\'écouler la solution dans le ballon.';return 'Reposer la pipette sur son support (elle est vidée).'}
+  if(S.pos==='flacon'){if(S.pipV<=0&&S.vac<=0)return 'air';if(S.pipV<=0||d<-TOLP)return S.vac>0?'aspirer':'air2';if(d>TOLP)return 'ajuster';return 'transf'}
+  return S.pipV>0?'vider':'ranger'}
+const GOAL={calc:'calculer V₁, puis cliquer sur « Vérifier ».',mat:'choisir la pipette jaugée et le ballon jaugé, puis « Valider le matériel ».',
+  air:'chasser l\'air de la poire.',air2:'chasser de nouveau l\'air de la poire.',plonger:'plonger la pipette dans le flacon.',aspirer:'aspirer la solution un peu au-dessus du trait.',
+  ajuster:'ajuster le bas du ménisque sur le trait.',transf:'placer la pipette au-dessus du ballon (le ménisque est au trait).',vider:'laisser s\'écouler la solution dans le ballon.',
+  ranger:'reposer la pipette sur son support.',eau:'compléter avec de l\'eau jusqu\'au trait de jauge.',trop1:'retirer l\'eau en trop avec la pipette Pasteur.',trop2:'vider le ballon et recommencer.',
+  homog:'boucher et homogénéiser.',ctrl:'contrôler la solution obtenue.',fini:'lire le contrôle de la solution.'};
+const QUEST={calc:'Quel volume V₁ de solution mère faut-il prélever pour préparer la solution demandée ?',
+  mat:'Quelle pipette jaugée et quel ballon jaugé faut-il choisir d\'après l\'énoncé et ton calcul ?',
+  air:'La poire de la propipette peut-elle aspirer tant qu\'elle est pleine d\'air ? Que faut-il faire d\'abord ?',
+  air2:'La poire a repris sa forme : peut-elle encore aspirer ?',
+  plonger:'Où doit se trouver la pointe de la pipette pour prélever la solution ?',
+  aspirer:'Comment faire monter la solution dans la pipette ? Jusqu\'où ?',
+  ajuster:'Le ménisque est au-dessus du trait : comment amener le bas du ménisque exactement sur le trait ?',
+  transf:'Le volume V₁ est mesuré : où faut-il maintenant mettre cette solution ?',
+  vider:'Comment faire passer la solution de la pipette dans le ballon ?',
+  ranger:'Le transfert est terminé : que faire de la pipette ?',
+  eau:'Le ballon contient la bonne quantité de soluté : que faut-il ajouter, et jusqu\'où ? Comment ne pas dépasser ?',
+  trop1:'Il y a un peu trop d\'eau, restée pure en surface : comment l\'enlever sans perdre de soluté ?',
+  trop2:'Il y a trop d\'eau et elle est mélangée à la solution : peut-on encore sauver cette solution ?',
+  homog:'Le volume est juste : la concentration est-elle la même partout dans le ballon ?',
+  ctrl:'La solution est prête : a-t-elle la concentration demandée ?',
+  fini:'La concentration obtenue est-elle celle demandée ? Sinon, quelle erreur l\'explique ?'};
+const goal=()=>GOAL[step()];
 // raison affichée quand on clique sur une action pas encore possible
 const DISR={toFio:'La pipette est vide : il faut d\'abord prélever la solution dans le flacon.',toRack:'La pipette contient encore de la solution : la vider (valve E) avant de la reposer.',
   mix:'Le ballon est vide : il n\'y a rien à homogénéiser.',fioEmpty:'Le ballon est déjà vide.',bilan:'Le ballon est vide : il n\'y a rien à contrôler.',matOK:'Il faut choisir une pipette jaugée et un ballon jaugé.'};
@@ -534,7 +563,7 @@ function renderBilan(){const b=$('bilan');b.hidden=!S.bilan;if(!S.bilan)return;
   ${S.mixed?'':'<p class="note">Tant que la solution n\'est pas homogène, la concentration n\'est pas la même partout dans le ballon.</p>'}
   <div class="row"><button id="bbc">Fermer</button></div>`;
   $('bbc').onclick=()=>{S.bilan=false;renderAll()};}
-function renderAll(){render();renderActs();renderPP();renderSteps();renderEnonce();renderRead();renderBilan()}
+function renderAll(){render();renderActs();renderPP();$('goal').textContent=QUEST[step()];renderSteps();renderEnonce();renderRead();renderBilan()}
 
 /* ---------- Boucle d'animation ---------- */
 let last=performance.now(),acc=0;

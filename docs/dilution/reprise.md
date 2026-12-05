@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (5 décembre 2026, version 1.0.11)
+## Où on en est (5 décembre 2026, version 1.0.13)
 
 Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026 (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -21,6 +21,7 @@ Version 1.0.1 de `dilution/index.html`, en production depuis le 5 décembre 2026
 - Toutes les fautes ouvrent la fenêtre d'erreur (1.0.7) : aussi A déjà pressé, V₁ vide, et les actions pas encore possibles (boutons grisés mais cliquables, classe `.dis`, raison dans `DISR`).
 - Trop d'eau (1.0.8, `checkOver`, `overMsg`) : fenêtre qui explique que V > V₂ donc c = n/V trop petite. Si l'excédent a été versé goutte à goutte et que la couche du dessus est de l'eau pure → rattrapable : pipette Pasteur dessinée dans le col jusqu'à la surface, cliquable, et bouton « Pipette Pasteur : retirer une goutte d'eau » (1.0.11 ; `wout`, 0,05 mL par clic, ramené à l'écran) ; si versé au jet (couches mélangées) ou homogénéisé avec l'excédent → solution fichue, vider le ballon et recommencer.
 - Loupe de la pipette à côté de la propipette (1.0.10, `#pploupe`, dessinée par `drawLoupe` comme celle de la scène, textes ×1,45) ; une fois le matériel validé, la loupe de la scène ne montre plus que le ballon.
+- Question de l'étape (1.0.13) : en haut du panneau Actions, encadré jaune « ? » qui pose une question sur la prochaine étape sans donner la réponse (`step()` → `QUEST`), d'après l'état complet (calcul, matériel, prélèvement, transfert, eau, homogénéisation, contrôle). La consigne correspondante (`GOAL`) ne sert que dans les fenêtres d'erreur de la propipette.
 - Instructions et actions distinguées (1.0.11) : instructions en italique sur fond jaune pâle avec trait ambre (« À faire : … », classe `.instr`), boutons d'action avec ombre portée. Trait des loupes limité aux parois.
 - Erreurs de propipette (1.0.9, `ppErr`) : ce que ferait la valve, puis « À cet instant, on veut : » + objectif (`goal`).
 - Reste de solution dans la pointe après vidage dans le ballon (1.0.6, `S.res`) : dessiné en couleur dans la pointe, encadré « Il reste un peu de solution dans la pointe : c'est normal, la pipette est étalonnée ainsi. Ne pas souffler ! » ; le volume délivré est V pipette (volume au trait).
