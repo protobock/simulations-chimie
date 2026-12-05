@@ -28,3 +28,4 @@
 ## Sources fournies par Pascal
 - *Tables pour examen de chimie – version 2022* (PDF, non versionné ici) : pKa p. 5.
 - Tableau des indicateurs (`outils/donnees/indicateurs.gif`).
+| Couleur d'un mélange d'indicateurs = produit des transmittances RVB linéaires des couleurs du tableau | Loi de Beer-Lambert (absorbances additives) ; qualitativement juste (jaune + bleu = vert), pas une prédiction spectrale exacte d'un indicateur mixte réel. |

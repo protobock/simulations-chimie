@@ -145,7 +145,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
   </fieldset>
   <fieldset class="ci">
     <legend>Indicateur coloré</legend>
-    <select id="ind" aria-label="Indicateur"></select>
+    <select id="ind" multiple aria-label="Indicateurs"></select>
     <div class="ibar" id="ibar" aria-hidden="true"></div>
   </fieldset>
   <fieldset class="ce">
@@ -312,6 +312,9 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pki{min-height:48px;padding:6px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;line-height:1.25}
 .pki b{font-weight:600;font-size:16px}.pki .pkv{color:var(--acc);font-weight:500}.pki span{font-size:13px;color:var(--mute)}.pki i{display:block;width:100%;height:8px;border-radius:3px;margin-top:4px}
 .pki.on{border-color:var(--acc);background:var(--panel);color:var(--ink)}
+.pki.mc{position:relative;padding-left:40px}.pki.mc::before{content:'';position:absolute;left:11px;top:50%;width:18px;height:18px;margin-top:-10px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff}
+.pki.mc.on{border:2px solid var(--acc);background:#fdecf3;box-shadow:0 0 0 3px #f6d0de}.pki.mc.on b{color:var(--acc)}
+.pki.mc.on::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,var(--acc);border-color:var(--acc)}
 </style>
 <div class="pk" id="pk" hidden><div class="pkp" role="dialog" aria-modal="true" aria-labelledby="pkt"><div class="pkh"><b id="pkt"></b><input id="pks" type="search" placeholder="Rechercher…" autocomplete="off"><button id="pkx" type="button">Fermer</button></div><div class="pkl" id="pkl"></div></div></div>
 </main>
@@ -517,10 +520,16 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.33'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.34'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
-const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
+const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
+// mélange d'indicateurs : absorbances additives → transmittances multipliées, canal par canal en sRGB linéaire
+const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},gam=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+function mixCol(ns,pH){const cs=ns.map(n=>indCol(n,pH)).filter(Boolean);if(!cs.length)return null;if(cs.length===1)return cs[0];
+  const t=[1,1,1];for(const c of cs)for(let k=0;k<3;k++)t[k]*=lin(parseInt(c.substr(1+2*k,2),16));
+  return '#'+t.map(v=>gam(v).toString(16).padStart(2,'0')).join('')}
+const indsOf=()=>[...$('ind').selectedOptions].map(o=>o.value).filter(v=>IND[v]);
 
 const ionOf=sb=>{const P=parts(sb);return P.fam?P.fam.s[P.i0]:sb.f};
 // pKa (acides) ou pKb (bases) des protons échangés, dans l'ordre
@@ -537,25 +546,31 @@ function fillSel(){
     return k==='a'?grp('Acides forts',L.filter(x=>x.fort))+grp('Acides faibles, du plus fort au plus faible',L.filter(x=>!x.fort)):grp('Bases fortes',L.filter(x=>x.fort))+grp('Bases faibles, de la plus forte à la plus faible',L.filter(x=>!x.fort))};
   $('tit').innerHTML=opt(m)+'<optgroup label="Autre"><option value="x">Autre : formule et pKa à saisir…</option></optgroup>';$('trt').innerHTML=opt(o);
   $('tit').value=SUB.find(s=>s.n===DEF[m][0]).i;$('trt').value=SUB.find(s=>s.n===DEF[m][1]).i;
-  $('ind').value=DEF[m][2];$('mix').innerHTML='';
+  setInds([DEF[m][2]]);$('mix').innerHTML='';
 }
 /* ---- sélecteur sans liste déroulante (rapide dans OpenBoard) ---- */
 let PK=null;
+function setInds(a){[...$('ind').options].forEach(o=>o.selected=a.includes(o.value));syncPk($('ind'))}
 function picker(sel,title){sel.style.display='none';const b=document.createElement('button');b.type='button';b.className='pkb';sel.after(b);sel._btn=b;sel._title=title;b.onclick=()=>openPk(sel);syncPk(sel)}
-function syncPk(sel){if(!sel._btn)return;const o=sel.options[sel.selectedIndex],t=o?o.text:'—',pp=t.split(' – ');sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=pp.length>2?pp[0]+' – '+pp.slice(1,-1).join(' – '):t;sel._btn.appendChild(sp);sel._btn.title=t}
+function syncPk(sel){if(!sel._btn)return;if(sel.multiple){const a=[...sel.selectedOptions].map(o=>o.value).filter(Boolean);sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=a.length?a.join(' + '):'Aucun indicateur (solution incolore)';sel._btn.appendChild(sp);sel._btn.title=sp.textContent;return}const o=sel.options[sel.selectedIndex],t=o?o.text:'—',pp=t.split(' – ');sel._btn.innerHTML='';const sp=document.createElement('span');sp.textContent=pp.length>2?pp[0]+' – '+pp.slice(1,-1).join(' – '):t;sel._btn.appendChild(sp);sel._btn.title=t}
 function syncAll(){document.querySelectorAll('select').forEach(syncPk)}
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function itemHTML(sel,o){const [a,b,c]=o.text.split(' – ');let bar='';
   if(sel.id==='ind'&&!o.value)bar='<i style="background:repeating-linear-gradient(45deg,#d9e1e6 0 6px,#fff 6px 12px);border:1px solid #d9e1e6"></i>';
   if(sel.id==='ind'&&IND[o.value]){const c=IND[o.value].c;const g=[];for(let i=0;i<=140;i+=10)g.push('#'+c.substr(i*6,6));bar=`<i style="background:linear-gradient(90deg,${g.join(',')})"></i>`}
-  return `<button type="button" class="pki${o.value===sel.value?' on':''}" data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
+  const on=sel.multiple?(o.value?o.selected:![...sel.selectedOptions].some(x=>x.value)):o.value===sel.value;
+  return `<button type="button" class="pki${on?' on':''}${sel.multiple?' mc':''}"${sel.multiple?` aria-pressed="${on}"`:''} data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
 function openPk(sel){PK=sel;$('pkt').textContent=sel._title;$('pks').value='';
   let h='';const kids=[...sel.children];const loose=kids.filter(k=>k.tagName==='OPTION');
   if(loose.length)h+=`<div class="pkg">${loose.map(o=>itemHTML(sel,o)).join('')}</div>`;
   kids.filter(k=>k.tagName==='OPTGROUP').forEach(g=>{h+=`<section><h4>${g.label}</h4><div class="pkg">${[...g.children].map(o=>itemHTML(sel,o)).join('')}</div></section>`});
   $('pkl').innerHTML=h;$('pk').hidden=false;$('pkl').scrollTop=0;const on=$('pkl').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
 function closePk(){$('pk').hidden=true;PK=null}
-$('pkl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!PK)return;const sel=PK;closePk();sel.value=b.dataset.v;syncPk(sel);sel.dispatchEvent(new Event('change'))});
+$('pkl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!PK)return;const sel=PK;
+  if(sel.multiple){const v=b.dataset.v;if(!v)[...sel.options].forEach(o=>o.selected=false);else{const o=[...sel.options].find(o=>o.value===v);o.selected=!o.selected}
+    $('pkl').querySelectorAll('.pki').forEach(x=>{const on=x.dataset.v?[...sel.options].find(o=>o.value===x.dataset.v).selected:![...sel.selectedOptions].some(o=>o.value);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    syncPk(sel);sel.dispatchEvent(new Event('change'));return}
+  closePk();sel.value=b.dataset.v;syncPk(sel);sel.dispatchEvent(new Event('change'))});
 $('pks').addEventListener('input',()=>{const q=norm($('pks').value.trim());$('pkl').querySelectorAll('.pki').forEach(b=>b.hidden=!!q&&!b.dataset.t.includes(q));$('pkl').querySelectorAll('section').forEach(sc=>sc.hidden=!sc.querySelector('.pki:not([hidden])'))});
 $('pkx').onclick=closePk;$('pk').addEventListener('click',e=>{if(e.target===$('pk'))closePk()});
 function addRow(){const m=S.mode,r=document.createElement('div');r.className='mrow';
@@ -571,7 +586,7 @@ let TH=null,EQ=[],EQS=[];
 function readParams(){
   syncAll();
   const cu=$('tit').value==='x';$('cust').hidden=!cu;S.trt=SUB[+$('trt').value];S.tit=cu?custom():SUB[+$('tit').value];
-  S.c0=Math.max(.0001,+$('c0').value||.1);S.v0=Math.max(1,+$('v0').value||20);S.ct=Math.max(.0001,+$('ct').value||.1);S.ind=$('ind').value;
+  S.c0=Math.max(.0001,+$('c0').value||.1);S.v0=Math.max(1,+$('v0').value||20);S.ct=Math.max(.0001,+$('ct').value||.1);S.inds=indsOf();S.ind=S.inds[0]||'';
   S.comps=[{s:S.tit,c:S.c0},...[...document.querySelectorAll('#mix .mrow')].map(r=>({s:SUB[+r.querySelector('select').value],c:Math.max(0,+r.querySelector('input').value||0)}))].filter(m=>m.c>0);
   if(!S.comps.length)S.comps=[{s:S.tit,c:S.c0||.1}];
   const ST=[];S.comps.forEach((m,j)=>{const P=parts(m.s),ns=Math.max(1,Math.round(m.s.h/P.st)),E=eqns(m.s);
@@ -591,7 +606,7 @@ function readParams(){
   S.fam=S.fams[0]||null;
   // OH⁻ titré (famille de l'eau, hors calcul du pH et des courbes d'espèces) : couleurs et % quand même dans les équations
   S.famW=null;for(const m of S.comps){const f=parts(m.s).fam;if(f&&f.w){S.famW=f;['OH⁻','H₂O'].forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
-  if(IND[S.ind]){const c=IND[S.ind].c;let g=[];for(let i=0;i<=140;i+=4)g.push('#'+c.substr(i*6,6)+' '+(i/1.4).toFixed(1)+'%');$('ibar').style.background=`linear-gradient(90deg,${g.join(',')})`}else $('ibar').style.background='var(--water)';
+  if(S.inds.length){let g=[];for(let i=0;i<=140;i+=4)g.push(mixCol(S.inds,i/10)+' '+(i/1.4).toFixed(1)+'%');$('ibar').style.background=`linear-gradient(90deg,${g.join(',')})`}else $('ibar').style.background='var(--water)';
   table();
 }
 function reset(){stop();S.pts=[{V:0,pH:pHat(S,0)}];buretteTicks();update()}
@@ -613,7 +628,7 @@ function buretteTicks(){
 let dropT=0;
 function drop(){const now=performance.now();if(now-dropT<200)return;dropT=now;const g=$('dropg');g.innerHTML='<ellipse class="drop" cx="180" cy="394" rx="3" ry="4.5" fill="var(--water)" stroke="var(--glass)"/>';}
 
-function liquidColor(pH){const c=indCol(S.ind,pH);return !c||c==='#ffffff'?null:c}
+function liquidColor(pH){const c=mixCol(S.inds,pH);return !c||c==='#ffffff'?null:c}
 function update(){
   const V=curV(),pH=S.pts[S.pts.length-1].pH;
   $('rV').textContent=fmt(V)+' mL';$('vs').value=V;$('rP').textContent=fmt(pH);$('phd').textContent=fmt(pH);
@@ -623,8 +638,8 @@ function update(){
   const y0=(486-h).toFixed(1);liq.setAttribute('d',`M137.5 ${y0} L222.5 ${y0} L222.5 478 Q222.5 484.5 216 484.5 L144 484.5 Q137.5 484.5 137.5 478 Z`);
   liq.setAttribute('fill',col||'var(--water)');liq.setAttribute('fill-opacity',col?.78:1);
   $('rC').style.background=col||'var(--water)';showEq();
-  $('rC').title=S.ind?`Couleur avec ${S.ind}`:'Sans indicateur';$('rI').textContent=S.ind||'aucun indicateur';$('rIz').textContent=IND[S.ind]?'virage '+IND[S.ind].z.map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et '):'';
-  {const c=IND[S.ind];let g='var(--line)';if(c){const a=[];for(let i=0;i<=140;i+=10)a.push('#'+c.c.substr(i*6,6));g=`linear-gradient(90deg,${a.join(',')})`}$('rIb').style.background=g}
+  $('rC').title=S.inds.length?`Couleur avec ${S.inds.join(' + ')}`:'Sans indicateur';$('rI').textContent=S.inds.join(' + ')||'aucun indicateur';$('rIz').textContent=S.inds.length?'virage '+S.inds.flatMap(n=>IND[n].z).sort((a,b)=>a[0]-b[0]).map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et '):'';
+  {let g='var(--line)';if(S.inds.length){const a=[];for(let i=0;i<=140;i+=10)a.push(mixCol(S.inds,i/10));g=`linear-gradient(90deg,${a.join(',')})`}$('rIb').style.background=g}
   draw();
 }
 
@@ -904,8 +919,8 @@ function draw(){
   geo={X,L,pw,Y,kx:pw/S.xmax,ky:ph/(S.ymax-S.ymin)};
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';ctx.lineWidth=1;
   // zones de virage
-  if($('oZ').checked&&IND[S.ind]){clip();// couleur de l'indicateur sur toute la hauteur
-    const g=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax)),n=Math.max(1,Math.round(YR*10));for(let i=0;i<=n;i++)g.addColorStop(i/n,indCol(S.ind,S.ymin+YR*i/n));
+  if($('oZ').checked&&S.inds.length){clip();// couleur de l'indicateur sur toute la hauteur
+    const g=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax)),n=Math.max(1,Math.round(YR*10));for(let i=0;i<=n;i++)g.addColorStop(i/n,mixCol(S.inds,S.ymin+YR*i/n));
     ctx.globalAlpha=.3;ctx.fillStyle=g;ctx.fillRect(L,T,pw,ph);ctx.globalAlpha=1;unclip()}
   // grille
   const AX='#000',AXL='#6b7782',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[],TKm=[];ctx.font=TF;
@@ -969,7 +984,7 @@ fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* ---------- tableau ---------- */
-function okInd(p){const l=Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>`<button type="button" class="ib${n===S.ind?' on':''}" data-ind="${n}" title="Choisir cet indicateur">${n}</button>`);return l.length?'<span class="ibs">'+l.join('')+'</span>':'aucun du tableau'}
+function okInd(p){const l=Object.entries(IND).filter(([n,v])=>v.z.some(([a,b])=>p>=a&&p<=b)).map(([n])=>`<button type="button" class="ib${S.inds.includes(n)?' on':''}" data-ind="${n}" title="Ajouter ou retirer cet indicateur">${n}</button>`);return l.length?'<span class="ibs">'+l.join('')+'</span>':'aucun du tableau'}
 function table(){
   const r=[['Départ',0,false]];EQ.forEach((v,k)=>{const p0=k?EQ[k-1]:0;r.push([`Demi-équivalence ${k+1}`,(p0+v)/2,false]);r.push([`Équivalence ${k+1}`,v,true])});
   $('pts').innerHTML=r.filter(x=>x[1]<=S.vb).map(([n,v,e])=>{const p=pHat(S,v);return `<tr><td>${n}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(p)}</td><td>${e?okInd(p):''}</td></tr>`}).join('');
@@ -1034,7 +1049,7 @@ document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('ind').onchange=()=>{readParams();update()};
 $('indB').onclick=()=>openPk($('ind'));
-$('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;$('ind').value=b.dataset.ind;readParams();update()});
+$('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;const o=[...$('ind').options].find(o=>o.value===b.dataset.ind);if(o)o.selected=!o.selected;syncPk($('ind'));readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('addc').onclick=addRow;
 ['oTh','oEq','oEh','oZ','oD','oS','oB','oSm','oBm','oSp','oBp','oSa','oBr'].forEach(id=>$(id).onchange=draw);
@@ -1060,7 +1075,7 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $('bfs').onclick=()=>{const d=document.documentElement;try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>{$('bfs').textContent='Plein écran indisponible'})}}catch(e){$('bfs').textContent='Plein écran indisponible'}};
 const fsLbl=()=>{$('bfs').textContent=fsEl()?'Quitter le plein écran':'Plein écran';requestAnimationFrame(draw)};
 document.addEventListener('fullscreenchange',fsLbl);document.addEventListener('webkitfullscreenchange',fsLbl);
-picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (titrant)');picker($('ind'),'Indicateur coloré');
+picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (titrant)');picker($('ind'),'Indicateurs colorés (cocher un ou plusieurs)');
 fillSel();readParams();reset();syncChk();
 $('ver').textContent='Version '+VERSION;
 /* ---- sauvegarde : état, lien, mémoire automatique, préréglages ---- */
@@ -1080,7 +1095,7 @@ function getState(wp){
   return {v:1,m:S.mode,
     t:[{n:cu?null:SUB[+$('tit').value].n,x:cu?{f:$('cf').value,z:$('cz').value,p:$('cp').value,s:$('cs').value}:undefined,c:+$('c0').value},
        ...rows.map(r=>({n:SUB[+r.querySelector('select').value].n,c:+r.querySelector('input').value}))],
-    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:$('ind').value,y:S.yauto?null:[S.ymin,S.ymax],
+    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:(a=>a.length===1?a[0]:a)(indsOf()),y:S.yauto?null:[S.ymin,S.ymax],
     o:OPTS.map(id=>$(id).checked?1:0).join(''),vw:$('views').dataset.v,sp:(document.querySelector('input[name=speed]:checked')||{}).value,
     p:wp?S.pts.slice(1).map(p=>+p.V.toFixed(4)):undefined}}
 const findSub=(n,k)=>SUB.find(x=>x.n===n&&x.k===k);
@@ -1092,7 +1107,7 @@ function applyState(st){
     if(t[0].c>0)$('c0').value=t[0].c}
   if(st.v0>0)$('v0').value=st.v0;const tr=findSub(st.tr,o);if(tr)$('trt').value=tr.i;if(st.ct>0)$('ct').value=st.ct;
   if([10,25,50,100].includes(st.vb)){S.vb=st.vb;const r=document.querySelector(`input[name=vb][value="${st.vb}"]`);if(r)r.checked=true}
-  if(st.ind!==undefined&&(st.ind===''||IND[st.ind]))$('ind').value=st.ind;
+  if(st.ind!==undefined)setInds((Array.isArray(st.ind)?st.ind:[st.ind]).filter(n=>IND[n]));
   if(typeof st.o==='string')OPTS.forEach((id,i)=>{if(st.o[i]!==undefined)$(id).checked=st.o[i]==='1'});fixU();
   if(st.vw){const r=document.querySelector(`input[name=view][value="${st.vw}"]`);if(r){r.checked=true;setView(st.vw)}}
   if(st.sp){const r=document.querySelector(`input[name=speed][value="${st.sp}"]`);if(r)r.checked=true}
