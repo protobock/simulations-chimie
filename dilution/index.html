@@ -61,8 +61,10 @@ button.hold.act{background:#c2185b;color:#fff;border-color:#c2185b}
 button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
 .ppw{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start}.ppw svg{width:118px;height:206px;touch-action:none}
 .vlv{cursor:pointer}.vlv:hover circle{fill:#fff3b0}.vlv.act circle{fill:#ffd54a}.vlv:focus-visible{outline:none}.vlv:focus-visible circle{stroke:#c2185b;stroke-width:3}
-.ppside{display:grid;gap:6px}.ppside svg{width:100%;max-width:160px;height:auto;justify-self:center}.ppside b{font-size:14px}.ppside span{font-size:15px;font-weight:700;color:#9c1149;background:#fff;border:1.5px solid #e6a5bd;border-radius:8px;padding:6px 8px}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.ppside{display:grid;gap:6px}.ppside svg{width:100%;max-width:160px;height:auto;justify-self:center}.ppside b{font-size:14px}.ppside span{font-size:14.5px;font-weight:600;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px}.ppside span::before{content:'À faire : ';font-style:normal;font-weight:800}.ppside small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .note{font-size:13.5px;color:var(--mute);margin:0}
+.instr{font-size:14px;font-style:italic;color:#5e4200;background:#fff6d6;border-left:4px solid #d98a00;padding:5px 8px;margin:0}
+#acts button:not(:disabled):not(.dis){box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3}#acts button:not(:disabled):not(.dis):active{box-shadow:none;transform:translateY(2px)}
 .warn{font-size:14px;font-weight:600;color:var(--acc);min-height:0}.warn:empty{display:none}
 
 .stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:linear-gradient(#fbfcfd,#f2f5f7);overflow:hidden;display:flex;flex-direction:column}
@@ -70,6 +72,7 @@ button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
 .optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .optbar .rd{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
 svg#sc{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+svg .pasteur{cursor:pointer}svg .pasteur:hover rect{fill:#f0c060}
 svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 
 .bilan{position:absolute;inset:50px 14px auto auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid var(--line);border-left:5px solid #d98a00;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;z-index:5}
@@ -180,7 +183,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -343,6 +346,12 @@ function render(){
   for(const d of S.dropT.filter(d=>!S.pv))el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c});
 
   botLab();
+  // pipette Pasteur pour retirer l'eau en trop (seulement si rattrapable)
+  if(S.fv&&S.recov&&fioDmm()>0){const v=S.fv,yb=BY-2,sy=yb-v.lev(fioV()),x=XFIO-3,top=yb-v.H-120,g=el('g',{class:'pasteur',role:'button',tabindex:0,'aria-label':'Pipette Pasteur : retirer une goutte d\'eau'});
+    el('path',{d:`M${x-1.5} ${sy-3} L${x-1.5} ${yb-v.H-30} L${x-5} ${yb-v.H-45} V${top+20} H${x+5} V${yb-v.H-45} L${x+1.5} ${yb-v.H-30} L${x+1.5} ${sy-3} Z`,fill:'#eef5f9',stroke:'#6f8797','stroke-width':1.5},g);
+    el('rect',{x:x-6,y:top-8,width:12,height:30,rx:6,fill:'#d9a43a',stroke:'#a87b22'},g);
+    txt(x-14,top+6,'Pipette Pasteur',{'text-anchor':'end','font-size':14,'font-weight':700,fill:'#9c1149'},g);txt(x-14,top+24,'clic : retirer une goutte',{'text-anchor':'end','font-size':13,fill:'#9c1149'},g);
+    g.addEventListener('click',()=>{ACT.wout();renderAll()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.wout();renderAll()}})}
   if(S.pv&&S.pos==='fiole'&&S.res&&S.pipV<=0){const [cx,tip]=pipXY(),bx=cx-330,by=tip-150;
     el('line',{x1:bx+250,y1:by+40,x2:cx-3,y2:tip-6,stroke:'#c2185b','stroke-width':2.5});el('circle',{cx,cy:tip-6,r:9,fill:'none',stroke:'#c2185b','stroke-width':2.5});
     el('rect',{x:bx,y:by,width:250,height:84,rx:10,fill:'#fff',stroke:'#c2185b','stroke-width':2.5});
@@ -365,7 +374,7 @@ function drawLoupe(defs,t,R,L,cid,f){if(!t)return;const {x,y,r}=L,Z=80;f=f||1;
     el('path',{d:`M${wl} ${y+r+5} V${yy-m} Q${wl+D*.12} ${yy} ${x} ${yy} Q${wr-D*.12} ${yy} ${wr} ${yy-m} V${y+r+5} Z`,fill:col},g);
     el('path',{d:`M${wl} ${yy-m} Q${wl+D*.12} ${yy} ${x} ${yy} Q${wr-D*.12} ${yy} ${wr} ${yy-m}`,fill:'none',stroke:'rgba(19,33,43,.55)','stroke-width':2},g)}
   el('line',{x1:wl,x2:wl,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);el('line',{x1:wr,x2:wr,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);
-  el('line',{x1:wl-14,x2:wr+14,y1:y,y2:y,stroke:'#13212b','stroke-width':2.5},g);
+  el('line',{x1:wl+2.5,x2:wr-2.5,y1:y,y2:y,stroke:'#13212b','stroke-width':2.5},g);
   txt(wr+18,y+5,'trait',{'font-size':14*f,'font-weight':600,fill:'#13212b'},g);
   if(col&&ly<y-r-4)txt(x,y-r+38,f>1?'▲ plus haut':'▲ ménisque au-dessus',{'text-anchor':'middle','font-size':13*f,fill:'#9c1149','font-weight':600},g);
   if(col&&ly>y+r+4)txt(x,y+r-30,f>1?'▼ plus bas':'▼ ménisque plus bas',{'text-anchor':'middle','font-size':13*f,fill:'#9c1149','font-weight':600},g);
@@ -447,15 +456,15 @@ function acts(){const a=[];const has=!!S.pv;
   if(S.pos==='fiole')a.push(['r',['toBec','Retour au flacon'],['toRack','Reposer la pipette',S.pipV>0]]);
   a.push(['g','Ballon jaugé de '+S.fio+' mL']);
   a.push(['r',['H:wjet','Pissette : jet (maintenir)'],['R:wdrop','+ 1 goutte d\'eau']]);
-  if(S.recov&&fioDmm()>0)a.push(['r',['R:wout','Retirer l\'eau en trop (compte-gouttes, près de la surface)']]);
+  if(S.recov&&fioDmm()>0){a.push(['n','Retirer l\'eau en trop avec la pipette Pasteur, tout près de la surface, sans agiter (clic sur le bouton ou sur la pipette Pasteur).']);a.push(['r',['R:wout','Pipette Pasteur : retirer une goutte d\'eau','','main wout']])}
   a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider le ballon',!S.lay.length]]);
   a.push(['r',['bilan','Contrôler la solution obtenue',!S.lay.length,'main']]);
   return a}
-function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;setTimeout(autoMini);const box=$('acts');box.textContent='';let grp=null;
+function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;setTimeout(()=>{autoMini();const w=document.querySelector('#acts .wout');if(w)w.scrollIntoView({block:'nearest'})});const box=$('acts');box.textContent='';let grp=null;
   for(const it of a){if(it[0]==='g'){grp=document.createElement('div');grp.className='grp';const l=document.createElement('div');l.className='glab';l.textContent=it[1];grp.appendChild(l);box.appendChild(grp);continue}
     if(it[0]==='b'){grp.appendChild(btn(it[1],it[2]));continue}
     if(it[0]==='pp'){grp.appendChild(ppWidget());continue}
-    if(it[0]==='n'){const p=document.createElement('p');p.className='note';p.textContent=it[1];grp.appendChild(p);continue}
+    if(it[0]==='n'){const p=document.createElement('p');p.className='instr';p.textContent=it[1];grp.appendChild(p);continue}
     if(it[0]==='pk'){const d=document.createElement('div');d.className='pk';for(const v of it[2]){const b=document.createElement('button');b.textContent=v+it[4];if(v===it[3])b.className='on';b.onclick=()=>{ACT[it[1]](v);renderAll()};d.appendChild(b)}grp.appendChild(d);continue}
     if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(S.anim)b.disabled=true;else if(dis){b.classList.add('dis');b.onclick=()=>err(DISR[id]||'Action impossible pour le moment.')}d.appendChild(b)}grp.appendChild(d)}}}
 /* Propipette (d'après la photo de Pascal) : tige A en haut, poire, valve S, bras latéral E. k = échelle ; w = widget cliquable. */
