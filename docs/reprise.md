@@ -5,7 +5,7 @@
 | Dossier | État | Version | Docs |
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 1.0.42 | `docs/titrage-acide-base/` |
-| `dilution/` | première version, sur `dev` | 1.0.0 | `docs/dilution/` |
+| `dilution/` | utilisable, en production | 1.0.1 | `docs/dilution/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<a class="card">`). Site : https://simulations.truan.ch/
 
