@@ -224,11 +224,13 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <button type="button" id="peGo">Construire ▸</button><span id="peJ" class="pej"></span><button type="button" id="peX" hidden>Effacer</button></div></div>
   </div>
   <div class="ddm" id="mS" hidden><b>Courbes des espèces</b>
-    <label><input type="radio" name="su" id="oSp" checked><span>% réels<small>part de chaque espèce dans son couple, au pH réel de la solution</small></span></label>
-    <label><input type="radio" name="su" id="oSm"><span>mol/L analytiques<small>concentrations si chaque réaction est totale (dilution comprise)</small></span></label></div>
+    <label><input type="radio" name="su" id="oSa"><span>% analytiques<small>part de chaque espèce dans son couple si chaque réaction est totale</small></span></label>
+    <label><input type="radio" name="su" id="oSm"><span>mol/L analytiques<small>concentrations si chaque réaction est totale (dilution comprise)</small></span></label>
+    <label><input type="radio" name="su" id="oSp" checked><span>% réels<small>part de chaque espèce dans son couple, au pH réel de la solution</small></span></label></div>
   <div class="ddm" id="mB" hidden><b>Blocs des équations</b>
-    <label><input type="radio" name="bu" id="oBp" checked><span>% analytiques<small>avancement si chaque réaction est totale</small></span></label>
-    <label><input type="radio" name="bu" id="oBm"><span>mol/L analytiques<small>concentrations si chaque réaction est totale (dilution comprise)</small></span></label></div>
+    <label><input type="radio" name="bu" id="oBp" checked><span>% analytiques<small>part de chaque espèce dans son couple si chaque réaction est totale</small></span></label>
+    <label><input type="radio" name="bu" id="oBm"><span>mol/L analytiques<small>concentrations si chaque réaction est totale (dilution comprise)</small></span></label>
+    <label><input type="radio" name="bu" id="oBr"><span>% réels<small>part de chaque espèce dans son couple, au pH réel de la solution</small></span></label></div>
   <p class="warn" id="warn" style="margin:0"></p>
   <div class="views" id="views" data-v="mc">
     <div class="mont">
@@ -505,7 +507,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.26'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.27'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',pts:[{V:0,pH:0}],run:null,view:'mc'};
 const indCol=(n,pH)=>{if(!IND[n])return null;const i=Math.max(0,Math.min(140,Math.round(pH*10)));return '#'+IND[n].c.substr(i*6,6)};
@@ -826,9 +828,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   // répartition analytique (stœchiométrique) : chaque étape progresse de 0 à 1 entre ses deux points d'équivalence
   const AS=anaState(V),ANA=AS.ana;
   // blocs en mol/L (analytique) : hauteur ∝ concentration / plus grande concentration totale d'un couple
-  const BM=$('oBm').checked,CM=Math.max(1e-12,...famC.values()),Ma=x=>(x>0?x:0).toFixed(3).replace('.',',')+' M';
+  const BR=$('oBr').checked,real=F=>{if(F.w){const t=famC.get(F)||1,x=Math.min(1,10**(pHc-14)/t);return [1-x,x]}return frac(F,pHc)},BM=$('oBm').checked,CM=Math.max(1e-12,...famC.values()),Ma=x=>(x>0?x:0).toFixed(3).replace('.',',')+' M';
   const last=EQ.length-1,exc=Math.max(0,V-EQ[last])*S.ct*S.trt.h/Vt;let KK=0;
-  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;if(BM){const c=f*(famC.get(fj[0])||0);return {isT:0,f:c/CM,l1:Ma(c),l2:''}}return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
+  const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;if(BM){const c=f*(famC.get(fj[0])||0);return {isT:0,f:c/CM,l1:Ma(c),l2:''}}if(BR){const r=real(fj[0])[fj[1]]||0;return {isT:0,f:r,l1:Math.round(r*100)+' %',l2:''}}return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;const ARW=' → ';
   const SB=$('oB').checked;
   const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
@@ -913,14 +915,14 @@ function draw(){
   const leg=[];
   if(sp&&S.fams.length){
    // % réels (répartition au pH réel) ou concentrations analytiques en mol/L (répartition stœchiométrique × concentration totale du couple, dilution comprise)
-   const SM=$('oSm').checked;let CV=null,cm=1;
-   if(SM){CV=new Map(S.fams.map(F=>[F,[]]));TH.xs.forEach(v=>{const A=anaState(v).ana,Vt=S.v0+v;for(const F of S.fams){let tot=0;for(const m of S.comps){const P=parts(m.s);if(P.fam===F)tot+=P.st*m.c*S.v0/Vt}const a=A.get(F)||F.s.map(()=>0);CV.get(F).push(a.map(x=>x*tot))}});
-     cm=Math.max(1e-12,...[...CV.values()].flatMap(r=>r.flatMap(x=>x)));const st=[1,2,2.5,5,10],e=10**Math.floor(Math.log10(cm));cm=st.find(k=>k*e>=cm*.9999)*e}
+   const SM=$('oSm').checked,SA=$('oSa').checked;let CV=null,cm=1;
+   if(SM||SA){CV=new Map(S.fams.map(F=>[F,[]]));TH.xs.forEach(v=>{const A=anaState(v).ana,Vt=S.v0+v;for(const F of S.fams){let tot=0;for(const m of S.comps){const P=parts(m.s);if(P.fam===F)tot+=P.st*m.c*S.v0/Vt}const a=A.get(F)||F.s.map(()=>0);CV.get(F).push(a.map(x=>SA?x:x*tot))}});
+     if(SM){cm=Math.max(1e-12,...[...CV.values()].flatMap(r=>r.flatMap(x=>x)));const st=[1,2,2.5,5,10],e=10**Math.floor(Math.log10(cm));cm=st.find(k=>k*e>=cm*.9999)*e}}
    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=AX;ctx.font=TF;
    for(let k=0;k<=100;k+=100)ctx.fillText(SM?String(+(cm*k/100).toPrecision(3)).replace('.',','):k+' %',L+pw+6,Y(S.ymin+k/100*YR));
-   ctx.save();ctx.translate(L+pw+52,T+ph/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.fillText(SM?'mol/L analytiques':'% réels',0,0);ctx.restore();clip();
+   ctx.save();ctx.translate(L+pw+52,T+ph/2);ctx.rotate(Math.PI/2);ctx.textAlign='center';ctx.fillText(SM?'mol/L analytiques':SA?'% analytiques':'% réels',0,0);ctx.restore();clip();
    const NS=S.fams.reduce((a,F)=>a+F.s.length,0);let si=0;
-   for(const F of S.fams){const fr=SM?CV.get(F).map(r=>r.map(x=>x/cm)):TH.ys.map(p=>frac(F,p));
+   for(const F of S.fams){const fr=SM||SA?CV.get(F).map(r=>r.map(x=>x/cm)):TH.ys.map(p=>frac(F,p));
     F.s.forEach((nm,j)=>{const cc=S.col.get(nm),off=(si++-(NS-1)/2)*3.2;ctx.strokeStyle=cc;ctx.globalAlpha=SPA;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(S.ymin+fr[i][j]*YR)+off;i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);leg.push(`<span><i style="background:${cc}"></i>${nm}</span>`)})}unclip()}
   // dérivée
   if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
@@ -1025,7 +1027,7 @@ $('indB').onclick=()=>openPk($('ind'));
 $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;$('ind').value=b.dataset.ind;readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('addc').onclick=addRow;
-['oTh','oEq','oEh','oZ','oD','oS','oB','oSm','oBm','oSp','oBp'].forEach(id=>$(id).onchange=draw);
+['oTh','oEq','oEh','oZ','oD','oS','oB','oSm','oBm','oSp','oBp','oSa','oBr'].forEach(id=>$(id).onchange=draw);
 $('oHc').onchange=()=>{buretteTicks();update();draw()};
 // vue « Courbe » : infos et réglages déplacés dans une colonne à gauche (gain de hauteur)
 const SIDE=[document.querySelector('.opts .top'),document.querySelector('.ctl .read'),$('tap').closest('.og'),$('undo').closest('.og'),...[...document.querySelectorAll('.opts>.og:not(.top)')],$('xls').closest('.og'),$('xmsg')];
@@ -1046,16 +1048,17 @@ picker($('tit'),'Dans le bécher (titré)');picker($('trt'),'Dans la burette (ti
 fillSel();readParams();reset();syncChk();
 $('ver').textContent='Version '+VERSION;
 /* ---- sauvegarde : état, lien, mémoire automatique, préréglages ---- */
-const fixU=()=>{if(!$('oSm').checked)$('oSp').checked=true;if(!$('oBm').checked)$('oBp').checked=true;ddTxt()};
+const fixU=()=>{if(!$('oSm').checked&&!$('oSa').checked)$('oSp').checked=true;if(!$('oBm').checked&&!$('oBr').checked)$('oBp').checked=true;ddTxt()};
 // menus déroulants des unités (Espèces, blocs)
-const ddTxt=()=>{$('ddS').textContent=($('oSm').checked?'mol/L analytiques':'% réels')+' ▾';$('ddB').textContent=($('oBm').checked?'mol/L analytiques':'% analytiques')+' ▾'};
+const UT=(a,m)=>$(m).checked?'mol/L analytiques':$(a).checked?'% analytiques':'% réels';
+const ddTxt=()=>{$('ddS').textContent=UT('oSa','oSm')+' ▾';$('ddB').textContent=UT('oBp','oBm')+' ▾'};
 const ddClose=()=>document.querySelectorAll('.ddm').forEach(m=>m.hidden=true);
 document.querySelectorAll('.dd').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=$(b.dataset.m),o=m.hidden;ddClose();if(!o)return;
   const r=b.getBoundingClientRect();m.hidden=false;const w=m.offsetWidth;m.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left))+'px';
   const h=m.offsetHeight;m.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(6,r.top-6-h))+'px'});
 document.addEventListener('click',e=>{if(!e.target.closest('.ddm,.dd'))ddClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
-['oSp','oSm','oBp','oBm'].forEach(id=>$(id).addEventListener('change',()=>{ddTxt();setTimeout(ddClose,150)}));ddTxt();
-const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc','oSm','oBm'];
+['oSp','oSm','oSa','oBp','oBm','oBr'].forEach(id=>$(id).addEventListener('change',()=>{ddTxt();setTimeout(ddClose,150)}));ddTxt();
+const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc','oSm','oBm','oSa','oBr'];
 function getState(wp){
   const rows=[...document.querySelectorAll('#mix .mrow')];const cu=$('tit').value==='x';
   return {v:1,m:S.mode,
