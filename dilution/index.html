@@ -34,8 +34,8 @@ input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='ht
 .c-en{border-left:5px solid #2b7bd6;background:#f1f7fe}
 .c-st{border-left:5px solid #22a06b;background:rgba(240,250,245,.93)}
 .stov h2{cursor:pointer;display:flex;justify-content:space-between}.stov h2 span{text-transform:none;letter-spacing:0;color:#17794f}
-.stov.mini li:not(.cur){display:none}
-.stov{position:absolute;left:10px;top:48px;width:min(330px,40%);z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.stov.mini li:not(.cur){height:0;padding:0;overflow:hidden;visibility:hidden}.stov.mini ol.steps{gap:0}
+
 .c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
 .en p{margin:0 0 6px;font-size:15px;line-height:1.35}
 .en b{white-space:nowrap}
@@ -45,7 +45,7 @@ input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='ht
 .fb{font-size:14px;font-weight:600;margin-top:4px}.fb:empty{display:none}.fb.ok{color:#17794f}.fb.ko{color:var(--acc)}
 .rep{font-size:14px;color:#1d5fae;margin-top:4px}.rep[hidden]{display:none}
 ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:1px;counter-reset:s}
-ol.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25;padding:2px 6px;border-radius:7px;color:var(--mute)}
+ol.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;font-size:13.5px;line-height:1.2;padding:1px 6px;border-radius:7px;color:var(--mute)}
 ol.steps li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #9bb0a5;display:grid;place-items:center;font-size:12px;font-weight:700;color:#5b6b76;background:#fff}
 ol.steps li.done{color:#17794f}ol.steps li.done::before{content:'✓';background:#22a06b;border-color:#22a06b;color:#fff}
 ol.steps li.cur{background:#c9ead8;color:var(--ink);font-weight:600}ol.steps li.cur::before{border-color:#17794f;color:#17794f}
@@ -116,6 +116,18 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
     <div id="acts"></div>
     <div class="warn" id="warn"></div>
   </section>
+<section class="card c-st stov" id="stov">
+    <h2 id="sth" role="button" tabindex="0" title="Afficher / réduire">Mode opératoire <span id="stc">▴ réduire</span></h2>
+    <ol class="steps" id="steps">
+      <li>Calculer le volume V₁ à prélever</li>
+      <li>Choisir la pipette et le ballon jaugés</li>
+      <li>Prélever V₁ (ménisque sur le trait)</li>
+      <li>Vider la pipette dans le ballon</li>
+      <li>Compléter à l'eau jusqu'au trait de jauge</li>
+      <li>Boucher et homogénéiser</li>
+      <li>Contrôler la solution obtenue</li>
+    </ol>
+  </section>
 </div>
 
 <div class="stagew">
@@ -126,18 +138,6 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
   </div>
   <svg id="sc" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Paillasse : flacon de solution mère, pipette, ballon jaugé, pissette"></svg>
   <div class="bilan" id="bilan" hidden></div>
-  <section class="card c-st stov" id="stov">
-      <h2 id="sth" role="button" tabindex="0" title="Afficher / réduire">Mode opératoire <span id="stc">▴ réduire</span></h2>
-      <ol class="steps" id="steps">
-        <li>Calculer le volume V₁ à prélever</li>
-        <li>Choisir la pipette et le ballon jaugés</li>
-        <li>Prélever V₁ (ménisque sur le trait)</li>
-        <li>Vider la pipette dans le ballon</li>
-        <li>Compléter à l'eau jusqu'au trait de jauge</li>
-        <li>Boucher et homogénéiser</li>
-        <li>Contrôler la solution obtenue</li>
-      </ol>
-    </section>
 
 </div>
 </main>
@@ -172,7 +172,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -328,7 +328,7 @@ function render(){
   botLab();
   if(O.loupe)drawLoupe(defs);
 }
-function pipXY(){const v=S.pv;if(S.pos==='flacon')return [XBOT,BY-12];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
+function pipXY(){const v=S.pv;if(S.pos==='flacon')return [XBOT,BY-95];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
 
 /* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou du ballon */
 function loupeTarget(){if(S.pv&&(S.pos==='flacon'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
@@ -381,7 +381,9 @@ const HOLD={asp:dt=>{if(S.pos==='flacon')aspire(S.pip/2.2*dt)},
   up:null,down:null,wdrop:null};
 
 /* ---------- Panneau d'actions (contextuel) ---------- */
-let actSig='';
+let actSig='',stUser=null;
+// mode opératoire réduit à l'étape en cours s'il ne tient pas dans la colonne (sauf choix manuel)
+function autoMini(){if(stUser)return;const sd=document.querySelector('.side'),st=$('stov');st.classList.remove('mini');const m=sd.scrollHeight>sd.clientHeight+1;st.classList.toggle('mini',m);$('stc').textContent=m?'▾ tout afficher':'▴ réduire'}
 function acts(){const a=[];const has=!!S.pv;
   if(!S.mat){a.push(['g','Choix du matériel']);
     if(!S.calcOK){a.push(['n','Calculer d\'abord V₁ et cliquer sur « Vérifier ».']);return a}
@@ -399,7 +401,7 @@ function acts(){const a=[];const has=!!S.pv;
   a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider le ballon',!S.lay.length]]);
   a.push(['r',['bilan','Contrôler la solution obtenue',!S.lay.length,'main']]);
   return a}
-function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;const box=$('acts');box.textContent='';let grp=null;
+function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;setTimeout(autoMini);const box=$('acts');box.textContent='';let grp=null;
   for(const it of a){if(it[0]==='g'){grp=document.createElement('div');grp.className='grp';const l=document.createElement('div');l.className='glab';l.textContent=it[1];grp.appendChild(l);box.appendChild(grp);continue}
     if(it[0]==='b'){grp.appendChild(btn(it[1],it[2]));continue}
     if(it[0]==='n'){const p=document.createElement('p');p.className='note';p.textContent=it[1];grp.appendChild(p);continue}
@@ -478,8 +480,8 @@ $('oL').onchange=e=>{O.loupe=e.target.checked;renderAll()};$('oV').onchange=e=>{
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 
 const stMini=m=>{$('stov').classList.toggle('mini',m);$('stc').textContent=m?'▾ tout afficher':'▴ réduire'};
-$('sth').onclick=()=>stMini(!$('stov').classList.contains('mini'));$('sth').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sth').click()}};
-stMini(innerWidth<1200);
+$('sth').onclick=()=>{stUser=1;stMini(!$('stov').classList.contains('mini'))};$('sth').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sth').click()}};
+autoMini();addEventListener('resize',autoMini);
 $('ver').textContent='Version '+VERSION;
 renderAll();requestAnimationFrame(loop);
 // pour les tests
