@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Préparation d'une solution diluée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Paillasse de labo, même langage visuel que le titrage : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b;--glass:#7f97a8;--water:#e4e8eb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;font-size:15px;color:var(--ink)}
+button{min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=number],input[type=text]{min-height:40px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{display:grid;grid-template-columns:clamp(300px,25vw,350px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+#bset{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700;box-shadow:0 2px 6px rgba(43,79,115,.35)}#bset:hover{background:#1f3c59}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-en{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.c-st{border-left:5px solid #22a06b;background:rgba(240,250,245,.93)}
+.stov h2{cursor:pointer;display:flex;justify-content:space-between}.stov h2 span{text-transform:none;letter-spacing:0;color:#17794f}
+.stov.mini li:not(.cur){display:none}
+.stov{position:absolute;left:10px;top:48px;width:min(330px,40%);z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.en p{margin:0 0 6px;font-size:15px;line-height:1.35}
+.en b{white-space:nowrap}
+.calc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+.calc input{width:90px;min-height:36px}
+.calc button{min-height:36px}
+.fb{font-size:14px;font-weight:600;margin-top:4px}.fb:empty{display:none}.fb.ok{color:#17794f}.fb.ko{color:var(--acc)}
+.rep{font-size:14px;color:#1d5fae;margin-top:4px}.rep[hidden]{display:none}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:1px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25;padding:2px 6px;border-radius:7px;color:var(--mute)}
+ol.steps li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #9bb0a5;display:grid;place-items:center;font-size:12px;font-weight:700;color:#5b6b76;background:#fff}
+ol.steps li.done{color:#17794f}ol.steps li.done::before{content:'✓';background:#22a06b;border-color:#22a06b;color:#fff}
+ol.steps li.cur{background:#c9ead8;color:var(--ink);font-weight:600}ol.steps li.cur::before{border-color:#17794f;color:#17794f}
+.grp{display:grid;gap:6px;margin-top:4px}
+.grp+.grp{margin-top:7px;padding-top:6px;border-top:1px dashed #e6b9ca}
+.glab{font-size:13px;font-weight:700;color:#9c1149}
+.row{display:flex;gap:6px}.row>button{flex:1 1 0;font-size:14px;line-height:1.15;padding:3px 6px}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}
+.pk button{padding:0 2px;min-height:34px;font-size:14px}
+.pk button.on,.seg button.on{background:#f6d0de;border-color:#c2185b;font-weight:700}
+button.hold{background:#fbe9f0;border-color:#e6a5bd;font-weight:600}
+button.hold.act{background:#c2185b;color:#fff;border-color:#c2185b}
+button.main{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:700}
+.note{font-size:13.5px;color:var(--mute);margin:0}
+.warn{font-size:14px;font-weight:600;color:var(--acc);min-height:0}.warn:empty{display:none}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:linear-gradient(#fbfcfd,#f2f5f7);overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .rd{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+svg#sc{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
+
+.bilan{position:absolute;inset:50px 14px auto auto;width:min(440px,calc(100% - 28px));max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid var(--line);border-left:5px solid #d98a00;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;z-index:5}
+.bilan[hidden]{display:none}
+.bilan h3{margin:0 0 6px;font-size:18px}
+.bilan table{border-collapse:collapse;width:100%;font-size:14.5px;margin:4px 0 8px}
+.bilan td{padding:3px 4px;border-bottom:1px solid #eef2f5;vertical-align:top}.bilan td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bilan ul{margin:4px 0 8px;padding-left:0;list-style:none;font-size:14.5px}
+.bilan li{padding:2px 0}.bilan .ok{color:#17794f}.bilan .ko{color:var(--acc)}
+.bilan .big{font-size:20px;font-weight:700}
+
+.bk{position:fixed;inset:0;background:rgba(10,20,30,.35);z-index:19;display:none}.bk.on{display:block}
+.ctrl{background:var(--panel);padding:18px;display:grid;gap:14px;align-content:start;position:fixed;top:0;left:0;bottom:0;width:min(380px,92vw);overflow-y:auto;z-index:20;border-radius:0 14px 14px 0;transform:translateX(-105%);transition:transform .25s;box-shadow:0 10px 40px rgba(0,0,0,.25);visibility:hidden}
+.ctrl.open{transform:none;visibility:visible}
+.chead{display:flex;justify-content:space-between;align-items:center}.chead b{font-size:20px}
+.ctrl fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.ctrl legend{font-weight:700;font-size:15px;padding:2px 10px;margin-left:-4px;border-radius:8px;background:var(--panel)}
+.ctrl fieldset.cb{border-left:5px solid #2b7bd6;background:#f1f7fe}.ctrl fieldset.ci{border-left:5px solid #22a06b;background:#f0faf5}.ctrl fieldset.ce{border-left:5px solid #8a99a6;background:#f5f7f9}
+.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:5px}
+.seg button{min-height:38px;font-size:14px;padding:0 6px;line-height:1.15}
+.f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:80vh}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top">
+  <h1>Préparation d'une solution diluée<span class="ver" id="ver"></span></h1>
+  <button id="bset">☰ Réglages</button>
+  <button id="bnew">Nouvel énoncé</button>
+  <button id="breset">Recommencer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-en en">
+    <h2>Énoncé</h2>
+    <p id="enonce"></p>
+    <div class="calc"><span>V₁ =</span><input id="v1" type="number" step="any" min="0" inputmode="decimal" aria-label="Volume de solution mère à prélever"><span>mL</span><button id="bv1">Vérifier</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="rep" id="rep" hidden></div>
+  </section>
+  <section class="card c-ac">
+    <h2>Actions</h2>
+    <div id="acts"></div>
+    <div class="warn" id="warn"></div>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oL" checked>Loupe sur le trait</label>
+    <label><input type="checkbox" id="oV">Afficher les volumes</label>
+    <span class="rd" id="rd"></span>
+  </div>
+  <svg id="sc" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Paillasse : flacon de solution mère, bécher, pipette, fiole jaugée, pissette"></svg>
+  <div class="bilan" id="bilan" hidden></div>
+  <section class="card c-st stov" id="stov">
+      <h2 id="sth" role="button" tabindex="0" title="Afficher / réduire">Mode opératoire <span id="stc">▴ réduire</span></h2>
+      <ol class="steps" id="steps">
+        <li>Calculer le volume V₁ à prélever</li>
+        <li>Choisir la pipette et la fiole jaugées</li>
+        <li>Verser de la solution mère dans un bécher</li>
+        <li>Prélever V₁ (ménisque sur le trait)</li>
+        <li>Vider la pipette dans la fiole</li>
+        <li>Compléter à l'eau jusqu'au trait de jauge</li>
+        <li>Boucher et homogénéiser</li>
+        <li>Contrôler la solution obtenue</li>
+      </ol>
+    </section>
+
+</div>
+</main>
+
+<div class="bk" id="bk"></div>
+<aside class="ctrl" id="ctrl" aria-label="Réglages">
+  <div class="chead"><b>Réglages</b><button id="bclose">Fermer</button></div>
+  <fieldset class="cb">
+    <legend>Solution mère</legend>
+    <div class="seg" id="solpk"></div>
+    <label class="f">Concentration c₁ (mol/L)<input id="c1" type="number" step="any" min="0"></label>
+    <p class="note" id="solnote"></p>
+  </fieldset>
+  <fieldset class="ci">
+    <legend>Solution à préparer</legend>
+    <div class="two">
+      <label class="f">Volume V₂ (mL)<input id="V2" type="number" step="any" min="1"></label>
+      <label class="f">Concentration c₂ (mol/L)<input id="c2" type="number" step="any" min="0"></label>
+    </div>
+    <button id="bapply" class="main">Appliquer cet énoncé</button>
+    <button id="brand">Énoncé aléatoire</button>
+  </fieldset>
+  <fieldset class="ce">
+    <legend>Affichage</legend>
+    <label class="chk"><input type="checkbox" id="oR">Afficher la réponse (V₁ et facteur de dilution)</label>
+    <label class="chk"><input type="checkbox" id="oH">Aide : indiquer l'écart au trait (en mm)</label>
+  </fieldset>
+  <p class="note">Couleurs calculées à partir des spectres d'absorption (loi de Beer-Lambert) ; valeurs hors tables marquées * — sources dans la documentation du dépôt.</p>
+</aside>
+
+<script>
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+{
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- Couleurs : spectres d'absorption → sRGB (code repris du titrage) ---------- */
+// poids CIE 1931 2° × D65, 380–780 nm par 10 nm (outils/titrage-acide-base/poids_cie.py)
+const CMFW=[[0.00006,0.00000,0.00031],[0.00022,0.00001,0.00104],[0.00112,0.00003,0.00531],[0.00377,0.00010,0.01795],[0.01188,0.00035,0.05708],[0.02329,0.00095,0.11365],[0.03456,0.00228,0.17336],[0.03722,0.00421,0.19621],[0.03242,0.00669,0.18608],[0.02123,0.00989,0.13995],[0.01049,0.01525,0.08917],[0.00330,0.02142,0.04790],[0.00051,0.03342,0.02815],[0.00095,0.05131,0.01614],[0.00627,0.07040,0.00776],[0.01686,0.08784,0.00430],[0.02869,0.09425,0.00201],[0.04267,0.09796,0.00086],[0.05625,0.09415,0.00037],[0.06947,0.08678,0.00019],[0.08305,0.07886,0.00015],[0.08613,0.06353,0.00009],[0.09047,0.05374,0.00007],[0.08500,0.04265,0.00003],[0.07091,0.03162,0.00002],[0.05063,0.02089,0.00000],[0.03547,0.01386,0.00000],[0.02147,0.00810,-0.00000],[0.01252,0.00463,0.00000],[0.00680,0.00249,0.00000],[0.00346,0.00126,0.00000],[0.00150,0.00054,0.00000],[0.00077,0.00028,0.00000],[0.00041,0.00015,0.00000],[0.00017,0.00006,0.00000],[0.00010,0.00003,0.00000],[0.00005,0.00002,0.00000],[0.00002,0.00001,0.00000],[0.00001,0.00000,0.00000],[0.00001,0.00000,0.00000],[0.00000,0.00000,0.00000]];
+const gam=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+function specHex(A){let X=0,Y=0,Z=0;for(let i=0;i<41;i++){const t=10**-A[i];X+=CMFW[i][0]*t;Y+=CMFW[i][1]*t;Z+=CMFW[i][2]*t}
+  const r=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.2040*Y+1.0570*Z];
+  return '#'+r.map(v=>gam(Math.min(1,Math.max(0,v))).toString(16).padStart(2,'0')).join('')}
+
+/* Solutions mères. b = bandes [λmax (nm), ε (L·mol⁻¹·cm⁻¹), σ côté bleu, σ côté rouge] — valeurs * (hors tables), sources dans docs/dilution/contexte.md */
+const SOL={
+  CuSO4:{f:'CuSO₄',nom:'sulfate de cuivre(II)',c:0.500,b:[[810,12,100,90]]},
+  KMnO4:{f:'KMnO₄',nom:'permanganate de potassium',c:0.0100,b:[[525,2400,28,30],[545,1500,15,25],[565,900,15,20]]},
+  K2Cr2O7:{f:'K₂Cr₂O₇',nom:'dichromate de potassium',c:0.100,b:[[350,3150,30,45],[445,370,30,40]]},
+  NiSO4:{f:'NiSO₄',nom:'sulfate de nickel(II)',c:1.00,b:[[395,5.2,22,28],[656,1.8,30,30],[720,2.1,40,60]]},
+  NaCl:{f:'NaCℓ',nom:'chlorure de sodium',c:1.00,b:[]}};
+const COLC={};
+function colOf(key,c,l){ // couleur d'une épaisseur l (cm) de solution à c mol/L
+  const k=key+'|'+c.toPrecision(3)+'|'+l;if(COLC[k])return COLC[k];
+  const A=new Float64Array(41),cl=c*l;
+  for(const [m,e,sb,sr] of SOL[key].b)for(let i=0;i<41;i++){const x=380+10*i-m;A[i]+=cl*e*Math.exp(-.5*(x/(x<0?sb:sr))**2)}
+  let h=specHex(A);if(h==='#ffffff')h='#f4f7f9';return COLC[k]=h}
+const WATER='#dce8f1';
+
+/* ---------- Formats ---------- */
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+function sig(x,n=3){if(!isFinite(x))return '—';if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));const d=Math.max(0,n-1-e);return fr(x,d)}
+const num=s=>parseFloat(String(s).replace(',','.'));
+
+/* ---------- Verrerie : profils intérieurs [h, largeur] en px, volume ∝ ∫ largeur² dh ---------- */
+function vessel(pts,markH,Vn){
+  const H=pts[pts.length-1][0],wAt=h=>{for(let i=1;i<pts.length;i++)if(h<=pts[i][0]){const [h0,w0]=pts[i-1],[h1,w1]=pts[i];return h1===h0?w1:w0+(w1-w0)*(h-h0)/(h1-h0)}return pts[pts.length-1][1]};
+  const cum=new Float64Array(H+1);for(let h=0;h<H;h++){const w=wAt(h+.5);cum[h+1]=cum[h]+w*w}
+  const at=h=>{h=Math.max(0,Math.min(H,h));const i=Math.floor(h);return i>=H?cum[H]:cum[i]+(cum[i+1]-cum[i])*(h-i)};
+  const k=Vn/at(markH);
+  const lev=V=>{const t=V/k;if(t<=0)return 0;if(t>=cum[H])return H;let a=0,b=H;while(b-a>1){const m=(a+b)>>1;if(cum[m]<=t)a=m;else b=m}return a+(t-cum[a])/(cum[a+1]-cum[a])};
+  return {pts,H,markH,Vn,wAt,vol:h=>at(h)*k,lev,Vmax:cum[H]*k}}
+// contour (polygone) d'un récipient de fond (cx, yb) jusqu'à la hauteur h
+function shape(v,cx,yb,h){const L=[],R=[];for(const [ph,w] of v.pts){if(ph>=h)break;L.push([cx-w/2,yb-ph]);R.push([cx+w/2,yb-ph])}
+  const w=v.wAt(h);L.push([cx-w/2,yb-h]);R.push([cx+w/2,yb-h]);return L.concat(R.reverse())}
+const P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+
+const PIPS=[1,2,5,10,20,25,50], FIOLES=[50,100,200,250,500];
+// section réelle (cm²) au niveau du trait : tige de pipette, col de fiole (diamètres usuels)
+const pipA=Vn=>Vn<=2?0.031:Vn<=10?0.10:0.15;              // Ø ≈ 2 / 3,6 / 4,4 mm
+const fioA=Vf=>({50:0.79,100:1.13,200:1.54,250:1.77,500:2.54})[Vf]; // Ø 10 / 12 / 14 / 15 / 18 mm
+function pipVessel(Vn){const bw=Vn<=2?0:Math.round(10+7*Math.cbrt(Vn)),bh=Vn<=2?0:Math.round(40+16*Math.cbrt(Vn)),sw=Vn<=2?4:5;
+  const pts=[[0,1.6],[16,sw]];let h=90;pts.push([h,sw]);if(bw){pts.push([h+12,bw],[h+12+bh,bw],[h+24+bh,sw]);h+=24+bh}
+  pts.push([330,sw]);return Object.assign(vessel(pts,Math.min(285,h+65),Vn),{bulb:bw?[90,bw,bh]:null})}
+function fioVessel(Vf){const q=Math.cbrt(Vf/100),B=Math.round(92*q),n=Math.round(13+5*q),nl=Math.round(95+35*q);
+  const pts=[[0,B*.78],[B*.12,B],[B*.42,B],[B*.66,B*.72],[B*.82,B*.36],[B*.9,n],[B*.9+nl,n]].map(p=>[Math.round(p[0]),p[1]]);
+  return Object.assign(vessel(pts,Math.round(B*.9+nl*.55),Vf),{B,n})}
+const BEC=vessel([[0,112],[140,112]],140,150);
+
+/* ---------- Géométrie de la scène ---------- */
+const BY=670, XBOT=95, XBEC=265, XRACK=450, XFIO=680, LUP={x:878,y:140,r:112};
+
+/* ---------- État ---------- */
+const S={sol:'CuSO4',c1:0.5,V2:100,c2:0.05,
+  pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,becV:0,becT:0,
+  deliv:[],calcOK:false,bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]};
+let O={loupe:true,vols:false,rep:false,aide:false};
+
+function reset(keepTask=true){Object.assign(S,{pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,becV:0,becT:0,deliv:[],bilan:false,anim:null,hold:null,warn:'',spill:false,dropT:[]});
+  if(!keepTask){S.calcOK=false;$('v1').value='';$('fb').textContent=''}renderAll()}
+
+function randTask(){const ks=Object.keys(SOL).filter(k=>k!=='NaCl'||Math.random()<.3),k=ks[Math.floor(Math.random()*ks.length)];
+  let p,f;do{p=PIPS[Math.floor(Math.random()*PIPS.length)];f=FIOLES[Math.floor(Math.random()*FIOLES.length)]}while(f/p<2||f/p>100||(k==='KMnO4'&&f/p<10));
+  S.sol=k;S.c1=SOL[k].c;S.V2=f;S.c2=+(S.c1*p/f).toPrecision(3);S.calcOK=false;$('v1').value='';$('fb').textContent='';reset()}
+
+/* ---------- Grandeurs dérivées ---------- */
+const fioV=()=>S.lay.reduce((a,l)=>a+l.V,0), fioN=()=>S.lay.reduce((a,l)=>a+l.n,0);
+const V1th=()=>S.c2*S.V2/S.c1;
+// écart du bas du ménisque au trait, en mm (+ = au-dessus)
+const pipDmm=()=>S.pv?(S.pipV-S.pip)/pipA(S.pip)*10:0, fioDmm=()=>S.fv?(fioV()-S.fio)/fioA(S.fio)*10:0;
+const TOLP=0.5,TOLF=1; // tolérances de lecture (mm)
+
+/* ---------- Dessin ---------- */
+const sc=$('sc');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sc).appendChild(e);return e};
+const txt=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e};
+
+function drawStatic(g){
+  el('rect',{x:0,y:BY,width:1000,height:30,fill:'#d9cbb5'},g);el('rect',{x:0,y:BY,width:1000,height:4,fill:'#bfae93'},g);
+  // statif de la pipette (au repos)
+  el('rect',{x:XRACK-40,y:BY-10,width:80,height:10,rx:3,fill:'#6b7782'},g);el('rect',{x:XRACK+26,y:BY-440,width:6,height:430,fill:'#8a99a6'},g);
+  el('rect',{x:XRACK+4,y:BY-300,width:28,height:7,rx:2,fill:'#6b7782'},g);
+}
+function vessPath(v,cx,yb,top){const s=shape(v,cx,yb,top);return 'M'+s.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}
+function render(){
+  sc.textContent='';const sol=SOL[S.sol];
+  const defs=el('defs',{});
+  const gl=el('linearGradient',{id:'gls',x1:0,x2:1,y1:0,y2:0},defs);[['0','#fff',.0],['.15','#fff',.55],['.3','#fff',0],['.85','#fff',0],['1','#fff',.35]].forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a},gl));
+  const g0=el('g',{});drawStatic(g0);
+
+  // --- Flacon de solution mère
+  {const x=XBOT,w=118,h=190,yb=BY;
+   el('path',{d:`M${x-w/2} ${yb} V${yb-h+30} Q${x-w/2} ${yb-h} ${x-18} ${yb-h-8} V${yb-h-34} H${x+18} V${yb-h-8} Q${x+w/2} ${yb-h} ${x+w/2} ${yb-h+30} V${yb} Z`,fill:'#fff',stroke:'#6f8797','stroke-width':3});
+   el('rect',{x:x-w/2+2,y:yb-h+44,width:w-4,height:h-46,fill:sol.b.length?colOf(S.sol,S.c1,2.5):WATER});
+   el('rect',{x:x-w/2+2,y:yb-h+44,width:w-4,height:h-46,fill:'url(#gls)'});
+   el('rect',{x:x-21,y:yb-h-52,width:42,height:22,rx:4,fill:'#3d4a55'});
+   el('rect',{x:x-46,y:yb-120,width:92,height:62,rx:5,fill:'#fffdf5',stroke:'#c9b98f'});
+   txt(x,yb-96,sol.f,{'text-anchor':'middle','font-size':19,'font-weight':700});
+   txt(x,yb-73,sig(S.c1)+' mol/L',{'text-anchor':'middle','font-size':15});
+   txt(x,BY+22,'Solution mère',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
+
+  // --- Bécher de prélèvement
+  {const yb=BY-2,lv=BEC.lev(S.becV);
+   if(S.becV>0)el('polygon',{points:P(shape(BEC,XBEC,yb,lv)),fill:sol.b.length?colOf(S.sol,S.c1,2.5):WATER});
+   el('path',{d:`M${XBEC-58} ${yb-150} L${XBEC-56} ${yb-146} V${yb} H${XBEC+56} V${yb-146} L${XBEC+62} ${yb-152}`,fill:'none',stroke:'#6f8797','stroke-width':3,'stroke-linejoin':'round'});
+   for(let i=1;i<=5;i++){const y=yb-BEC.lev(i*25);el('line',{x1:XBEC-56,x2:XBEC-44,y1:y,y2:y,stroke:'#8a99a6','stroke-width':1.5})}
+   txt(XBEC,BY+22,'Bécher',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
+
+  // --- Fiole jaugée
+  if(S.fv){const v=S.fv,yb=BY-2,top=v.H,V=fioV(),lv=v.lev(V);
+    const g=el('g',{id:'gfio'});if(S.anim&&S.anim.k==='mix')g.setAttribute('transform',`rotate(${S.anim.ang.toFixed(1)} ${XFIO} ${yb-v.B*.5})`);
+    if(V>0){const gid='fg';const lg=el('linearGradient',{id:gid,x1:0,x2:0,y1:1,y2:0,gradientUnits:'objectBoundingBox'},defs);
+      let acc=0;const stops=[];S.lay.forEach((l,i)=>{const c=l.n>0?colOf(S.sol,l.n/l.V,2.5):WATER,h0=v.lev(acc)/lv,h1=v.lev(acc+l.V)/lv;acc+=l.V;
+        stops.push([Math.min(1,h0+(i?0.02:0)),c],[Math.max(0,Math.min(1,h1-(i<S.lay.length-1?0.02:0))),c])});
+      stops.forEach(([o,c])=>el('stop',{offset:o.toFixed(3),'stop-color':c},lg));
+      el('polygon',{points:P(shape(v,XFIO,yb,lv)),fill:`url(#${gid})`},g);const w=v.wAt(lv);el('line',{x1:XFIO-w/2,x2:XFIO+w/2,y1:yb-lv,y2:yb-lv,stroke:'rgba(19,33,43,.45)','stroke-width':1.5},g)}
+    el('path',{d:vessPath(v,XFIO,yb,top),fill:'url(#gls)',stroke:'#6f8797','stroke-width':3,'stroke-linejoin':'round'},g);
+    el('line',{x1:XFIO-v.n/2-4,x2:XFIO+v.n/2+4,y1:yb-v.markH,y2:yb-v.markH,stroke:'#13212b','stroke-width':2},g);
+    txt(XFIO,yb-v.B*.32,v.Vn+' mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d4a55'},g);
+    if(S.anim&&S.anim.k==='mix')el('rect',{x:XFIO-v.n/2-3,y:yb-top-14,width:v.n+6,height:20,rx:3,fill:'#2b4f73'},g);
+    txt(XFIO,BY+22,'Fiole jaugée',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});
+  }else{el('rect',{x:XFIO-55,y:BY-120,width:110,height:110,rx:12,fill:'none',stroke:'#aebac3','stroke-width':2,'stroke-dasharray':'6 6'});
+    txt(XFIO,BY-70,'Choisir une',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'});txt(XFIO,BY-52,'fiole jaugée',{'text-anchor':'middle','font-size':14,fill:'#8a99a6'})}
+
+  // --- Pissette
+  {const x=885,yb=BY-2,act=S.hold&&(S.hold.id==='wjet'||S.hold.id==='wdrop');
+   el('path',{d:`M${x-34} ${yb} V${yb-110} Q${x-34} ${yb-128} ${x-14} ${yb-132} H${x+14} Q${x+34} ${yb-128} ${x+34} ${yb-110} V${yb} Z`,fill:'#eef6fb',stroke:'#7f97a8','stroke-width':2.5});
+   el('rect',{x:x-32,y:yb-80,width:64,height:78,fill:'#dfeaf1'});
+   el('rect',{x:x-12,y:yb-146,width:24,height:14,rx:3,fill:'#e9a21b'});
+   const nx=S.fv?XFIO+S.fv.n/2+10:x-60,ny=S.fv?yb-S.fv.H-26:yb-200;
+   el('path',{d:`M${x} ${yb-146} Q${x} ${ny-30} ${nx} ${ny}`,fill:'none',stroke:'#e9a21b','stroke-width':4,'stroke-linecap':'round'});
+   txt(x,yb-36,'H₂O',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d6a96'});
+   if(act&&S.fv&&S.hold.id==='wjet')el('path',{d:`M${nx} ${ny} Q${XFIO+2} ${ny+4} ${XFIO} ${yb-S.fv.lev(fioV())}`,fill:'none',stroke:'#b9d3e6','stroke-width':3});
+   txt(x,BY+22,'Pissette',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'});}
+
+  // --- Pipette (+ propipette)
+  if(S.pv){const v=S.pv,[cx,tip]=pipXY(),c=sol.b.length?colOf(S.sol,S.c1,1.2):WATER,lv=v.lev(S.pipV);
+    const g=el('g',{});
+    if(S.pipV>0)el('polygon',{points:P(shape(v,cx,tip,lv)),fill:c},g);
+    el('path',{d:vessPath(v,cx,tip,v.H),fill:'url(#gls)',stroke:'#6f8797','stroke-width':2.2,'stroke-linejoin':'round'},g);
+    el('line',{x1:cx-6,x2:cx+6,y1:tip-v.markH,y2:tip-v.markH,stroke:'#13212b','stroke-width':2},g);
+    if(v.bulb)txt(cx,tip-v.bulb[0]-12-v.bulb[2]/2+5,v.Vn+' mL',{'text-anchor':'middle','font-size':v.bulb[1]>28?13:11,'font-weight':700,fill:'#3d4a55',transform:`rotate(-90 ${cx} ${tip-v.bulb[0]-12-v.bulb[2]/2})`},g);
+    else txt(cx+10,tip-60,v.Vn+' mL',{'font-size':12,'font-weight':700,fill:'#3d4a55'},g);
+    // propipette
+    const yt=tip-v.H;el('rect',{x:cx-6,y:yt-26,width:12,height:30,rx:3,fill:'#9a2f2f'},g);el('ellipse',{cx,cy:yt-48,rx:19,ry:26,fill:'#c0392b'},g);el('ellipse',{cx:cx-6,cy:yt-56,rx:5,ry:9,fill:'#e57368',opacity:.7},g);
+    // gouttes
+    for(const d of S.dropT){el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c},g)}
+    if(S.anim&&S.anim.k==='drain'&&S.pos==='fiole'&&S.fv)el('line',{x1:cx,x2:cx,y1:tip,y2:BY-2-S.fv.lev(fioV()),stroke:c,'stroke-width':2.5},g);
+  }else{txt(XRACK,BY-40,'',{});}
+  for(const d of S.dropT.filter(d=>!S.pv))el('circle',{cx:d.x,cy:d.y,r:3.2,fill:d.c});
+
+  if(O.loupe)drawLoupe(defs);
+}
+function pipXY(){const v=S.pv;if(S.pos==='becher')return [XBEC,BY-10];if(S.pos==='fiole'&&S.fv)return [XFIO,BY-2-S.fv.H+Math.max(30,S.fv.H-215)];return [XRACK,BY-14-0*v.H]}
+
+/* Loupe : agrandissement ×8 (1 cm réel = 80 px) autour du trait de la pipette ou de la fiole */
+function loupeTarget(){if(S.pv&&(S.pos==='becher'||(S.pos==='fiole'&&S.pipV>0)))return 'pip';if(S.fv)return 'fio';if(S.pv)return 'pip';return null}
+function drawLoupe(defs){const t=loupeTarget();if(!t)return;const {x,y,r}=LUP,Z=80;
+  const cp=el('clipPath',{id:'lc'},defs);el('circle',{cx:x,cy:y,r},cp);
+  const g=el('g',{'clip-path':'url(#lc)'});el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fbfcfd'},g);
+  let A,dmm,col,lab;
+  if(t==='pip'){A=pipA(S.pip);dmm=pipDmm();col=S.pipV>0?(SOL[S.sol].b.length?colOf(S.sol,S.c1,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Pipette '+S.pip+' mL';if(S.pipV<=0)dmm=-1e9}
+  else{A=fioA(S.fio);dmm=fioDmm();const top=S.lay[S.lay.length-1];col=top?(top.n>0?colOf(S.sol,top.n/top.V,Math.sqrt(A*4/Math.PI)):WATER):null;lab='Fiole '+S.fio+' mL';if(!S.lay.length)dmm=-1e9}
+  const D=Math.sqrt(A*4/Math.PI)*Z,wl=x-D/2,wr=x+D/2,ly=y-dmm/10*Z;
+  // liquide avec ménisque concave (bas du ménisque = niveau)
+  if(col&&ly<y+r+10){const yy=Math.max(ly,y-r-20),m=Math.min(14,D*.18);
+    el('path',{d:`M${wl} ${y+r+5} V${yy-m} Q${wl+D*.12} ${yy} ${x} ${yy} Q${wr-D*.12} ${yy} ${wr} ${yy-m} V${y+r+5} Z`,fill:col},g);
+    el('path',{d:`M${wl} ${yy-m} Q${wl+D*.12} ${yy} ${x} ${yy} Q${wr-D*.12} ${yy} ${wr} ${yy-m}`,fill:'none',stroke:'rgba(19,33,43,.55)','stroke-width':2},g)}
+  el('line',{x1:wl,x2:wl,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);el('line',{x1:wr,x2:wr,y1:y-r,y2:y+r,stroke:'#6f8797','stroke-width':5},g);
+  el('line',{x1:wl-14,x2:wr+14,y1:y,y2:y,stroke:'#13212b','stroke-width':2.5},g);
+  txt(wr+18,y+5,'trait',{'font-size':14,'font-weight':600,fill:'#13212b'},g);
+  if(col&&ly<y-r-4)txt(x,y-r+38,'▲ ménisque au-dessus',{'text-anchor':'middle','font-size':13,fill:'#9c1149','font-weight':600},g);
+  if(col&&ly>y+r+4)txt(x,y+r-30,'▼ ménisque plus bas',{'text-anchor':'middle','font-size':13,fill:'#9c1149','font-weight':600},g);
+  if(!col)txt(x,y+r-14,'vide',{'text-anchor':'middle','font-size':13,fill:'#8a99a6'},g);
+  el('circle',{cx:x,cy:y,r,fill:'none',stroke:'#3d4a55','stroke-width':5});
+  txt(x,y+r+22,'Loupe ×8 : '+lab,{'text-anchor':'middle','font-size':14,'font-weight':600,fill:'#3d4a55'});
+  if(O.aide&&col)txt(x,y+r+42,(Math.abs(dmm)<0.05?'au trait':(dmm>0?'+':'−')+fr(Math.abs(dmm),1)+' mm'),{'text-anchor':'middle','font-size':14,fill:'#1d5fae','font-weight':700});
+}
+
+/* ---------- Actions ---------- */
+function warn(s){S.warn=s;$('warn').textContent=s}
+function addFio(V,n){if(!S.fv||V<=0)return;const room=S.fv.Vmax-fioV();if(V>room){V=room;n=n*room/Math.max(V,1e-9);S.spill=true;warn('La fiole déborde !')}
+  const top=S.lay[S.lay.length-1];if(top&&(n===0)===(top.n===0)){top.V+=V;top.n+=n}else S.lay.push({V,n});if(S.lay.length>1)S.mixed=false}
+function drop(x,y,c){S.dropT.push({x,y,c,v:0})}
+const ACT={
+  bec(){if(S.becT>=150){warn('Le bécher est plein.');return}S.becT=Math.min(150,S.becT+60);warn('')},
+  pip(Vn){if(S.pipV>0)return;S.pip=Vn;S.pv=pipVessel(Vn);S.pos='rack';warn('')},
+  fio(Vf){if(fioV()>0)return;S.fio=Vf;S.fv=fioVessel(Vf);S.mixed=true;warn('')},
+  toBec(){if(S.becV<3){warn('Verser d\'abord de la solution mère dans le bécher.');return}S.pos='becher';warn('')},
+  toFio(){if(!S.fv){warn('Choisir d\'abord une fiole jaugée.');return}S.pos='fiole';warn('')},
+  toRack(){if(S.pipV>0)return;S.pos='rack'},
+  up(){if(S.pos!=='becher')return;const d=pipA(S.pip)*0.04;aspire(d)},
+  down(){if(S.pipV<=0)return;const d=Math.min(S.pipV,pipA(S.pip)*0.04);S.pipV-=d;if(S.pos==='becher')S.becV+=d;else addFio(d,d*S.c1);const [x,t]=pipXY();drop(x,t+2,SOL[S.sol].b.length?colOf(S.sol,S.c1,.5):'#b9d3e6');if(S.pipV<1e-6)S.pipV=0},
+  empty(){if(S.pipV>0)S.anim={k:'drain',r:Math.max(4,S.pip/2.5)};},
+  wdrop(){if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette de la fiole.');S.hold=null;return}addFio(0.05,0);drop(XFIO,BY-2-S.fv.H-6,'#b9d3e6');warn('')},
+  mix(){if(!S.fv||!S.lay.length)return;if(S.pos==='fiole')S.pos=S.pipV>0?'becher':'rack';S.anim={k:'mix',t:0,ang:0}},
+  fioEmpty(){S.lay=[];S.deliv=[];S.mixed=true;S.spill=false;S.bilan=false;warn('Fiole vidée et rincée à l\'eau distillée.')},
+  bilan(){S.bilan=true}};
+function aspire(d){const room=S.becV-0.5;if(room<=0){warn('Le bécher ne contient plus assez de solution : en reverser.');S.hold=null;return false}
+  d=Math.min(d,room);const lim=S.pv.vol(S.pv.H-8);if(S.pipV+d>lim){S.pipV=lim;warn('Stop ! Le liquide arrive dans la propipette.');S.hold=null;return false}
+  S.pipV+=d;S.becV-=d;S.becT=Math.min(S.becT,S.becV);return true}
+// actions maintenues (débit en mL/s)
+const HOLD={asp:dt=>{if(S.pos==='becher')aspire(S.pip/2.2*dt)},
+  wjet:dt=>{if(!S.fv)return;if(S.pos==='fiole'){warn('Retirer d\'abord la pipette de la fiole.');S.hold=null;return}addFio(S.fio/6*dt,0)},
+  up:null,down:null,wdrop:null};
+
+/* ---------- Panneau d'actions (contextuel) ---------- */
+let actSig='';
+function acts(){const a=[];const has=!!S.pv;
+  a.push(['g','Solution mère']);a.push(['b','bec','Verser de la solution mère dans le bécher']);
+  a.push(['g','Pipette jaugée'+(S.pip&&S.pipV>0?' ('+S.pip+' mL)':' (mL)')]);
+  if(S.pipV===0&&!S.anim)a.push(['pk','pip',PIPS,S.pip,'']);
+  if(has){if(S.pos==='rack')a.push(['r',['toBec','Plonger dans le bécher'],['toFio','Au-dessus de la fiole',S.pipV<=0&&!S.fv]]);
+    if(S.pos==='becher'){a.push(['r',['H:asp','Aspirer (maintenir)']]);a.push(['r',['R:up','▲ Aspirer un peu'],['R:down','▼ Laisser couler un peu']]);
+      a.push(['r',['toFio','Placer au-dessus de la fiole',!S.fv||S.pipV<=0],['empty','Vider dans le bécher',S.pipV<=0]]);
+      if(S.pipV<=0)a.push(['r',['toRack','Reposer la pipette']])}
+    if(S.pos==='fiole'){a.push(['r',['empty','Laisser s\'écouler dans la fiole',S.pipV<=0,'main']]);a.push(['r',['toBec','Retour au bécher'],['toRack','Reposer',S.pipV>0]])}}
+  a.push(['g','Fiole jaugée'+(S.fio&&fioV()>0?' ('+S.fio+' mL)':' (mL)')]);
+  if(fioV()===0&&!S.anim)a.push(['pk','fio',FIOLES,S.fio,'']);
+  if(S.fv){a.push(['r',['H:wjet','Pissette : jet (maintenir)'],['R:wdrop','+ 1 goutte d\'eau']]);
+    a.push(['r',['mix','Boucher et homogénéiser',!S.lay.length],['fioEmpty','Vider la fiole',!S.lay.length]]);}
+  a.push(['r',['bilan','Contrôler la solution obtenue',!S.lay.length,'main']]);
+  return a}
+function renderActs(){const a=acts(),sg=JSON.stringify(a)+!!S.anim;if(sg===actSig)return;actSig=sg;const box=$('acts');box.textContent='';let grp=null;
+  for(const it of a){if(it[0]==='g'){grp=document.createElement('div');grp.className='grp';const l=document.createElement('div');l.className='glab';l.textContent=it[1];grp.appendChild(l);box.appendChild(grp);continue}
+    if(it[0]==='b'){grp.appendChild(btn(it[1],it[2]));continue}
+    if(it[0]==='pk'){const d=document.createElement('div');d.className='pk';for(const v of it[2]){const b=document.createElement('button');b.textContent=v+it[4];if(v===it[3])b.className='on';b.onclick=()=>{ACT[it[1]](v);renderAll()};d.appendChild(b)}grp.appendChild(d);continue}
+    if(it[0]==='r'){const d=document.createElement('div');d.className='row';for(const [id,lab,dis,cl] of it.slice(1)){const b=btn(id,lab,cl);if(dis||S.anim)b.disabled=true;d.appendChild(b)}grp.appendChild(d)}}}
+function btn(id,lab,cl){const b=document.createElement('button');b.textContent=lab;if(cl)b.className=cl;
+  if(id.startsWith('H:')||id.startsWith('R:')){const k=id.slice(2),rep=id[0]==='R';b.classList.add('hold');
+    const start=e=>{e.preventDefault();if(b.disabled)return;S.hold={id:k,rep,t:performance.now(),n:0,b};b.classList.add('act');if(rep){ACT[k]();renderAll()}};
+    b.addEventListener('pointerdown',start);b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});b.addEventListener('keyup',stopHold);
+  }else b.onclick=()=>{if(ACT[id])ACT[id]();renderAll()};
+  return b}
+function stopHold(){document.querySelectorAll('button.hold.act').forEach(b=>b.classList.remove('act'));if(S.hold){S.hold=null;renderAll()}}
+addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);addEventListener('blur',stopHold);
+
+/* ---------- Étapes, énoncé, lecture, bilan ---------- */
+function renderSteps(){const d=[S.calcOK,!!(S.pip&&S.fio),S.becV>0||S.deliv.length>0,(S.pipV>0&&Math.abs(pipDmm())<=TOLP)||S.deliv.length>0,S.deliv.length>0,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF,S.deliv.length>0&&Math.abs(fioDmm())<=TOLF&&S.mixed&&!S.anim,S.bilan];
+  let cur=-1;[...$('steps').children].forEach((li,i)=>{li.classList.toggle('done',d[i]);const c=!d[i]&&cur<0;if(c)cur=i;li.classList.toggle('cur',c)})}
+function renderEnonce(){const s=SOL[S.sol];
+  $('enonce').innerHTML=`Préparer <b>${sig(S.V2,3)} mL</b> de solution de ${s.nom} (${s.f}) à <b>c₂ = ${sig(S.c2)} mol/L</b> à partir de la solution mère à <b>c₁ = ${sig(S.c1)} mol/L</b>.`;
+  const r=$('rep');r.hidden=!O.rep;r.innerHTML=`c₁ · V₁ = c₂ · V₂ ⇒ V₁ = ${sig(S.c2)} · ${sig(S.V2,3)} / ${sig(S.c1)} = <b>${sig(V1th(),3)} mL</b> ; facteur de dilution F = c₁ / c₂ = ${sig(S.c1/S.c2,3)}`}
+function renderRead(){const t=[];if(O.vols){if(S.pv)t.push('Pipette : '+fr(S.pipV,2)+' mL');t.push('Bécher : '+fr(S.becV,0)+' mL');if(S.fv)t.push('Fiole : '+fr(fioV(),2)+' mL')}$('rd').textContent=t.join('   ·   ')}
+function renderBilan(){const b=$('bilan');b.hidden=!S.bilan;if(!S.bilan)return;
+  const V=fioV(),n=fioN(),c=V>0?n/V:0,V1=S.deliv.reduce((a,x)=>a+x,0),e=(c-S.c2)/S.c2*100,dF=fioDmm(),s=SOL[S.sol];
+  const okP=S.deliv.length>0&&S.deliv.every(x=>Math.abs(x-S.deliv[0])<1e-9)&&Math.abs(V1-V1th())/V1th()<0.003;
+  const L=[];
+  L.push([S.fio===S.V2,`Fiole jaugée de ${S.fio} mL`+(S.fio===S.V2?'':` (énoncé : ${sig(S.V2,3)} mL)`)]);
+  L.push([Math.abs(V1-V1th())/V1th()<0.003,`Volume prélevé : ${fr(V1,2)} mL`+(S.deliv.length>1?` (${S.deliv.length} prélèvements)`:'')+` ; attendu ${sig(V1th(),3)} mL`]);
+  L.push([Math.abs(dF)<=TOLF,Math.abs(dF)<=TOLF?'Ménisque de la fiole sur le trait de jauge':`Ménisque de la fiole ${fr(Math.abs(dF),1)} mm ${dF>0?'au-dessus':'au-dessous'} du trait`]);
+  L.push([S.mixed,S.mixed?'Solution homogénéisée':'Solution pas homogène : boucher et retourner la fiole']);
+  if(S.spill)L.push([false,'La fiole a débordé : de la solution a été perdue']);
+  b.innerHTML=`<h3>Contrôle de la solution obtenue</h3>
+  <table><tr><td>Quantité de ${s.f} prélevée : n = c₁ · V₁</td><td>${sig(n,3)} mmol</td></tr>
+  <tr><td>Volume de solution dans la fiole</td><td>${fr(V,2)} mL</td></tr>
+  <tr><td>Concentration obtenue : c = n / V</td><td class="big">${sig(c,3)} mol/L</td></tr>
+  <tr><td>Concentration demandée c₂</td><td>${sig(S.c2,3)} mol/L</td></tr>
+  <tr><td>Écart</td><td style="color:${Math.abs(e)<0.5?'#17794f':'#c2185b'}">${e>=0?'+':'−'}${fr(Math.abs(e),Math.abs(e)<10?1:0)} %</td></tr></table>
+  <ul>${L.map(([o,t])=>`<li class="${o?'ok':'ko'}">${o?'✓':'✗'} ${t}</li>`).join('')}</ul>
+  ${S.mixed?'':'<p class="note">Tant que la solution n\'est pas homogène, la concentration n\'est pas la même partout dans la fiole.</p>'}
+  <div class="row"><button id="bbc">Fermer</button></div>`;
+  $('bbc').onclick=()=>{S.bilan=false;renderAll()};}
+function renderAll(){render();renderActs();renderSteps();renderEnonce();renderRead();renderBilan()}
+
+/* ---------- Boucle d'animation ---------- */
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ch=false;
+  if(S.becV<S.becT){S.becV=Math.min(S.becT,S.becV+60*dt);ch=true}
+  if(S.hold){const h=S.hold;if(h.rep){if(now-h.t>380){h.n+=dt*8;while(h.n>=1){h.n--;ACT[h.id]()}ch=true}}else if(HOLD[h.id]){HOLD[h.id](dt);ch=true}}
+  if(S.anim){const a=S.anim;ch=true;
+    if(a.k==='drain'){const d=Math.min(S.pipV,a.r*dt);S.pipV-=d;if(S.pos==='fiole'){addFio(d,d*S.c1);a.tot=(a.tot||0)+d}else S.becV+=d;
+      if(S.pipV<=1e-9){S.pipV=0;if(S.pos==='fiole'&&a.tot)S.deliv.push(a.tot);S.anim=null}}
+    else if(a.k==='mix'){a.t+=dt;const T=2.4;a.ang=180*(1-Math.cos(Math.min(1,a.t/T)*Math.PI*6))/2;if(a.t>T){S.anim=null;S.lay=S.lay.length?[{V:fioV(),n:fioN()}]:[];S.mixed=true}}}
+  if(S.dropT.length){for(const d of S.dropT){d.v+=900*dt;d.y+=d.v*dt}S.dropT=S.dropT.filter(d=>d.y<BY);ch=true}
+  if(ch)renderAll();requestAnimationFrame(loop)}
+
+/* ---------- Énoncé : vérification du calcul ---------- */
+$('bv1').onclick=()=>{const v=num($('v1').value),f=$('fb');if(!isFinite(v)){f.className='fb ko';f.textContent='Entrer un volume en mL.';return}
+  const ok=Math.abs(v-V1th())/V1th()<0.01;S.calcOK=ok;f.className='fb '+(ok?'ok':'ko');
+  f.textContent=ok?'Juste ! Choisir la pipette jaugée de ce volume.':(Math.abs(v*1000-V1th())/V1th()<0.01||Math.abs(v/1000-V1th())/V1th()<0.01?'Vérifier les unités (mL ou L).':'Pas tout à fait : c₁ · V₁ = c₂ · V₂.');renderSteps()};
+$('v1').addEventListener('keydown',e=>{if(e.key==='Enter')$('bv1').click()});
+
+/* ---------- Réglages ---------- */
+const openSet=o=>{$('ctrl').classList.toggle('open',o);$('bk').classList.toggle('on',o);if(o)fillSet()};
+$('bset').onclick=()=>openSet(true);$('bclose').onclick=$('bk').onclick=()=>openSet(false);
+let solSel='CuSO4';
+function fillSet(){solSel=S.sol;$('c1').value=S.c1;$('V2').value=S.V2;$('c2').value=S.c2;drawSolPk()}
+function drawSolPk(){const d=$('solpk');d.textContent='';for(const k in SOL){const b=document.createElement('button');b.textContent=SOL[k].f+(SOL[k].b.length?'':' (incolore)');if(k===solSel)b.className='on';
+  b.onclick=()=>{solSel=k;$('c1').value=SOL[k].c;drawSolPk()};d.appendChild(b)}
+  $('solnote').textContent='Solution mère : '+SOL[solSel].nom+'.'}
+$('bapply').onclick=()=>{const c1=num($('c1').value),V2=num($('V2').value),c2=num($('c2').value);
+  if(!(c1>0&&V2>0&&c2>0)){alertBox('Valeurs invalides.');return}if(c2>=c1){alertBox('c₂ doit être plus petite que c₁.');return}
+  Object.assign(S,{sol:solSel,c1,V2,c2,calcOK:false});$('v1').value='';$('fb').textContent='';reset();openSet(false)};
+function alertBox(s){$('solnote').textContent=s}
+$('brand').onclick=()=>{randTask();openSet(false)};$('bnew').onclick=randTask;
+$('breset').onclick=()=>reset(true);
+$('oR').onchange=e=>{O.rep=e.target.checked;renderAll()};$('oH').onchange=e=>{O.aide=e.target.checked;renderAll()};
+$('oL').onchange=e=>{O.loupe=e.target.checked;renderAll()};$('oV').onchange=e=>{O.vols=e.target.checked;renderAll()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+
+const stMini=m=>{$('stov').classList.toggle('mini',m);$('stc').textContent=m?'▾ tout afficher':'▴ réduire'};
+$('sth').onclick=()=>stMini(!$('stov').classList.contains('mini'));$('sth').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sth').click()}};
+stMini(innerWidth<1200);
+$('ver').textContent='Version '+VERSION;
+renderAll();requestAnimationFrame(loop);
+// pour les tests
+window.__dil={S,ACT,HOLD,fioV,fioN,pipDmm,fioDmm,renderAll,colOf};
+}
+</script>
+</body>
+</html>
