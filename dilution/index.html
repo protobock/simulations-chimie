@@ -184,7 +184,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.20'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.21'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -251,10 +251,10 @@ const BY=670, XBOT=150, XRACK=400, XFIO=660, LUP={x:878,y:140,r:112};
 /* ---------- État ---------- */
 const S={sol:'CuSO4',c1:0.5,V2:100,c2:0.05,
   pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,
-  vac:0,res:false,cur:0,deliv:[],calcOK:false,mat:false,bilan:false,anim:null,hold:null,drag:null,bouche:false,inv:0,mixP:0,wpos:'rest',ppos:'rest',pasV:0,warn:'',spill:false,dropT:[]};
+  vac:0,res:false,cur:0,deliv:[],calcOK:false,mat:false,bilan:false,anim:null,hold:null,drag:null,bouche:false,inv:0,mixP:0,wpos:'rest',ppos:'rest',pasV:0,warn:'',spill:false,dropT:[],washV:450};
 let O={loupe:true,vols:false,rep:false,aide:false};
 
-function reset(keepTask=true){Object.assign(S,{recov:false,overShown:false,mat:false,pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,vac:0,res:false,cur:0,deliv:[],bilan:false,anim:null,hold:null,drag:null,bouche:false,inv:0,mixP:0,wpos:'rest',ppos:'rest',pasV:0,warn:'',spill:false,dropT:[]});
+function reset(keepTask=true){Object.assign(S,{washV:450,recov:false,overShown:false,mat:false,pip:null,pv:null,pipV:0,pos:'rack',fio:null,fv:null,lay:[],mixed:true,botV:250,vac:0,res:false,cur:0,deliv:[],bilan:false,anim:null,hold:null,drag:null,bouche:false,inv:0,mixP:0,wpos:'rest',ppos:'rest',pasV:0,warn:'',spill:false,dropT:[]});
   if(!keepTask){S.calcOK=false;$('v1').value='';$('fb').textContent=''}renderAll()}
 
 function randTask(){const ks=Object.keys(SOL).filter(k=>k!=='NaCl'||Math.random()<.3),k=ks[Math.floor(Math.random()*ks.length)];
@@ -336,7 +336,7 @@ function render(){
    el('path',{d:tube,fill:'none',stroke:'#f4f7f9','stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'},wg);
    const bg=el('g',sq?{transform:`translate(${x} 0) scale(.9 1) translate(${-x} 0)`}:{},wg);
    el('path',{class:'body',d:`M${x-36} ${yb-6} Q${x-36} ${yb} ${x-30} ${yb} H${x+30} Q${x+36} ${yb} ${x+36} ${yb-6} V${yb-118} Q${x+36} ${yb-140} ${x+14} ${yb-150} V${ct+8} H${x-14} V${yb-150} Q${x-36} ${yb-140} ${x-36} ${yb-118} Z`,fill:'#f7f9fa',stroke:'#9fb0bc','stroke-width':2},bg);
-   el('rect',{x:x-33,y:yb-112,width:66,height:108,rx:4,fill:'#e6eef3'},bg);
+   {const h=108*S.washV/WASHMAX;if(h>.5){el('rect',{x:x-33,y:yb-4-h,width:66,height:h,rx:Math.min(4,h/2),fill:'#dbe8f0'},bg);el('line',{x1:x-33,x2:x+33,y1:yb-4-h,y2:yb-4-h,stroke:'#9fb6c6','stroke-width':1.2},bg)}}
    el('rect',{x:x-32,y:yb-140,width:9,height:132,rx:4,fill:'#fff',opacity:.8},bg);
    el('rect',{x:x-17,y:ct,width:34,height:20,rx:3,fill:'#f1f3f4',stroke:'#aab8c2','stroke-width':1.5},wg);
    for(let i=1;i<6;i++)el('line',{x1:x-17+i*34/6,x2:x-17+i*34/6,y1:ct+3,y2:ct+17,stroke:'#c9d3da','stroke-width':1},wg);
@@ -423,6 +423,8 @@ function checkOver(src){const d=fioDmm();if(d<=TOLF){S.overShown=false;return}if
   if(src==='drop'&&top&&top.n===0&&top.V>=exc){S.recov=true;err(overMsg()+'\n\nComme l\'eau a été ajoutée goutte à goutte, très délicatement, la couche du dessus est encore de l\'eau pure : on peut retirer l\'excédent avec une pipette (compte-gouttes) en aspirant tout près de la surface, sans agiter.\n\nAttention : si on avait déjà homogénéisé ou versé l\'eau vigoureusement, la solution serait fichue et il faudrait recommencer.');return}
   S.recov=false;if(S.lay.length>1){S.lay=[{V:fioV(),n:fioN()}]}
   err(overMsg()+(src==='jet'?'\n\nL\'eau a été versée vigoureusement (jet de pissette) : elle s\'est déjà mélangée à la solution.' :'\n\nL\'eau en trop s\'est déjà mélangée à la solution.')+' On ne peut plus l\'enlever sans enlever aussi du soluté. La solution est fichue : il faut vider le ballon et recommencer.')}
+// eau tirée de la pissette (500 mL) ; vide → fenêtre, puis on la remplit
+function washTake(V){if(S.washV>=V){S.washV-=V;return true}S.washV=WASHMAX*.9;err('La pissette est vide : on l\'a remplie d\'eau déminéralisée. Recommencer le geste.');return false}
 function addFio(V,n){if(!S.fv||V<=0)return;const room=S.fv.Vmax-fioV();if(V>room){n=n*room/V;V=room;S.spill=true;err('Le ballon déborde ! Une partie de la solution est perdue : il faut vider le ballon et recommencer.')}
   const top=S.lay[S.lay.length-1];if(top&&(n===0)===(top.n===0)){top.V+=V;top.n+=n}else{S.lay.push({V,n});S.mixP=0;S.inv=0}if(S.lay.length>1)S.mixed=false}
 function drop(x,y,c){S.dropT.push({x,y,c,v:0})}
@@ -436,7 +438,7 @@ const ACT={
   S(){if(!valveS())return;aspire(pipA(S.pip)*0.04)},
   E(){if(!valveE())return;flow(pipA(S.pip)*0.04,true)},
   P(){ppErr(S.pos==='fiole'&&S.res&&S.pipV<=0?'Presser la poire pousserait de l\'air dans la pipette et soufflerait la solution restée dans la pointe. Il ne faut pas : la pipette jaugée est étalonnée pour la laisser.':'Presser la poire sans appuyer sur A ne ferait rien : la valve A est fermée, l\'air ne peut pas sortir de la poire.')},
-  wdrop(){if(!S.fv)return;if(!pipRangee())return;addFio(0.05,0);checkOver('drop');drop(XFIO+1,BY-2-S.fv.H-4,'#9ec4e0');warn('')},
+  wdrop(){if(!S.fv)return;if(!pipRangee())return;if(!washTake(0.05))return;addFio(0.05,0);checkOver('drop');drop(XFIO+1,BY-2-S.fv.H-4,'#9ec4e0');warn('')},
   mix(){if(!S.fv||!S.lay.length)return;S.bouche=true;for(let i=0;i<NINV;i++){blend(360);invert()}},
   wout(){const top=S.lay[S.lay.length-1];if(!top||fioDmm()<=0){err('Le bas du ménisque n\'est pas au-dessus du trait de jauge : il n\'y a rien à retirer. On ne retire de l\'eau que si on a dépassé le trait.');return}
     if(top.n>0){err('La couche du dessus contient déjà du soluté (eau versée au jet, ou solution homogénéisée) : la pipette Pasteur retirerait aussi du soluté, et la concentration resterait trop petite. La solution est fichue : il faut vider le ballon et recommencer.');return}
@@ -467,7 +469,7 @@ function aspire(d){if(S.pos==='flacon'&&botH()-d*BOTK<4){err('Le flacon de solut
 const dVdh=()=>{const v=S.pv,h=v.lev(S.pipV);return v.vol(h+1)-v.vol(h)};
 const HOLD={S:dt=>{if(S.pos==='flacon'&&S.vac>0)aspire(Math.min(S.pip/2.2,35*dVdh())*dt)},
   E:dt=>{if(S.pipV>0)flow((S.pos==='fiole'?S.pip/4:Math.min(S.pip/4,25*dVdh()))*dt)},
-  wjet:dt=>{if(!S.fv)return;if(!pipRangee())return;const inCol=S.fv.wAt(S.fv.lev(fioV()))<=S.fv.n+1;addFio(S.fio/6*(inCol?.35:1)*dt,0);checkOver('jet')},
+  wjet:dt=>{if(!S.fv)return;if(!pipRangee())return;const inCol=S.fv.wAt(S.fv.lev(fioV()))<=S.fv.n+1,dv=S.fio/6*(inCol?.35:1)*dt;if(!washTake(dv))return;addFio(dv,0);checkOver('jet')},
   wdrop:null};
 
 /* ---------- Panneau d'actions (contextuel) ---------- */
@@ -519,7 +521,7 @@ function drawStopper(g,cx,yt,n){el('rect',{x:cx-n/2-5,y:yt-9,width:n+10,height:1
   el('polygon',{points:P([[cx-n/2+1,yt+1],[cx+n/2-1,yt+1],[cx+n/2-4,yt+RODH],[cx-n/2+4,yt+RODH]]),fill:'#f4f7f9',opacity:.85,stroke:'#7d8f9c','stroke-width':1.2},g);
   el('rect',{x:cx-n/2+3,y:yt+3,width:3,height:RODH-6,fill:'#fff',opacity:.8},g)}
 // glisser-déposer dans la scène (pipette, bouchon, pissette, pipette Pasteur) ; un clic sans déplacement = action de l'objet
-const NINV=10,XBOU=795,WREST=885,PREST=525,WNZ=[-90,-190],PASMAX=1.5;
+const WASHMAX=500,NINV=10,XBOU=795,WREST=885,PREST=525,WNZ=[-90,-190],PASMAX=1.5;
 const neckTop=()=>BY-2-S.fv.H;
 function washXY(){if(S.drag&&S.drag.id==='wash'&&S.drag.moved)return [S.drag.x,S.drag.y];if(S.wpos==='ballon'&&S.fv)return [XFIO+2-WNZ[0],neckTop()-6-WNZ[1]];return [WREST,BY-2]}
 function pasXY(){if(S.drag&&S.drag.id==='pasteur'&&S.drag.moved)return [S.drag.x,S.drag.y];
