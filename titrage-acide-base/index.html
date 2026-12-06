@@ -36,6 +36,8 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .eleve .opts,.eleve .ctl .sl,.eleve .ctl .og,.eleve .ctl2,.eleve #ctrl,.eleve #bk,.eleve #side>:not(.read),.eleve .ddm,.eleve #ver{display:none!important}
 .eleve .sidev .ctl{display:none}
 .eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb{pointer-events:none}
+#eptr{position:fixed;z-index:60;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(230,20,40,.75);box-shadow:0 0 0 4px rgba(230,20,40,.25),0 0 14px 4px rgba(230,20,40,.45);pointer-events:none}#eptr[hidden]{display:none}
+#belf.on{background:#0e7490;color:#fff;border-color:#0e7490;font-weight:700}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
 #belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
 </style>
@@ -229,6 +231,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     </div>
     <button id="bfs">Plein écran</button>
     <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
+    <button id="belf" hidden title="Figer la vue élève : la classe garde l'image actuelle pendant que vous préparez la suite ; cliquer encore pour tout montrer">❄ Figer</button>
     </div>
     <div class="og gc g1"><span class="glab">Graphique</span><div class="tg">
       <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label><button type="button" class="dd" id="ddS" data-m="mS" data-p="oS" title="Unité des courbes d'espèces">% réels ▾</button></div></div>
@@ -527,7 +530,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.44'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.45'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -1202,13 +1205,27 @@ document.addEventListener('change',saveLast);document.addEventListener('click',s
 // ---- vue élève (1.0.44) : 2e fenêtre (projecteur) pilotée par celle-ci, par postMessage ----
 // maître : W = fenêtre élève ; elSend() (appelé par draw) envoie l'état complet au plus toutes les 120 ms.
 // élève (#eleve) : classe .eleve (réglages et commandes masqués), ping « hi » toutes les 2 s, applique l'état reçu.
-var ELEVE=/^#eleve/.test(location.hash),W=null,elT=0,elLast='';
+var ELEVE=/^#eleve/.test(location.hash),W=null,elT=0,elLast='',elFz=false;
 function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?PE.m:null},hl:HL}}
-function elSend(force){if(ELEVE||!W)return;if(W.closed){W=null;return}if(elT&&!force)return;
+function elSend(force){if(ELEVE||!W||elFz)return;if(W.closed){W=null;return}if(elT&&!force)return;
   elT=setTimeout(()=>{elT=0;if(!W||W.closed)return;const d=JSON.stringify(elState());if(d!==elLast||force){elLast=d;try{W.postMessage({titrageEleve:d},'*')}catch(e){}}},force?0:120)}
 if(!ELEVE){$('bel').hidden=false;
-  $('bel').onclick=()=>{if(W&&!W.closed){W.focus();return}W=window.open(location.href.split('#')[0]+'#eleve','titrage-eleve','popup,width=1280,height=760');elLast=''};
-  window.addEventListener('message',e=>{if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast)elSend(true)}})}
+  const elUI=()=>{const on=!!(W&&!W.closed);$('belf').hidden=!on;if(!on&&elFz)elFz=false;$('belf').classList.toggle('on',elFz);$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer'};
+  $('bel').onclick=()=>{if(W&&!W.closed){W.focus();return}W=window.open(location.href.split('#')[0]+'#eleve','titrage-eleve','popup,width=1280,height=760');elLast='';elUI()};
+  $('belf').onclick=()=>{elFz=!elFz;elUI();if(elFz)elPtr(null,true);else{elLast='';elSend(true)}};
+  window.addEventListener('message',e=>{if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast)elSend(true);elUI()}});
+  setInterval(elUI,2000);
+  // pointeur : position de la souris / du stylet sur le graphique (en V, pH), le montage (coordonnées SVG) ou les équations (px)
+  let pq=null,pr=0,pLast='';
+  function elPtr(v,now){pq=v;if(now){pr=0;go()}else if(!pr)pr=requestAnimationFrame(go)}
+  function go(){pr=0;if(!W||W.closed||(elFz&&pq))return;const d=JSON.stringify(pq);if(d===pLast)return;pLast=d;try{W.postMessage({titrageEleveP:d},'*')}catch(e){}}
+  const inR=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{if(!W||W.closed||elFz)return;const x=e.clientX,y=e.clientY;
+    let r=$('fig').getBoundingClientRect();if(geo&&r.width&&inR(r,x,y)){const lx=x-r.left,ly=y-r.top;return elPtr({z:'g',a:(lx-geo.X(0))/geo.kx,b:S.ymin+(geo.Y(S.ymin)-ly)/geo.ky})}
+    const sv=$('svg');r=sv.getBoundingClientRect();if(r.width&&inR(r,x,y)){const m=sv.getScreenCTM();if(m){const q=new DOMPoint(x,y).matrixTransform(m.inverse());return elPtr({z:'m',a:q.x,b:q.y})}}
+    r=$('eqs').getBoundingClientRect();if(r.width&&inR(r,x,y))return elPtr({z:'e',a:x-r.left,b:y-r.top});
+    elPtr(null)});
+  document.addEventListener('pointerleave',()=>elPtr(null));window.addEventListener('blur',()=>elPtr(null))}
 else{document.documentElement.classList.add('eleve');document.title='Titrage – vue élève';
   let LK='';
   const rx=d=>{const st=d.st,p=st.p||[];const k=JSON.stringify(Object.assign({},st,{p:0}));
@@ -1220,7 +1237,14 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
     if(pe.m!=null&&pe.m!==PE.m){PE.m=pe.m;PE.moved=true;PE.as=0;rd=true}
     if((d.hl||null)!==HL){HL=d.hl||null;rd=true}
     if(rd){peUI();draw()}};
-  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data||typeof e.data.titrageEleve!=='string')return;try{rx(JSON.parse(e.data.titrageEleve))}catch(err){}});
+  const dot=document.createElement('div');dot.id='eptr';dot.hidden=true;document.body.appendChild(dot);
+  const px=v=>{if(!v)return null;let r;
+    if(v.z==='g'){if(!geo)return null;r=$('fig').getBoundingClientRect();return [r.left+geo.X(v.a),r.top+geo.Y(S.ymin)-(v.b-S.ymin)*geo.ky]}
+    if(v.z==='m'){const m=$('svg').getScreenCTM();if(!m)return null;const q=new DOMPoint(v.a,v.b).matrixTransform(m);return [q.x,q.y]}
+    if(v.z==='e'){r=$('eqs').getBoundingClientRect();return r.width?[r.left+v.a,r.top+v.b]:null}return null};
+  const showP=v=>{const q=px(v);dot.hidden=!q;if(q){dot.style.left=q[0]+'px';dot.style.top=q[1]+'px'}};
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP))}catch(err){}});
   const hi=()=>{try{window.opener&&window.opener.postMessage('titrage-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
   // plein écran : sur l'autre écran si le navigateur le permet (Edge / Chrome, autorisation demandée une fois)
   const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (projecteur)';document.body.appendChild(b);
