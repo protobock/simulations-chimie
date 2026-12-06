@@ -33,6 +33,11 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .top{gap:6px}#bset{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700;box-shadow:0 2px 6px rgba(43,79,115,.35)}#bset:hover{background:#1f3c59}.top>button{min-height:38px;padding:0 12px;border-radius:10px;font-size:14.5px}.top .seg{flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.top .seg label{min-height:36px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;padding:0 14px}.top .seg label:first-child{border-left:0}
 .bk{position:fixed;inset:0;background:rgba(10,20,30,.35);z-index:19;display:none}.bk.on{display:block}
 @media(max-width:700px){.app{height:auto}}
+.eleve .opts,.eleve .ctl .sl,.eleve .ctl .og,.eleve .ctl2,.eleve #ctrl,.eleve #bk,.eleve #side>:not(.read),.eleve .ddm,.eleve #ver{display:none!important}
+.eleve .sidev .ctl{display:none}
+.eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb{pointer-events:none}
+#belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
+#belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
 </style>
 <main class="app">
 <div class="bk" id="bk"></div>
@@ -223,6 +228,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <label><input type="radio" name="view" value="mc" checked>Les deux</label>
     </div>
     <button id="bfs">Plein écran</button>
+    <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
     </div>
     <div class="og gc g1"><span class="glab">Graphique</span><div class="tg">
       <label><input type="checkbox" id="oTh">Courbe théorique</label><label><input type="checkbox" id="oZ">Zone de virage</label><label><input type="checkbox" id="oD">Dérivée</label><label><input type="checkbox" id="oS">Espèces</label><button type="button" class="dd" id="ddS" data-m="mS" data-p="oS" title="Unité des courbes d'espèces">% réels ▾</button></div></div>
@@ -521,7 +527,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.43'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.44'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -879,7 +885,7 @@ function titLabel({L,T,pw,ph,ink}){
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
     ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>openField($('v0'))})}
-  {const ya=y1+lines.length*lh+hh/2;ctx.font=FN(500,14);ctx.fillStyle='rgba(19,33,43,.2)';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
+  if(!ELEVE){const ya=y1+lines.length*lh+hh/2;ctx.font=FN(500,14);ctx.fillStyle='rgba(19,33,43,.2)';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
   y=y1+lines.length*lh+hh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
   row(tl,y+hh/2+lh/2,1);
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H};
@@ -955,7 +961,7 @@ const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
 let geo=null,HL=null;const SPP=[]; // HL = espèce mise en évidence (nom), SPP = tracés des courbes d'espèces [{nm,pts}]
 const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-function draw(){
+function draw(){elSend();
   if(!TH)return;
   const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -1156,6 +1162,7 @@ function getState(wp){
 const findSub=(n,k)=>SUB.find(x=>x.n===n&&x.k===k);
 function applyState(st){
   if(!st||st.v!==1)return false;
+  document.querySelectorAll('#mix .mrow').forEach(r=>r.remove());
   S.mode=st.m==='b'?'b':'a';const mr=document.querySelector(`input[name=mode][value=${S.mode}]`);if(mr)mr.checked=true;
   fillSel();const o=S.mode==='a'?'b':'a';
   const t=st.t||[];if(t[0]){if(t[0].x){$('tit').value='x';$('cf').value=t[0].x.f;$('cz').value=t[0].x.z;$('cp').value=t[0].x.p;$('cs').value=t[0].x.s}else{const sb=findSub(t[0].n,S.mode);if(sb)$('tit').value=sb.i}
@@ -1192,6 +1199,35 @@ $('svI').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const Q=J
 $('svD').onclick=()=>{S.mode='a';document.querySelector('input[name=mode][value=a]').checked=true;S.vb=50;document.querySelector('input[name=vb][value="50"]').checked=true;$('c0').value=.1;$('v0').value=20;$('ct').value=.1;
   OPTS.forEach(id=>$(id).checked=['oEb','oEg','oB'].includes(id));fixU();fillSel();readParams();reset();S.yauto=true;autoY();draw();syncAll();syncChk();msg('Réglages par défaut rétablis.')};
 document.addEventListener('change',saveLast);document.addEventListener('click',saveLast);
+// ---- vue élève (1.0.44) : 2e fenêtre (projecteur) pilotée par celle-ci, par postMessage ----
+// maître : W = fenêtre élève ; elSend() (appelé par draw) envoie l'état complet au plus toutes les 120 ms.
+// élève (#eleve) : classe .eleve (réglages et commandes masqués), ping « hi » toutes les 2 s, applique l'état reçu.
+var ELEVE=/^#eleve/.test(location.hash),W=null,elT=0,elLast='';
+function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?PE.m:null},hl:HL}}
+function elSend(force){if(ELEVE||!W)return;if(W.closed){W=null;return}if(elT&&!force)return;
+  elT=setTimeout(()=>{elT=0;if(!W||W.closed)return;const d=JSON.stringify(elState());if(d!==elLast||force){elLast=d;try{W.postMessage({titrageEleve:d},'*')}catch(e){}}},force?0:120)}
+if(!ELEVE){$('bel').hidden=false;
+  $('bel').onclick=()=>{if(W&&!W.closed){W.focus();return}W=window.open(location.href.split('#')[0]+'#eleve','titrage-eleve','popup,width=1280,height=760');elLast=''};
+  window.addEventListener('message',e=>{if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast)elSend(true)}})}
+else{document.documentElement.classList.add('eleve');document.title='Titrage – vue élève';
+  let LK='';
+  const rx=d=>{const st=d.st,p=st.p||[];const k=JSON.stringify(Object.assign({},st,{p:0}));
+    if(k!==LK){LK=k;applyState(st)}
+    else{const cur=S.pts.slice(1).map(q=>+q.V.toFixed(4));if(cur.join()!==p.join()){let i=0;while(i<cur.length&&cur[i]===p[i])i++;S.pts.length=i+1;for(const V of p.slice(i))S.pts.push({V,pH:pHat(S,V)});update()}}
+    const pe=d.pe||{};let rd=false;
+    if(pe.k!==PE.k&&pe.k<EQ.length){PE.k=pe.k;PE.m=null;rd=true}
+    if(pe.step!==PE.step){if(pe.step>PE.step){PE.as=pe.step;PE.t0=performance.now()}PE.step=pe.step;if(!pe.step)PE.m=null;rd=true}
+    if(pe.m!=null&&pe.m!==PE.m){PE.m=pe.m;PE.moved=true;PE.as=0;rd=true}
+    if((d.hl||null)!==HL){HL=d.hl||null;rd=true}
+    if(rd){peUI();draw()}};
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data||typeof e.data.titrageEleve!=='string')return;try{rx(JSON.parse(e.data.titrageEleve))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('titrage-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  // plein écran : sur l'autre écran si le navigateur le permet (Edge / Chrome, autorisation demandée une fois)
+  const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (projecteur)';document.body.appendChild(b);
+  b.onclick=async()=>{let o;try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)o={screen:sc}}}catch(e){}
+    try{await document.documentElement.requestFullscreen(o)}catch(e){try{await document.documentElement.requestFullscreen()}catch(e2){}}};
+  const fsc=()=>{b.hidden=!!document.fullscreenElement};document.addEventListener('fullscreenchange',fsc);
+  if(!window.opener){const m=document.createElement('p');m.id='belno';m.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';document.body.appendChild(m)}}
 // au chargement : lien (#r=…) sinon derniers réglages
 {let ok=false;const h=location.hash.match(/^#r=([\w-]+)/);if(h){try{ok=applyState(dec(h[1]))}catch(e){}}
   if(!ok)applyState(store.get(KL));listP();linkNow()}

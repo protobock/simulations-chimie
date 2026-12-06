@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (6 décembre 2026, version 1.0.43)
+## Où on en est (6 décembre 2026, version 1.0.44)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -11,6 +11,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 - guide pour les collègues (Claude Docs, document de Pascal) : « Simulation de titrage acide–base — mode d'emploi », https://claude.ai/artifact/E8zLwx6uDTQtrpoeDPRU9d (rév. 22, à jour pour 1.0.42). Le mettre à jour quand une fonction visible change.
 
 ### Fonctions du titrage
+- Vue élève (1.0.44, pour un projecteur en écran étendu) : bouton « Vue élève ↗ » (barre du haut, `#bel`) → 2e fenêtre `…/titrage-acide-base/#eleve` (`ELEVE`, classe `.eleve` sur `<html>`) : réglages, options et commandes masqués ; restent montage, graphique, équations sous l'animation, lectures V / pH / indicateur ; clics sur le graphique et les équations désactivés ; « + ajouter un titré » non dessiné. Synchro par `postMessage` (fonctionne aussi en file://) : la fenêtre élève envoie « titrage-eleve:hi » à `opener` toutes les 2 s, le maître garde `W` et `elSend()` (appelé au début de `draw`, au plus toutes les 120 ms) envoie `getState(true)` + construction du PE (étape, saut, pente si tirée à la poignée) + espèce mise en évidence ; l'élève refait `applyState` seulement si les réglages changent, sinon ajuste les points. Vue (Montage / Courbe / Les deux) aussi suivie. Bouton « ⛶ Plein écran (projecteur) » dans la fenêtre élève : plein écran sur l'autre écran via `getScreenDetails` (Edge / Chrome) sinon plein écran simple. Pas d'animation des gouttes côté élève. `applyState` vide d'abord les composants du mélange (évite les doublons au rechargement d'un état).
 - Acide titré par une base ou l'inverse ; titré dans le bécher, titrant dans la burette.
 - ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes (NaOH, KOH, LiOH, Ba(OH)₂, Sr(OH)₂, Ca(OH)₂), monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
 - Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
@@ -86,4 +87,3 @@ Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `
 ## Idées en attente
 - Signaler dans le tableau les équivalences sans saut visible (pKa trop proches).
 - Saisie personnalisée aussi pour la burette et les composants ajoutés.
-- Vue maître / vue élève (idée de Pascal, 6.12.2026 ; Surface + projecteur en écran étendu) : bouton « Ouvrir la vue élève » → 2e fenêtre (plein écran sur le projecteur, Window Management API d'Edge/Chrome possible) synchronisée par `BroadcastChannel` avec `getState(true)` / `applyState` ; la vue élève cache ce que le maître choisit (concentration, courbe théorique, PE, tableau, espèces…) et n'a pas de commandes. Pas pour OpenBoard ; à vérifier en file://.
