@@ -533,7 +533,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.65'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.66'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -932,9 +932,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   if(EQL.k===ckey&&EQL.e===EQS){({z,LZ,LB,LAY}=EQL);lh=z*1.35;geo.eqb=EQL.eqb}
   // même hauteur maximale de bloc pour toutes les équations (1.0.63) : boucle sur la hauteur commune (70 → 25 px × z/16)
   // 1re passe : blocs d'au moins 40 px × z/16 ; 2e passe seulement si rien ne tient : blocs de 25 px × z/16
-  else{let done=false;for(const BL of [[70,55,40],[25]]){for(const zz of [30,28,26,24,22,20,18,16,14,12]){z=zz;LZ=Math.round(z*.75);LB=SB?LZ+6:0;lh=z*1.35;const f=z/16;const BHS=SB?BL.map(x=>Math.round(x*f)):[0];
+  else{let done=false,FB=null;for(const BL of [[70,55,40],[25]]){for(const zz of [30,28,26,24,22,20,18,16,14,12]){z=zz;LZ=Math.round(z*.75);LB=SB?LZ+6:0;lh=z*1.35;const f=z/16;const BHS=SB?BL.map(x=>Math.round(x*f)):[0];
   for(const bc of BHS){
-  const placed=pre?[pre]:[];LAY=[];geo.eqb=[];let ok=true;
+  const placed=pre?[pre]:[];LAY=[];geo.eqb=[];let ok=true,far=0;
   EQS.forEach((e,k)=>{
     if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if(a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),L1=segs(e[0],true),R1=segs(e[1],false);
@@ -942,6 +942,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     // placement (1.0.64) : le centre de l'équation glisse de ±30 % de sa zone autour du milieu ; pour chaque position, au-dessus ou au-dessous
     // de la courbe théorique à 8 px ; on garde la position la plus proche de la courbe sans chevauchement ni coupure
     const H=LB+bc+lh+8,xc0=(xa+xb)/2;let R=null;
+    // pH de la courbe au milieu de la zone (1.0.66) : la distance de l'équation à ce point sert de score
+    const vm=(a+Math.min(b,S.xmax))/2;let im=0;TH.xs.forEach((v,i)=>{if(Math.abs(v-vm)<Math.abs(TH.xs[im]-vm))im=i});const ycc=Y(TH.ys[im]);
+    const gapC=t=>t+H<=ycc?ycc-(t+H):t>=ycc?t-ycc:0;
     for(let s=-6;s<=6;s++){const xc=xc0+(xb-xa)*.3*s/6;let x0=Math.max(L+4,Math.min(L+pw-W-4,xc-W/2));
       let mx=-1,mn=99;TH.xs.forEach((v,i)=>{const x=X(v);if(x>=x0-4&&x<=x0+W+4){mx=Math.max(mx,TH.ys[i]);mn=Math.min(mn,TH.ys[i])}});
       if(mx<0){mx=mn=pHc}
@@ -950,15 +953,18 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
       for(const t0 of cands){const t=Math.max(T+2,Math.min(T+ph-H-2,t0));
         const ov=placed.some(r=>x0<r.x+r.w+4&&x0+W+4>r.x&&t<r.t+r.h+4&&t+H+4>r.t);
         const cut=t<yB+4&&t+H>yT-4; // coupe la courbe (ou la touche)
-        const d=Math.min(Math.abs(t-ideal[0]),Math.abs(t-ideal[1]));
+        const d=gapC(t);
         const sc=(ov?1e6:0)+(cut?1e4:0)+d+.4*Math.abs(xc-xc0);if(!R||sc<R.sc)R={sc,t,H,bh:bc,x0}}}
     const x0=R.x0;
-    if(R.sc>=1e4)ok=false;
+    // trop loin de sa zone : on essaie une police plus petite
+    if(R.sc>=1e4)ok=false;if(gapC(R.t)>Math.max(30,2.5*lh)||xc0<R.x0||xc0>R.x0+W)far++;
     placed.push({x:x0,w:W,t:R.t,h:R.H});LAY[k]={lines,W,H:R.H,x0,top:R.t,bh:R.bh};geo.eqb[k]={x:x0,w:W,t:R.t,h:R.H,bs:R.t+4+LB+R.bh,bk:LB+R.bh};
   });
-  if(ok){done=true;break}}
+  // toutes près de la courbe et sans chevauchement : on garde ; sinon repli = le moins d'équations loin de leur zone, puis la plus grande taille
+  if(ok&&!far){done=true;break}if(ok&&(!FB||far<FB.far))FB={far,z,LZ,LB,LAY,eqb:geo.eqb}}
   if(done)break}
   if(done)break}
+  if(!done&&FB)({z,LZ,LB,LAY}=FB),lh=z*1.35,geo.eqb=FB.eqb;
   Object.assign(EQL,{k:ckey,e:EQS,z,LZ,LB,LAY,eqb:geo.eqb})}
   // 2) dessin des équations visibles
   EQS.forEach((e,k)=>{
