@@ -530,7 +530,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.45'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.46'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -1223,7 +1223,7 @@ if(!ELEVE){$('bel').hidden=false;
   document.addEventListener('pointermove',e=>{if(!W||W.closed||elFz)return;const x=e.clientX,y=e.clientY;
     let r=$('fig').getBoundingClientRect();if(geo&&r.width&&inR(r,x,y)){const lx=x-r.left,ly=y-r.top;return elPtr({z:'g',a:(lx-geo.X(0))/geo.kx,b:S.ymin+(geo.Y(S.ymin)-ly)/geo.ky})}
     const sv=$('svg');r=sv.getBoundingClientRect();if(r.width&&inR(r,x,y)){const m=sv.getScreenCTM();if(m){const q=new DOMPoint(x,y).matrixTransform(m.inverse());return elPtr({z:'m',a:q.x,b:q.y})}}
-    r=$('eqs').getBoundingClientRect();if(r.width&&inR(r,x,y))return elPtr({z:'e',a:x-r.left,b:y-r.top});
+    r=$('eqs').getBoundingClientRect();if(r.width&&inR(r,x,y)){const fs=parseFloat(getComputedStyle($('eqs')).fontSize)||18;return elPtr({z:'e',a:(x-r.left)/fs,b:(y-r.top)/fs})}
     elPtr(null)});
   document.addEventListener('pointerleave',()=>elPtr(null));window.addEventListener('blur',()=>elPtr(null))}
 else{document.documentElement.classList.add('eleve');document.title='Titrage – vue élève';
@@ -1241,7 +1241,7 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
   const px=v=>{if(!v)return null;let r;
     if(v.z==='g'){if(!geo)return null;r=$('fig').getBoundingClientRect();return [r.left+geo.X(v.a),r.top+geo.Y(S.ymin)-(v.b-S.ymin)*geo.ky]}
     if(v.z==='m'){const m=$('svg').getScreenCTM();if(!m)return null;const q=new DOMPoint(v.a,v.b).matrixTransform(m);return [q.x,q.y]}
-    if(v.z==='e'){r=$('eqs').getBoundingClientRect();return r.width?[r.left+v.a,r.top+v.b]:null}return null};
+    if(v.z==='e'){r=$('eqs').getBoundingClientRect();const fs=parseFloat(getComputedStyle($('eqs')).fontSize)||18;return r.width?[r.left+v.a*fs,r.top+v.b*fs]:null}return null};
   const showP=v=>{const q=px(v);dot.hidden=!q;if(q){dot.style.left=q[0]+'px';dot.style.top=q[1]+'px'}};
   window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
     try{if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP))}catch(err){}});
