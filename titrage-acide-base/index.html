@@ -533,7 +533,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.69'
+const VERSION='1.0.70'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};; // à incrémenter à chaque commit sur dev
@@ -879,9 +879,10 @@ function titLabel({L,T,pw,ph,ink}){
     if(!Q.fam)t='';else if(Q.fam.w)t='base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='acide fort';
     else{const n=Math.max(1,Math.round(S.trt.h/Q.st)),pk=[];for(let q=0;q<n;q++){const p=S.mode==='b'?Q.fam.p[Q.i0+q]:Q.fam.p[Q.i0-1-q];if(p!=null)pk.push(nf(p))}t='pKa '+pk.join(' ; ')}
     tl=[f,t,ink];tl.io=S.trt.f;tl.sel=$('trt');tl.cin=$('ct')}
-  const z=20,lh=z*1.3,hz=13,hh=18,mute='#5b6b76';
+  // taille selon le graphique (1.0.70) : ×1 jusqu'à ~700×420 px, jusqu'à ×1,6 sur grand écran
+  const sf=Math.max(1,Math.min(1.6,pw/700,ph/420)),z=Math.round(20*sf),lh=z*1.3,hz=Math.round(13*sf),hh=Math.round(18*sf),mute='#5b6b76';
   const lw=([a,b])=>{ctx.font=FN(700,z);let w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);return w+ctx.measureText(b).width};
-  const tw=Math.max(0,...lines.map(lw));ctx.font=FN(700,z-2);const vw=multi?ctx.measureText(vol).width:0,brace=multi?22:0;
+  const tw=Math.max(0,...lines.map(lw));ctx.font=FN(700,z-2);const vw=multi?ctx.measureText(vol).width:0,brace=multi?Math.round(22*sf):0;
   const W=Math.max(tw+brace+vw,lw(tl),60),H=hh+lines.length*lh+hh+6+hh+lh+8,top=T+6,Wb=W+12;
   // toujours en haut : position horizontale (gauche, milieu, droite) où la courbe théorique gêne le moins
   const xs=[L+10,L+(pw-Wb)/2+6,L+pw-Wb+4],Xv=v=>L+v/S.xmax*pw,Yv=p=>T+(S.ymax-p)/(S.ymax-S.ymin)*ph;
@@ -899,10 +900,10 @@ function titLabel({L,T,pw,ph,ink}){
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
     ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>openField($('v0'))})}
-  if(!ELEVE){const ya=y1+lines.length*lh+hh/2;ctx.font=FN(500,14);ctx.fillStyle='rgba(19,33,43,.2)';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
+  if(!ELEVE){const ya=y1+lines.length*lh+hh/2;ctx.font=FN(500,Math.round(14*sf));ctx.fillStyle='rgba(19,33,43,.2)';const t='+ ajouter un titré';ctx.fillText(t,x0,ya);HITS.unshift({x:x0-4,y:ya-hh/2,w:ctx.measureText(t).width+8,h:hh,act:()=>{addRow();const sl=[...document.querySelectorAll('#mix select')].pop();if(sl)openPk(sl)}})}
   y=y1+lines.length*lh+hh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
   row(tl,y+hh/2+lh/2,1);
-  ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H};
+  ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H,sf};
 }
 const EQL={}; // cache de la mise en page des équations du graphique
 function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
@@ -1295,7 +1296,7 @@ if(!ELEVE){$('bel').hidden=false;
     let r=$('fig').getBoundingClientRect();if(geo&&r.width&&inR(r,x,y)){const lx=x-r.left,ly=y-r.top,ib=(b,m)=>b&&lx>=b.x-m&&lx<=b.x+b.w+m&&ly>=b.t-m&&ly<=b.t+b.h+m;
       // équations et blocs du graphique (taille fixe en px, placés selon la courbe) : position relative à leur cadre, depuis le bas
       const k=(geo.eqb||[]).findIndex(b=>ib(b,6));if(k>=0){const b=geo.eqb[k];return elPtr({z:'q',k,a:lx-b.x,b:ly-b.bs,bk:b.bk})}
-      if(ib(geo.tl,4))return elPtr({z:'t',a:lx-geo.tl.x,b:ly-geo.tl.t});
+      if(ib(geo.tl,4))return elPtr({z:'t',a:(lx-geo.tl.x)/(geo.tl.sf||1),b:(ly-geo.tl.t)/(geo.tl.sf||1)});
       return elPtr({z:'g',a:(lx-geo.X(0))/geo.kx,b:S.ymin+(geo.Y(S.ymin)-ly)/geo.ky})}
     const sv=$('svg');r=sv.getBoundingClientRect();if(r.width&&inR(r,x,y)){const m=sv.getScreenCTM();if(m){const q=new DOMPoint(x,y).matrixTransform(m.inverse());return elPtr({z:'m',a:q.x,b:q.y})}}
     for(const sel of ['#eqs','.read','.sl','.g6']){const v=hPtr(sel,x,y);if(v)return elPtr(v)}
@@ -1321,7 +1322,7 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
   const px=v=>{if(!v)return null;let r;
     if(v.z==='g'){if(!geo)return null;r=$('fig').getBoundingClientRect();return [r.left+geo.X(v.a),r.top+geo.Y(S.ymin)-(v.b-S.ymin)*geo.ky]}
     if(v.z==='m'){const m=$('svg').getScreenCTM();if(!m)return null;const q=new DOMPoint(v.a,v.b).matrixTransform(m);return [q.x,q.y]}
-    if(v.z==='q'||v.z==='t'){const b=v.z==='q'?geo&&geo.eqb&&geo.eqb[v.k]:geo&&geo.tl;if(!b)return null;r=$('fig').getBoundingClientRect();return v.z==='q'?[r.left+b.x+v.a,r.top+b.bs+(v.b<0&&v.bk?v.b*b.bk/v.bk:v.b)]:[r.left+b.x+v.a,r.top+b.t+v.b]}
+    if(v.z==='q'||v.z==='t'){const b=v.z==='q'?geo&&geo.eqb&&geo.eqb[v.k]:geo&&geo.tl;if(!b)return null;r=$('fig').getBoundingClientRect();return v.z==='q'?[r.left+b.x+v.a,r.top+b.bs+(v.b<0&&v.bk?v.b*b.bk/v.bk:v.b)]:[r.left+b.x+v.a*(b.sf||1),r.top+b.t+v.b*(b.sf||1)]}
     const R0=document.querySelector(v.s||'#eqs');if(!R0)return null;
     if(v.z==='h'){let n=R0;for(const i of v.p){n=n&&n.children[i]}if(n){const b=n.getBoundingClientRect();if(b.width)return [b.left+v.a*b.width,b.top+v.b*b.height]}}
     if(v.z==='e'||v.z==='h'){r=R0.getBoundingClientRect();const fs=parseFloat(getComputedStyle(R0).fontSize)||18;return r.width&&v.z==='e'?[r.left+v.a*fs,r.top+v.b*fs]:null}return null};
