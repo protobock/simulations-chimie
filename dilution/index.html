@@ -184,7 +184,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.17'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -327,18 +327,19 @@ function render(){
 
   // --- Pissette (flacon souple, tube rigide recourbé ; à glisser au-dessus du col du ballon)
   {const [x,yb]=washXY(),d=S.drag,dg=d&&d.id==='wash',sq=dg&&!d.moved&&S.wpos==='ballon'&&performance.now()-d.t>300,[nx,ny]=[x+WNZ[0],yb+WNZ[1]],ct=yb-170,top=yb-228,r=30;
-   const wg=el('g',{class:'wash'+(dg&&d.moved?' drag':''),role:'button','aria-label':'Pissette : la glisser au-dessus du col du ballon ; clic = une goutte, maintenir = jet'});if(sq)wg.setAttribute('transform',`translate(${x} 0) scale(.9 1) translate(${-x} 0)`);
+   const wg=el('g',{class:'wash'+(dg&&d.moved?' drag':''),role:'button','aria-label':'Pissette : la glisser au-dessus du col du ballon ; clic = une goutte, maintenir = jet'});
    wg.addEventListener('pointerdown',e=>dragStart(e,'wash'));
    const tube=`M${x} ${ct} V${top+r} Q${x} ${top} ${x-r} ${top} Q${x-2*r} ${top} ${x-2*r-5} ${top+14} L${nx} ${ny}`;
    el('path',{d:tube,fill:'none',stroke:'transparent','stroke-width':16},wg);
    el('path',{d:tube,fill:'none',stroke:'#9fb0bc','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'},wg);
    el('path',{d:tube,fill:'none',stroke:'#f4f7f9','stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'},wg);
-   el('path',{class:'body',d:`M${x-36} ${yb-6} Q${x-36} ${yb} ${x-30} ${yb} H${x+30} Q${x+36} ${yb} ${x+36} ${yb-6} V${yb-118} Q${x+36} ${yb-140} ${x+14} ${yb-150} V${ct+8} H${x-14} V${yb-150} Q${x-36} ${yb-140} ${x-36} ${yb-118} Z`,fill:'#f7f9fa',stroke:'#9fb0bc','stroke-width':2},wg);
-   el('rect',{x:x-33,y:yb-112,width:66,height:108,rx:4,fill:'#e6eef3'},wg);
-   el('rect',{x:x-32,y:yb-140,width:9,height:132,rx:4,fill:'#fff',opacity:.8},wg);
+   const bg=el('g',sq?{transform:`translate(${x} 0) scale(.9 1) translate(${-x} 0)`}:{},wg);
+   el('path',{class:'body',d:`M${x-36} ${yb-6} Q${x-36} ${yb} ${x-30} ${yb} H${x+30} Q${x+36} ${yb} ${x+36} ${yb-6} V${yb-118} Q${x+36} ${yb-140} ${x+14} ${yb-150} V${ct+8} H${x-14} V${yb-150} Q${x-36} ${yb-140} ${x-36} ${yb-118} Z`,fill:'#f7f9fa',stroke:'#9fb0bc','stroke-width':2},bg);
+   el('rect',{x:x-33,y:yb-112,width:66,height:108,rx:4,fill:'#e6eef3'},bg);
+   el('rect',{x:x-32,y:yb-140,width:9,height:132,rx:4,fill:'#fff',opacity:.8},bg);
    el('rect',{x:x-17,y:ct,width:34,height:20,rx:3,fill:'#f1f3f4',stroke:'#aab8c2','stroke-width':1.5},wg);
    for(let i=1;i<6;i++)el('line',{x1:x-17+i*34/6,x2:x-17+i*34/6,y1:ct+3,y2:ct+17,stroke:'#c9d3da','stroke-width':1},wg);
-   txt(x,yb-46,'H₂O',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d6a96'},wg);
+   txt(x,yb-46,'H₂O',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d6a96'},bg);
    if(sq&&S.fv)el('line',{x1:nx,y1:ny,x2:XFIO+1,y2:BY-2-S.fv.lev(fioV()),stroke:'#9ec4e0','stroke-width':3});
    txt(WREST,BY+22,'Pissette',{'text-anchor':'middle','font-size':14,fill:'#3d4a55'})}
 
