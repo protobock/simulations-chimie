@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (6 décembre 2026, version 1.0.60)
+## Où on en est (6 décembre 2026, version 1.0.61)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -16,7 +16,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 - ~90 substances groupées (acides forts, monoacides, polyacides, ions acides ; bases fortes (NaOH, KOH, LiOH, Ba(OH)₂, Sr(OH)₂, Ca(OH)₂), monobases, polybases, ions basiques), plus « Autre » : formule + charge + pKa saisis (premier composant seulement).
 - Mélanges : « + Ajouter un composant » ; les réactions sont ordonnées par force (pKa), les volumes d'équivalence s'additionnent.
 - « Aucun indicateur (solution incolore) » : première case du choix, barre hachurée ; la solution reste bleu pâle (couleur de l'eau du dessin).
-- Plusieurs indicateurs (1.0.60) : un bloc compact par indicateur (`#indX`, `.ind1`, `indGroups()` ; jus de chou rouge = un bloc) avant le bloc de synthèse (`indB`, titre « Synthèse », nom « Mélange des n indicateurs »).
+- Plusieurs indicateurs (1.0.60) : un bloc compact par indicateur (`#indX`, `.ind1`, `indGroups()` ; jus de chou rouge = un bloc) avant le bloc de synthèse (`indB`, sans titre (1.0.61), nom « Mélange des n indicateurs »).
 - Indicateur affiché en bas à côté du pH : pastille de la couleur de la solution + nom + zone(s) de virage (« virage 5,9–7,8 ») + barre de ses couleurs ; un clic ouvre le choix de l'indicateur (`indB`).
 - 13 indicateurs du tableau de Pascal (défaut : bleu de bromothymol, pour les deux types de titrage) ; couleur de la solution = couleur relevée au pH courant.
 - Burette de 10, 25, 50 ou 100 mL (réglage, défaut 50 mL) : graduations, curseur, limites et avertissements suivent.
