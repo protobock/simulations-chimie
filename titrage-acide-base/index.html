@@ -533,7 +533,10 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.66'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.67'
+// couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
+const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
+const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -767,7 +770,7 @@ function showEq(){
   const V=curV(),AS=anaState(V);
   // pKa (acide titré) ou pKb (base titrée) de l'étape, dans une 2e colonne alignée
   const nf=x=>String(+x.toFixed(2)).replace('.',','),pkT=p=>S.mode==='a'?(p<=-20?'acide fort':'pKa '+nf(p)):(p>=100?'base forte':'pKb '+nf(14-p));
-  box.innerHTML=EQS.map((e,k)=>e?`<div class="${AS.act[k]?'cur':''}"><span class="eqx">${EQS.length>1?`<b>${k+1}</b>`:''}${eqHTML(e[0],1)}${ARWH}${eqHTML(e[1])}</span><span class="pkq">${pkT(EQP[k])}</span></div>`:'').join('');
+  box.innerHTML=EQS.map((e,k)=>e?`<div class="${AS.act[k]?'cur':''}"><span class="eqx">${EQS.length>1?`<b style="background:${STC[k%STC.length]};color:#fff">${k+1}</b>`:''}${eqHTML(e[0],1)}${ARWH}${eqHTML(e[1])}</span><span class="pkq">${pkT(EQP[k])}</span></div>`:'').join('');
 }
 
 /* ---- acide ou base personnalisé ---- */
@@ -938,7 +941,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   EQS.forEach((e,k)=>{
     if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if(a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),L1=segs(e[0],true),R1=segs(e[1],false);
-    const lines=[[...L1,[' → ',null,null],...R1]],W=wid(lines[0],z)+12;if(W>pw-8)ok=false;
+    const lines=[[...L1,[' → ',null,null],...R1]],W=wid(lines[0],z)+12+(EQS.length>1?z*1.5:0);if(W>pw-8)ok=false;
     // placement (1.0.64) : le centre de l'équation glisse de ±30 % de sa zone autour du milieu ; pour chaque position, au-dessus ou au-dessous
     // de la courbe théorique à 8 px ; on garde la position la plus proche de la courbe sans chevauchement ni coupure
     const H=LB+bc+lh+8,xc0=(xa+xb)/2;let R=null;
@@ -974,6 +977,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     
     ctx.textAlign='left';ctx.textBaseline='middle';
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
+      if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=STC[k%STC.length];ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
       for(const [t,c,fj,rs] of ln){const [w,A]=adv(t,c,fj,z);if(rs){const sl=reactSel(rs);HITS.push({x,y:y-lh/2,w:A,h:lh,act:()=>openPk(sl)})}const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
         if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0,bw=A-4,bx=x+2;
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;
@@ -1049,10 +1053,10 @@ function draw(){elSend();
   if($('oEq').checked){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
   if($('oEq').checked&&$('oEh').checked){ctx.setLineDash([2,5]);ctx.lineWidth=1.5;ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{const h=((k?EQ[k-1]:0)+v)/2;if(h>S.xmax)return;ctx.beginPath();ctx.moveTo(X(h),T);ctx.lineTo(X(h),T+ph);ctx.stroke();ctx.fillText('½ Éq. '+(k+1),Math.min(X(h),L+pw-30),T+2)});ctx.setLineDash([]);ctx.lineWidth=1}
   // théorique
-  clip();if($('oTh').checked){ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.beginPath();TH.xs.forEach((v,i)=>{if(!vis(i))return;const y=Y(TH.ys[i]);i?ctx.lineTo(X(v),y):ctx.moveTo(X(v),y)});ctx.stroke();ctx.globalAlpha=1;0}
+  clip();if($('oTh').checked){ctx.globalAlpha=.55;ctx.lineWidth=2.2;let pc=null,px=0,py=0;TH.xs.forEach((v,i)=>{if(!vis(i))return;const x=X(v),y=Y(TH.ys[i]),c=stC(v);if(pc!==null){ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke()}pc=c;px=x;py=y});ctx.globalAlpha=1}
   // mesures
-  ctx.fillStyle=acc;for(const p of S.pts){if(p.V>S.xmax)continue;ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
-  const cur=S.pts[S.pts.length-1];ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
+  for(const p of S.pts){if(p.V>S.xmax)continue;ctx.fillStyle=stC(p.V);ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
+  const cur=S.pts[S.pts.length-1];ctx.strokeStyle=stC(cur.V);ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
   // cadre et graduations bien visibles
   ctx.strokeStyle=AXL;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
