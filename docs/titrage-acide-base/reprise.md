@@ -86,3 +86,4 @@ Un seul fichier, dans l'ordre : CSS commun → sections HTML (chacune avec son `
 ## Idées en attente
 - Signaler dans le tableau les équivalences sans saut visible (pKa trop proches).
 - Saisie personnalisée aussi pour la burette et les composants ajoutés.
+- Vue maître / vue élève (idée de Pascal, 6.12.2026 ; Surface + projecteur en écran étendu) : bouton « Ouvrir la vue élève » → 2e fenêtre (plein écran sur le projecteur, Window Management API d'Edge/Chrome possible) synchronisée par `BroadcastChannel` avec `getState(true)` / `applyState` ; la vue élève cache ce que le maître choisit (concentration, courbe théorique, PE, tableau, espèces…) et n'a pas de commandes. Pas pour OpenBoard ; à vérifier en file://.
