@@ -184,7 +184,7 @@ svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this};
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 {
-const VERSION='1.0.19'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.20'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 
@@ -302,14 +302,14 @@ function render(){
   if(S.fv){const v=S.fv,yb=BY-2,top=v.H,V=fioV(),lv=v.lev(V);
     const rot=S.drag&&S.drag.id==='fio'?S.drag.ang:0,g=el('g',{id:'gfio',class:S.bouche&&!S.drag?'fiog':''});if(rot)g.setAttribute('transform',`translate(0 ${(-(v.H-v.B+20)*Math.abs(rot)/180).toFixed(1)}) rotate(${rot.toFixed(1)} ${XFIO} ${yb-v.B*.5})`);
     if(S.bouche)g.addEventListener('pointerdown',e=>dragStart(e,'fio'));
-    if(V>0){const inv=Math.abs(rot)>90,V0=inv?Math.max(0,v.Vmax-V):0,hA=v.lev(V0),hB=inv?v.H:lv,bl=Math.min(.3,.02+.035*S.mixP);
+    if(V>0){const inv=Math.abs(rot)>90,V0=inv?Math.max(0,v.Vmax-V):0,hA=v.lev(V0),hB=inv?v.H:lv,bl=Math.min(.3,.02+.28*Math.pow(Math.min(S.mixP,NINV)/NINV,2));
       const lg=el('linearGradient',{id:'fg',x1:0,x2:0,y1:1,y2:0,gradientUnits:'objectBoundingBox'},defs);
       let acc=V0;const stops=[],LY=inv?[...S.lay].reverse():S.lay;LY.forEach((l,i)=>{const c=l.n>0?colOf(S.sol,l.n/l.V,2.5):WATER,o0=(v.lev(acc)-hA)/(hB-hA),o1=(v.lev(acc+l.V)-hA)/(hB-hA);acc+=l.V;
         stops.push([Math.min(1,o0+(i?bl:0)),c],[Math.max(0,Math.min(1,o1-(i<LY.length-1?bl:0))),c])});
       stops.forEach(([o,c])=>el('stop',{offset:o.toFixed(3),'stop-color':c},lg));
       el('polygon',{points:P(inv?shapeTop(v,XFIO,yb,hA):shape(v,XFIO,yb,lv)),fill:'url(#fg)'},g);const w=v.wAt(inv?hA:lv);el('line',{x1:XFIO-w/2,x2:XFIO+w/2,y1:yb-(inv?hA:lv),y2:yb-(inv?hA:lv),stroke:'rgba(19,33,43,.45)','stroke-width':1.5},g)}
     el('path',{d:vessPath(v,XFIO,yb,top),fill:'url(#gls)',stroke:'#6f8797','stroke-width':3,'stroke-linejoin':'round'},g);
-    el('rect',{x:XFIO-v.n/2-1.5,y:yb-top,width:v.n+3,height:RODH,fill:'#c9d3da',opacity:.55,stroke:'#6f8797','stroke-width':1},g);
+    {const yt=yb-top,a=v.n/2+1.5,t=v.n/2-1,b=v.n/2-4;[-1,1].forEach(k=>el('polygon',{points:P([[XFIO+k*a,yt],[XFIO+k*t,yt],[XFIO+k*b,yt+RODH],[XFIO+k*a,yt+RODH]]),fill:'#c9d3da',opacity:.75,stroke:'#6f8797','stroke-width':1},g))}
     el('line',{x1:XFIO-v.n/2+1.5,x2:XFIO+v.n/2-1.5,y1:yb-v.markH,y2:yb-v.markH,stroke:'#13212b','stroke-width':2},g);
     txt(XFIO,yb-v.B*.32,v.Vn+' mL',{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#3d4a55'},g);
     if(S.bouche&&!(S.drag&&S.drag.id==='bouchon'&&S.drag.moved)){const bg=el('g',{class:'bouchon'},g);drawStopper(bg,XFIO,yb-top,v.n);
@@ -552,8 +552,9 @@ function dragEnd(){const d=S.drag;if(!d)return;S.drag=null;const el2=performance
   else if(d.id==='pasteur'){if(nearNeck(d.x,d.y,160,S.fv?S.fv.H:0)){if(colLibre('pasteur'))S.ppos='ballon'}else{S.ppos='rest';if(S.pasV>0)warn('Pipette Pasteur vidée.');S.pasV=0}}
   renderAll()}
 // un retournement du ballon bouché : les couches se mélangent un peu plus (homogène après NINV = 10 retournements)
-// mélange progressif : chaque degré de basculement rapproche les couches de la concentration moyenne (30 % par retournement complet aller-retour)
-function blend(deg){if(!S.lay.length||S.lay.length<2||deg<=0)return;const V=fioV(),c=fioN()/V,f=1-Math.pow(.7,deg/360);S.lay.forEach(l=>{l.n=l.n*(1-f)+l.V*c*f});S.mixP+=deg/360}
+// mélange progressif : écart à la moyenne restant = 1 − (p/NINV)² (p = retournements complets, au moins 4 % avant le NINV-ième), lent au début
+const remP=p=>Math.max(.04,1-Math.pow(Math.min(p,NINV)/NINV,2));
+function blend(deg){if(!S.lay.length||S.lay.length<2||deg<=0)return;const V=fioV(),c=fioN()/V,p=S.mixP+deg/360,r=remP(p)/remP(S.mixP);S.lay.forEach(l=>{l.n=l.V*c+(l.n-l.V*c)*r});S.mixP=p}
 function invert(){if(!S.lay.length)return;S.inv++;const V=fioV(),c=fioN()/V;
   if(S.inv>=NINV){S.lay=[{V,n:c*V}];S.mixed=true}else S.mixed=false;
   if(fioDmm()>TOLF&&!S.overMix){S.overMix=true;S.recov=false;S.overShown=true;err(overMsg()+'\n\nLa solution a été mélangée : l\'eau en trop est répartie dans toute la solution, on ne peut plus l\'enlever sans enlever aussi du soluté. La solution est fichue : il faut vider le ballon et recommencer.')}}
@@ -620,7 +621,7 @@ function renderBilan(){const b=$('bilan');b.hidden=!S.bilan;if(!S.bilan)return;
   L.push([S.fio===S.V2,`Ballon jaugé de ${S.fio} mL`+(S.fio===S.V2?'':` (énoncé : ${sig(S.V2,3)} mL)`)]);
   L.push([Math.abs(V1-V1th())/V1th()<0.003,`Volume prélevé : ${fr(V1,2)} mL`+(S.deliv.length>1?` (${S.deliv.length} prélèvements)`:'')+` ; attendu ${sig(V1th(),3)} mL`]);
   L.push([Math.abs(dF)<=TOLF,Math.abs(dF)<=TOLF?'Ménisque du ballon sur le trait de jauge':`Ménisque du ballon ${fr(Math.abs(dF),1)} mm ${dF>0?'au-dessus':'au-dessous'} du trait`]);
-  L.push([S.mixed,S.mixed?'Solution homogénéisée':'Solution pas homogène : boucher et retourner le ballon']);
+  L.push([S.mixed,S.mixed?'Solution homogénéisée':S.inv===0&&S.mixP<.1?'Solution pas homogène : le ballon n\'a pas du tout été agité (le boucher et le retourner plusieurs fois)':`Solution pas assez homogénéisée : ${S.inv} retournement${S.inv>1?'s':''} seulement, il en faut une dizaine`]);
   if(S.spill)L.push([false,'Le ballon a débordé : de la solution a été perdue']);
   b.innerHTML=`<h3>Contrôle de la solution obtenue</h3>
   <table><tr><td>Quantité de ${s.f} prélevée : n = c₁ · V₁</td><td>${sig(n,3)} mmol</td></tr>
@@ -674,7 +675,7 @@ $('errok').onclick=()=>{$('err').hidden=true};$('err').addEventListener('keydown
 $('ver').textContent='Version '+VERSION;
 renderAll();requestAnimationFrame(loop);
 // pour les tests
-window.__dil={pipXY,washXY,pasXY,S,ACT,HOLD,fioV,fioN,pipDmm,fioDmm,renderAll,colOf};
+window.__dil={blend,invert,pipXY,washXY,pasXY,S,ACT,HOLD,fioV,fioN,pipDmm,fioDmm,renderAll,colOf};
 }
 </script>
 </body>
