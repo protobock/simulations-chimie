@@ -533,7 +533,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.68'
+const VERSION='1.0.69'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};; // à incrémenter à chaque commit sur dev
@@ -964,9 +964,8 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     placed.push({x:x0,w:W,t:R.t,h:R.H});LAY[k]={lines,W,H:R.H,x0,top:R.t,bh:R.bh};geo.eqb[k]={x:x0,w:W,t:R.t,h:R.H,bs:R.t+4+LB+R.bh,bk:LB+R.bh};
   });
   // toutes près de la courbe et sans chevauchement : on garde ; sinon repli = le moins d'équations loin de leur zone, puis la plus grande taille
-  if(ok&&!far){done=true;break}
-  // repli : d'abord ≥ 16 px, puis le moins d'équations loin de leur zone, puis la plus grande police (ordre de la boucle)
-  if(ok){const sm=z<16?1:0;if(!FB||sm<FB.sm||sm===FB.sm&&far<FB.far)FB={sm,far,z,LZ,LB,LAY,eqb:geo.eqb}}}
+  // choix (1.0.69) : parmi les tailles sans chevauchement, la meilleure note = taille − 8 px par équation loin de sa zone ; < 16 px seulement si rien d'autre
+  if(ok){const sc=(z<16?-100:0)+z-8*far;if(!FB||sc>FB.sc||sc===FB.sc&&far<FB.far)FB={sc,far,z,LZ,LB,LAY,eqb:geo.eqb}}}
   if(done)break}
   if(done)break}
   if(!done&&FB)({z,LZ,LB,LAY}=FB),lh=z*1.35,geo.eqb=FB.eqb;
