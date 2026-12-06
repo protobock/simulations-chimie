@@ -232,6 +232,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
     </div>
     <button id="bfs">Plein écran</button>
     <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
+    <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible), sans avoir à aller sur cet écran">⛶ Élève</button>
     <button id="belf" hidden title="Figer la vue élève : la classe garde l'image actuelle pendant que vous préparez la suite ; cliquer encore pour tout montrer">❄ Figer</button>
     </div>
     <div class="og gc g1"><span class="glab">Graphique</span><div class="tg">
@@ -531,7 +532,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.51'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.53'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -804,7 +805,8 @@ function peCalc(){
   const k=PE.k,Ve=EQ[k],a=k?EQ[k-1]:0,b=k<EQ.length-1?EQ[k+1]:Infinity,dir=S.mode==='a'?1:-1;
   const {xs,ys,ds}=C,sg=ds.map(x=>x*dir),last=xs[xs.length-1];
   if(last<Ve+.05*(Ve-a))return {err:`Verse du titrant au-delà du saut ${k+1} (≈ ${fmt(Ve,1)} mL).`};
-  const lo=xs.findIndex(v=>v>=a+.3*(Ve-a)),hiEnd=xs.reduce((r,v,i)=>v<=Math.min(b,Ve+1.5*(Ve-a))?i:r,0);
+  // fenêtre : du côté gauche dès 30 % de la zone, à droite jusqu'au milieu de la zone suivante (sa demi-équivalence, pente minimale) pour ne pas prendre le saut suivant (1.0.52)
+  const lo=xs.findIndex(v=>v>=a+.3*(Ve-a)),hiEnd=xs.reduce((r,v,i)=>v<=Math.min((Ve+b)/2,Ve+1.5*(Ve-a))?i:r,0);
   let iM=lo;for(let i=lo;i<=hiEnd;i++)if(sg[i]>sg[iM])iM=i; // pente max = saut
   let i1=lo;for(let i=lo;i<iM;i++)if(sg[i]<sg[i1])i1=i;   // pente min avant le saut
   let i2=iM;for(let i=iM;i<=hiEnd;i++)if(sg[i]<sg[i2])i2=i; // pente min après le saut
@@ -1221,12 +1223,14 @@ function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?
 function elSend(force){if(ELEVE||!W||elFz)return;if(W.closed){W=null;return}if(elT&&!force)return;
   elT=setTimeout(()=>{elT=0;if(!W||W.closed)return;const d=JSON.stringify(elState());if(d!==elLast||force){elLast=d;try{W.postMessage({titrageEleve:d},'*')}catch(e){}}},force?0:40)}
 if(!ELEVE){$('bel').hidden=false;
-  const elUI=()=>{const on=!!(W&&!W.closed);$('belf').hidden=!on;if(!on&&elFz)elFz=false;$('belf').classList.toggle('on',elFz);$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer'};
+  const elUI=()=>{const on=!!(W&&!W.closed);$('belf').hidden=!on;$('belp').hidden=!on;if(!on&&elFz)elFz=false;$('belf').classList.toggle('on',elFz);$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer'};
   // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet (autorisation « gestion des fenêtres » demandée une fois)
   $('bel').onclick=async()=>{if(W&&!W.closed){W.focus();return}let ft='popup,width=1280,height=760';
-    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
     W=window.open(location.href.split('#')[0]+'#eleve','titrage-eleve',ft);if(!W){$('bel').textContent='Vue élève ↗ (cliquer encore)';return}$('bel').textContent='Vue élève ↗';elLast='';elUI()};
   setInterval(()=>{if(W&&!W.closed)elSend()},300);
+  // la fenêtre élève ne peut passer en plein écran qu'après un geste de l'utilisateur : on lui délègue celui-ci (Chrome / Edge ≥ 104)
+  $('belp').onclick=()=>{if(!W||W.closed)return;try{W.postMessage({titrageEleveFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{W.postMessage({titrageEleveFS:1},'*')}catch(e2){}}};
   $('belf').onclick=()=>{elFz=!elFz;elUI();if(elFz)elPtr(null,true);else{elLast='';elSend(true)}};
   window.addEventListener('message',e=>{if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast)elSend(true);elUI()}});
   setInterval(elUI,2000);
@@ -1272,7 +1276,7 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
     if(v.z==='e'||v.z==='h'){r=R0.getBoundingClientRect();const fs=parseFloat(getComputedStyle(R0).fontSize)||18;return r.width&&v.z==='e'?[r.left+v.a*fs,r.top+v.b*fs]:null}return null};
   const showP=v=>{const q=px(v);dot.hidden=!q;if(q){dot.style.left=q[0]+'px';dot.style.top=q[1]+'px'}};
   window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
-    try{if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP))}catch(err){}});
+    try{if(e.data.titrageEleveFS){goFs();return}if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP))}catch(err){}});
   const hi=()=>{try{window.opener&&window.opener.postMessage('titrage-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
   // plein écran : sur l'autre écran si le navigateur le permet (Edge / Chrome, autorisation demandée une fois)
   const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (projecteur)';document.body.appendChild(b);
