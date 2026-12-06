@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (6 décembre 2026, version 1.0.50)
+## Où on en est (6 décembre 2026, version 1.0.51)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -19,7 +19,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 - Indicateur affiché en bas à côté du pH : pastille de la couleur de la solution + nom + zone(s) de virage (« virage 5,9–7,8 ») + barre de ses couleurs ; un clic ouvre le choix de l'indicateur (`indB`).
 - 13 indicateurs du tableau de Pascal (défaut : bleu de bromothymol, pour les deux types de titrage) ; couleur de la solution = couleur relevée au pH courant.
 - Burette de 10, 25, 50 ou 100 mL (réglage, défaut 50 mL) : graduations, curseur, limites et avertissements suivent.
-- Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL), robinet cliquable (sur le dessin ou bouton, 3 débits en boutons), curseur 0–V burette (les boutons + ouvrent brièvement le robinet du dessin, 0,35 à 0,9 s selon le volume, avec quelques gouttes ; quand on avance avec le curseur, le robinet du dessin s'ouvre et des gouttes tombent ; il se referme 0,4 s après le dernier mouvement ou quand on recule), Annuler, Recommencer. Reculer efface les mesures au-delà.
+- Versement : − / + (1 goutte = 0,05 mL, 0,1, 0,5, 1, 5 mL ; appui long = répétition après 450 ms toutes les 130 ms, 1.0.51 ; le clic souris passe par `pointerdown`, `onclick` ne sert qu'au clavier), robinet cliquable (sur le dessin ou bouton, 3 débits en boutons), curseur 0–V burette (les boutons + ouvrent brièvement le robinet du dessin, 0,35 à 0,9 s selon le volume, avec quelques gouttes ; quand on avance avec le curseur, le robinet du dessin s'ouvre et des gouttes tombent ; il se referme 0,4 s après le dernier mouvement ou quand on recule), Annuler, Recommencer. Reculer efface les mesures au-delà.
 - Affichage : Montage / Courbe / Les deux ; plein écran ; réglages dans un tiroir ; options du graphique en boutons toujours visibles (courbe théorique, équivalences, zone de virage, dérivée |dpH/dV|, espèces, équations).
 - La courbe théorique, la dérivée et les espèces ne sont tracées que jusqu'au volume versé (toujours).
 - Espèces : traits pleins épais, décalés de 3,2 px chacun pour rester visibles quand ils se superposent ; opacité fixe 60 % (`SPA`). Mise en évidence (1.0.42) : un clic sur une courbe d'espèce (à 9 px près, `spAt`) ou sur son entrée de légende (`#leg .sp`) met cette espèce en évidence (`HL`) : tracée en dernier, 5,5 px, opaque ; les autres à 18 % ; dans la légende, entrée en gras encadrée de sa couleur, les autres pâlies. Nouveau clic sur la même espèce ou clic dans le vide du graphique : annule. Tracés gardés dans `SPP` pour le clic. Non mémorisé dans l'état. La marge droite (axe %) est toujours réservée pour que le graphique ne bouge pas.
