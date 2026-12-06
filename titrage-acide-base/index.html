@@ -36,7 +36,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .eleve .opts,.eleve .ctl .og:not(.g6),.eleve .ctl2>:not(.g6),.eleve #ctrl,.eleve #bk,.eleve #side>:not(.read),.eleve .ddm,.eleve #ver{display:none!important}
 .eleve .ctl{pointer-events:none}
 .zop{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;border-left:1px solid var(--line);white-space:nowrap}.tg .zop input{position:static;opacity:1;pointer-events:auto;width:130px;height:26px;flex:none;cursor:pointer;accent-color:var(--gd,#2b4f73);margin:0}.tg .zop input:disabled{pointer-events:none}.zop b{font-weight:600;min-width:2.6em;font-variant-numeric:tabular-nums}.zop.off{opacity:.45}.side .tg .zop{grid-column:1/-1;box-shadow:-1px -1px 0 var(--line);border-left:0;min-height:34px;padding:0 8px}.side .tg .zop input{flex:1 1 auto;width:auto;min-width:60px}
-.eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb,.eleve #svg{pointer-events:none}
+.eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb,.eleve #svg,.eleve .pk{pointer-events:none}
 #eptr{position:fixed;z-index:60;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(230,20,40,.75);box-shadow:0 0 0 4px rgba(230,20,40,.25),0 0 14px 4px rgba(230,20,40,.45);pointer-events:none}#eptr[hidden]{display:none}
 #belf.on{background:#0e7490;color:#fff;border-color:#0e7490;font-weight:700}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
@@ -206,7 +206,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .read span{display:block;font-size:13px;color:var(--mute)}
 .sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);flex:none}
 .indb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:28px;background:var(--bg);text-align:left;cursor:pointer}.indb:hover{border-color:#7f9cb8}
-.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
+.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.read .indx{display:flex;gap:6px;flex-wrap:nowrap}.read .indx:empty{display:none}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 
 .pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -294,7 +294,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <div class="read">
         <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
         <div><span>pH</span><b id="rP">–</b></div>
-        <button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button>
+        <span class="indx" id="indX"></span><button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button>
       </div>
       <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
       <div class="og gc g5"><span class="glab sonly">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
@@ -532,7 +532,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.59'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.60'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -693,6 +693,10 @@ function update(){
   liq.setAttribute('fill',col||'var(--water)');liq.setAttribute('fill-opacity',col?.78:1);
   $('rC').style.background=col||'var(--water)';showEq();
   $('rC').title=S.inds.length?`Couleur avec ${indName()}`:'Sans indicateur';$('rI').textContent=indName()||'aucun indicateur';$('indB').classList.toggle('multi',S.inds.length>1);$('indB').title=(S.inds.join(' + ')||'Aucun indicateur')+' — choisir les indicateurs';$('rIz').textContent=S.inds.length?'virage '+mergeZ(S.inds.flatMap(n=>IND[n].z)).map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et '):'';
+  // plusieurs indicateurs : un bloc par indicateur (jus de chou rouge = un) avant le bloc de synthèse (1.0.60)
+  {const G=indGroups(),pH0=pH,bar=L=>{const a=[];for(let i=0;i<=140;i+=10)a.push(mixCol(L,i/10));return `linear-gradient(90deg,${a.join(',')})`};
+    $('indB').querySelector('.indt>span').textContent=G.length>1?'Synthèse':'Indicateur';if(G.length>1)$('rI').textContent='Mélange des '+G.length+' indicateurs';$('indB').classList.toggle('multi',false);
+    $('indX').innerHTML=G.length>1?G.map(L=>`<button type="button" class="indb ind1" title="${L.join(' + ')} — choisir les indicateurs"><span class="sw" style="background:${mixCol(L,pH0)}"></span><span class="indt"><span>Indicateur</span><b><span>${indName(L)}</span> <small>virage ${mergeZ(L.flatMap(n=>IND[n].z)).map(z=>fmt(z[0],1)+'–'+fmt(z[1],1)).join(' et ')}</small></b><i style="background:${bar(L)}"></i></span></button>`).join(''):''}
   {let g='var(--line)';if(S.inds.length){const a=[];for(let i=0;i<=140;i+=10)a.push(mixCol(S.inds,i/10));g=`linear-gradient(90deg,${a.join(',')})`}$('rIb').style.background=g}
   draw();
 }
@@ -973,9 +977,9 @@ function draw(){elSend();
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   const ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
   const lim=curV(),vis=i=>TH.xs[i]<=lim+1e-9;const sp=$('oS').checked,T=16,B=50,L=52;
-  // bandes opaques de l'indicateur dans la marge droite (1.0.59) : une par indicateur (le jus de chou rouge = une), + une de synthèse s'il y en a plusieurs
-  const ZON=$('oZ').checked&&S.inds.length,ZG=[];if(ZON){const ch=[];S.inds.forEach(n=>{if(IND[n]&&IND[n].g==='chou')ch.push(n);else ZG.push([n])});if(ch.length)ZG.push(ch);if(ZG.length>1)ZG.push(S.inds)}
-  const ZW=ZG.map((g,i)=>i===ZG.length-1&&ZG.length>1?14:10),ZT=ZW.length?ZW.reduce((a,b)=>a+b,0)+3*(ZW.length-1)+8:0,R=58+ZT,pw=W-L-R,ph=H-T-B;
+  // bande opaque de l'indicateur (synthèse de tous les indicateurs choisis) dans la marge droite (1.0.60)
+  const ZON=$('oZ').checked&&S.inds.length,ZG=ZON?[S.inds]:[];
+  const ZW=ZG.map(()=>12),ZT=ZW.length?ZW.reduce((a,b)=>a+b,0)+3*(ZW.length-1)+8:0,R=58+ZT,pw=W-L-R,ph=H-T-B;
   const X=v=>L+v/S.xmax*pw,YR=S.ymax-S.ymin,Y=p=>T+(S.ymax-p)/YR*ph;const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T-1,pw,ph+2);ctx.clip()},unclip=()=>ctx.restore();
   geo={X,L,pw,Y,kx:pw/S.xmax,ky:ph/(S.ymax-S.ymin)};
   ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';ctx.lineWidth=1;
@@ -984,7 +988,7 @@ function draw(){elSend();
     const g=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax)),n=Math.max(1,Math.round(YR*10));for(let i=0;i<=n;i++)g.addColorStop(i/n,mixCol(S.inds,S.ymin+YR*i/n));
     ctx.globalAlpha=(+$('oZa').value||30)/100;ctx.fillStyle=g;ctx.fillRect(L,T,pw,ph);ctx.globalAlpha=1;unclip();
     let zx=L+pw+5;ZG.forEach((gr,i)=>{const w=ZW[i],gg=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax));for(let j=0;j<=n;j++)gg.addColorStop(j/n,mixCol(gr,S.ymin+YR*j/n));
-      if(i===ZG.length-1&&ZG.length>1)zx+=2;ctx.fillStyle=gg;ctx.fillRect(zx,T,w,ph);ctx.strokeStyle='#aebac3';ctx.lineWidth=1;ctx.strokeRect(zx+.5,T+.5,w-1,ph-1);zx+=w+3})}
+      ctx.fillStyle=gg;ctx.fillRect(zx,T,w,ph);ctx.strokeStyle='#aebac3';ctx.lineWidth=1;ctx.strokeRect(zx+.5,T+.5,w-1,ph-1);zx+=w+3})}
   // grille
   const AX='#000',AXL='#6b7782',TF='500 17px "IBM Plex Sans",system-ui,sans-serif',TK=[],TKm=[];ctx.font=TF;
   // quadrillage secondaire (léger)
@@ -1131,7 +1135,8 @@ document.querySelectorAll('input[name=vb]').forEach(r=>r.onchange=()=>{S.vb=+r.v
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;fillSel();readParams();reset()});
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('ind').onchange=()=>{readParams();update()};
-$('indB').onclick=()=>openPk($('ind'));
+$('indB').onclick=()=>openPk($('ind'));$('indX').addEventListener('click',e=>{if(e.target.closest('.indb'))openPk($('ind'))});
+function indGroups(){const G=[],ch=[];S.inds.forEach(n=>{if(IND[n]&&IND[n].g==='chou')ch.push(n);else if(IND[n])G.push([n])});if(ch.length)G.push(ch);return G}
 $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;const ns=b.dataset.ind.split('|'),os=[...$('ind').options].filter(o=>ns.includes(o.value)),sel=!os.every(o=>o.selected);os.forEach(o=>o.selected=sel);syncPk($('ind'));readParams();update()});
 ['cf','cz','cp','cs'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 ['oE','oEb','oEg'].forEach(id=>$(id).onchange=()=>{showEq();draw()});$('addc').onclick=addRow;
@@ -1229,7 +1234,7 @@ $('oZa').addEventListener('input',()=>{zaUI();draw()});$('oZ').addEventListener(
 // maître : W = fenêtre élève ; elSend() (appelé par draw) envoie l'état complet au plus toutes les 120 ms.
 // élève (#eleve) : classe .eleve (réglages et commandes masqués), ping « hi » toutes les 2 s, applique l'état reçu.
 var ELEVE=/^#eleve/.test(location.hash),W=null,elT=0,elLast='',elFz=false;
-function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?PE.m:null},hl:HL,hd:($('hdl')||{style:{}}).style.transform||'',sg:$('stirg').style.display}}
+function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?PE.m:null},hl:HL,hd:($('hdl')||{style:{}}).style.transform||'',sg:$('stirg').style.display,pk:PK?{i:[...document.querySelectorAll('select')].indexOf(PK),v:[...PK.selectedOptions].map(o=>o.value).join('|'),q:$('pks').value,sc:Math.round($('pkl').scrollTop/Math.max(1,$('pkl').scrollHeight)*1000)}:null}}
 function elSend(force){if(ELEVE||!W||elFz)return;if(W.closed){W=null;return}if(elT&&!force)return;
   elT=setTimeout(()=>{elT=0;if(!W||W.closed)return;const d=JSON.stringify(elState());if(d!==elLast||force){elLast=d;try{W.postMessage({titrageEleve:d},'*')}catch(e){}}},force?0:40)}
 if(!ELEVE){$('bel').hidden=false;
@@ -1251,19 +1256,21 @@ if(!ELEVE){$('bel').hidden=false;
   function elPtr(v,now){pq=v;if(now){pr=0;go()}else if(!pr)pr=requestAnimationFrame(go)}
   function go(){pr=0;if(!W||W.closed||(elFz&&pq))return;const d=JSON.stringify(pq);if(d===pLast)return;pLast=d;try{W.postMessage({titrageEleveP:d},'*')}catch(e){}}
   const inR=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  // éléments HTML : chemin de l'élément visé + position relative dans sa boîte
+  function hPtr(sel,x,y){const R0=document.querySelector(sel),r=R0&&R0.getBoundingClientRect();if(!r||!r.width||!inR(r,x,y))return null;
+      let t=document.elementFromPoint(x,y);if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');
+      if(t&&t!==R0&&R0.contains(t)){const path=[];for(let n=t;n!==R0;n=n.parentElement)path.unshift([...n.parentElement.children].indexOf(n));const b=t.getBoundingClientRect();
+        if(b.width&&b.height)return {z:'h',s:sel,p:path,a:(x-b.left)/b.width,b:(y-b.top)/b.height}}
+      const fs=parseFloat(getComputedStyle(R0).fontSize)||18;return {z:'e',s:sel,a:(x-r.left)/fs,b:(y-r.top)/fs}}
   document.addEventListener('pointermove',e=>{if(!W||W.closed||elFz)return;const x=e.clientX,y=e.clientY;
+    if(PK){const v=hPtr('#pkl',x,y)||hPtr('.pkh',x,y);return elPtr(v)}
     let r=$('fig').getBoundingClientRect();if(geo&&r.width&&inR(r,x,y)){const lx=x-r.left,ly=y-r.top,ib=(b,m)=>b&&lx>=b.x-m&&lx<=b.x+b.w+m&&ly>=b.t-m&&ly<=b.t+b.h+m;
       // équations et blocs du graphique (taille fixe en px, placés selon la courbe) : position relative à leur cadre, depuis le bas
       const k=(geo.eqb||[]).findIndex(b=>ib(b,6));if(k>=0){const b=geo.eqb[k];return elPtr({z:'q',k,a:lx-b.x,b:ly-b.bs,bk:b.bk})}
       if(ib(geo.tl,4))return elPtr({z:'t',a:lx-geo.tl.x,b:ly-geo.tl.t});
       return elPtr({z:'g',a:(lx-geo.X(0))/geo.kx,b:S.ymin+(geo.Y(S.ymin)-ly)/geo.ky})}
     const sv=$('svg');r=sv.getBoundingClientRect();if(r.width&&inR(r,x,y)){const m=sv.getScreenCTM();if(m){const q=new DOMPoint(x,y).matrixTransform(m.inverse());return elPtr({z:'m',a:q.x,b:q.y})}}
-    // éléments HTML (équations sous le graphique, lectures) : chemin de l'élément visé + position relative dans sa boîte
-    for(const sel of ['#eqs','.read','.sl','.g6']){const R0=document.querySelector(sel);r=R0.getBoundingClientRect();if(!r.width||!inR(r,x,y))continue;
-      let t=document.elementFromPoint(x,y);if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');
-      if(t&&t!==R0&&R0.contains(t)){const path=[];for(let n=t;n!==R0;n=n.parentElement)path.unshift([...n.parentElement.children].indexOf(n));const b=t.getBoundingClientRect();
-        if(b.width&&b.height)return elPtr({z:'h',s:sel,p:path,a:(x-b.left)/b.width,b:(y-b.top)/b.height})}
-      const fs=parseFloat(getComputedStyle(R0).fontSize)||18;return elPtr({z:'e',s:sel,a:(x-r.left)/fs,b:(y-r.top)/fs})}
+    for(const sel of ['#eqs','.read','.sl','.g6']){const v=hPtr(sel,x,y);if(v)return elPtr(v)}
     elPtr(null)});
   document.addEventListener('pointerleave',()=>elPtr(null));window.addEventListener('blur',()=>elPtr(null))}
 else{document.documentElement.classList.add('eleve');document.title='Titrage – vue élève';
@@ -1277,7 +1284,11 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
     if(pe.step!==PE.step){if(pe.step>PE.step){PE.as=pe.step;PE.t0=performance.now()}PE.step=pe.step;if(!pe.step)PE.m=null;rd=true}
     if(pe.m!=null&&pe.m!==PE.m){PE.m=pe.m;PE.moved=true;PE.as=0;rd=true}
     if((d.hl||null)!==HL){HL=d.hl||null;rd=true}
-    if(rd){peUI();draw()}};
+    if(rd){peUI();draw()}
+    // panneau de choix ouvert chez le maître (indicateur, substances…) : affiché aussi chez l'élève (1.0.60)
+    const pk=d.pk;if(!pk){if(PK)closePk();PKS=''}else{const sel=document.querySelectorAll('select')[pk.i];if(sel){const sig=pk.i+'#'+pk.v;if(PK!==sel||sig!==PKS){PKS=sig;openPk(sel)}
+      if($('pks').value!==pk.q){$('pks').value=pk.q;$('pks').dispatchEvent(new Event('input'))}const l=$('pkl');l.scrollTop=pk.sc/1000*l.scrollHeight}}};
+  let PKS='';
   const dot=document.createElement('div');dot.id='eptr';dot.hidden=true;document.body.appendChild(dot);
   const px=v=>{if(!v)return null;let r;
     if(v.z==='g'){if(!geo)return null;r=$('fig').getBoundingClientRect();return [r.left+geo.X(v.a),r.top+geo.Y(S.ymin)-(v.b-S.ymin)*geo.ky]}
