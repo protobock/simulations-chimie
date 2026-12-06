@@ -35,7 +35,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 @media(max-width:700px){.app{height:auto}}
 .eleve .opts,.eleve .ctl .og:not(.g6),.eleve .ctl2>:not(.g6),.eleve #ctrl,.eleve #bk,.eleve #side>:not(.read),.eleve .ddm,.eleve #ver{display:none!important}
 .eleve .ctl{pointer-events:none}
-.zop{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;border-left:1px solid var(--line);white-space:nowrap}.tg .zop input{position:static;opacity:1;pointer-events:auto;width:90px;accent-color:var(--gd,#2b4f73);margin:0}.tg .zop input:disabled{pointer-events:none}.zop b{font-weight:600;min-width:2.6em;font-variant-numeric:tabular-nums}.zop.off{opacity:.45}
+.zop{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;border-left:1px solid var(--line);white-space:nowrap}.tg .zop input{position:static;opacity:1;pointer-events:auto;width:130px;height:26px;flex:none;cursor:pointer;accent-color:var(--gd,#2b4f73);margin:0}.tg .zop input:disabled{pointer-events:none}.zop b{font-weight:600;min-width:2.6em;font-variant-numeric:tabular-nums}.zop.off{opacity:.45}.side .tg .zop{grid-column:1/-1;box-shadow:-1px -1px 0 var(--line);border-left:0;min-height:34px;padding:0 8px}.side .tg .zop input{flex:1 1 auto;width:auto;min-width:60px}
 .eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb,.eleve #svg{pointer-events:none}
 #eptr{position:fixed;z-index:60;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(230,20,40,.75);box-shadow:0 0 0 4px rgba(230,20,40,.25),0 0 14px 4px rgba(230,20,40,.45);pointer-events:none}#eptr[hidden]{display:none}
 #belf.on{background:#0e7490;color:#fff;border-color:#0e7490;font-weight:700}
@@ -531,7 +531,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.49'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.50'; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
