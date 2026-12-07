@@ -190,7 +190,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .mont{border:2px solid #aebac3;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
 .mont{min-height:0}.mont svg{width:100%;height:100%}
 .curve{border:2px solid #aebac3;border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.fig{position:relative;min-height:220px}.ied{position:absolute;z-index:30;display:flex;gap:5px;align-items:center;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(19,33,43,.2)}.ied[hidden]{display:none}.ied button{min-width:42px;min-height:42px;font-size:20px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.ied .ok{font-size:15px;font-weight:600;padding:0 10px}.ied input{width:86px;min-height:42px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:8px}.ied span{font-size:14px;color:var(--mute)}.eleve .ied{display:none!important}.zsw{position:absolute;display:none;touch-action:none;cursor:ns-resize;z-index:2}.eleve .zsw{display:none!important}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fig{position:relative;min-height:220px}.ied{position:fixed;z-index:60;display:flex;gap:5px;align-items:center;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(19,33,43,.2)}.ied[hidden]{display:none}.ied button{min-width:42px;min-height:42px;font-size:20px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.ied .ok{font-size:15px;font-weight:600;padding:0 10px}.ied input{width:86px;min-height:42px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:8px}.ied span{font-size:14px;color:var(--mute)}.ied .vbo{font-size:16px;padding:0 10px}.ied .vbo.on{color:#13212b;background:#dbe6f1;border-color:#7f9cb8;font-weight:700}#svg .ed,#bur{cursor:pointer}#svg .ed:hover{fill:var(--acc)}#cock{cursor:pointer}.eleve .ied{display:none!important}.zsw{position:absolute;display:none;touch-action:none;cursor:ns-resize;z-index:2}.eleve .zsw{display:none!important}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.79'
+const VERSION='1.0.80'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -690,8 +690,8 @@ function buretteTicks(){
   <g id="cock" role="button" tabindex="0" aria-label="Robinet de la burette : cliquer pour ouvrir ou fermer" style="cursor:pointer"><rect x="140" y="332" width="80" height="44" fill="transparent"/><g id="hdl" style="transform-origin:180px 354px;transform-box:view-box;transition:transform .25s"><rect x="158" y="350" width="44" height="8" rx="4" fill="var(--ink)"/></g><circle cx="180" cy="354" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/></g>
   <text x="168" y="24" text-anchor="end" font-size="12" fill="var(--mute)">mL</text>`;
   $('bur').innerHTML=h;
-  $('lbB').textContent=`${S.trt.f}  ${fmt(S.ct,3)} mol/L`;
-  $('lbT').textContent=S.comps.map(m=>`${m.s.f} ${$('oHc').checked?'?':fmt(m.c,3)}`).join(' + ')+` mol/L · ${fmt(S.v0,0)} mL`;
+  $('lbB').innerHTML=`${S.trt.f}  <tspan class="ed" data-ed="ct">${fmt(S.ct,3)} mol/L</tspan>`;
+  $('lbT').innerHTML=S.comps.map((m,i)=>`${m.s.f} <tspan class="ed" data-ed="c${i}">${$('oHc').checked?'?':fmt(m.c,3)}</tspan>`).join(' + ')+` mol/L · <tspan class="ed" data-ed="v0">${fmt(S.v0,0)} mL</tspan>`;
 }
 let dropT=0;
 function drop(){const now=performance.now();if(now-dropT<200)return;dropT=now;const g=$('dropg');g.innerHTML='<ellipse class="drop" cx="180" cy="394" rx="3" ry="4.5" fill="var(--water)" stroke="var(--glass)"/>';}
@@ -911,7 +911,7 @@ function titLabel({L,T,pw,ph,ink}){
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
     ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>inlineEdit($('v0'),bx+brace,ym+lh/2)})}
-  y=y1+lines.length*lh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
+  y=y1+lines.length*lh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);{const yy=y;HITS.unshift({x:x0-4,y:yy-hh/2,w:ctx.measureText('Titrant').width+8,h:hh,act:()=>{const r=fig.getBoundingClientRect();vbPick(r.left+x0,r.top+yy+hh/2)}})}
   row(tl,y+hh/2+lh/2,1);
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H,sf};
 }
@@ -1099,17 +1099,28 @@ fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getB
   PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
 // réglage sur place (1.0.78) : clic sur une concentration ou le volume dans la légende du graphique
-function inlineEdit(el,x,y){if(!el)return;let d=$('ied');if(!d){d=document.createElement('div');d.id='ied';d.className='ied';fig.appendChild(d)}
+let IEO=null;const iedBox=()=>{let d=$('ied');if(!d){d=document.createElement('div');d.id='ied';d.className='ied';document.body.appendChild(d)}if(IEO)document.removeEventListener('pointerdown',IEO,true);return d};
+const iedClose=()=>{const d=$('ied');if(d)d.hidden=true;if(IEO)document.removeEventListener('pointerdown',IEO,true);IEO=null};
+function iedShow(d,cx,cy,f){d.hidden=false;d.style.left=Math.max(4,Math.min(cx-8,innerWidth-d.offsetWidth-4))+'px';d.style.top=(cy+4+d.offsetHeight>innerHeight-4?Math.max(4,cy-d.offsetHeight-30):cy+4)+'px';d.onclick=e=>e.stopPropagation();
+  IEO=e=>{if(!d.contains(e.target))iedClose()};setTimeout(()=>{if(IEO)document.addEventListener('pointerdown',IEO,true);if(f)f()},0)}
+// coordonnées du graphique → écran
+function inlineEdit(el,x,y){const r=fig.getBoundingClientRect();inlineEditC(el,r.left+x,r.top+y)}
+function inlineEditC(el,cx,cy){if(!el)return;const d=iedBox();
   const st=+el.step||0.01,dec=(String(el.step).split('.')[1]||'').length,un=el===$('v0')?'mL':'mol/L';
   d.innerHTML=`<button type="button" data-d="-1" aria-label="Diminuer">−</button><input type="number" step="${el.step}" min="${el.min}" max="${el.max}" aria-label="${un}"><span>${un}</span><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="ok">OK</button>`;
-  const i=d.querySelector('input');i.value=el.value;const close=()=>{d.hidden=true;document.removeEventListener('pointerdown',out,true)};
+  const i=d.querySelector('input');i.value=el.value;
   const set=v=>{v=Math.max(+el.min||0,Math.min(+el.max||1e9,v));i.value=v.toFixed(dec);if(el.value!==i.value){el.value=i.value;el.dispatchEvent(new Event('change'))}};
   d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set((+i.value||0)+(+b.dataset.d)*st));
-  i.onchange=()=>set(+i.value);i.onkeydown=e=>{if(e.key==='Enter'){set(+i.value);close()}else if(e.key==='Escape')close()};
-  d.querySelector('.ok').onclick=()=>{set(+i.value);close()};d.onclick=e=>e.stopPropagation();
-  function out(e){if(!d.contains(e.target))close()}
-  d.hidden=false;d.style.left=Math.max(4,Math.min(x-8,fig.clientWidth-d.offsetWidth-4))+'px';d.style.top=Math.min(y+4,fig.clientHeight-d.offsetHeight-4)+'px';
-  setTimeout(()=>{document.addEventListener('pointerdown',out,true);i.focus();i.select()},0)}
+  i.onchange=()=>set(+i.value);i.onkeydown=e=>{if(e.key==='Enter'){set(+i.value);iedClose()}else if(e.key==='Escape')iedClose()};
+  d.querySelector('.ok').onclick=()=>{set(+i.value);iedClose()};
+  iedShow(d,cx,cy,()=>{i.focus();i.select()})}
+// volume de la burette (1.0.80) : clic sur « Titrant » (légende) ou sur la burette (schéma)
+$('svg').addEventListener('click',e=>{if(ELEVE||e.target.closest('#cock'))return;const t=e.target.closest('[data-ed]');
+  if(t){const k=t.dataset.ed,el=k==='v0'?$('v0'):k==='ct'?$('ct'):k==='c0'?$('c0'):document.querySelectorAll('#mix .mrow input')[+k.slice(1)-1],r=t.getBoundingClientRect();inlineEditC(el,r.left,r.bottom);return}
+  if(e.target.closest('#bur'))vbPick(e.clientX,e.clientY)});
+function vbPick(cx,cy){const d=iedBox();d.innerHTML='<span>Burette</span>'+[...document.querySelectorAll('input[name=vb]')].map(r=>`<button type="button" class="vbo${r.checked?' on':''}" data-v="${r.value}">${r.value} mL</button>`).join('');
+  d.querySelectorAll('.vbo').forEach(b=>b.onclick=()=>{const r=document.querySelector(`input[name=vb][value="${b.dataset.v}"]`);if(!r.checked){r.checked=true;r.dispatchEvent(new Event('change'));syncChk()}iedClose()});
+  iedShow(d,cx,cy)}
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)||spAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
