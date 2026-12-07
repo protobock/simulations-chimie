@@ -190,7 +190,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .mont{border:2px solid #aebac3;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
 .mont{min-height:0}.mont svg{width:100%;height:100%}
 .curve{border:2px solid #aebac3;border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.fig{position:relative;min-height:220px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fig{position:relative;min-height:220px}.zsw{position:absolute;display:none;touch-action:none;cursor:ns-resize;z-index:2}.eleve .zsw{display:none!important}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
@@ -286,7 +286,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       </svg>
     </div>
     <div class="curve">
-      <div class="fig" id="fig"><canvas id="cv" aria-label="Courbe de titrage pH en fonction du volume versé"></canvas><div class="tip" id="tip"></div></div>
+      <div class="fig" id="fig"><canvas id="cv" aria-label="Courbe de titrage pH en fonction du volume versé"></canvas><div class="tip" id="tip"></div><div class="zsw" id="zsw" title="Clic : afficher/masquer la zone de virage — glisser vers le haut ou le bas : opacité"></div></div>
       <div class="leg" id="leg"></div>
     </div>
   </div>
@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.76'
+const VERSION='1.0.77'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1076,7 +1076,7 @@ function draw(){elSend();
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});geo.tl=TL;geo.eqb=[];
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
-  if(ZT&&!ELEVE)HITS.push({x:L+pw+2,y:T,w:ZT,h:ph,act:()=>$('oZ').click()});
+  {const zs=$('zsw');if(ZT&&!ELEVE)Object.assign(zs.style,{display:'block',left:(L+pw+2)+'px',top:T+'px',width:ZT+'px',height:ph+'px'});else zs.style.display='none'}
   
   $('leg').innerHTML=leg.join('');
 }
@@ -1272,7 +1272,15 @@ $('svD').onclick=()=>{$('oZa').value=30;zaUI();S.mode='a';document.querySelector
   OPTS.forEach(id=>$(id).checked=['oEb','oEg','oB'].includes(id));fixU();fillSel();readParams();reset();S.yauto=true;autoY();draw();syncAll();syncChk();msg('Réglages par défaut rétablis.')};
 document.addEventListener('change',saveLast);document.addEventListener('click',saveLast);
 // opacité de la zone de virage (1.0.49)
-function zaUI(){$('oZav').textContent=$('oZa').value+' %';const on=$('oZ').checked;$('oZa').disabled=!on;$('oZal').classList.toggle('off',!on)}
+// bande des indicateurs (1.0.77) : clic = zone de virage ; glisser vers le haut/bas = opacité (0→100 % sur la moitié de la hauteur)
+let ZS=null;const zsw=$('zsw');
+zsw.addEventListener('pointerdown',e=>{ZS={y:e.clientY,a:+$('oZa').value,m:false,h:zsw.clientHeight||200};zsw.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
+zsw.addEventListener('pointermove',e=>{if(!ZS)return;const dy=ZS.y-e.clientY;if(!ZS.m&&Math.abs(dy)<6)return;ZS.m=true;
+  if(!$('oZ').checked){$('oZ').checked=true;$('oZ').dispatchEvent(new Event('change'))}
+  const v=Math.max(5,Math.min(100,Math.round((ZS.a+dy/(ZS.h/2)*100)/5)*5));if(v!==+$('oZa').value){$('oZa').value=v;$('oZa').dispatchEvent(new Event('input'))}});
+zsw.addEventListener('pointerup',e=>{if(ZS&&!ZS.m)$('oZ').click();ZS=null;e.stopPropagation()});
+zsw.addEventListener('pointercancel',()=>ZS=null);zsw.addEventListener('click',e=>e.stopPropagation());
+function zaUI(){syncChk();$('oZav').textContent=$('oZa').value+' %';const on=$('oZ').checked;$('oZa').disabled=!on;$('oZal').classList.toggle('off',!on)}
 $('oZa').addEventListener('input',()=>{zaUI();draw()});$('oZ').addEventListener('change',zaUI);zaUI();
 // ---- vue élève (1.0.44) : 2e fenêtre (projecteur) pilotée par celle-ci, par postMessage ----
 // maître : W = fenêtre élève ; elSend() (appelé par draw) envoie l'état complet au plus toutes les 120 ms.

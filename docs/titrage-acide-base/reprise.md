@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (7 décembre 2026, version 1.0.76)
+## Où on en est (7 décembre 2026, version 1.0.77)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -58,6 +58,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Depuis 1.0.72 : toutes les listes du picker affichent une case à cocher (classe `.mc` sur chaque `.pki`, même en choix unique). Les blocs indicateurs (`#indX`, `#indB`) sont dans `#indw`, dans la rangée `.eqr` sous le graphique (ou le montage), à droite des équations `#eqs`, alignés à droite (plus dans `.read`).
 Depuis 1.0.73 : la liste du titré (`#tit`, aussi ouverte depuis un composant `#mix`) coche tous les titrés présents ; cliquer ajoute un composant ou le retire (`ttToggle` : si on retire le premier, le 1er composant de `#mix` le remplace ; le dernier titré ne peut pas être retiré ; « Autre » garde le choix unique). Lien « + ajouter un titré » du graphique supprimé. Depuis 1.0.74 : `.read` (volume, pH) est dans `.eqr` entre `#eqs` et `#indw` dans toutes les vues (plus dans `SIDE`). Bouton `#sidetg` en tête du volet de gauche (vues Courbe/Montage) : `sideC()` ajoute `.sidec` au stage (colonne de 30 px, bouton vertical « ▶ Réglages »), mémorisé dans localStorage `titrage-sidec`. Vue élève : volet masqué.
 Depuis 1.0.76 : blocs % des équations du graphique tous de même largeur = la moins large des espèces à bloc (`BWz(z)`, au moins l'étiquette « 100 % »), centrés sous l'espèce ; l'avance `adv` reste la largeur du texte. `STC` réordonné (magenta, bleu, orange, vert, violet…) pour des étapes successives très différentes. Volet replié : bande de 38 px entièrement cliquable « Réglages › ».
+Depuis 1.0.77 : la bande des indicateurs est couverte par un calque `#zsw` (touch-action:none, placé par `draw`, absent en vue élève) : clic = coche/décoche `oZ` ; glisser vers le haut/bas = opacité `oZa` (5–100 %, pas de 5 ; 100 points sur la moitié de la hauteur), coche `oZ` si besoin.
 Depuis 1.0.75 : Bande de couleurs des indicateurs (marge droite) toujours visible dès qu'il y a un indicateur ; clic dessus (HITS, pas en vue élève) = coche/décoche « Zone de virage » (`oZ`). Blocs indicateurs sous le graphique : largeur naturelle.
 Réglages : sections en cartes à liseré coloré (bécher bleu, burette rouge, indicateur vert, échelle gris). Le bouton de choix n'affiche que « espèce – nom » sur une ligne (texte complet en info-bulle).
 Chaque case montre l'espèce active (ion ou molécule : CO₃²⁻, OH⁻, NH₄⁺, CH₃COOH…, via `ionOf`), puis le nom et le composé utilisé entre parenthèses (Na₂CO₃…). Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
