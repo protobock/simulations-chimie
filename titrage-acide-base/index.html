@@ -65,7 +65,7 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .f{display:grid;gap:3px;font-size:14px;color:var(--mute)}
 .ibar{height:14px;border-radius:4px;border:1px solid var(--line)}
-.opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}.opttg{order:99;margin-left:auto;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--mute);cursor:pointer}.opts.optc{padding:0}.opts.optc>:not(.opttg){display:none!important}.opts.optc .opttg{flex:1;margin:0;min-height:30px;border:0;border-radius:14px;background:var(--panel);color:#13212b;font-size:15px;font-weight:600}.opts.optc .opttg:hover{background:#dbe6f1}.eleve .opttg{display:none}
 .og{display:flex;align-items:center;gap:8px}
 .og.gc{padding:3px 5px 3px 6px;border-left:4px solid var(--gk);border-radius:9px;background:var(--gb)}
 .g1{--gk:#2b7bd6;--gb:#e9f2fd;--gs:#cfe2f9;--gd:#1d5fae}.g2{--gk:#9b3fd1;--gb:#f4ebfc;--gs:#e7d4f8;--gd:#7a2aab}.g3{--gk:#22a06b;--gb:#e8f6ee;--gs:#c9ead8;--gd:#17794f}.g4{--gk:#d98a00;--gb:#fcf1dd;--gs:#f7dfb0;--gd:#a86a00}.g5{--gk:#8a99a6;--gb:#eef2f5;--gs:#dbe3ea;--gd:#5b6b76}.g6,.g7{--gk:#c2185b;--gb:#fbe9f0;--gs:#f6d0de;--gd:#9c1149}.g8{--gk:#7a5c3e;--gb:#f5eee7;--gs:#e9dacb;--gd:#5e4630}
@@ -224,7 +224,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
 <section class="stage" id="stage" aria-label="Expérience">
   <aside class="side" id="side" aria-label="Infos et réglages"><button type="button" class="sidetg" id="sidetg" title="Réduire le volet">◀ Réduire</button></aside>
-  <div class="opts" role="group" aria-label="Affichage">
+  <div class="opts" id="opts" role="group" aria-label="Affichage"><button type="button" class="opttg" id="opttg" title="Réduire le volet">▲ Réduire</button>
     <div class="og top">
     <button id="bset" aria-controls="ctrl">☰ Réglages</button>
     <div class="seg" role="radiogroup" aria-label="Vue">
@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.78'
+const VERSION='1.0.79'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1203,6 +1203,8 @@ const SIDE=[document.querySelector('.opts .top'),...['.g1','.g3','.g4','.g2'].ma
 // Robinet : absent en vue Courbe seule ; en vue Montage seule, sous le montage à côté du curseur (Verser en dessous)
 const ROB=$('tap').closest('.og');
 [...SIDE,ROB].forEach(e=>{e._ph=document.createComment('');e.before(e._ph)});
+function optC(on){$('opts').classList.toggle('optc',on);$('opttg').textContent=on?'Réglages ▾':'▲ Réduire';$('opttg').title=on?'Afficher le volet':'Réduire le volet';try{localStorage.setItem('titrage-optc',on?'1':'')}catch(e){}window.dispatchEvent(new Event('resize'))}
+$('opttg').onclick=()=>optC(!$('opts').classList.contains('optc'));try{if(localStorage.getItem('titrage-optc'))setTimeout(()=>optC(true))}catch(e){}
 function sideC(on){$('stage').classList.toggle('sidec',on);$('sidetg').textContent=on?'Réglages ›':'◀ Réduire';$('sidetg').title=on?'Afficher le volet':'Réduire le volet';try{localStorage.setItem('titrage-sidec',on?'1':'')}catch(e){}window.dispatchEvent(new Event('resize'))}
 $('sidetg').onclick=()=>sideC(!$('stage').classList.contains('sidec'));try{if(localStorage.getItem('titrage-sidec'))setTimeout(()=>sideC(true))}catch(e){}
 function setView(v){$('views').dataset.v=v;const on=v!=='mc';$('stage').classList.toggle('sidev',on);$('stage').classList.toggle('vm',v==='m');
