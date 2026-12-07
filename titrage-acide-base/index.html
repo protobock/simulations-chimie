@@ -29,6 +29,12 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 </style>
 </head>
 <body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="inkb" hidden role="toolbar" aria-label="Écriture à la main"><span class="inkl">✎</span>
+<button data-c="0" style="--k:#d0021b" title="Rouge"></button><button data-c="1" style="--k:#1f5fd1" title="Bleu"></button><button data-c="2" style="--k:#13212b" title="Noir"></button><button data-c="3" style="--k:#118a3c" title="Vert"></button>
+<button data-w="0" class="iw" title="Trait fin">fin</button><button data-w="1" class="iw" title="Trait épais">épais</button>
+<button data-c="-1" title="Gomme : effacer les traits touchés">⌫ Gomme</button><button id="inku" title="Annuler le dernier trait">↶</button><button id="inkx" title="Tout effacer">✕ Tout</button>
+<button id="inkmv" title="Déplacer cette barre en haut / en bas">⇅</button><button id="inkok" class="on" title="Revenir à la simulation (les traits restent ; Échap)">✓ Terminer</button></div>
 <style>
 .app{display:flex;flex-direction:column;gap:10px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px);background:var(--bg)}
 .top{gap:6px}#bset{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700;box-shadow:0 2px 6px rgba(43,79,115,.35)}#bset:hover{background:#1f3c59}.top>button{min-height:38px;padding:0 12px;border-radius:10px;font-size:14.5px}.top .seg{flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.top .seg label{min-height:36px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14.5px;padding:0 14px}.top .seg label:first-child{border-left:0}
@@ -39,6 +45,11 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 .zop{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;border-left:1px solid var(--line);white-space:nowrap}.tg .zop input{position:static;opacity:1;pointer-events:auto;width:130px;height:26px;flex:none;cursor:pointer;accent-color:var(--gd,#2b4f73);margin:0}.tg .zop input:disabled{pointer-events:none}.zop b{font-weight:600;min-width:2.6em;font-variant-numeric:tabular-nums}.zop.off{opacity:.45}.side .tg .zop{grid-column:1/-1;box-shadow:-1px -1px 0 var(--line);border-left:0;min-height:34px;padding:0 8px}.side .tg .zop input{flex:1 1 auto;width:auto;min-width:60px}
 .eleve #cv,.eleve #eqs,.eleve .leg,.eleve .indb,.eleve #svg,.eleve .pk{pointer-events:none}
 #eptr{position:fixed;z-index:60;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(230,20,40,.75);box-shadow:0 0 0 4px rgba(230,20,40,.25),0 0 14px 4px rgba(230,20,40,.45);pointer-events:none}#eptr[hidden]{display:none}
+#ink{position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none;touch-action:none}#ink.on{pointer-events:auto;cursor:crosshair}
+#inkb{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:62;display:flex;gap:5px;align-items:center;padding:5px 8px;background:#fff;border:2px solid #2b4f73;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#inkb[hidden]{display:none}#inkb.bas{top:auto;bottom:6px}
+#inkb button{min-height:40px;padding:0 10px;font-size:15px;white-space:nowrap}#inkb [data-c]:not([data-c="-1"]){width:40px;padding:0;background:var(--k);border:3px solid #fff;box-shadow:0 0 0 1px #aebac3}
+#inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
+#inkb button:disabled{opacity:.4;cursor:default}#bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}
 #belf.on{background:#0e7490;color:#fff;border-color:#0e7490;font-weight:700}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
 #belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
@@ -233,6 +244,8 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <label><input type="radio" name="view" value="mc" checked>Les deux</label>
     </div>
     <button id="bfs">Plein écran</button>
+    <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le graphique, le montage et les équations quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
+    <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
     <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
     <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible), sans avoir à aller sur cet écran">⛶ Élève</button>
     <button id="belf" hidden title="Figer la vue élève : la classe garde l'image actuelle pendant que vous préparez la suite ; cliquer encore pour tout montrer">❄ Figer</button>
@@ -529,7 +542,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.82'
+const VERSION='2.0.0'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -974,7 +987,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     const x0=R.x0;
     // trop loin de sa zone : on essaie une police plus petite
     if(R.sc>=1e4)ok=false;if(gapC(R.t)>Math.max(45,3.5*lh)||xc0<R.x0||xc0>R.x0+W)far++;
-    placed.push({x:x0,w:W,t:R.t,h:R.H});LAY[k]={lines,W,H:R.H,x0,top:R.t,bh:R.bh};geo.eqb[k]={x:x0,w:W,t:R.t,h:R.H,bs:R.t+4+LB+R.bh,bk:LB+R.bh};
+    placed.push({x:x0,w:W,t:R.t,h:R.H});LAY[k]={lines,W,H:R.H,x0,top:R.t,bh:R.bh};geo.eqb[k]={z,x:x0,w:W,t:R.t,h:R.H,bs:R.t+4+LB+R.bh,bk:LB+R.bh};
   });
   // toutes près de la courbe et sans chevauchement : on garde ; sinon repli = le moins d'équations loin de leur zone, puis la plus grande taille
   // choix (1.0.69) : parmi les tailles sans chevauchement, la meilleure note = taille − 8 px par équation loin de sa zone ; < 16 px seulement si rien d'autre
@@ -1012,7 +1025,7 @@ const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
 let geo=null,HL=null;const SPP=[]; // HL = espèce mise en évidence (nom), SPP = tracés des courbes d'espèces [{nm,pts}]
 const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-function draw(){elSend();
+function draw(){elSend();inkReq();
   if(!TH)return;
   const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;
   cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -1315,6 +1328,91 @@ var ELEVE=/^#eleve/.test(location.hash),W=null,elT=0,elLast='',elFz=false;
 function elState(){return {st:getState(true),pe:{step:PE.step,k:PE.k,m:PE.moved?PE.m:null},hl:HL,hd:($('hdl')||{style:{}}).style.transform||'',sg:$('stirg').style.display,pk:PK?{i:[...document.querySelectorAll('select')].indexOf(PK),v:[...PK.selectedOptions].map(o=>o.value).join('|'),q:$('pks').value,sc:Math.round($('pkl').scrollTop/Math.max(1,$('pkl').scrollHeight)*1000)}:null}}
 function elSend(force){if(ELEVE||!W||elFz)return;if(W.closed){W=null;return}if(elT&&!force)return;
   elT=setTimeout(()=>{elT=0;if(!W||W.closed)return;const d=JSON.stringify(elState());if(d!==elLast||force){elLast=d;try{W.postMessage({titrageEleve:d},'*')}catch(e){}}},force?0:40)}
+// ---- écriture à la main (2.0.0) ----
+// Chaque trait est ancré dans le repère du contenu sous son 1er point, pas en pixels d'écran, pour rester au même endroit
+// quelle que soit la taille de la fenêtre (maître, vue élève, autre ordinateur) :
+// g = graphique (V, pH) ; m = montage (coordonnées SVG) ; q = équation k du graphique (px × z/z0) ; t = légende (px × sf) ;
+// h = élément HTML (chemin) en unités de sa taille de police ; v = fenêtre (fractions de la largeur / hauteur).
+var INK=[],INKC=null,INKON=false;const INKCOL=['#d0021b','#1f5fd1','#13212b','#118a3c'],INKW=[3,7];
+const inkIn=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function inkFr(x,y){let r=$('fig').getBoundingClientRect();
+  if(geo&&r.width&&inkIn(r,x,y)){const lx=x-r.left,ly=y-r.top,ib=(b,m)=>b&&lx>=b.x-m&&lx<=b.x+b.w+m&&ly>=b.t-m&&ly<=b.t+b.h+m;
+    const k=(geo.eqb||[]).findIndex(b=>ib(b,4));if(k>=0)return {z:'q',k,z0:geo.eqb[k].z||16};
+    if(ib(geo.tl,2))return {z:'t',s0:geo.tl.sf||1};return {z:'g'}}
+  r=$('svg').getBoundingClientRect();if(r.width&&inkIn(r,x,y))return {z:'m'};
+  for(const sel of ['#eqs','#indw','.read','.sl','.g6']){const R0=document.querySelector(sel),b=R0&&R0.getBoundingClientRect();if(!b||!b.width||!inkIn(b,x,y))continue;
+    $('ink').style.pointerEvents='none';let t=document.elementFromPoint(x,y);$('ink').style.pointerEvents='';
+    if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');if(!t||!R0.contains(t))t=R0;
+    while(t!==R0&&!t.getBoundingClientRect().width)t=t.parentElement;
+    const p=[];for(let n=t;n!==R0;n=n.parentElement)p.unshift([...n.parentElement.children].indexOf(n));return {z:'h',s:sel,p}}
+  return {z:'v'}}
+// repère → transformation écran {ox,oy,sx,sy} (x écran = ox + sx·x local), null si le contenu n'est pas affiché
+function inkTf(f){let r;
+  if(f.z==='v')return {ox:0,oy:0,sx:innerWidth,sy:innerHeight};
+  if(f.z==='m'){const s=$('svg');if(!s.getBoundingClientRect().width)return null;const m=s.getScreenCTM();return m&&{ox:m.e,oy:m.f,sx:m.a,sy:m.d}}
+  if(f.z==='h'){let n=document.querySelector(f.s);for(const i of f.p)n=n&&n.children[i];if(!n)return null;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return null;
+    const fs=parseFloat(getComputedStyle(n).fontSize)||16;return {ox:b.left,oy:b.top,sx:fs,sy:fs}}
+  r=$('fig').getBoundingClientRect();if(!geo||!r.width)return null;
+  if(f.z==='g')return {ox:r.left+geo.X(0),oy:r.top+geo.Y(S.ymin)+S.ymin*geo.ky,sx:geo.kx,sy:-geo.ky};
+  if(f.z==='G'){const s=geo.ky*(S.ymax-S.ymin)/1000;return {ox:r.left+geo.X(0)+f.a*geo.kx,oy:r.top+geo.Y(S.ymin)-(f.b-S.ymin)*geo.ky,sx:s,sy:s}}
+  if(f.z==='q'){const b=geo.eqb&&geo.eqb[f.k];if(!b)return null;const s=(b.z||16)/f.z0;return {ox:r.left+b.x,oy:r.top+b.bs,sx:s,sy:s}}
+  if(f.z==='t'){const b=geo.tl;if(!b)return null;const s=(b.sf||1)/f.s0;return {ox:r.left+b.x,oy:r.top+b.t,sx:s,sy:s}}
+  return null}
+const inkK=()=>Math.max(.7,Math.min(2.5,Math.min(innerWidth/1366,innerHeight/768)));
+var inkRq=0;function inkReq(){if(!inkRq)inkRq=requestAnimationFrame(inkDraw)}
+function inkDraw(){inkRq=0;const c=$('ink'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin='round';const k=inkK();
+  for(const s of INKC?INK.concat([INKC]):INK){const t=inkTf(s.f);s.q=null;if(!t)continue;const p=s.p,q=[];
+    for(let i=0;i<p.length;i+=2)q.push(t.ox+t.sx*p[i],t.oy+t.sy*p[i+1]);s.q=q;
+    g.strokeStyle=INKCOL[s.c]||INKCOL[0];g.lineWidth=INKW[s.w]*k;g.beginPath();g.moveTo(q[0],q[1]);
+    if(q.length===2)g.lineTo(q[0]+.01,q[1]);
+    for(let i=2;i<q.length-2;i+=2)g.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);
+    if(q.length>2)g.lineTo(q[q.length-2],q[q.length-1]);g.stroke()}
+  if(!ELEVE)inkUI()}
+addEventListener('resize',inkReq);document.addEventListener('scroll',inkReq,true);document.addEventListener('fullscreenchange',inkReq);
+const inkPack=s=>({f:s.f,c:s.c,w:s.w,p:s.p});
+function inkSend(cur){if(ELEVE||!W||W.closed||elFz)return;try{W.postMessage({titrageEleveI:JSON.stringify(cur?{c:INKC&&inkPack(INKC)}:{a:INK.map(inkPack)})},'*')}catch(e){}}
+function inkUI(){const n=INK.length;$('binkx').hidden=!n||INKON;$('bink').classList.toggle('on',INKON);$('inkb').hidden=!INKON;$('ink').classList.toggle('on',INKON);
+  $('inku').disabled=$('inkx').disabled=!n;
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.classList.toggle('sel',INKT===+b.dataset.c));
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.classList.toggle('sel',INKS===+b.dataset.w))}
+let INKT=0,INKS=0,INKP=null,INKPEN=false,INKSt=0;
+function inkSet(on){INKON=on;if(!on)INKC=INKP=null;inkUI();inkReq()}
+function inkChg(){inkUI();inkReq();inkSend()}
+function inkErase(x,y){const r=12*inkK(),n=INK.length;INK=INK.filter(s=>{const q=s.q;if(!q)return true;
+    for(let i=0;i<q.length;i+=2)if(Math.hypot(q[i]-x,q[i+1]-y)<r+INKW[s.w]*inkK()/2)return false;
+    for(let i=2;i<q.length;i+=2){const ax=q[i-2],ay=q[i-1],bx=q[i]-ax,by=q[i+1]-ay,L=bx*bx+by*by||1,u=Math.max(0,Math.min(1,((x-ax)*bx+(y-ay)*by)/L));if(Math.hypot(ax+u*bx-x,ay+u*by-y)<r)return false}return true});
+  if(INK.length!==n)inkChg()}
+if(!ELEVE){const c=$('ink');
+  const loc=(x,y)=>{const t=INKC&&inkTf(INKC.f);return t&&[+((x-t.ox)/t.sx).toFixed(4),+((y-t.oy)/t.sy).toFixed(4)]};
+  c.addEventListener('pointerdown',e=>{if(!INKON||INKP!==null)return;if(e.pointerType==='pen')INKPEN=true;else if(e.pointerType==='touch'&&INKPEN)return; // paume ignorée quand on écrit au stylet
+    e.preventDefault();INKP=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const er=INKT<0||(e.buttons&32);if(er){INKC=null;INKP={id:e.pointerId,er:1};inkErase(e.clientX,e.clientY);return}
+    INKC={f:inkFr(e.clientX,e.clientY),c:INKT,w:INKS,p:[]};const q=loc(e.clientX,e.clientY);if(!q){INKC=null;INKP=null;return}INKC.p.push(...q);INKP={id:e.pointerId};inkReq()});
+  c.addEventListener('pointermove',e=>{if(!INKP||INKP.id!==e.pointerId)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(INKP.er){for(const v of evs.length?evs:[e])inkErase(v.clientX,v.clientY);return}
+    const p=INKC.p;for(const v of evs.length?evs:[e]){const q=loc(v.clientX,v.clientY);if(!q)continue;const t=inkTf(INKC.f),n=p.length;
+      if(Math.hypot((q[0]-p[n-2])*t.sx,(q[1]-p[n-1])*t.sy)>=1.5)p.push(...q)}
+    inkReq();const now=performance.now();if(now-INKSt>40){INKSt=now;inkSend(true)}});
+  // trait fini : ré-ancré dans le repère du contenu au centre de son cadre (ex. cercle autour d'une équation → suit l'équation)
+  const reanc=s=>{const t=inkTf(s.f);if(!t)return;const p=s.p;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const X=[],Y=[];
+    for(let i=0;i<p.length;i+=2){const x=t.ox+t.sx*p[i],y=t.oy+t.sy*p[i+1];X.push(x);Y.push(y);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    let f=inkFr((x0+x1)/2,(y0+y1)/2);
+    // petit trait sur le graphique (lettre, cercle, croix) : centre en (V, pH), forme gardée (unité = 1/1000 de la hauteur du graphique) ;
+    // grand trait (droite, tangente) : chaque point en (V, pH), il suit les axes même si les proportions changent
+    if(f.z==='g'){const ph=geo.ky*(S.ymax-S.ymin),g=inkTf(f);if(Math.max(x1-x0,y1-y0)<.25*Math.min(geo.pw,ph))
+      f={z:'G',a:+(((x0+x1)/2-g.ox)/g.sx).toFixed(4),b:+(((y0+y1)/2-g.oy)/g.sy).toFixed(4)}}
+    const u=inkTf(f);if(!u)return;s.f=f;s.p=[];X.forEach((x,i)=>s.p.push(+((x-u.ox)/u.sx).toFixed(4),+((Y[i]-u.oy)/u.sy).toFixed(4)))};
+  const end=e=>{if(!INKP||INKP.id!==e.pointerId)return;if(INKC){reanc(INKC);INK.push(INKC);INKC=null;inkSend(true)}INKP=null;inkChg()};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
+  $('binkx').onclick=$('inkx').onclick=()=>{INK=[];inkChg()};$('inku').onclick=()=>{INK.pop();inkChg()};
+  $('inkmv').onclick=()=>$('inkb').classList.toggle('bas');
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.onclick=()=>{INKT=+b.dataset.c;inkUI()});
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.onclick=()=>{INKS=+b.dataset.w;if(INKT<0)INKT=0;inkUI()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INKON)inkSet(false)});inkUI()}
 if(!ELEVE){$('bel').hidden=false;
   let elFs=false;const elUI=()=>{const on=!!(W&&!W.closed);$('belf').hidden=!on;$('belp').hidden=!on;if(!on)elFs=false;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').title=on?'Fermer la fenêtre élève':'Ouvrir une 2e fenêtre pour le projecteur, pilotée par celle-ci';$('bel').classList.toggle('on',on);$('belp').classList.toggle('on',elFs);$('belp').title=elFs?'Quitter le plein écran de la fenêtre élève':'Mettre la fenêtre élève en plein écran';if(!on&&elFz)elFz=false;$('belf').classList.toggle('on',elFz);$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer'};
   // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet (autorisation « gestion des fenêtres » demandée une fois)
@@ -1326,8 +1424,8 @@ if(!ELEVE){$('bel').hidden=false;
   $('belp').onclick=()=>{if(!W||W.closed)return;const c=elFs?'off':'on';
     if(c==='on')try{W.postMessage({titrageEleveFS:c},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){}
     try{W.postMessage({titrageEleveFS:c},'*')}catch(e){}};
-  $('belf').onclick=()=>{elFz=!elFz;elUI();if(elFz)elPtr(null,true);else{elLast='';elSend(true)}};
-  window.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('titrage-eleve:fs:')&&e.source===W){elFs=e.data.endsWith('1');elUI();return}if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast)elSend(true);elUI()}});
+  $('belf').onclick=()=>{elFz=!elFz;elUI();if(elFz)elPtr(null,true);else{elLast='';elSend(true);inkSend()}};
+  window.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('titrage-eleve:fs:')&&e.source===W){elFs=e.data.endsWith('1');elUI();return}if(e.data==='titrage-eleve:hi'&&e.source){if(W!==e.source){W=e.source;elLast=''}if(!elLast){elSend(true);inkSend()}elUI()}});
   setInterval(elUI,2000);
   // pointeur : position de la souris / du stylet sur le graphique (en V, pH), le montage (coordonnées SVG) ou les équations (px)
   let pq=null,pr=0,pLast='';
@@ -1377,7 +1475,7 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
     if(v.z==='e'||v.z==='h'){r=R0.getBoundingClientRect();const fs=parseFloat(getComputedStyle(R0).fontSize)||18;return r.width&&v.z==='e'?[r.left+v.a*fs,r.top+v.b*fs]:null}return null};
   const showP=v=>{const q=px(v);dot.hidden=!q;if(q){dot.style.left=q[0]+'px';dot.style.top=q[1]+'px'}};
   window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
-    try{if(e.data.titrageEleveFS){if(e.data.titrageEleveFS==='off'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else goFs();return}if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP))}catch(err){}});
+    try{if(e.data.titrageEleveFS){if(e.data.titrageEleveFS==='off'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else goFs();return}if(typeof e.data.titrageEleve==='string')rx(JSON.parse(e.data.titrageEleve));else if(typeof e.data.titrageEleveP==='string')showP(JSON.parse(e.data.titrageEleveP));else if(typeof e.data.titrageEleveI==='string'){const v=JSON.parse(e.data.titrageEleveI);if(v.a){INK=v.a;INKC=null}else INKC=v.c;inkReq()}}catch(err){}});
   const hi=()=>{try{window.opener&&window.opener.postMessage('titrage-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
   // plein écran : sur l'autre écran si le navigateur le permet (Edge / Chrome, autorisation demandée une fois)
   const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (projecteur)';document.body.appendChild(b);
