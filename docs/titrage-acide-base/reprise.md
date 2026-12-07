@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (7 décembre 2026, version 2.0.3 sur `dev`, 2.0.2 en production)
+## Où on en est (7 décembre 2026, version 2.0.4 sur `dev`, 2.0.2 en production)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -58,6 +58,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Depuis 1.0.72 : toutes les listes du picker affichent une case à cocher (classe `.mc` sur chaque `.pki`, même en choix unique). Les blocs indicateurs (`#indX`, `#indB`) sont dans `#indw`, dans la rangée `.eqr` sous le graphique (ou le montage), à droite des équations `#eqs`, alignés à droite (plus dans `.read`).
 Depuis 1.0.73 : la liste du titré (`#tit`, aussi ouverte depuis un composant `#mix`) coche tous les titrés présents ; cliquer ajoute un composant ou le retire (`ttToggle` : si on retire le premier, le 1er composant de `#mix` le remplace ; le dernier titré ne peut pas être retiré ; « Autre » garde le choix unique). Lien « + ajouter un titré » du graphique supprimé. Depuis 1.0.74 : `.read` (volume, pH) est dans `.eqr` entre `#eqs` et `#indw` dans toutes les vues (plus dans `SIDE`). Bouton `#sidetg` en tête du volet de gauche (vues Courbe/Montage) : `sideC()` ajoute `.sidec` au stage (colonne de 30 px, bouton vertical « ▶ Réglages »), mémorisé dans localStorage `titrage-sidec`. Vue élève : volet masqué.
 Depuis 1.0.76 : blocs % des équations du graphique tous de même largeur = la moins large des espèces à bloc (`BWz(z)`, au moins l'étiquette « 100 % »), centrés sous l'espèce ; l'avance `adv` reste la largeur du texte. `STC` réordonné (magenta, bleu, orange, vert, violet…) pour des étapes successives très différentes. Volet replié : bande de 38 px entièrement cliquable « Réglages › ».
+Depuis 2.0.4 : axe horizontal : clic sur les chiffres (bande de 19 px sous le cadre) = petit réglage `xPick` (V de 0 à … mL, −/+ au pas des graduations de la burette, OK, Automatique, Toute la burette) ; clic sur le titre de l'axe = volume de burette `vbPick`. `S.xman` (null = automatique, `S.xauto` = valeur automatique) borne `S.xmax` dans `readParams`, mémorisé dans l'état (`x`), remis à automatique quand on change de burette. Les mesures au-delà de l'axe ne sont pas dessinées.
 Depuis 2.0.3 : valeur des blocs (% ou mol/L) toujours écrite au-dessus du bloc (avant : dans le bloc s'il était assez haut) ; bloc « excès » : concentration au-dessus, « excès » dans le bloc gris s'il y a la place.
 Depuis 2.0.2 : clic sur l'axe vertical (HITS, marge gauche, poussés après `titLabel` qui vide `HITS`) = petit réglage `yPick` (pH de / à, OK, Automatique, 0 à 14 ; via `setY`/`autoY`) ; clic sur l'axe horizontal (sous le cadre) = choix du volume de burette `vbPick`. Pas en vue élève.
 Depuis 2.0.1 : clic sur un bloc % d'une équation du graphique (HITS, pas en vue élève) = menu d'unité des blocs `#mB` ouvert sous le bloc (`ddAt`). Boutons plein écran cohérents : « ⛶ Plein écran » (`#bfs`, coloré `.on` quand actif, plus de changement de texte), « ⛶ Plein écran élève » (`#belp`), et dans la fenêtre élève « ⛶ Plein écran (cliquer) ».

@@ -542,7 +542,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.3'
+const VERSION='2.0.4'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -680,7 +680,8 @@ function readParams(){
   S.steps=ST;
   const VB=S.vb;$('warn').textContent=EQ[0]>VB?`Première équivalence à ${fmt(EQ[0])} mL : au-delà de la burette de ${VB} mL. Augmente la concentration du titrant, diminue le volume titré ou prends une burette plus grande.`:(EQ[EQ.length-1]>VB?`Équivalence ${EQ.length} au-delà de ${VB} mL : elle ne sera pas atteinte.`:'');
   const st5=VB<=10?1:VB<=25?2.5:VB<=50?5:10;S.xmax=Math.min(VB,Math.max(Math.min(10,VB),Math.ceil(Math.min(EQ[EQ.length-1],VB)*1.4/st5)*st5));
-  if(EQ[EQ.length-1]>VB)S.xmax=VB;$('vs').max=VB;$('vs').setAttribute('aria-label',`Curseur du volume versé, 0 à ${VB} mL`);
+  if(EQ[EQ.length-1]>VB)S.xmax=VB;S.xauto=S.xmax;if(S.xman>0)S.xmax=Math.min(VB,S.xman); // échelle x à la main (2.0.4)
+  $('vs').max=VB;$('vs').setAttribute('aria-label',`Curseur du volume versé, 0 à ${VB} mL`);
   const N=500,xs=[],ys=[];for(let i=0;i<=N;i++){const V=S.xmax*i/N;xs.push(V);ys.push(pHat(S,V))}
   TH={xs,ys};if(S.yauto)autoY();if(PE.k>=EQ.length)PE.k=0;PE.m=null;peUI();
   S.fams=[];S.col=new Map();let ci=0;for(const m of S.comps){const f=parts(m.s).fam;if(f&&!f.w&&!S.fams.includes(f)){S.fams.push(f);f.s.forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
@@ -1090,7 +1091,7 @@ function draw(){elSend();inkReq();
   ctx.strokeStyle=AXL;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});geo.tl=TL;geo.eqb=[];
-  if(!ELEVE){const fr=fig.getBoundingClientRect();HITS.push({x:0,y:T-8,w:L-2,h:ph+16,act:()=>yPick(fr.left+L+6,fr.top+T+ph/2)},{x:L,y:T+ph+3,w:pw,h:B-3,act:()=>vbPick(fr.left+L+pw/2-80,fr.top+T+ph+B)})} // clic sur les axes (2.0.2)
+  if(!ELEVE){const fr=fig.getBoundingClientRect();HITS.push({x:0,y:T-8,w:L-2,h:ph+16,act:()=>yPick(fr.left+L+6,fr.top+T+ph/2)},{x:L-10,y:T+ph+3,w:pw+20,h:19,act:()=>xPick(fr.left+L+pw/2-80,fr.top+T+ph+24)},{x:L,y:T+ph+22,w:pw,h:B-22,act:()=>vbPick(fr.left+L+pw/2-80,fr.top+T+ph+B)})} // clic sur les axes (2.0.2)
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
   {const zs=$('zsw');if(ZT&&!ELEVE)Object.assign(zs.style,{display:'block',left:(L+pw+2)+'px',top:T+'px',width:ZT+'px',height:ph+'px'});else zs.style.display='none'}
   
@@ -1145,6 +1146,17 @@ function yPick(cx,cy){const d=iedBox();
   d.querySelector('.ok').onclick=()=>{ap();iedClose()};
   d.querySelector('.ya').onclick=()=>{S.yauto=true;autoY();draw();ui()};d.querySelector('.y14').onclick=()=>{setY(0,14);ui()};
   iedShow(d,cx,cy,()=>{a.focus();a.select()})}
+// échelle des volumes (2.0.4) : clic sur les chiffres de l'axe horizontal
+function setX(v){S.xman=v>0?v:null;readParams();draw()}
+function xPick(cx,cy){const d=iedBox(),st=S.vb<=10?1:S.vb<=25?2.5:S.vb<=50?5:10;
+  d.innerHTML=`<span>V de 0 à</span><button type="button" data-d="-1" aria-label="Diminuer">−</button><input type="number" step="${st}" min="${st}" max="${S.vb}" aria-label="Volume maximum de l'axe (mL)"><span>mL</span><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="ok">OK</button><button type="button" class="xa">Automatique</button><button type="button" class="xb">Toute la burette (${S.vb} mL)</button>`;
+  const i=d.querySelector('input'),ui=()=>{i.value=S.xmax;d.querySelector('.xa').classList.toggle('on',!S.xman)};ui();
+  const set=v=>{v=Math.max(st,Math.min(S.vb,+v||S.xmax));setX(v);ui()};
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set(Math.round(S.xmax/st+(+b.dataset.d))*st));
+  i.onchange=()=>set(i.value);i.onkeydown=e=>{if(e.key==='Enter'){set(i.value);iedClose()}else if(e.key==='Escape')iedClose()};
+  d.querySelector('.ok').onclick=()=>{set(i.value);iedClose()};
+  d.querySelector('.xa').onclick=()=>{setX(null);ui()};d.querySelector('.xb').onclick=()=>set(S.vb);
+  iedShow(d,cx,cy,()=>{i.focus();i.select()})}
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)||spAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
@@ -1221,7 +1233,7 @@ const setY=(a,b)=>{S.yauto=false;$('yfit').classList.remove('on');a=+a;b=+b;if(!
 ['ymin','ymax'].forEach(id=>$(id).addEventListener('change',()=>setY($('ymin').value,$('ymax').value)));
 $('y014').onclick=()=>setY(0,14);
 $('yfit').onclick=()=>{S.yauto=true;autoY();draw()};
-document.querySelectorAll('input[name=vb]').forEach(r=>r.onchange=()=>{S.vb=+r.value;readParams();reset()});
+document.querySelectorAll('input[name=vb]').forEach(r=>r.onchange=()=>{S.vb=+r.value;S.xman=null;readParams();reset()});
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;fillSel();readParams();reset()});
 ['tit','trt','c0','v0','ct'].forEach(id=>$(id).addEventListener('change',()=>{readParams();reset()}));
 $('ind').onchange=()=>{readParams();update()};
@@ -1280,7 +1292,7 @@ function getState(wp){
   return {v:1,m:S.mode,
     t:[{n:cu?null:SUB[+$('tit').value].n,x:cu?{f:$('cf').value,z:$('cz').value,p:$('cp').value,s:$('cs').value}:undefined,c:+$('c0').value},
        ...rows.map(r=>({n:SUB[+r.querySelector('select').value].n,c:+r.querySelector('input').value}))],
-    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:(a=>a.length===1?a[0]:a)(indsOf()),y:S.yauto?null:[S.ymin,S.ymax],
+    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:(a=>a.length===1?a[0]:a)(indsOf()),y:S.yauto?null:[S.ymin,S.ymax],x:S.xman||null,
     o:OPTS.map(id=>$(id).checked?1:0).join(''),vw:$('views').dataset.v,za:+$('oZa').value,sp:(document.querySelector('input[name=speed]:checked')||{}).value,
     p:wp?S.pts.slice(1).map(p=>+p.V.toFixed(4)):undefined}}
 const findSub=(n,k)=>SUB.find(x=>x.n===n&&x.k===k);
@@ -1298,7 +1310,7 @@ function applyState(st){
   if(st.vw){const r=document.querySelector(`input[name=view][value="${st.vw}"]`);if(r){r.checked=true;setView(st.vw)}}
   $('oZa').value=st.za>0?st.za:30;zaUI();
   if(st.sp){const r=document.querySelector(`input[name=speed][value="${st.sp}"]`);if(r)r.checked=true}
-  readParams();
+  S.xman=st.x>0?+st.x:null;readParams();
   for(const c of t.slice(1)){const sb=findSub(c.n,S.mode);if(!sb)continue;addRow();const r=[...document.querySelectorAll('#mix .mrow')].pop();r.querySelector('select').value=sb.i;r.querySelector('input').value=c.c}
   readParams();reset();
   if(Array.isArray(st.y))setY(st.y[0],st.y[1]);else{S.yauto=true;autoY()}
