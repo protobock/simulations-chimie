@@ -208,7 +208,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .read span{display:block;font-size:13px;color:var(--mute)}
 .sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);flex:none}
 .indb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:28px;background:var(--bg);text-align:left;cursor:pointer}.indb:hover{border-color:#7f9cb8}
-.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indx{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.indx:empty,.indt>span[hidden]{display:none}.eqr{flex:none;display:flex;align-items:flex-start;gap:8px 18px;flex-wrap:wrap}.eqr .eqs{flex:none}.eqr>.read{flex:none;align-self:center}.indw{flex:1 1 420px;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(140px,220px);justify-content:end;gap:6px;align-items:stretch}.indw .indx{display:contents}#indw .indb{max-width:none;width:100%;min-width:0}#indw .indt i{min-width:0}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
+.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indx{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.indx:empty,.indt>span[hidden]{display:none}.eqr{flex:none;display:flex;align-items:flex-start;gap:8px 18px;flex-wrap:wrap}.eqr .eqs{flex:none}.eqr>.read{flex:none;align-self:center}.indw{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.indw .indx{display:contents}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 
 .pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.74'
+const VERSION='1.0.75'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -934,7 +934,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;if(BM){const c=f*(famC.get(fj[0])||0);return {isT:0,f:c/CM,l1:Ma(c),l2:''}}if(BR){const r=real(fj[0])[fj[1]]||0;return {isT:0,f:r,l1:Math.round(r*100)+' %',l2:''}}return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;const ARW=' → ';
   const SB=$('oB').checked;
-  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
+  // blocs de même largeur (1.0.75) : largeur = plus large espèce à bloc de toutes les équations
+  const BTK=EQS.flatMap((e,k)=>e?[...segs(e[0],true),...segs(e[1],false)].filter(s=>s[2]&&!(s[2][0]==='T'&&k!==last)):[]),BWC={},BWz=z=>BWC[z]??=Math.max(0,...BTK.map(([t,c])=>{ctx.font=FN(c?600:400,z);return ctx.measureText(t).width}));
+  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];const bw=BWz(z);ctx.font=FN(600,LZ);return [w,Math.max(bw,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1;let BH=70,LB=28;
   // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
@@ -1016,7 +1018,7 @@ function draw(){elSend();
   const ink=col('--ink'),mute=col('--mute'),line=col('--line'),acc=col('--acc');
   const lim=curV(),vis=i=>TH.xs[i]<=lim+1e-9;const sp=$('oS').checked,T=16,B=50,L=52;
   // bande opaque de l'indicateur (synthèse de tous les indicateurs choisis) dans la marge droite (1.0.60)
-  const ZON=$('oZ').checked&&S.inds.length,ZG=ZON?[S.inds]:[];
+  const ZG=S.inds.length?[S.inds]:[]; // bande de synthèse toujours visible (1.0.75) ; clic = afficher/masquer la zone de virage
   const ZW=ZG.map(()=>12),ZT=ZW.length?ZW.reduce((a,b)=>a+b,0)+3*(ZW.length-1)+8:0,R=58+ZT,pw=W-L-R,ph=H-T-B;
   const X=v=>L+v/S.xmax*pw,YR=S.ymax-S.ymin,Y=p=>T+(S.ymax-p)/YR*ph;const clip=()=>{ctx.save();ctx.beginPath();ctx.rect(L,T-1,pw,ph+2);ctx.clip()},unclip=()=>ctx.restore();
   geo={X,L,pw,Y,kx:pw/S.xmax,ky:ph/(S.ymax-S.ymin)};
@@ -1024,7 +1026,8 @@ function draw(){elSend();
   // zones de virage
   if($('oZ').checked&&S.inds.length){clip();// couleur de l'indicateur sur toute la hauteur
     const g=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax)),n=Math.max(1,Math.round(YR*10));for(let i=0;i<=n;i++)g.addColorStop(i/n,mixCol(S.inds,S.ymin+YR*i/n));
-    ctx.globalAlpha=(+$('oZa').value||30)/100;ctx.fillStyle=g;ctx.fillRect(L,T,pw,ph);ctx.globalAlpha=1;unclip();
+    ctx.globalAlpha=(+$('oZa').value||30)/100;ctx.fillStyle=g;ctx.fillRect(L,T,pw,ph);ctx.globalAlpha=1;unclip()}
+  if(ZG.length){const n=Math.max(1,Math.round(YR*10));
     let zx=L+pw+5;ZG.forEach((gr,i)=>{const w=ZW[i],gg=ctx.createLinearGradient(0,Y(S.ymin),0,Y(S.ymax));for(let j=0;j<=n;j++)gg.addColorStop(j/n,mixCol(gr,S.ymin+YR*j/n));
       ctx.fillStyle=gg;ctx.fillRect(zx,T,w,ph);ctx.strokeStyle='#aebac3';ctx.lineWidth=1;ctx.strokeRect(zx+.5,T+.5,w-1,ph-1);zx+=w+3})}
   // grille
@@ -1073,6 +1076,7 @@ function draw(){elSend();
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});geo.tl=TL;geo.eqb=[];
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
+  if(ZT&&!ELEVE)HITS.push({x:L+pw+2,y:T,w:ZT,h:ph,act:()=>$('oZ').click()});
   
   $('leg').innerHTML=leg.join('');
 }
