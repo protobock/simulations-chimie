@@ -243,11 +243,11 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <label><input type="radio" name="view" value="c">Courbe</label>
       <label><input type="radio" name="view" value="mc" checked>Les deux</label>
     </div>
-    <button id="bfs">Plein écran</button>
+    <button id="bfs" title="Mettre cette fenêtre en plein écran">⛶ Plein écran</button>
     <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le graphique, le montage et les équations quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
     <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
     <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
-    <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible), sans avoir à aller sur cet écran">⛶ Élève</button>
+    <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible), sans avoir à aller sur cet écran">⛶ Plein écran élève</button>
     <button id="belf" hidden title="Figer la vue élève : la classe garde l'image actuelle pendant que vous préparez la suite ; cliquer encore pour tout montrer">❄ Figer</button>
     </div>
     <div class="og gc g1"><span class="glab">Graphique</span><div class="tg">
@@ -542,7 +542,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.0'
+const VERSION='2.0.1'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1007,7 +1007,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
       if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=STC[k%STC.length];ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
       for(const [t,c,fj,rs] of ln){const [w,A]=adv(t,c,fj,z);if(rs){const sl=reactSel(rs);HITS.push({x,y:y-lh/2,w:A,h:lh,act:()=>openPk(sl)})}const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
         if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0;ctx.font=FN(600,LZ);const bw=Math.min(A,Math.max(BWz(z),ctx.measureText(BM?'0,000 M':'100 %').width+8))-4,bx=x+(A-bw)/2;
-          const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;
+          const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;if(!ELEVE)HITS.push({x:bx,y:base-BH-LB,w:bw,h:BH+LB,act:()=>ddAt('mB',bx,base)});
           ctx.font=FN(600,LZ);ctx.fillStyle=ink;ctx.textAlign='center';
           const cx2=x+A/2,g=LZ*1.15;
           const two=!!l2,need=(two?2:1)*g+4;if(h>=need){if(two){ctx.fillText(l1,cx2,base-h/2-g/2);ctx.fillText(l2,cx2,base-h/2+g/2)}else ctx.fillText(l1,cx2,base-h/2)}else{if(two){ctx.fillText(l1,cx2,base-h-g*1.5-2);ctx.fillText(l2,cx2,base-h-g/2-2)}else ctx.fillText(l1,cx2,base-h-g/2-2)}ctx.textAlign='left';ctx.font=FN(c?600:400,z)}
@@ -1244,7 +1244,7 @@ $('bset').onclick=()=>drawer(true);$('bclose').onclick=()=>drawer(false);$('bk')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PK)closePk();else drawer(false)}});
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $('bfs').onclick=()=>{const d=document.documentElement;try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>{$('bfs').textContent='Plein écran indisponible'})}}catch(e){$('bfs').textContent='Plein écran indisponible'}};
-const fsLbl=()=>{$('bfs').textContent=fsEl()?'Quitter le plein écran':'Plein écran';requestAnimationFrame(draw)};
+const fsLbl=()=>{const f=!!fsEl();$('bfs').classList.toggle('on',f);$('bfs').title=f?'Quitter le plein écran':'Mettre cette fenêtre en plein écran';requestAnimationFrame(draw)};
 document.addEventListener('fullscreenchange',fsLbl);document.addEventListener('webkitfullscreenchange',fsLbl);
 picker($('tit'),'Dans le bécher (titrés : cocher un ou plusieurs)');picker($('trt'),'Dans la burette (titrant)');picker($('ind'),'Indicateurs colorés (cocher un ou plusieurs)');
 fillSel();readParams();reset();syncChk();
@@ -1258,6 +1258,9 @@ const ddClose=()=>document.querySelectorAll('.ddm').forEach(m=>m.hidden=true);
 document.querySelectorAll('.dd').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=$(b.dataset.m),o=m.hidden;ddClose();if(!o)return;
   const r=b.getBoundingClientRect();m.hidden=false;const w=m.offsetWidth;m.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left))+'px';
   const h=m.offsetHeight;m.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(6,r.top-6-h))+'px'});
+// clic sur un bloc % du graphique (2.0.1) : même menu d'unité, ouvert sous le bloc
+function ddAt(id,x,y){const r=fig.getBoundingClientRect(),m=$(id);setTimeout(()=>{ddClose();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight,X=r.left+x,Y=r.top+y+6;
+  m.style.left=Math.max(6,Math.min(innerWidth-w-6,X))+'px';m.style.top=(Y+h<innerHeight?Y:Math.max(6,r.top+y-6-h))+'px'},0)}
 document.addEventListener('click',e=>{if(!e.target.closest('.ddm,.dd'))ddClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
 ['oSp','oSm','oSa','oBp','oBm','oBr'].forEach(id=>$(id).addEventListener('change',()=>{ddTxt();setTimeout(ddClose,150)}));ddTxt();
 const OPTS=['oTh','oEq','oEh','oZ','oD','oS','oEb','oEg','oB','oHc','oSm','oBm','oSa','oBr','oSp'];
@@ -1479,7 +1482,7 @@ else{document.documentElement.classList.add('eleve');document.title='Titrage –
   const hi=()=>{try{window.opener&&window.opener.postMessage('titrage-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
   // plein écran : sur l'autre écran si le navigateur le permet (Edge / Chrome, autorisation demandée une fois)
   const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (projecteur)';document.body.appendChild(b);
-  b.textContent='⛶ Cliquer pour le plein écran';let SD=null;
+  b.textContent='⛶ Plein écran (cliquer)';let SD=null;
   try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
   const goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
     const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
