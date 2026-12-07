@@ -104,6 +104,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .arw{width:2.2em;height:.75em;margin:0 .35em;vertical-align:-.05em;color:var(--ink,#1c2630)}.side{display:none}.sonly{display:none}.side .sonly{display:block}
 .stage.sidev{display:grid;grid-template-columns:clamp(240px,19vw,280px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
 .sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqr{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
+.sidetg{align-self:flex-end;flex:none;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--mute);cursor:pointer}.stage.sidev.sidec{grid-template-columns:30px minmax(0,1fr)}.sidec>.side{padding:6px 2px;overflow:hidden}.sidec>.side>:not(.sidetg){display:none!important}.sidec .sidetg{align-self:stretch;padding:8px 0;writing-mode:vertical-rl;min-height:120px}.eleve .stage.sidev{grid-template-columns:minmax(0,1fr)}.eleve .sidev>:not(.side){grid-column:1}.eleve #side{display:none!important}
 .sidev>.side{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
 .side .og{flex-direction:column;align-items:stretch;gap:3px}.side .og .glab{font-size:12px}
 .side .top{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side .top>#bset,.side .top>.seg{grid-column:1/-1}.side .top>button{white-space:nowrap;padding:0 6px!important;font-size:13.5px!important}.side .top>button{flex:1;min-height:34px}.side .top .seg{order:3;width:100%}.side .top .seg label{flex:1;padding:0 6px;min-height:32px}
@@ -207,7 +208,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .read span{display:block;font-size:13px;color:var(--mute)}
 .sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);flex:none}
 .indb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:28px;background:var(--bg);text-align:left;cursor:pointer}.indb:hover{border-color:#7f9cb8}
-.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indx{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.indx:empty,.indt>span[hidden]{display:none}.eqr{flex:none;display:flex;align-items:flex-start;gap:8px 18px;flex-wrap:wrap}.eqr .eqs{flex:none}.indw{margin-left:auto;display:grid;grid-auto-flow:column;grid-auto-columns:230px;gap:6px;align-items:stretch}.indw .indx{display:contents}#indw .indb{max-width:none;width:100%}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
+.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indx{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.indx:empty,.indt>span[hidden]{display:none}.eqr{flex:none;display:flex;align-items:flex-start;gap:8px 18px;flex-wrap:wrap}.eqr .eqs{flex:none}.eqr>.read{flex:none;align-self:center}.indw{flex:1 1 420px;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(140px,220px);justify-content:end;gap:6px;align-items:stretch}.indw .indx{display:contents}#indw .indb{max-width:none;width:100%;min-width:0}#indw .indt i{min-width:0}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 
 .pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -222,7 +223,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #cock{outline:none}#cock:focus-visible circle{stroke:var(--acc);stroke-width:3}#cock:hover circle{fill:var(--panel)}
 </style>
 <section class="stage" id="stage" aria-label="Expérience">
-  <aside class="side" id="side" aria-label="Infos et réglages"></aside>
+  <aside class="side" id="side" aria-label="Infos et réglages"><button type="button" class="sidetg" id="sidetg" title="Réduire le volet">◀ Réduire</button></aside>
   <div class="opts" role="group" aria-label="Affichage">
     <div class="og top">
     <button id="bset" aria-controls="ctrl">☰ Réglages</button>
@@ -289,13 +290,9 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <div class="leg" id="leg"></div>
     </div>
   </div>
-  <div class="eqr"><div class="eqs" id="eqs" aria-live="polite"></div><div class="indw" id="indw"><span class="indx" id="indX"></span><button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button></div></div>
+  <div class="eqr"><div class="eqs" id="eqs" aria-live="polite"></div><div class="read"><div><span>Volume versé</span><b id="rV">0,00 mL</b></div><div><span>pH</span><b id="rP">–</b></div></div><div class="indw" id="indw"><span class="indx" id="indX"></span><button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button></div></div>
   <div class="ctl">
     <div class="ctl1">
-      <div class="read">
-        <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
-        <div><span>pH</span><b id="rP">–</b></div>
-      </div>
       <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
       <div class="og gc g5"><span class="glab sonly">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
     </div>
@@ -532,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.73'
+const VERSION='1.0.74'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1185,10 +1182,12 @@ $('pts').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(
 $('oHc').onchange=()=>{buretteTicks();update();draw()};
 // vue « Courbe » : infos et réglages déplacés dans une colonne à gauche (gain de hauteur)
 // ordre dans la colonne : Graphique, Équations, Construction du PE, Équivalences, Mesures, Exporter
-const SIDE=[document.querySelector('.opts .top'),document.querySelector('.ctl .read'),...['.g1','.g3','.g4','.g2'].map(c=>document.querySelector('.opts>'+c)),$('undo').closest('.og'),$('xls').closest('.og'),$('xmsg')];
+const SIDE=[document.querySelector('.opts .top'),...['.g1','.g3','.g4','.g2'].map(c=>document.querySelector('.opts>'+c)),$('undo').closest('.og'),$('xls').closest('.og'),$('xmsg')];
 // Robinet : absent en vue Courbe seule ; en vue Montage seule, sous le montage à côté du curseur (Verser en dessous)
 const ROB=$('tap').closest('.og');
 [...SIDE,ROB].forEach(e=>{e._ph=document.createComment('');e.before(e._ph)});
+function sideC(on){$('stage').classList.toggle('sidec',on);$('sidetg').textContent=on?'▶ Réglages':'◀ Réduire';$('sidetg').title=on?'Afficher le volet':'Réduire le volet';try{localStorage.setItem('titrage-sidec',on?'1':'')}catch(e){}window.dispatchEvent(new Event('resize'))}
+$('sidetg').onclick=()=>sideC(!$('stage').classList.contains('sidec'));try{if(localStorage.getItem('titrage-sidec'))setTimeout(()=>sideC(true))}catch(e){}
 function setView(v){$('views').dataset.v=v;const on=v!=='mc';$('stage').classList.toggle('sidev',on);$('stage').classList.toggle('vm',v==='m');
   SIDE.forEach(e=>{if(on)$('side').appendChild(e);else e._ph.after(e)});
   if(v==='c'&&S.run)stop();
