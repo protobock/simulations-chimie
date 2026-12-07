@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (7 décembre 2026, version 1.0.75)
+## Où on en est (7 décembre 2026, version 1.0.76)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -57,7 +57,8 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 ## Choix des substances et de l'indicateur
 Depuis 1.0.72 : toutes les listes du picker affichent une case à cocher (classe `.mc` sur chaque `.pki`, même en choix unique). Les blocs indicateurs (`#indX`, `#indB`) sont dans `#indw`, dans la rangée `.eqr` sous le graphique (ou le montage), à droite des équations `#eqs`, alignés à droite (plus dans `.read`).
 Depuis 1.0.73 : la liste du titré (`#tit`, aussi ouverte depuis un composant `#mix`) coche tous les titrés présents ; cliquer ajoute un composant ou le retire (`ttToggle` : si on retire le premier, le 1er composant de `#mix` le remplace ; le dernier titré ne peut pas être retiré ; « Autre » garde le choix unique). Lien « + ajouter un titré » du graphique supprimé. Depuis 1.0.74 : `.read` (volume, pH) est dans `.eqr` entre `#eqs` et `#indw` dans toutes les vues (plus dans `SIDE`). Bouton `#sidetg` en tête du volet de gauche (vues Courbe/Montage) : `sideC()` ajoute `.sidec` au stage (colonne de 30 px, bouton vertical « ▶ Réglages »), mémorisé dans localStorage `titrage-sidec`. Vue élève : volet masqué.
-Depuis 1.0.75 : blocs % des équations du graphique tous de même largeur (`BWz(z)` = plus large espèce à bloc de toutes les équations, dans `adv`). Bande de couleurs des indicateurs (marge droite) toujours visible dès qu'il y a un indicateur ; clic dessus (HITS, pas en vue élève) = coche/décoche « Zone de virage » (`oZ`). Blocs indicateurs sous le graphique : largeur naturelle.
+Depuis 1.0.76 : blocs % des équations du graphique tous de même largeur = la moins large des espèces à bloc (`BWz(z)`, au moins l'étiquette « 100 % »), centrés sous l'espèce ; l'avance `adv` reste la largeur du texte. `STC` réordonné (magenta, bleu, orange, vert, violet…) pour des étapes successives très différentes. Volet replié : bande de 38 px entièrement cliquable « Réglages › ».
+Depuis 1.0.75 : Bande de couleurs des indicateurs (marge droite) toujours visible dès qu'il y a un indicateur ; clic dessus (HITS, pas en vue élève) = coche/décoche « Zone de virage » (`oZ`). Blocs indicateurs sous le graphique : largeur naturelle.
 Réglages : sections en cartes à liseré coloré (bécher bleu, burette rouge, indicateur vert, échelle gris). Le bouton de choix n'affiche que « espèce – nom » sur une ligne (texte complet en info-bulle).
 Chaque case montre l'espèce active (ion ou molécule : CO₃²⁻, OH⁻, NH₄⁺, CH₃COOH…, via `ionOf`), puis le nom et le composé utilisé entre parenthèses (Na₂CO₃…). Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
 Pas de liste déroulante native (très lente dans OpenBoard) : les `<select>` restent dans le DOM comme réserve de valeurs mais sont masqués ; un bouton ouvre un panneau (`picker`, `openPk`) avec toutes les options en grille, groupées, avec recherche. `syncAll()` met à jour les libellés (appelé dans `readParams`). Idem pour le débit du robinet (boutons radio).

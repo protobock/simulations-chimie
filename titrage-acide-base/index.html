@@ -104,7 +104,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .arw{width:2.2em;height:.75em;margin:0 .35em;vertical-align:-.05em;color:var(--ink,#1c2630)}.side{display:none}.sonly{display:none}.side .sonly{display:block}
 .stage.sidev{display:grid;grid-template-columns:clamp(240px,19vw,280px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
 .sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqr{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
-.sidetg{align-self:flex-end;flex:none;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--mute);cursor:pointer}.stage.sidev.sidec{grid-template-columns:30px minmax(0,1fr)}.sidec>.side{padding:6px 2px;overflow:hidden}.sidec>.side>:not(.sidetg){display:none!important}.sidec .sidetg{align-self:stretch;padding:8px 0;writing-mode:vertical-rl;min-height:120px}.eleve .stage.sidev{grid-template-columns:minmax(0,1fr)}.eleve .sidev>:not(.side){grid-column:1}.eleve #side{display:none!important}
+.sidetg{align-self:flex-end;flex:none;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--mute);cursor:pointer}.stage.sidev.sidec{grid-template-columns:38px minmax(0,1fr)}.sidec>.side{padding:0;overflow:hidden}.sidec>.side>:not(.sidetg){display:none!important}.sidec .sidetg{flex:1;align-self:stretch;display:flex;justify-content:flex-start;align-items:center;gap:8px;writing-mode:vertical-rl;padding:14px 0;border:0;border-radius:14px;background:var(--panel);color:#13212b;font-size:15px;font-weight:600;letter-spacing:.02em}.sidec .sidetg:hover{background:#dbe6f1}.eleve .stage.sidev{grid-template-columns:minmax(0,1fr)}.eleve .sidev>:not(.side){grid-column:1}.eleve #side{display:none!important}
 .sidev>.side{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
 .side .og{flex-direction:column;align-items:stretch;gap:3px}.side .og .glab{font-size:12px}
 .side .top{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side .top>#bset,.side .top>.seg{grid-column:1/-1}.side .top>button{white-space:nowrap;padding:0 6px!important;font-size:13.5px!important}.side .top>button{flex:1;min-height:34px}.side .top .seg{order:3;width:100%}.side .top .seg label{flex:1;padding:0 6px;min-height:32px}
@@ -529,9 +529,9 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.75'
+const VERSION='1.0.76'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
-const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
+const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
 // étapes simultanées (1.0.71) : part du titrant qui réagit dans chaque étape au volume V (dérivée de la progression analytique) ;
 // le point n° i prend la couleur d'une étape tirée selon ces parts (suite de Weyl, nombre d'or) → couleurs alternées en proportion
@@ -934,9 +934,9 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   const info=fj=>{if(fj[0]==='T'){if(KK===last&&V>EQ[last]+1e-9)return {isT:1,f:Math.min(1,exc/(Cref||1)),l1:'excès',l2:M(exc)};return {isT:1,f:0,l1:'',l2:''}}const f=(ANA.get(fj[0])||[])[fj[1]]||0;if(BM){const c=f*(famC.get(fj[0])||0);return {isT:0,f:c/CM,l1:Ma(c),l2:''}}if(BR){const r=real(fj[0])[fj[1]]||0;return {isT:0,f:r,l1:Math.round(r*100)+' %',l2:''}}return {isT:0,f,l1:Math.round(f*100)+' %',l2:''}};
   let LZ=12;const ARW=' → ';
   const SB=$('oB').checked;
-  // blocs de même largeur (1.0.75) : largeur = plus large espèce à bloc de toutes les équations
-  const BTK=EQS.flatMap((e,k)=>e?[...segs(e[0],true),...segs(e[1],false)].filter(s=>s[2]&&!(s[2][0]==='T'&&k!==last)):[]),BWC={},BWz=z=>BWC[z]??=Math.max(0,...BTK.map(([t,c])=>{ctx.font=FN(c?600:400,z);return ctx.measureText(t).width}));
-  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];const bw=BWz(z);ctx.font=FN(600,LZ);return [w,Math.max(bw,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
+  // blocs de même largeur (1.0.76) : largeur = moins large espèce (au moins l'étiquette) à bloc de toutes les équations
+  const BTK=EQS.flatMap((e,k)=>e?[...segs(e[0],true),...segs(e[1],false)].filter(s=>s[2]&&!(s[2][0]==='T'&&k!==last)):[]),BWC={},BWz=z=>BWC[z]??=Math.min(1e4,...BTK.map(([t,c])=>{ctx.font=FN(c?600:400,z);return ctx.measureText(t).width}));
+  const adv=(t,c,fj,z)=>{if(t===ARW)return [z*2.3,z*2.3];ctx.font=FN(c?600:400,z);const w=ctx.measureText(t).width;if(!fj||!SB||(fj[0]==='T'&&KK!==last))return [w,w];ctx.font=FN(600,LZ);return [w,Math.max(w,ctx.measureText(fj[0]==='T'?'8,8·10⁻¹⁰ M':BM?'0,000 M':'100 %').width+8)]};
   const wid=(ln,z)=>ln.reduce((t,[x,c,fj])=>t+adv(x,c,fj,z)[1],0);
   const alpha=1;let BH=70,LB=28;
   // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
@@ -992,7 +992,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
       if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=STC[k%STC.length];ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
       for(const [t,c,fj,rs] of ln){const [w,A]=adv(t,c,fj,z);if(rs){const sl=reactSel(rs);HITS.push({x,y:y-lh/2,w:A,h:lh,act:()=>openPk(sl)})}const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
-        if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0,bw=A-4,bx=x+2;
+        if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0;ctx.font=FN(600,LZ);const bw=fj[0]==='T'?A-4:Math.min(A,Math.max(BWz(z),ctx.measureText(BM?'0,000 M':'100 %').width+8))-4,bx=x+(A-bw)/2;
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;
           ctx.font=FN(600,LZ);ctx.fillStyle=ink;ctx.textAlign='center';
           const cx2=x+A/2,g=LZ*1.15;
@@ -1190,7 +1190,7 @@ const SIDE=[document.querySelector('.opts .top'),...['.g1','.g3','.g4','.g2'].ma
 // Robinet : absent en vue Courbe seule ; en vue Montage seule, sous le montage à côté du curseur (Verser en dessous)
 const ROB=$('tap').closest('.og');
 [...SIDE,ROB].forEach(e=>{e._ph=document.createComment('');e.before(e._ph)});
-function sideC(on){$('stage').classList.toggle('sidec',on);$('sidetg').textContent=on?'▶ Réglages':'◀ Réduire';$('sidetg').title=on?'Afficher le volet':'Réduire le volet';try{localStorage.setItem('titrage-sidec',on?'1':'')}catch(e){}window.dispatchEvent(new Event('resize'))}
+function sideC(on){$('stage').classList.toggle('sidec',on);$('sidetg').textContent=on?'Réglages ›':'◀ Réduire';$('sidetg').title=on?'Afficher le volet':'Réduire le volet';try{localStorage.setItem('titrage-sidec',on?'1':'')}catch(e){}window.dispatchEvent(new Event('resize'))}
 $('sidetg').onclick=()=>sideC(!$('stage').classList.contains('sidec'));try{if(localStorage.getItem('titrage-sidec'))setTimeout(()=>sideC(true))}catch(e){}
 function setView(v){$('views').dataset.v=v;const on=v!=='mc';$('stage').classList.toggle('sidev',on);$('stage').classList.toggle('vm',v==='m');
   SIDE.forEach(e=>{if(on)$('side').appendChild(e);else e._ph.after(e)});
