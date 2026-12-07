@@ -542,7 +542,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.1'
+const VERSION='2.0.2'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1057,7 +1057,7 @@ function draw(){elSend();inkReq();
   const step=S.xmax<=15?1:S.xmax<=60?5:10;ctx.textAlign='center';ctx.textBaseline='top';
   for(let v=0;v<=S.xmax+1e-9;v+=step){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();if(W>420||v%10===0){ctx.fillText(v,X(v),T+ph+9);TK.push([X(v),T+ph,X(v),T+ph+7])}}
   ctx.font='700 17px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText(`V ${S.trt.f} ${String(+S.ct.toPrecision(3)).replace('.',',')} M (mL)`,L+pw/2,T+ph+30);
-  ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
+    ctx.save();ctx.translate(14,T+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('pH',0,0);ctx.restore();ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';
   // espèces
   const leg=[];SPP.length=0;
   if(sp&&S.fams.length){
@@ -1089,6 +1089,7 @@ function draw(){elSend();inkReq();
   ctx.strokeStyle=AXL;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
   const TL=titLabel({L,T,pw,ph,ink});geo.tl=TL;geo.eqb=[];
+  if(!ELEVE){const fr=fig.getBoundingClientRect();HITS.push({x:0,y:T-8,w:L-2,h:ph+16,act:()=>yPick(fr.left+L+6,fr.top+T+ph/2)},{x:L,y:T+ph+3,w:pw,h:B-3,act:()=>vbPick(fr.left+L+pw/2-80,fr.top+T+ph+B)})} // clic sur les axes (2.0.2)
   if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
   {const zs=$('zsw');if(ZT&&!ELEVE)Object.assign(zs.style,{display:'block',left:(L+pw+2)+'px',top:T+'px',width:ZT+'px',height:ph+'px'});else zs.style.display='none'}
   
@@ -1134,6 +1135,15 @@ $('svg').addEventListener('click',e=>{if(ELEVE||e.target.closest('#cock'))return
 function vbPick(cx,cy){const d=iedBox();d.innerHTML='<span>Burette</span>'+[...document.querySelectorAll('input[name=vb]')].map(r=>`<button type="button" class="vbo${r.checked?' on':''}" data-v="${r.value}">${r.value} mL</button>`).join('');
   d.querySelectorAll('.vbo').forEach(b=>b.onclick=()=>{const r=document.querySelector(`input[name=vb][value="${b.dataset.v}"]`);if(!r.checked){r.checked=true;r.dispatchEvent(new Event('change'));syncChk()}iedClose()});
   iedShow(d,cx,cy)}
+// échelle du pH (2.0.2) : clic sur l'axe vertical
+function yPick(cx,cy){const d=iedBox();
+  d.innerHTML='<span>pH de</span><input type="number" step="0.5" min="0" max="14" aria-label="pH minimum"><span>à</span><input type="number" step="0.5" min="0" max="14" aria-label="pH maximum"><button type="button" class="ok">OK</button><button type="button" class="ya">Automatique</button><button type="button" class="y14">0 à 14</button>';
+  const [a,b]=d.querySelectorAll('input'),ui=()=>{a.value=S.ymin;b.value=S.ymax;d.querySelector('.ya').classList.toggle('on',!!S.yauto)};ui();
+  const ap=()=>{setY(a.value,b.value);ui()};a.onchange=b.onchange=ap;
+  [a,b].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){ap();iedClose()}else if(e.key==='Escape')iedClose()});
+  d.querySelector('.ok').onclick=()=>{ap();iedClose()};
+  d.querySelector('.ya').onclick=()=>{S.yauto=true;autoY();draw();ui()};d.querySelector('.y14').onclick=()=>{setY(0,14);ui()};
+  iedShow(d,cx,cy,()=>{a.focus();a.select()})}
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)||spAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
