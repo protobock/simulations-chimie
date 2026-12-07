@@ -542,7 +542,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.2'
+const VERSION='2.0.3'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -1010,7 +1010,8 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;if(!ELEVE)HITS.push({x:bx,y:base-BH-LB,w:bw,h:BH+LB,act:()=>ddAt('mB',bx,base)});
           ctx.font=FN(600,LZ);ctx.fillStyle=ink;ctx.textAlign='center';
           const cx2=x+A/2,g=LZ*1.15;
-          const two=!!l2,need=(two?2:1)*g+4;if(h>=need){if(two){ctx.fillText(l1,cx2,base-h/2-g/2);ctx.fillText(l2,cx2,base-h/2+g/2)}else ctx.fillText(l1,cx2,base-h/2)}else{if(two){ctx.fillText(l1,cx2,base-h-g*1.5-2);ctx.fillText(l2,cx2,base-h-g/2-2)}else ctx.fillText(l1,cx2,base-h-g/2-2)}ctx.textAlign='left';ctx.font=FN(c?600:400,z)}
+          // valeur (% ou mol/L) toujours au-dessus du bloc (2.0.3) ; « excès » dans le bloc gris s'il y a la place, sinon au-dessus aussi
+          const two=!!l2;if(two&&h>=g+4){ctx.fillText(l1,cx2,base-h/2);ctx.fillText(l2,cx2,base-h-g/2-2)}else if(two){ctx.fillText(l1,cx2,base-h-g*1.5-2);ctx.fillText(l2,cx2,base-h-g/2-2)}else ctx.fillText(l1,cx2,base-h-g/2-2);ctx.textAlign='left';ctx.font=FN(c?600:400,z)}
         if(t===ARW){// flèche dessinée (trait épais + pointe pleine) pour être bien visible
           const x1=x+6,x2=x+A-6,hd=z*.55;ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=2.4;ctx.lineCap='round';
           ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2-hd*.8,y);ctx.stroke();
