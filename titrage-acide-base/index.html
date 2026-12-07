@@ -542,18 +542,19 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.4'
+const VERSION='2.0.5'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
-const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
+const stK=k=>(S.stc&&S.stc[k])||STC[k%STC.length]; // couleur de l'étape k = couleur de son espèce titrée (2.0.5)
+const stC=V=>{if(EQS.length<2)return stK(0);const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:stK(k)};
 // étapes simultanées (1.0.71) : part du titrant qui réagit dans chaque étape au volume V (dérivée de la progression analytique) ;
 // le point n° i prend la couleur d'une étape tirée selon ces parts (suite de Weyl, nombre d'or) → couleurs alternées en proportion
 const STW={e:null,m:new Map()};
 function stW(V){if(STW.e!==EQS){STW.e=EQS;STW.m.clear()}const key=V.toFixed(4);let w=STW.m.get(key);if(w)return w;
   const d=Math.max(.01,S.xmax/400),a=anaState(Math.max(0,V-d)).prog,b=anaState(V+d).prog;w=b.map((x,k)=>Math.max(0,x-a[k]));
   if(STW.m.size>4000)STW.m.clear();STW.m.set(key,w);return w}
-function stCi(V,i){if(EQS.length<2)return STC[0];if(V>EQ[EQ.length-1]+1e-9)return STX;const w=stW(V),t=w.reduce((x,y)=>x+y,0);if(!(t>1e-9))return stC(V);
-  const nz=w.filter(x=>x>t*.02).length;if(nz<2)return stC(V);let u=((i*.6180339887)%1)*t;for(let k=0;k<w.length;k++){u-=w[k];if(u<=0)return STC[k%STC.length]}return stC(V)}; // à incrémenter à chaque commit sur dev
+function stCi(V,i){if(EQS.length<2)return stK(0);if(V>EQ[EQ.length-1]+1e-9)return STX;const w=stW(V),t=w.reduce((x,y)=>x+y,0);if(!(t>1e-9))return stC(V);
+  const nz=w.filter(x=>x>t*.02).length;if(nz<2)return stC(V);let u=((i*.6180339887)%1)*t;for(let k=0;k<w.length;k++){u-=w[k];if(u<=0)return stK(k)}return stC(V)}; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
 const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
@@ -684,7 +685,11 @@ function readParams(){
   $('vs').max=VB;$('vs').setAttribute('aria-label',`Curseur du volume versé, 0 à ${VB} mL`);
   const N=500,xs=[],ys=[];for(let i=0;i<=N;i++){const V=S.xmax*i/N;xs.push(V);ys.push(pHat(S,V))}
   TH={xs,ys};if(S.yauto)autoY();if(PE.k>=EQ.length)PE.k=0;PE.m=null;peUI();
-  S.fams=[];S.col=new Map();let ci=0;for(const m of S.comps){const f=parts(m.s).fam;if(f&&!f.w&&!S.fams.includes(f)){S.fams.push(f);f.s.forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
+  // couleurs (2.0.5) : d'abord les espèces titrées, dans l'ordre des étapes (SPC alterne des teintes très différentes : bleu, orange, vert, violet…),
+  // puis les autres ; les points et la courbe de chaque étape prennent la couleur de son espèce titrée (S.stc)
+  S.fams=[];S.col=new Map();let ci=0;{const dir=S.mode==='a'?1:-1;
+    S.stc=ST.map(t=>{const P=parts(S.comps[t.j].s),n=P.fam&&P.fam.s[P.i0+dir*(t.k2-1)];if(n&&!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length]);return n?S.col.get(n):null})}
+  for(const m of S.comps){const f=parts(m.s).fam;if(f&&!f.w&&!S.fams.includes(f)){S.fams.push(f);f.s.forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
   S.fam=S.fams[0]||null;
   // OH⁻ titré (famille de l'eau, hors calcul du pH et des courbes d'espèces) : couleurs et % quand même dans les équations
   S.famW=null;for(const m of S.comps){const f=parts(m.s).fam;if(f&&f.w){S.famW=f;['OH⁻','H₂O'].forEach(n=>{if(!S.col.has(n))S.col.set(n,SPC[ci++%SPC.length])})}}
@@ -794,7 +799,7 @@ function showEq(){
   const V=curV(),AS=anaState(V);
   // pKa (acide titré) ou pKb (base titrée) de l'étape, dans une 2e colonne alignée
   const nf=x=>String(+x.toFixed(2)).replace('.',','),pkT=p=>S.mode==='a'?(p<=-20?'acide fort':'pKa '+nf(p)):(p>=100?'base forte':'pKb '+nf(14-p));
-  box.innerHTML=EQS.map((e,k)=>e?`<div class="${AS.act[k]?'cur':''}"><span class="eqx">${EQS.length>1?`<b style="background:${STC[k%STC.length]};color:#fff">${k+1}</b>`:''}${eqHTML(e[0],1)}${ARWH}${eqHTML(e[1])}</span><span class="pkq">${pkT(EQP[k])}</span></div>`:'').join('');
+  box.innerHTML=EQS.map((e,k)=>e?`<div class="${AS.act[k]?'cur':''}"><span class="eqx">${EQS.length>1?`<b style="background:${stK(k)};color:#fff">${k+1}</b>`:''}${eqHTML(e[0],1)}${ARWH}${eqHTML(e[1])}</span><span class="pkq">${pkT(EQP[k])}</span></div>`:'').join('');
 }
 
 /* ---- acide ou base personnalisé ---- */
@@ -1005,7 +1010,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     
     ctx.textAlign='left';ctx.textBaseline='middle';
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
-      if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=STC[k%STC.length];ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
+      if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=stK(k);ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
       for(const [t,c,fj,rs] of ln){const [w,A]=adv(t,c,fj,z);if(rs){const sl=reactSel(rs);HITS.push({x,y:y-lh/2,w:A,h:lh,act:()=>openPk(sl)})}const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
         if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0;ctx.font=FN(600,LZ);const bw=Math.min(A,Math.max(BWz(z),ctx.measureText(BM?'0,000 M':'100 %').width+8))-4,bx=x+(A-bw)/2;
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;if(!ELEVE)HITS.push({x:bx,y:base-BH-LB,w:bw,h:BH+LB,act:()=>ddAt('mB',bx,base)});
