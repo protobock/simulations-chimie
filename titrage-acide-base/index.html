@@ -190,7 +190,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .mont{border:2px solid #aebac3;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center}
 .mont{min-height:0}.mont svg{width:100%;height:100%}
 .curve{border:2px solid #aebac3;border-radius:14px;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.fig{position:relative;min-height:220px}.zsw{position:absolute;display:none;touch-action:none;cursor:ns-resize;z-index:2}.eleve .zsw{display:none!important}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fig{position:relative;min-height:220px}.ied{position:absolute;z-index:30;display:flex;gap:5px;align-items:center;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(19,33,43,.2)}.ied[hidden]{display:none}.ied button{min-width:42px;min-height:42px;font-size:20px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}.ied .ok{font-size:15px;font-weight:600;padding:0 10px}.ied input{width:86px;min-height:42px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:8px}.ied span{font-size:14px;color:var(--mute)}.eleve .ied{display:none!important}.zsw{position:absolute;display:none;touch-action:none;cursor:ns-resize;z-index:2}.eleve .zsw{display:none!important}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);padding:4px 6px 0}
 .leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.77'
+const VERSION='1.0.78'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -891,25 +891,26 @@ function titLabel({L,T,pw,ph,ink}){
     tl=[f,t,ink];tl.io=S.trt.f;tl.sel=$('trt');tl.cin=$('ct')}
   // taille selon le graphique (1.0.70) : ×1 jusqu'à ~700×420 px, jusqu'à ×1,6 sur grand écran
   const sf=Math.max(1,Math.min(1.6,pw/700,ph/420)),z=Math.round(20*sf),lh=z*1.3,hz=Math.round(13*sf),hh=Math.round(18*sf),mute='#5b6b76';
-  const lw=([a,b])=>{ctx.font=FN(700,z);let w=ctx.measureText(a+'   ').width;ctx.font=FN(500,z-2);return w+ctx.measureText(b).width};
-  const tw=Math.max(0,...lines.map(lw));ctx.font=FN(700,z-2);const vw=multi?ctx.measureText(vol).width:0,brace=multi?Math.round(22*sf):0;
+  const pz=z-4;ctx.font=FN(700,z);const AW=multi?Math.max(...lines.map(l=>ctx.measureText(l[0]+'   ').width)):0; // pK alignés à gauche si plusieurs titrés (1.0.78)
+  const lw=(l,al)=>{const [a,b]=l;ctx.font=FN(700,z);let w=Math.max(ctx.measureText(a+'   ').width,al?AW:0);ctx.font=FN(500,pz);return w+ctx.measureText(b).width};
+  const tw=Math.max(0,...lines.map(l=>lw(l,1)));ctx.font=FN(700,z-2);const vw=multi?ctx.measureText(vol).width:0,brace=multi?Math.round(22*sf):0;
   const W=Math.max(tw+brace+vw,lw(tl),60),H=hh+lines.length*lh+6+hh+lh+8,top=T+6,Wb=W+12;
   // toujours en haut : position horizontale (gauche, milieu, droite) où la courbe théorique gêne le moins
   const xs=[L+10,L+(pw-Wb)/2+6,L+pw-Wb+4],Xv=v=>L+v/S.xmax*pw,Yv=p=>T+(S.ymax-p)/(S.ymax-S.ymin)*ph;
   let x0=xs[0],best=1e9;for(const xc of xs){let n=0;TH.xs.forEach((v,i)=>{const x=Xv(v),y=Yv(TH.ys[i]);if(x>=xc-10&&x<=xc+Wb&&y>=top-4&&y<=top+H+4)n++});if(n<best-1e-9){best=n;x0=xc}}
   
   ctx.textAlign='left';ctx.textBaseline='middle';
-  const row=(ln,y,dim)=>{const [a,b,c]=ln;ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const m=t=>ctx.measureText(t).width,w=m(a+'   '),yt=y-lh/2;
+  const row=(ln,y,dim)=>{const [a,b,c]=ln;ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const m=t=>ctx.measureText(t).width,w=Math.max(m(a+'   '),dim?0:AW),yt=y-lh/2;
     if(ln.io&&a.startsWith(ln.io)){const i1=m(ln.io),i2=m(ln.io+' '),rest=a.slice(ln.io.length+1),ci=rest.indexOf(' M')+2,i3=m(ln.io+' '+rest.slice(0,ci));
-      HITS.push({x:x0+i2-2,y:yt,w:i3-i2+4,h:lh,act:()=>openField(ln.cin)});
-      if(ln.vol)HITS.push({x:x0+m(ln.io+' '+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(ln.io+' '+rest.slice(0,ci)+', ')+4,h:lh,act:()=>openField($('v0'))});}
+      HITS.push({x:x0+i2-2,y:yt,w:i3-i2+4,h:lh,act:()=>inlineEdit(ln.cin,x0+i2,yt+lh)});
+      if(ln.vol)HITS.push({x:x0+m(ln.io+' '+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(ln.io+' '+rest.slice(0,ci)+', ')+4,h:lh,act:()=>inlineEdit($('v0'),x0+m(ln.io+' '+rest.slice(0,ci)+', '),yt+lh)});}
     HITS.push({x:x0-6,y:yt,w:Wb,h:lh,act:()=>openPk(ln.sel)});
-    ctx.font=FN(dim?400:500,z-2);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
+    ctx.font=FN(dim?400:500,pz);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
   let y=top+3+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText(multi?'Titrés':'Titré',x0,y);
   const y1=top+3+hh;HITS.length=0;lines.forEach((ln,i)=>row(ln,y1+lh*(i+.5)));
   if(multi){const bx=x0+tw+4,ya=y1+3,yb=y1+lines.length*lh-3,ym=(ya+yb)/2;ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx,ya);ctx.quadraticCurveTo(bx+7,ya,bx+7,ya+7);ctx.lineTo(bx+7,ym-6);ctx.quadraticCurveTo(bx+7,ym,bx+13,ym);ctx.quadraticCurveTo(bx+7,ym,bx+7,ym+6);ctx.lineTo(bx+7,yb-7);ctx.quadraticCurveTo(bx+7,yb,bx,yb);ctx.stroke();
-    ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>openField($('v0'))})}
+    ctx.font=FN(700,z-2);ctx.fillStyle=ink;ctx.fillText(vol,bx+brace,ym);HITS.unshift({x:bx+brace-2,y:ym-lh/2,w:vw+4,h:lh,act:()=>inlineEdit($('v0'),bx+brace,ym+lh/2)})}
   y=y1+lines.length*lh+6+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText('Titrant',x0,y);
   row(tl,y+hh/2+lh/2,1);
   ctx.font=FN(400,16);return {x:x0-6,w:Wb,t:top,h:H,sf};
@@ -992,7 +993,7 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
     lines.forEach((ln,li)=>{let x=x0+6;const base=top+4+li*(LB+BH+lh)+LB+BH,y=base+lh/2;
       if(EQS.length>1){const rr=z*.6,cx=x+rr;ctx.fillStyle=STC[k%STC.length];ctx.beginPath();ctx.arc(cx,y,rr,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=FN(700,Math.round(z*.75));ctx.textAlign='center';ctx.fillText(String(k+1),cx,y+1);ctx.textAlign='left';x+=z*1.5}
       for(const [t,c,fj,rs] of ln){const [w,A]=adv(t,c,fj,z);if(rs){const sl=reactSel(rs);HITS.push({x,y:y-lh/2,w:A,h:lh,act:()=>openPk(sl)})}const xt=x+(A-w)/2;ctx.font=FN(c?600:400,z);
-        if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0;ctx.font=FN(600,LZ);const bw=fj[0]==='T'?A-4:Math.min(A,Math.max(BWz(z),ctx.measureText(BM?'0,000 M':'100 %').width+8))-4,bx=x+(A-bw)/2;
+        if(fj&&SB){const {isT,f,l1,l2}=info(fj),h=f>0?Math.max(1,f*BH):0;ctx.font=FN(600,LZ);const bw=Math.min(A,Math.max(BWz(z),ctx.measureText(BM?'0,000 M':'100 %').width+8))-4,bx=x+(A-bw)/2;
           const ga=ctx.globalAlpha;ctx.globalAlpha=ga*alpha;ctx.fillStyle=isT?'#8a99a6':c;ctx.fillRect(bx,base-h,bw,h);ctx.globalAlpha=ga;
           ctx.font=FN(600,LZ);ctx.fillStyle=ink;ctx.textAlign='center';
           const cx2=x+A/2,g=LZ*1.15;
@@ -1097,6 +1098,18 @@ fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getB
   const X=geo.X,px1=X(R.p1[0]),py1=geo.Y(R.p1[1]),dx=x-px1,dy=y-py1;if(Math.abs(dx)<8)return;const sp=-(dy/dx)*geo.kx/geo.ky*(S.mode==='a'?1:-1);
   PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
+// réglage sur place (1.0.78) : clic sur une concentration ou le volume dans la légende du graphique
+function inlineEdit(el,x,y){if(!el)return;let d=$('ied');if(!d){d=document.createElement('div');d.id='ied';d.className='ied';fig.appendChild(d)}
+  const st=+el.step||0.01,dec=(String(el.step).split('.')[1]||'').length,un=el===$('v0')?'mL':'mol/L';
+  d.innerHTML=`<button type="button" data-d="-1" aria-label="Diminuer">−</button><input type="number" step="${el.step}" min="${el.min}" max="${el.max}" aria-label="${un}"><span>${un}</span><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="ok">OK</button>`;
+  const i=d.querySelector('input');i.value=el.value;const close=()=>{d.hidden=true;document.removeEventListener('pointerdown',out,true)};
+  const set=v=>{v=Math.max(+el.min||0,Math.min(+el.max||1e9,v));i.value=v.toFixed(dec);if(el.value!==i.value){el.value=i.value;el.dispatchEvent(new Event('change'))}};
+  d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set((+i.value||0)+(+b.dataset.d)*st));
+  i.onchange=()=>set(+i.value);i.onkeydown=e=>{if(e.key==='Enter'){set(+i.value);close()}else if(e.key==='Escape')close()};
+  d.querySelector('.ok').onclick=()=>{set(+i.value);close()};d.onclick=e=>e.stopPropagation();
+  function out(e){if(!d.contains(e.target))close()}
+  d.hidden=false;d.style.left=Math.max(4,Math.min(x-8,fig.clientWidth-d.offsetWidth-4))+'px';d.style.top=Math.min(y+4,fig.clientHeight-d.offsetHeight-4)+'px';
+  setTimeout(()=>{document.addEventListener('pointerdown',out,true);i.focus();i.select()},0)}
 function openField(el){if(!el)return;drawer(true);setTimeout(()=>{el.scrollIntoView({block:'center'});el.focus();el.select&&el.select()},260)}
 fig.addEventListener('pointermove',e=>{fig.style.cursor=hitAt(e)||spAt(e)?'pointer':''});
 fig.addEventListener('pointerleave',()=>$('tip').style.display='none');
