@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (6 décembre 2026, version 1.0.71)
+## Où on en est (7 décembre 2026, version 1.0.72)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -55,6 +55,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 - Icône d'onglet (1.0.65) : burette + erlenmeyer rose en SVG dans un `<link rel="icon">` en data URI (règle du fichier unique).
 
 ## Choix des substances et de l'indicateur
+Depuis 1.0.72 : toutes les listes du picker affichent une case à cocher (classe `.mc` sur chaque `.pki`, même en choix unique). Les blocs indicateurs (`#indX`, `#indB`) sont dans `#indw`, dans la rangée `.eqr` sous le graphique (ou le montage), à droite des équations `#eqs`, alignés à droite (plus dans `.read`).
 Réglages : sections en cartes à liseré coloré (bécher bleu, burette rouge, indicateur vert, échelle gris). Le bouton de choix n'affiche que « espèce – nom » sur une ligne (texte complet en info-bulle).
 Chaque case montre l'espèce active (ion ou molécule : CO₃²⁻, OH⁻, NH₄⁺, CH₃COOH…, via `ionOf`), puis le nom et le composé utilisé entre parenthèses (Na₂CO₃…). Listes classées par force décroissante : acides forts puis acides faibles par premier pKa croissant ; bases fortes puis bases faibles par premier pKb croissant (pKb = 14 − pKa du couple conjugué ; OH⁻ compté fort). Chaque case affiche les pKa (ou pKb) de tous les protons échangés, « fort(e) » pour les acides/bases forts (`pK()`).
 Pas de liste déroulante native (très lente dans OpenBoard) : les `<select>` restent dans le DOM comme réserve de valeurs mais sont masqués ; un bouton ouvre un panneau (`picker`, `openPk`) avec toutes les options en grille, groupées, avec recherche. `syncAll()` met à jour les libellés (appelé dans `readParams`). Idem pour le débit du robinet (boutons radio).

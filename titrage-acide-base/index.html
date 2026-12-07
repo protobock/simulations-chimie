@@ -103,7 +103,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .warn:empty{display:none}
 .arw{width:2.2em;height:.75em;margin:0 .35em;vertical-align:-.05em;color:var(--ink,#1c2630)}.side{display:none}.sonly{display:none}.side .sonly{display:block}
 .stage.sidev{display:grid;grid-template-columns:clamp(240px,19vw,280px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px 12px}
-.sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqs{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
+.sidev>:not(.side){grid-column:2}.sidev>.warn{grid-row:1}.sidev>.views{grid-row:2}.sidev>.eqr{grid-row:3}.sidev>.ctl{grid-row:4}.sidev>.opts{display:none}
 .sidev>.side{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1/-1;min-height:0;overflow-y:auto;background:var(--panel);border-radius:14px;padding:10px}
 .side .og{flex-direction:column;align-items:stretch;gap:3px}.side .og .glab{font-size:12px}
 .side .top{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side .top>#bset,.side .top>.seg{grid-column:1/-1}.side .top>button{white-space:nowrap;padding:0 6px!important;font-size:13.5px!important}.side .top>button{flex:1;min-height:34px}.side .top .seg{order:3;width:100%}.side .top .seg label{flex:1;padding:0 6px;min-height:32px}
@@ -207,7 +207,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;
 .read span{display:block;font-size:13px;color:var(--mute)}
 .sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);flex:none}
 .indb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:28px;background:var(--bg);text-align:left;cursor:pointer}.indb:hover{border-color:#7f9cb8}
-.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.read .indx{display:flex;gap:6px;flex-wrap:nowrap}.read .indx:empty,.read .indt>span[hidden]{display:none}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
+.indb{max-width:290px}.indt{display:grid;gap:2px;min-width:0}.indt>span{font-size:12px;color:var(--mute)}.indt b{display:grid;font-size:15px;font-weight:600;line-height:1.2}.indt b>span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.indb.multi .indt b>span{font-size:13px;line-height:1.15}.indb.multi{border-radius:20px}.indx{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.indx:empty,.indt>span[hidden]{display:none}.eqr{flex:none;display:flex;align-items:flex-start;gap:8px 18px;flex-wrap:wrap}.eqr .eqs{flex:none}.indw{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.indb.ind1{max-width:200px;min-height:44px;gap:7px;padding:3px 10px 3px 3px}.indb.ind1 .sw{width:34px;height:34px}.indb.ind1 .indt>span{display:none}.indb.ind1 .indt b{font-size:13.5px;line-height:1.15}.indb.ind1 .indt i{min-width:80px;height:5px}.side .indx{grid-column:1/-1;flex-direction:column}.indt small{font-size:13px;font-weight:500;color:var(--mute);white-space:normal}.indt i{display:block;height:6px;width:100%;min-width:120px;border-radius:3px}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 
 .pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
@@ -289,13 +289,12 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <div class="leg" id="leg"></div>
     </div>
   </div>
-  <div class="eqs" id="eqs" aria-live="polite"></div>
+  <div class="eqr"><div class="eqs" id="eqs" aria-live="polite"></div><div class="indw" id="indw"><span class="indx" id="indX"></span><button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button></div></div>
   <div class="ctl">
     <div class="ctl1">
       <div class="read">
         <div><span>Volume versé</span><b id="rV">0,00 mL</b></div>
         <div><span>pH</span><b id="rP">–</b></div>
-        <span class="indx" id="indX"></span><button type="button" class="indb" id="indB" title="Choisir l'indicateur"><span class="sw" id="rC"></span><span class="indt"><span>Indicateur</span><b><span id="rI"></span> <small id="rIz"></small></b><i id="rIb"></i></span></button>
       </div>
       <label class="sl"><input type="range" id="vs" min="0" max="50" step="0.05" value="0" aria-label="Curseur du volume versé, 0 à 50 mL"></label>
       <div class="og gc g5"><span class="glab sonly">Mesures</span><div class="tg act"><button id="undo">↶ Annuler</button><button id="reset">⟲ Recommencer</button></div></div>
@@ -533,7 +532,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.71'
+const VERSION='1.0.72'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f','#8d6e63'],STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -624,7 +623,7 @@ function itemHTML(sel,o){const [a,b,c]=o.text.split(' – ');let bar='';
   if(sel.id==='ind'&&!o.value)bar='<i style="background:repeating-linear-gradient(45deg,#d9e1e6 0 6px,#fff 6px 12px);border:1px solid #d9e1e6"></i>';
   if(sel.id==='ind'&&IND[o.value]){const c=IND[o.value].c;const g=[];for(let i=0;i<=140;i+=10)g.push('#'+c.substr(i*6,6));bar=`<i style="background:linear-gradient(90deg,${g.join(',')})"></i>`}
   const on=sel.multiple?(o.value?o.selected:![...sel.selectedOptions].some(x=>x.value)):o.value===sel.value;
-  return `<button type="button" class="pki${on?' on':''}${sel.multiple?' mc':''}"${sel.multiple?` aria-pressed="${on}"`:''} data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
+  return `<button type="button" class="pki${on?' on':''} mc"${sel.multiple?` aria-pressed="${on}"`:''} data-v="${o.value}" data-t="${norm(o.text)}"><b>${a}</b>${b?`<span>${b}</span>`:''}${c?`<span class="pkv">${c}</span>`:''}${bar}</button>`}
 function openPk(sel){PK=sel;$('pkt').textContent=sel._title;$('pks').value='';
   let h='';const kids=[...sel.children];const loose=kids.filter(k=>k.tagName==='OPTION');
   if(loose.length)h+=`<div class="pkg">${loose.map(o=>itemHTML(sel,o)).join('')}</div>`;
@@ -1307,7 +1306,7 @@ if(!ELEVE){$('bel').hidden=false;
       if(ib(geo.tl,4))return elPtr({z:'t',a:(lx-geo.tl.x)/(geo.tl.sf||1),b:(ly-geo.tl.t)/(geo.tl.sf||1)});
       return elPtr({z:'g',a:(lx-geo.X(0))/geo.kx,b:S.ymin+(geo.Y(S.ymin)-ly)/geo.ky})}
     const sv=$('svg');r=sv.getBoundingClientRect();if(r.width&&inR(r,x,y)){const m=sv.getScreenCTM();if(m){const q=new DOMPoint(x,y).matrixTransform(m.inverse());return elPtr({z:'m',a:q.x,b:q.y})}}
-    for(const sel of ['#eqs','.read','.sl','.g6']){const v=hPtr(sel,x,y);if(v)return elPtr(v)}
+    for(const sel of ['#eqs','#indw','.read','.sl','.g6']){const v=hPtr(sel,x,y);if(v)return elPtr(v)}
     elPtr(null)});
   document.addEventListener('pointerleave',()=>elPtr(null));window.addEventListener('blur',()=>elPtr(null))}
 else{document.documentElement.classList.add('eleve');document.title='Titrage – vue élève';
