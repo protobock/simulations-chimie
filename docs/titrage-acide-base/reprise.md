@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (7 décembre 2026, version 2.0.5 sur `dev`, 2.0.2 en production)
+## Où on en est (7 décembre 2026, version 2.0.5, en production)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
