@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (7 décembre 2026, version 1.0.80)
+## Où on en est (7 décembre 2026, version 1.0.81)
 
 `titrage-acide-base/index.html` est utilisable en classe. Il est publié :
 - sur GitHub Pages : https://simulations.truan.ch/titrage-acide-base/ (l'ancienne adresse …/titrage/ redirige)
@@ -58,6 +58,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Depuis 1.0.72 : toutes les listes du picker affichent une case à cocher (classe `.mc` sur chaque `.pki`, même en choix unique). Les blocs indicateurs (`#indX`, `#indB`) sont dans `#indw`, dans la rangée `.eqr` sous le graphique (ou le montage), à droite des équations `#eqs`, alignés à droite (plus dans `.read`).
 Depuis 1.0.73 : la liste du titré (`#tit`, aussi ouverte depuis un composant `#mix`) coche tous les titrés présents ; cliquer ajoute un composant ou le retire (`ttToggle` : si on retire le premier, le 1er composant de `#mix` le remplace ; le dernier titré ne peut pas être retiré ; « Autre » garde le choix unique). Lien « + ajouter un titré » du graphique supprimé. Depuis 1.0.74 : `.read` (volume, pH) est dans `.eqr` entre `#eqs` et `#indw` dans toutes les vues (plus dans `SIDE`). Bouton `#sidetg` en tête du volet de gauche (vues Courbe/Montage) : `sideC()` ajoute `.sidec` au stage (colonne de 30 px, bouton vertical « ▶ Réglages »), mémorisé dans localStorage `titrage-sidec`. Vue élève : volet masqué.
 Depuis 1.0.76 : blocs % des équations du graphique tous de même largeur = la moins large des espèces à bloc (`BWz(z)`, au moins l'étiquette « 100 % »), centrés sous l'espèce ; l'avance `adv` reste la largeur du texte. `STC` réordonné (magenta, bleu, orange, vert, violet…) pour des étapes successives très différentes. Volet replié : bande de 38 px entièrement cliquable « Réglages › ».
+Depuis 1.0.81 : noms du titrant et des titrés du schéma en `<tspan data-pk="trt|tit">` → `openPk`.
 Depuis 1.0.80 : le petit réglage est en `position:fixed` dans body (`iedBox`, `iedShow`, `iedClose`, `inlineEditC` en coordonnées écran). Choix du volume de burette `vbPick` (boutons 10/25/50/100 mL) : clic sur « Titrant » dans la légende ou sur la burette du schéma (sauf robinet `#cock`). Schéma : concentrations et volume de `lbT`/`lbB` en `<tspan class="ed" data-ed="c0|c1…|v0|ct">` cliquables → `inlineEditC`.
 Depuis 1.0.79 : vue « Les deux » : bouton `#opttg` « ▲ Réduire » en fin de volet du haut `.opts` ; `optC()` ajoute `.optc` (ne reste qu'une bande « Réglages ▾ » de 30 px), mémorisé dans localStorage `titrage-optc`.
 Depuis 1.0.78 : blocs du titrant (`T`) à la même largeur que les autres. Légende (`titLabel`) : clic sur une concentration ou le volume = petit éditeur sur place `inlineEdit(el,x,y)` (−/+ au pas de l'input, saisie, OK/Entrée/Échap, clic dehors ferme ; chaque changement déclenche `change` sur l'input du tiroir) ; pK en z−4 et alignés à gauche (`AW`) s'il y a plusieurs titrés.

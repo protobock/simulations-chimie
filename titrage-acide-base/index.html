@@ -529,7 +529,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='1.0.80'
+const VERSION='1.0.81'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stC=V=>{if(EQS.length<2)return STC[0];const k=EQ.findIndex(e=>V<=e+1e-9);return k<0?STX:STC[k%STC.length]};
@@ -690,8 +690,8 @@ function buretteTicks(){
   <g id="cock" role="button" tabindex="0" aria-label="Robinet de la burette : cliquer pour ouvrir ou fermer" style="cursor:pointer"><rect x="140" y="332" width="80" height="44" fill="transparent"/><g id="hdl" style="transform-origin:180px 354px;transform-box:view-box;transition:transform .25s"><rect x="158" y="350" width="44" height="8" rx="4" fill="var(--ink)"/></g><circle cx="180" cy="354" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/></g>
   <text x="168" y="24" text-anchor="end" font-size="12" fill="var(--mute)">mL</text>`;
   $('bur').innerHTML=h;
-  $('lbB').innerHTML=`${S.trt.f}  <tspan class="ed" data-ed="ct">${fmt(S.ct,3)} mol/L</tspan>`;
-  $('lbT').innerHTML=S.comps.map((m,i)=>`${m.s.f} <tspan class="ed" data-ed="c${i}">${$('oHc').checked?'?':fmt(m.c,3)}</tspan>`).join(' + ')+` mol/L · <tspan class="ed" data-ed="v0">${fmt(S.v0,0)} mL</tspan>`;
+  $('lbB').innerHTML=`<tspan class="ed" data-pk="trt">${S.trt.f}</tspan>  <tspan class="ed" data-ed="ct">${fmt(S.ct,3)} mol/L</tspan>`;
+  $('lbT').innerHTML=S.comps.map((m,i)=>`<tspan class="ed" data-pk="tit">${m.s.f}</tspan> <tspan class="ed" data-ed="c${i}">${$('oHc').checked?'?':fmt(m.c,3)}</tspan>`).join(' + ')+` mol/L · <tspan class="ed" data-ed="v0">${fmt(S.v0,0)} mL</tspan>`;
 }
 let dropT=0;
 function drop(){const now=performance.now();if(now-dropT<200)return;dropT=now;const g=$('dropg');g.innerHTML='<ellipse class="drop" cx="180" cy="394" rx="3" ry="4.5" fill="var(--water)" stroke="var(--glass)"/>';}
@@ -1115,7 +1115,7 @@ function inlineEditC(el,cx,cy){if(!el)return;const d=iedBox();
   d.querySelector('.ok').onclick=()=>{set(+i.value);iedClose()};
   iedShow(d,cx,cy,()=>{i.focus();i.select()})}
 // volume de la burette (1.0.80) : clic sur « Titrant » (légende) ou sur la burette (schéma)
-$('svg').addEventListener('click',e=>{if(ELEVE||e.target.closest('#cock'))return;const t=e.target.closest('[data-ed]');
+$('svg').addEventListener('click',e=>{if(ELEVE||e.target.closest('#cock'))return;const pk=e.target.closest('[data-pk]');if(pk){openPk($(pk.dataset.pk));return}const t=e.target.closest('[data-ed]');
   if(t){const k=t.dataset.ed,el=k==='v0'?$('v0'):k==='ct'?$('ct'):k==='c0'?$('c0'):document.querySelectorAll('#mix .mrow input')[+k.slice(1)-1],r=t.getBoundingClientRect();inlineEditC(el,r.left,r.bottom);return}
   if(e.target.closest('#bur'))vbPick(e.clientX,e.clientY)});
 function vbPick(cx,cy){const d=iedBox();d.innerHTML='<span>Burette</span>'+[...document.querySelectorAll('input[name=vb]')].map(r=>`<button type="button" class="vbo${r.checked?' on':''}" data-v="${r.value}">${r.value} mL</button>`).join('');
