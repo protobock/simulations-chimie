@@ -3,7 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.2)
-Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
+Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
 - 1.0.2 (Pascal) : une couleur par tamis (`SCOL` : 4 rouge, 2 orange, 1 vert, 0,5 bleu, 0,25 violet, fond gris) sur les parois, l'étiquette, le cadre de sélection, le titre et le cadre de la vue de dessus, les cases et la pesée. Vue élève : bouton « Vue élève ↗ » (`#bel`) → fenêtre `#eleve` (`ELEVE`, classe `.eleve` : actions, options et boutons masqués, rien de cliquable), synchro 25 fois par seconde (40 ms, `elState` / `elApply`) : la fenêtre élève recrée les mêmes grains (même mélange, mêmes tamis, graine fixe) et ne reçoit que positions, répartition par tamis, état et texte Observation ; pointeur du maître (`PTR`, point rouge `#eptr`) sur la scène ou les cartes ; « ⛶ Plein écran élève » (`#belp`), « ❄ Figer » (`#belf`).
