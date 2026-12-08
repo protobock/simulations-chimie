@@ -2,12 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.7)
+## Où on en est (8 décembre 2026, version 1.0.8)
 
-Version 1.0.7 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
+Version 1.0.8 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
-- 1.0.8 (sur dev, demande de Pascal) : vue élève, reprise du titrage : bouton « Vue élève ↗ » (`#bel`) → 2e fenêtre `savon/#eleve` (`ELEVE`, classe `.eleve` : Actions, options, boutons masqués, onglet actif affiché seul, scène non cliquable). Synchro par `postMessage` (aussi en file://) : la fenêtre élève ne simule rien et dessine l'état reçu à chaque image (`elState` / `elRx` : positions arrondies, positions lissées de la loupe, onglet, cases, loupe, textes Observation). Fenêtre ouverte sur l'autre écran si possible (`getScreenDetails`), « ⛶ Plein écran élève » (`#belp`, délégation `savonEleveFS`), « ❄ Figer » / « ▶ Dévoiler » (`#belf`, `elFz`) ; chez l'élève, un clic n'importe où passe en plein écran. Fenêtre élève = `EW` (`W` est la largeur du monde).
+- 1.0.8 (demande de Pascal) : vue élève, reprise du titrage : bouton « Vue élève ↗ » (`#bel`) → 2e fenêtre `savon/#eleve` (`ELEVE`, classe `.eleve` : Actions, options, boutons masqués, onglet actif affiché seul, scène non cliquable). Synchro par `postMessage` (aussi en file://) : la fenêtre élève ne simule rien et dessine l'état reçu à chaque image (`elState` / `elRx` : positions arrondies, positions lissées de la loupe, onglet, cases, loupe, textes Observation). Fenêtre ouverte sur l'autre écran si possible (`getScreenDetails`), « ⛶ Plein écran élève » (`#belp`, délégation `savonEleveFS`), « ❄ Figer » / « ▶ Dévoiler » (`#belf`, `elFz`) ; chez l'élève, un clic n'importe où passe en plein écran. Fenêtre élève = `EW` (`W` est la largeur du monde).
 - 1.0.7 : correction, la queue est vraiment reliée au C sous la loupe (moveTo manquant dans `drawMol`).
 - 1.0.6 : Na⁺ tenus entre 34 et 46 px de leur tête et repoussés de toutes les têtes à moins de 30 px (bulle : Na⁺ à plus de 30 px des rangées de têtes), pour ne pas voir Na⁺ et têtes ensemble sous la loupe ; liaisons H plus épaisses et plus longues (`HB` = 5,4) ; sous la loupe la queue part du C du carboxylate.
 - 1.0.5 : mouvement calmé sous la loupe : positions lissées (`sm`, `V`, champs `_sx` `_sy` `_sa`) pour molécules et ions, vibrations de l'eau plus lentes et plus faibles, vibration du film de la bulle réduite. Case renommée « Loupe ».
