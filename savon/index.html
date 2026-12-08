@@ -121,7 +121,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -513,7 +513,7 @@ function draw(){
     if(mic){ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';lab('micelle',mic.x,mic.y-mic.r-20,'#13212b','center')}
   }
   ctx.restore();
-  ctx.strokeStyle='#aebac3';ctx.lineWidth=2;ctx.strokeRect(0,0,W,H);
+  ctx.strokeStyle='#aebac3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,H);ctx.lineTo(W,H);ctx.lineTo(W,0);ctx.stroke(); // pas de trait au-dessus de l'air (1.0.2)
 }
 function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
 let TAB='lav',BT=0;

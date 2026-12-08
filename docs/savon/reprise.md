@@ -7,6 +7,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Version 1.0.1 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
+- 1.0.2 (sur dev) : plus de trait au-dessus de l'air (cadre de la scène sans bord supérieur).
 - Deux onglets (1.0.1, `setTab`, classe `.bul` sur `.app` ; éléments `.lav` / `.bulc` montrés selon l'onglet) : « Action lavante » et « Bulle de savon ».
 - Onglet Bulle (1.0.1, demande de Pascal, `drawBubble`) : bulle irisée qui flotte, loupe sur le film et gros plan (`ZX`, `ZY`, `ZW`, `ZH`) : air extérieur / queues / têtes / film d'eau avec Na⁺ / têtes / queues / air intérieur, molécules qui vibrent (`BM`), Na⁺ browniens dans le film (`BN`), légendes. Texte d'explication dans la carte « Bulle de savon ».
 - Na⁺ (1.0.1, demande de Pascal) : chaque ion est lié à sa molécule (`n.m`) : attiré vers sa tête au-delà de 26 px, repoussé sous 14 px ; les Na⁺ se repoussent entre eux (répartition) et n'entrent pas dans l'huile. Libres une fois leur molécule précipitée.
