@@ -1,0 +1,23 @@
+# La centrifugation du sang — reprise
+
+Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
+
+## Où on en est (8 décembre 2026, version 1.0.0)
+Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit.
+
+### Fonctions
+- Échantillons (`SMPS`, boutons) : normal, anémie, polyglobulie, tube sec (caillot). Couleur du bouchon : EDTA violet, tube sec rouge.
+- Centrifugeuse : vitesses `SPDS` (repos = 1 g, 500 à 4000 tr/min), durées `DURS` (1 min à 24 h), rotor `RROT` = 10 cm, `rcf(n)`. Case « Tube d'équilibrage en face » : sans elle, le rotor vibre et s'arrête (`ph` = `wob` puis `dec2`, `S.msg='unbal'`).
+- Phases `S.ph` : `idle`, `acc` (1,2 s), `run` (durée simulée parcourue en `RUN` = 8 s), `dec` (1,5 s). Les centrifugations s'ajoutent (`S.tsim`) jusqu'à « Nouveau tube ».
+- Sédimentation : `S.phi` (160 tranches, fraction volumique des globules), `sedStep` (Godunov, flux unimodal, maximum `PST`), `advance(min, G)` avec sous-pas CFL. Plaquettes : profondeur clarifiée `S.pf`.
+- Couches (`layers`) : plasma φ < 0,02, zone trouble, culot φ > 0,8 φm ; séparation terminée si < 2 % des globules en suspension.
+- Dessin : afficheur (tr/min, g, chrono), rotor vu de dessus (godets qui se couchent, tube coloré selon le profil, tube d'eau en face), tube vu de côté (échelle 0–100 %, couche leucocytaire, voile de plaquettes, légendes), tableau « Mesure des couches » (bouton Mesurer : mL, %, hématocrite et valeurs usuelles ; sérum expliqué pour le tube sec). Option Forces : flèche vers l'extérieur / vers le fond du tube.
+- Vue élève (`#eleve`, synchro 40 ms, pointeur `PTR`) copiée du tamisage.
+- Tests : `window.__S()` (état), `window.__T(n, g)` (n minutes à g).
+
+### Contrôles de référence (`__T`)
+3000 tr/min (1006 g), 10 min : séparé, Ht 45 / 30 / 60 %. 2000 tr/min 10 min : normal presque, anémie séparée, polyglobulie non. 1000 tr/min 10 min : incomplet. Repos 24 h : ≈ 16 mm de plasma, incomplet.
+
+## Idées / à faire
+- Retours de Pascal sur la 1.0.0.
+- Loupe sur les cellules ; centrifugation douce → plasma riche en plaquettes puis forte → plasma pauvre.
