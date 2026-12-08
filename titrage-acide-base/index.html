@@ -50,6 +50,12 @@ select,input[type=number]{min-height:44px;width:100%;padding:0 10px;border:1px s
 #inkb button{min-height:40px;padding:0 10px;font-size:15px;white-space:nowrap}#inkb [data-c]:not([data-c="-1"]){width:40px;padding:0;background:var(--k);border:3px solid #fff;box-shadow:0 0 0 1px #aebac3}
 #inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
 #inkb button:disabled{opacity:.4;cursor:default}#bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}
+#ied .iedr{flex-basis:100%;width:100%;margin:4px 0 0;accent-color:#2b4f73;height:30px}.iedrl{flex-basis:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.iedk{flex-basis:100%;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;font-size:16px}.iedk input{width:100%;accent-color:#2b4f73;height:30px}.iedk output{font-weight:700;text-align:right}
+.ied .ikeep,.ied .itab{min-height:36px;font-size:14px}
+.kleg{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:4px 6px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:8px;font-size:13px}.kleg[hidden]{display:none}
+.kleg .ki{display:flex;align-items:center;gap:2px}.kleg button{min-height:26px;padding:0 6px;border:0;background:none;font-size:13px;text-align:left}.kleg .ki.off button{opacity:.4;text-decoration:line-through}
+.kleg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.kleg .kx{color:var(--mute)}.kleg .kall{color:var(--mute);font-size:12px}.eleve .kleg{pointer-events:none}.eleve .kleg .kx,.eleve .kleg .kall{display:none}
 #belf.on{background:#0e7490;color:#fff;border-color:#0e7490;font-weight:700}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
 #belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
@@ -244,6 +250,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
       <label><input type="radio" name="view" value="mc" checked>Les deux</label>
     </div>
     <button id="bfs" title="Mettre cette fenêtre en plein écran">⛶ Plein écran</button>
+    <button id="bkeep" title="Garder la courbe théorique actuelle sur le graphique pour la comparer avec d'autres réglages (6 au plus)">📌 Garder la courbe</button>
     <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le graphique, le montage et les équations quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
     <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
     <button id="bel" hidden title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages ni commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
@@ -542,7 +549,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='2.0.5'
+const VERSION='3.0.0'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stK=k=>(S.stc&&S.stc[k])||STC[k%STC.length]; // couleur de l'étape k = couleur de son espèce titrée (2.0.5)
@@ -556,7 +563,7 @@ function stW(V){if(STW.e!==EQS){STW.e=EQS;STW.m.clear()}const key=V.toFixed(4);l
 function stCi(V,i){if(EQS.length<2)return stK(0);if(V>EQ[EQ.length-1]+1e-9)return STX;const w=stW(V),t=w.reduce((x,y)=>x+y,0);if(!(t>1e-9))return stC(V);
   const nz=w.filter(x=>x>t*.02).length;if(nz<2)return stC(V);let u=((i*.6180339887)%1)*t;for(let k=0;k<w.length;k++){u-=w[k];if(u<=0)return stK(k)}return stC(V)}; // à incrémenter à chaque commit sur dev
 const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
-const S={ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
+const S={pko:{},kept:[],ghost:null,ix:(px,X)=>(px-X(0))/(X(1)-X(0)),yauto:true,ymin:0,ymax:14,vb:50,mode:'a',tit:null,trt:null,c0:.1,v0:20,ct:.1,ind:'Phénolphtaléine',inds:[],pts:[{V:0,pH:0}],run:null,view:'mc'};
 /* ---------- couleurs des indicateurs : spectres d'absorption ----------
    Chaque forme = bande(s) [λmax (nm), absorbance relative] ; bande asymétrique (σ 55 nm côté bleu, σr côté rouge, 30 nm par défaut).
    Proportions des formes : sigmoïdes calées sur les zones de virage du tableau (milieu = pKa, zone = 10 %→90 %).
@@ -665,12 +672,18 @@ function addRow(){const m=S.mode,r=document.createElement('div');r.className='mr
  $('ind').innerHTML='<option value="">Aucun indicateur (solution incolore)</option>'+E.filter(([n,v])=>!v.g).map(op).join('')+'<optgroup label="Jus de chou rouge (cocher les trois = jus réel)">'+E.filter(([n,v])=>v.g==='chou').map(([n])=>`<option value="${n}">${n}</option>`).join('')+'</optgroup>'}
 
 let TH=null,EQ=[],EQS=[],EQP=[];
+// ---- 3.0.0 : pKa modifiés, exploration en direct, courbes gardées ----
+// S.pko[clé de famille] = tableau des pKa modifiés ; la substance titrée utilise alors une copie de la famille (clé + '*')
+function pkOvr(sb){const P=parts(sb);if(!P.fam||P.fam.w||!S.pko[P.fk])return sb;const k2=P.fk+'*';
+  FAM[k2]=Object.assign({},P.fam,{p:S.pko[P.fk].slice()});return Object.assign({},sb,{c:sb.c.map(([n,k])=>[n,k===P.fk?k2:k])})}
+const pkMod=(P,i)=>{if(!P.fk||!P.fk.endsWith('*'))return false;const o=FAM[P.fk.slice(0,-1)];return !!o&&Math.abs(o.p[i]-P.fam.p[i])>1e-9};
 function readParams(){
   syncAll();
   const cu=$('tit').value==='x';$('cust').hidden=!cu;S.trt=SUB[+$('trt').value];S.tit=cu?custom():SUB[+$('tit').value];
   S.c0=Math.max(.0001,+$('c0').value||.1);S.v0=Math.max(1,+$('v0').value||20);S.ct=Math.max(.0001,+$('ct').value||.1);S.inds=indsOf();S.ind=S.inds[0]||'';
   S.comps=[{s:S.tit,c:S.c0},...[...document.querySelectorAll('#mix .mrow')].map(r=>({s:SUB[+r.querySelector('select').value],c:Math.max(0,+r.querySelector('input').value||0)}))].filter(m=>m.c>0);
   if(!S.comps.length)S.comps=[{s:S.tit,c:S.c0||.1}];
+  S.comps=S.comps.map(m=>({s:pkOvr(m.s),c:m.c})); // pKa modifiés au curseur (3.0.0)
   const ST=[];S.comps.forEach((m,j)=>{const P=parts(m.s),ns=Math.max(1,Math.round(m.s.h/P.st)),E=eqns(m.s);
     for(let k=1;k<=ns;k++){const i=S.mode==='a'?P.i0+k-1:P.i0-k;let pk=P.fam&&!P.fam.w?P.fam.p[i]:100;if(pk==null)pk=S.mode==='a'?-20:100;
       ST.push({j,k,pk,vol:P.st*m.c*S.v0/(S.trt.h*S.ct),eq:E[k-1]})}});
@@ -898,11 +911,11 @@ function titLabel({L,T,pw,ph,ink}){
   const FN=(w,z)=>`${w} ${z}px "IBM Plex Sans",system-ui,sans-serif`,nf=x=>String(+x.toFixed(2)).replace('.',',');
   const cH=x=>$('oHc').checked?'?':c3(x);
   const lines=S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s),c=S.col.get(io)||ink;if(!P.fam)return [io,'',c];const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
-    if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p))}return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; '),c]}
+    if(S.mode==='a'){for(let q=0;q<n;q++){const p=P.fam.p[P.i0+q];pk.push(p<=-10?'fort':nf(p)+(pkMod(P,P.i0+q)?'*':''))}return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; '),c]}
     if(P.fam.w){const r=[m.s.f+' '+cH(m.c)+' M','base forte ('+(P.st>1?P.st+' ':'')+io+')',c];r.hd=m.s.f;return r}
-    for(let q=1;q<=n;q++)pk.push(nf(P.fam.p[P.i0-q]));return [io+' '+cH(m.c)+' M','pKa '+pk.join(' ; ')+' (pKb '+pk.map(x=>nf(14-parseFloat(x.replace(',','.')))).join(' ; ')+')',c]});
+    const st=[];for(let q=1;q<=n;q++){pk.push(nf(P.fam.p[P.i0-q]));st.push(pkMod(P,P.i0-q)?'*':'')}return [io+' '+cH(m.c)+' M','pKa '+pk.map((x,q)=>x+st[q]).join(' ; ')+' (pKb '+pk.map((x,q)=>nf(14-parseFloat(x.replace(',','.')))+st[q]).join(' ; ')+')',c]});
   const vol=fmt(S.v0,1).replace(/,0$/,'')+' mL',multi=lines.length>1;
-  lines.forEach((ln,i)=>{ln.io=ln.hd||ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
+  lines.forEach((ln,i)=>{ln.j=i;ln.io=ln.hd||ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
   if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1}
   let tl;{const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
     if(!Q.fam)t='';else if(Q.fam.w)t='base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='acide fort';
@@ -923,6 +936,7 @@ function titLabel({L,T,pw,ph,ink}){
     if(ln.io&&a.startsWith(ln.io)){const i1=m(ln.io),i2=m(ln.io+' '),rest=a.slice(ln.io.length+1),ci=rest.indexOf(' M')+2,i3=m(ln.io+' '+rest.slice(0,ci));
       HITS.push({x:x0+i2-2,y:yt,w:i3-i2+4,h:lh,act:()=>inlineEdit(ln.cin,x0+i2,yt+lh)});
       if(ln.vol)HITS.push({x:x0+m(ln.io+' '+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(ln.io+' '+rest.slice(0,ci)+', ')+4,h:lh,act:()=>inlineEdit($('v0'),x0+m(ln.io+' '+rest.slice(0,ci)+', '),yt+lh)});}
+    if(!dim&&ln.j!=null&&/^pK/.test(b)){ctx.font=FN(500,pz);const bw=ctx.measureText(b).width;ctx.font=FN(700,z);HITS.push({x:x0+w-2,y:yt,w:bw+4,h:lh,act:()=>pkEdit(ln.j,x0+w,yt+lh)})}
     HITS.push({x:x0-6,y:yt,w:Wb,h:lh,act:()=>openPk(ln.sel)});
     ctx.font=FN(dim?400:500,pz);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
   let y=top+3+hh/2;ctx.font=FN(600,hz);ctx.fillStyle=mute;ctx.fillText(multi?'Titrés':'Titré',x0,y);
@@ -962,14 +976,14 @@ function eqOnGraph({X,Y,L,T,pw,ph,ink,pre}){
   // 1) mise en page de toutes les équations (indépendante de V → positions fixes)
   // taille maximale (1.0.62) : on essaie des polices de 30 à 16 px (16 = ancienne taille, gardée si rien ne tient) (étiquettes ×0,75, blocs ×z/16) et on garde la plus grande
   // où toutes les équations tiennent sans se chevaucher ni couper la courbe ; résultat mis en cache tant que rien ne change
-  const ckey=[pw,ph,S.xmax,S.ymin,S.ymax,SB,BM,BR,pre?[pre.x,pre.w,pre.t,pre.h].join():'',EQS.length].join('|');
+  const ckey=[pw,ph,S.xmax,S.ymin,S.ymax,SB,BM,BR,[].concat(pre||[]).map(p=>[p.x,p.w,p.t,p.h].join()).join(';'),EQS.length].join('|');
   let z,lh,LAY;
   if(EQL.k===ckey&&EQL.e===EQS){({z,LZ,LB,LAY}=EQL);lh=z*1.35;geo.eqb=EQL.eqb}
   // même hauteur maximale de bloc pour toutes les équations (1.0.63) : boucle sur la hauteur commune (70 → 25 px × z/16)
   // 1re passe : blocs d'au moins 40 px × z/16 ; 2e passe seulement si rien ne tient : blocs de 25 px × z/16
   else{let done=false,FB=null;for(const BL of [[70,55,40],[25]]){for(const zz of [30,28,26,24,22,20,18,16,14,12]){z=zz;LZ=Math.round(z*.75);LB=SB?LZ+6:0;lh=z*1.35;const f=z/16;const BHS=SB?BL.map(x=>Math.round(x*f)):[0];
   for(const bc of BHS){
-  const placed=pre?[pre]:[];LAY=[];geo.eqb=[];let ok=true,far=0;
+  const placed=[].concat(pre||[]);LAY=[];geo.eqb=[];let ok=true,far=0;
   EQS.forEach((e,k)=>{
     if(!e)return;KK=k;const a=k?EQ[k-1]:0,b=EQ[k];if(a>=S.xmax)return;
     const xa=X(a),xb=X(Math.min(b,S.xmax)),L1=segs(e[0],true),R1=segs(e[1],false);
@@ -1085,19 +1099,26 @@ function draw(){elSend();inkReq();
   // dérivée
   if($('oD').checked){clip();const d=TH.ys.map((p,i)=>i&&i<TH.ys.length-1?Math.abs(TH.ys[i+1]-TH.ys[i-1])/(TH.xs[i+1]-TH.xs[i-1]):0);const m=Math.max(...d)||1;ctx.strokeStyle=acc;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();d.forEach((x,i)=>{if(!vis(i))return;const y=Y(S.ymin+x/m*YR*.93);i?ctx.lineTo(X(TH.xs[i]),y):ctx.moveTo(X(TH.xs[i]),y)});ctx.stroke();ctx.globalAlpha=1;leg.push(`<span><i style="background:${acc};opacity:.6"></i>|dpH/dV| (échelle relative)</span>`);unclip()}
   // équivalences
-  if($('oEq').checked){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
-  if($('oEq').checked&&$('oEh').checked){ctx.setLineDash([2,5]);ctx.lineWidth=1.5;ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{const h=((k?EQ[k-1]:0)+v)/2;if(h>S.xmax)return;ctx.beginPath();ctx.moveTo(X(h),T);ctx.lineTo(X(h),T+ph);ctx.stroke();ctx.fillText('½ Éq. '+(k+1),Math.min(X(h),L+pw-30),T+2)});ctx.setLineDash([]);ctx.lineWidth=1}
+  if($('oEq').checked||EXP){ctx.setLineDash([4,4]);ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{if(v>S.xmax)return;ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),T+ph);ctx.stroke();ctx.fillText('Éq. '+(k+1),Math.min(X(v),L+pw-24),T+2)});ctx.setLineDash([])}
+  if(($('oEq').checked&&$('oEh').checked)||EXP){ctx.setLineDash([2,5]);ctx.lineWidth=1.5;ctx.strokeStyle=mute;ctx.fillStyle=mute;ctx.textAlign='center';ctx.textBaseline='top';EQ.forEach((v,k)=>{const h=((k?EQ[k-1]:0)+v)/2;if(h>S.xmax)return;ctx.beginPath();ctx.moveTo(X(h),T);ctx.lineTo(X(h),T+ph);ctx.stroke();ctx.fillText('½ Éq. '+(k+1),Math.min(X(h),L+pw-30),T+2)});ctx.setLineDash([]);ctx.lineWidth=1}
+  // courbes gardées (3.0.0) et courbe de départ de l'exploration (pointillé gris)
+  clip();{const kc=(k,dash,col,lw)=>{const n=k.y.length-1;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();k.y.forEach((y,i)=>{const x=X(k.x*i/n),yy=Y(y/100);i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)});ctx.stroke();ctx.setLineDash([])};
+    S.kept.forEach(k=>{if(!k.h)kc(k,[],KC[k.c%KC.length],2.6)});if(S.ghost)kc(S.ghost,[7,6],'#8a99a6',2.4)}unclip();
   // théorique
-  clip();if($('oTh').checked){ctx.globalAlpha=.55;ctx.lineWidth=2.2;let pc=null,px=0,py=0;TH.xs.forEach((v,i)=>{if(!vis(i))return;const x=X(v),y=Y(TH.ys[i]),c=stCi(v,i);if(pc!==null){ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke()}pc=c;px=x;py=y});ctx.globalAlpha=1}
+  clip();if($('oTh').checked||EXP){ctx.globalAlpha=EXP?.9:.55;ctx.lineWidth=2.2;let pc=null,px=0,py=0;TH.xs.forEach((v,i)=>{if(!EXP&&!vis(i))return;const x=X(v),y=Y(TH.ys[i]),c=stCi(v,i);if(pc!==null){ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke()}pc=c;px=x;py=y});ctx.globalAlpha=1}
+  // exploration : point d'équivalence et demi-équivalence (pH = pKa) sur la courbe théorique
+  if(EXP){ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='600 15px "IBM Plex Sans",system-ui,sans-serif';EQ.forEach((v,k)=>{const h=((k?EQ[k-1]:0)+v)/2;
+    for(const [V,t] of [[h,'½'],[v,'PE']]){if(V>S.xmax)continue;const p=pHat(S,V),x=X(V),y=Y(p);ctx.fillStyle=stK(k);ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#13212b';ctx.fillText(t==='PE'?'PE : pH '+fmt(p):'½ PE : pH = pKa = '+fmt(p),x+9,y-5)}});ctx.font='16px "IBM Plex Sans",system-ui,sans-serif'}
   // mesures
   for(const [i,p] of S.pts.entries()){if(p.V>S.xmax)continue;ctx.fillStyle=stCi(p.V,i);ctx.beginPath();ctx.arc(X(p.V),Y(p.pH),2.8,0,7);ctx.fill()}
   const cur=S.pts[S.pts.length-1];ctx.strokeStyle=stC(cur.V);ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cur.V),Y(cur.pH),6,0,7);ctx.stroke();unclip();
   // cadre et graduations bien visibles
   ctx.strokeStyle=AXL;ctx.lineWidth=2.5;ctx.strokeRect(L,T,pw,ph);ctx.lineWidth=2;ctx.beginPath();TK.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();TKm.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.lineWidth=1;
   drawPE({X,Y,L,T,pw,ph,clip,unclip});
-  const TL=titLabel({L,T,pw,ph,ink});geo.tl=TL;geo.eqb=[];
+  const TL=titLabel({L,T,pw,ph,ink}),KLR=keptUI(L,T,pw,ph);geo.tl=TL;geo.eqb=[];
   if(!ELEVE){const fr=fig.getBoundingClientRect();HITS.push({x:0,y:T-8,w:L-2,h:ph+16,act:()=>yPick(fr.left+L+6,fr.top+T+ph/2)},{x:L-10,y:T+ph+3,w:pw+20,h:19,act:()=>xPick(fr.left+L+pw/2-80,fr.top+T+ph+24)},{x:L,y:T+ph+22,w:pw,h:B-22,act:()=>vbPick(fr.left+L+pw/2-80,fr.top+T+ph+B)})} // clic sur les axes (2.0.2)
-  if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:TL});
+  if($('oE').checked&&$('oEg').checked)eqOnGraph({X,Y,L,T,pw,ph,ink,pre:[TL,KLR].filter(Boolean)});
   {const zs=$('zsw');if(ZT&&!ELEVE)Object.assign(zs.style,{display:'block',left:(L+pw+2)+'px',top:T+'px',width:ZT+'px',height:ph+'px'});else zs.style.display='none'}
   
   $('leg').innerHTML=leg.join('');
@@ -1120,21 +1141,58 @@ fig.addEventListener('pointermove',e=>{if(!PE.drag||!geo)return;const r=fig.getB
   PE.m=Math.min(R.mmax,Math.max(R.mmin,sp));PE.moved=true;PE.as=0;draw()});
 fig.addEventListener('pointerup',()=>{PE.drag=false});
 // réglage sur place (1.0.78) : clic sur une concentration ou le volume dans la légende du graphique
-let IEO=null;const iedBox=()=>{let d=$('ied');if(!d){d=document.createElement('div');d.id='ied';d.className='ied';document.body.appendChild(d)}if(IEO)document.removeEventListener('pointerdown',IEO,true);return d};
-const iedClose=()=>{const d=$('ied');if(d)d.hidden=true;if(IEO)document.removeEventListener('pointerdown',IEO,true);IEO=null};
+let IEO=null;const iedBox=()=>{expEnd();let d=$('ied');if(!d){d=document.createElement('div');d.id='ied';d.className='ied';document.body.appendChild(d)}if(IEO)document.removeEventListener('pointerdown',IEO,true);return d};
+const iedClose=()=>{const d=$('ied');if(d)d.hidden=true;expEnd();if(IEO)document.removeEventListener('pointerdown',IEO,true);IEO=null};
 function iedShow(d,cx,cy,f){d.hidden=false;d.style.left=Math.max(4,Math.min(cx-8,innerWidth-d.offsetWidth-4))+'px';d.style.top=(cy+4+d.offsetHeight>innerHeight-4?Math.max(4,cy-d.offsetHeight-30):cy+4)+'px';d.onclick=e=>e.stopPropagation();
   IEO=e=>{if(!d.contains(e.target))iedClose()};setTimeout(()=>{if(IEO)document.addEventListener('pointerdown',IEO,true);if(f)f()},0)}
 // coordonnées du graphique → écran
 function inlineEdit(el,x,y){const r=fig.getBoundingClientRect();inlineEditC(el,r.left+x,r.top+y)}
 function inlineEditC(el,cx,cy){if(!el)return;const d=iedBox();
   const st=+el.step||0.01,dec=(String(el.step).split('.')[1]||'').length,un=el===$('v0')?'mL':'mol/L';
-  d.innerHTML=`<button type="button" data-d="-1" aria-label="Diminuer">−</button><input type="number" step="${el.step}" min="${el.min}" max="${el.max}" aria-label="${un}"><span>${un}</span><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="ok">OK</button>${el===$('c0')||el.closest('#mix')?'<label class="iedh"><input type="checkbox"> cacher la concentration du titré (à déterminer)</label>':''}`;
+  d.innerHTML=`<button type="button" data-d="-1" aria-label="Diminuer">−</button><input type="number" step="${el.step}" min="${el.min}" max="${el.max}" aria-label="${un}"><span>${un}</span><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="ok">OK</button>${el===$('c0')||el.closest('#mix')?'<label class="iedh"><input type="checkbox"> cacher la concentration du titré (à déterminer)</label>':''}${CEL(el)?'<input type="range" class="iedr" min="-3" max="0" step="0.01" aria-label="Concentration (échelle logarithmique)"><span class="iedrl"><span>0,001</span><span>0,01</span><span>0,1</span><span>1 M</span></span><label class="iedh iedt"><input type="checkbox"> titré et titrant ensemble (Ve ne change pas)</label><button type="button" class="ikeep">📌 Garder la courbe</button>':''}`;
   const i=d.querySelector('input');i.value=el.value;{const h=d.querySelector('.iedh input');if(h){h.checked=$('oHc').checked;h.onchange=()=>{$('oHc').checked=h.checked;$('oHc').dispatchEvent(new Event('change'));syncChk()}}}
   const set=v=>{v=Math.max(+el.min||0,Math.min(+el.max||1e9,v));i.value=v.toFixed(dec);if(el.value!==i.value){el.value=i.value;el.dispatchEvent(new Event('change'))}};
   d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set((+i.value||0)+(+b.dataset.d)*st));
   i.onchange=()=>set(+i.value);i.onkeydown=e=>{if(e.key==='Enter'){set(+i.value);iedClose()}else if(e.key==='Escape')iedClose()};
   d.querySelector('.ok').onclick=()=>{set(+i.value);iedClose()};
-  iedShow(d,cx,cy,()=>{i.focus();i.select()})}
+  if(CEL(el)){expStart();const r=d.querySelector('.iedr'),t=d.querySelector('.iedt input');t.checked=CTOG;t.onchange=()=>{CTOG=t.checked};r.value=Math.log10(+el.value||.1);
+    r.oninput=()=>{const v=+(10**+r.value).toPrecision(3),f=v/(+el.value||v);if(CTOG)cAll().forEach(x=>{if(x!==el)x.value=+((+x.value||0)*f).toPrecision(3)});el.value=v;i.value=v;el.dispatchEvent(new Event('change'))};
+    i.addEventListener('change',()=>{r.value=Math.log10(+el.value||.1)});d.querySelector('.ikeep').onclick=keepCurve}
+  iedShow(d,cx,cy,()=>{i.focus();i.select()});if(CEL(el))iedSide(d,cy)}
+// réglage en direct : à gauche du graphique (sur le montage ou le volet) pour ne pas cacher les courbes, s'il y a la place
+function iedSide(d,cy){const r=fig.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;if(r.left-w-8>=4){d.style.left=(r.left-w-8)+'px';d.style.top=Math.max(4,Math.min(innerHeight-h-4,cy-30))+'px'}}
+// concentrations réglables au curseur (titré, composants, titrant) ; CTOG = titré et titrant ensemble (3.0.0)
+let CTOG=false;const cAll=()=>[$('c0'),...document.querySelectorAll('#mix .mrow input'),$('ct')],CEL=el=>cAll().includes(el);
+// exploration (3.0.0) : pendant qu'un curseur est ouvert, axes figés et courbe de départ en pointillé gris
+var EXP=null;
+function expStart(){if(EXP)return;EXP={ya:S.yauto,y0:S.ymin,y1:S.ymax,xm:S.xman};S.yauto=false;S.xman=S.xmax;S.ghost=curveNow();draw()}
+function expEnd(){if(!EXP)return;const e=EXP;EXP=null;S.ghost=null;S.xman=e.xm;if(e.ya){S.yauto=true;readParams();autoY()}else{S.ymin=e.y0;S.ymax=e.y1;readParams()}draw();saveLast()}
+// courbe théorique échantillonnée sur toute la burette (pH × 100, 301 points)
+function curveNow(){const xm=S.vb,y=[];for(let i=0;i<=300;i++)y.push(Math.round(pHat(S,xm*i/300)*100));return {x:xm,y}}
+const KC=['#6d4c41','#d81b60','#283593','#827717','#00838f','#5e35b1'],KMAX=6;
+function keptLabel(){const nf=x=>String(+x.toFixed(2)).replace('.',',');return S.comps.map(m=>{const P=parts(m.s),io=ionOf(m.s);if(!P.fam||P.fam.w)return io+' '+c3(m.c)+' M';const n=Math.max(1,Math.round(m.s.h/P.st)),pk=[];
+    for(let q=0;q<n;q++){const i=S.mode==='a'?P.i0+q:P.i0-1-q,p=P.fam.p[i];if(p==null)continue;pk.push(p<=-10?'fort':S.mode==='a'?nf(p):nf(14-p))}return io+' '+c3(m.c)+' M · '+(S.mode==='a'?'pKa ':'pKb ')+pk.join(' ; ')}).join(' + ')+' · '+S.trt.f+' '+c3(S.ct)+' M'}
+function keepCurve(){const used=S.kept.map(k=>k.c);let c=0;while(used.includes(c))c++;if(S.kept.length>=KMAX){S.kept.shift();c=used[0]}
+  S.kept.push(Object.assign(curveNow(),{l:keptLabel(),c:c%KC.length}));if(S.yauto&&!EXP)autoY();draw();saveLast();msg&&msg('Courbe gardée sur le graphique ('+S.kept.length+'/'+KMAX+').')}
+// légende des courbes gardées : clic = masquer / montrer, ✕ = supprimer
+function keptUI(L,T,pw,ph){let b=$('kleg');if(!S.kept.length){if(b)b.hidden=true;return null}
+  if(!b){b=document.createElement('div');b.id='kleg';b.className='kleg';fig.appendChild(b);
+    b.addEventListener('click',e=>{e.stopPropagation();const x=e.target.closest('[data-x]'),t=e.target.closest('[data-t]');
+      if(e.target.closest('.kall'))S.kept=[];else if(x)S.kept.splice(+x.dataset.x,1);else if(t){const k=S.kept[+t.dataset.t];k.h=!k.h}else return;if(S.yauto&&!EXP)autoY();draw();saveLast()})}
+  const h=S.kept.map((k,i)=>`<div class="ki${k.h?' off':''}"><button type="button" data-t="${i}" title="Masquer / montrer"><i style="background:${KC[k.c%KC.length]}"></i>${k.l}</button><button type="button" class="kx" data-x="${i}" title="Supprimer cette courbe">✕</button></div>`).join('')+(S.kept.length>1?'<button type="button" class="kall">Tout effacer</button>':'');
+  if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.hidden=false;const bot=S.mode==='a';
+  Object.assign(b.style,{right:(fig.clientWidth-L-pw+8)+'px',left:'auto',top:bot?'auto':(T+8)+'px',bottom:bot?(fig.clientHeight-T-ph+8)+'px':'auto',maxWidth:Math.round(pw*.6)+'px'});const W=b.offsetWidth,H=b.offsetHeight,x=L+pw-8-W,t=bot?T+ph-8-H:T+8;return {x:x-4,w:W+8,t:t-4,h:H+8}}
+// curseurs des pKa (ou pKb) du titré j : clic sur « pKa … » dans la légende du graphique
+function pkEdit(j,cx,cy){const m=S.comps[j];if(!m)return;const P=parts(m.s);if(!P.fam||P.fam.w)return;const base=P.fk.replace(/\*$/,''),orig=FAM[base].p,n=Math.max(1,Math.round(m.s.h/P.st)),B=S.mode==='b';
+  const idx=[];for(let q=0;q<n;q++){const i=B?P.i0-1-q:P.i0+q;if(orig[i]!=null&&orig[i]>-10&&orig[i]<20)idx.push(i)}if(!idx.length)return;
+  const d=iedBox(),nm=B?'pKb':'pKa',cur=()=>(S.pko[base]||orig),sv=p=>B?14-p:p,nf=x=>String(+x.toFixed(2)).replace('.',',');
+  d.innerHTML=idx.map((i,q)=>`<label class="iedk"><b>${nm}${idx.length>1?sub(q+1):''}</b><input type="range" min="0" max="14" step="0.05" data-i="${i}" aria-label="${nm} ${q+1}"><output></output></label>`).join('')+'<button type="button" class="itab">Valeurs des tables</button><button type="button" class="ikeep">📌 Garder la courbe</button><button type="button" class="ok">OK</button>';
+  const ui=()=>d.querySelectorAll('input[type=range]').forEach(r=>{const v=sv(cur()[+r.dataset.i]);r.value=v;const mod=S.pko[base]&&Math.abs(S.pko[base][+r.dataset.i]-orig[+r.dataset.i])>1e-9;r.nextElementSibling.textContent=nf(v)+(mod?'*':'')});
+  d.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const a=cur().slice(),i=+r.dataset.i;let p=B?14-(+r.value):+r.value;
+    const lo=a[i-1]!=null&&a[i-1]>-10?a[i-1]+.1:-1e9,hi=a[i+1]!=null&&a[i+1]<20?a[i+1]-.1:1e9;a[i]=+Math.max(lo,Math.min(hi,p)).toFixed(2);
+    if(a.every((x,k)=>Math.abs(x-orig[k])<1e-9))delete S.pko[base];else S.pko[base]=a;ui();readParams();reset()});
+  d.querySelector('.itab').onclick=()=>{delete S.pko[base];ui();readParams();reset()};d.querySelector('.ikeep').onclick=keepCurve;d.querySelector('.ok').onclick=iedClose;
+  ui();expStart();iedShow(d,cx,cy);iedSide(d,cy)}
 // volume de la burette (1.0.80) : clic sur « Titrant » (légende) ou sur la burette (schéma)
 $('svg').addEventListener('click',e=>{if(ELEVE||e.target.closest('#cock'))return;const pk=e.target.closest('[data-pk]');if(pk){openPk($(pk.dataset.pk));return}const t=e.target.closest('[data-ed]');
   if(t){const k=t.dataset.ed,el=k==='v0'?$('v0'):k==='ct'?$('ct'):k==='c0'?$('c0'):document.querySelectorAll('#mix .mrow input')[+k.slice(1)-1],r=t.getBoundingClientRect();inlineEditC(el,r.left,r.bottom);return}
@@ -1233,7 +1291,7 @@ let slT=0;$('vs').oninput=e=>{stop();const v=+e.target.value,up=v>curV()+1e-9;se
 $('vs').addEventListener('change',()=>{clearTimeout(slT);slT=setTimeout(()=>{if(!S.run&&$('hdl'))$('hdl').style.transform=''},150)});
 $('undo').onclick=()=>{stop();if(S.pts.length>1){S.pts.pop();update()}};
 $('reset').onclick=reset;
-const autoY=()=>{const ys=TH.ys;S.ymin=Math.max(0,Math.floor(Math.min(...ys)));S.ymax=Math.min(14,Math.ceil(Math.max(...ys)));if(S.ymax-S.ymin<1)S.ymax=S.ymin+1;$('ymin').value=S.ymin;$('ymax').value=S.ymax;$('yfit').classList.add('on')};
+const autoY=()=>{const ys=TH.ys.concat(...S.kept.filter(k=>!k.h).map(k=>k.y.map(y=>y/100)));S.ymin=Math.max(0,Math.floor(Math.min(...ys)));S.ymax=Math.min(14,Math.ceil(Math.max(...ys)));if(S.ymax-S.ymin<1)S.ymax=S.ymin+1;$('ymin').value=S.ymin;$('ymax').value=S.ymax;$('yfit').classList.add('on')};
 const setY=(a,b)=>{S.yauto=false;$('yfit').classList.remove('on');a=+a;b=+b;if(!(isFinite(a)&&isFinite(b))||b-a<.5)return;S.ymin=a;S.ymax=b;$('ymin').value=a;$('ymax').value=b;draw()};
 ['ymin','ymax'].forEach(id=>$(id).addEventListener('change',()=>setY($('ymin').value,$('ymax').value)));
 $('y014').onclick=()=>setY(0,14);
@@ -1297,7 +1355,7 @@ function getState(wp){
   return {v:1,m:S.mode,
     t:[{n:cu?null:SUB[+$('tit').value].n,x:cu?{f:$('cf').value,z:$('cz').value,p:$('cp').value,s:$('cs').value}:undefined,c:+$('c0').value},
        ...rows.map(r=>({n:SUB[+r.querySelector('select').value].n,c:+r.querySelector('input').value}))],
-    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:(a=>a.length===1?a[0]:a)(indsOf()),y:S.yauto?null:[S.ymin,S.ymax],x:S.xman||null,
+    v0:+$('v0').value,tr:S.trt.n,ct:+$('ct').value,vb:S.vb,ind:(a=>a.length===1?a[0]:a)(indsOf()),y:S.yauto?null:[S.ymin,S.ymax],x:S.xman||null,pk:Object.keys(S.pko).length?S.pko:undefined,k:S.kept.length?S.kept:undefined,g:wp&&S.ghost?S.ghost:undefined,
     o:OPTS.map(id=>$(id).checked?1:0).join(''),vw:$('views').dataset.v,za:+$('oZa').value,sp:(document.querySelector('input[name=speed]:checked')||{}).value,
     p:wp?S.pts.slice(1).map(p=>+p.V.toFixed(4)):undefined}}
 const findSub=(n,k)=>SUB.find(x=>x.n===n&&x.k===k);
@@ -1315,7 +1373,7 @@ function applyState(st){
   if(st.vw){const r=document.querySelector(`input[name=view][value="${st.vw}"]`);if(r){r.checked=true;setView(st.vw)}}
   $('oZa').value=st.za>0?st.za:30;zaUI();
   if(st.sp){const r=document.querySelector(`input[name=speed][value="${st.sp}"]`);if(r)r.checked=true}
-  S.xman=st.x>0?+st.x:null;readParams();
+  S.xman=st.x>0?+st.x:null;S.pko=st.pk&&typeof st.pk==='object'?st.pk:{};S.kept=Array.isArray(st.k)?st.k.filter(k=>k&&Array.isArray(k.y)).slice(0,KMAX):[];S.ghost=st.g&&Array.isArray(st.g.y)?st.g:null;readParams();
   for(const c of t.slice(1)){const sb=findSub(c.n,S.mode);if(!sb)continue;addRow();const r=[...document.querySelectorAll('#mix .mrow')].pop();r.querySelector('select').value=sb.i;r.querySelector('input').value=c.c}
   readParams();reset();
   if(Array.isArray(st.y))setY(st.y[0],st.y[1]);else{S.yauto=true;autoY()}
@@ -1438,7 +1496,7 @@ if(!ELEVE){const c=$('ink');
     const u=inkTf(f);if(!u)return;s.f=f;s.p=[];X.forEach((x,i)=>s.p.push(+((x-u.ox)/u.sx).toFixed(4),+((Y[i]-u.oy)/u.sy).toFixed(4)))};
   const end=e=>{if(!INKP||INKP.id!==e.pointerId)return;if(INKC){reanc(INKC);INK.push(INKC);INKC=null;inkSend(true)}INKP=null;inkChg()};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
-  $('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
+  $('bkeep').onclick=keepCurve;$('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
   $('binkx').onclick=$('inkx').onclick=()=>{INK=[];inkChg()};$('inku').onclick=()=>{INK.pop();inkChg()};
   $('inkmv').onclick=()=>$('inkb').classList.toggle('bas');
   document.querySelectorAll('#inkb [data-c]').forEach(b=>b.onclick=()=>{INKT=+b.dataset.c;inkUI()});
