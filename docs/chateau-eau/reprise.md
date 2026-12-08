@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.12)
 
-Version 1.0.12 de `chateau-eau/index.html` sur `dev` ; 1.0.9 en production (8 décembre 2026).
+Version 1.0.12 de `chateau-eau/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
 
 ### Fonctions
 - 1.0.12 (Pascal) : vue élève synchronisée 25 fois par seconde (40 ms ; l'historique du graphique n'est renvoyé que s'il change, clé `elHK`) ; carte « Débits » en grand (pompe en vert, demande en orange, `.elv`, seulement chez l'élève) ; pointeur du maître (`PTR`) : scène en coordonnées du monde, graphique et cartes en fractions de leur boîte, point rouge lumineux `#eptr` chez l'élève (`showPtr`).
