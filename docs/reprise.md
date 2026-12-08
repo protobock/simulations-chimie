@@ -8,7 +8,7 @@
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
 | `savon/` | utilisable, en production (dev : 1.0.3) | 1.0.3 | `docs/savon/` |
 
-Page d'accueil `index.html` : une carte par simulation (`<a class="card">`). Site : https://simulations.truan.ch/
+Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
 ## Organisation
 ```
@@ -32,7 +32,7 @@ CNAME, .nojekyll              GitHub Pages (ne pas supprimer)
 1. Choisir un dossier court en minuscules avec tirets (ex. `dilution-ph`) : il devient l'adresse `simulations.truan.ch/<dossier>/`.
 2. Créer `<dossier>/index.html` autonome : `<html lang="fr">`, `color-scheme:light`, police IBM Plex Sans (Google Fonts, comme le titrage), constante `VERSION='1.0.0'` affichée, cadre d'erreur JS visible (`#jserr`, voir le titrage).
 3. Créer `docs/<dossier>/reprise.md` et `docs/<dossier>/contexte.md` ; scripts éventuels dans `outils/<dossier>/`.
-4. Ajouter une carte dans `index.html`, une ligne dans `README.md` et dans le tableau ci-dessus.
+4. Ajouter une carte dans `index.html` (copier une carte existante : icône SVG, lien, bouton Télécharger), une ligne dans `README.md` et dans le tableau ci-dessus.
 5. Réutiliser le style et les conventions du titrage (couleurs de groupes, cases à cocher, panneaux de choix) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
 
 ## Compatibilité (OpenBoard / QtWebEngine)
