@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -233,7 +233,7 @@ function drawScene(){
   // conduites dans la cuve : arrivée (en haut, coudée) et trop-plein (ouvert en haut)
   pipe([[RX,yb],[RX,Y(ZB+HT-0.35)],[TX-5,Y(ZB+HT-0.35)]],true,S.qin,5);
   pipe([[OX2,yb],[OX2,Y(ZB+HT-0.5)]],ovq>0,ovq,4);
-  if(S.qin>0)stream(TX-4,Y(ZB+HT-0.35)+3,Y(Zs),2+S.qin/12);
+  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-4,Y(ZB+HT-0.35));ctx.lineTo(TX-4,Math.min(yb,Y(Zs)));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-4,yt-6);ctx.lineTo(x0,yt);ctx.lineTo(x0,yb);ctx.lineTo(x0+TW,yb);ctx.lineTo(x0+TW,yt);ctx.lineTo(x0+TW+4,yt-6);ctx.stroke();
   ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-26);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
   // graduation de la cuve
