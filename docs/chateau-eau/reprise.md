@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.9)
 
-Version 1.0.9 de `chateau-eau/index.html` sur `dev` ; 1.0.7 en production (8 décembre 2026).
+Version 1.0.9 de `chateau-eau/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
 
 ### Fonctions
 - 1.0.9 (Pascal : cases à cocher lentes à changer d'aspect dans OpenBoard) : le panneau n'est plus réécrit à chaque image ; `panel` toutes les 200 ms et `setH` n'écrit le HTML que s'il a changé (curseurs : mise à jour immédiate). À confirmer dans OpenBoard.
