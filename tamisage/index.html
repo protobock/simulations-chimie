@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le tamisage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}button.dis{opacity:.4;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(290px,24vw,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-mx{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 button{min-height:34px;font-size:14px;padding:0 6px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.comp{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.3}
+.comp li{display:grid;grid-template-columns:14px 1fr auto;gap:6px;align-items:center;padding:1px 0}
+.comp i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25)}
+.comp span{color:var(--mute);font-variant-numeric:tabular-nums}
+.sv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px}
+.sv label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.sv p{margin:2px 0 0;font-size:12.5px;color:var(--mute);width:100%}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.acts button{min-height:42px;font-weight:600;box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3;text-align:left;display:flex;align-items:center;gap:6px;font-size:14.5px;line-height:1.15}
+.acts button:active{box-shadow:none;transform:translateY(2px)}
+.acts button.dis{box-shadow:none}
+.acts .ic{flex:none;width:22px;text-align:center;font-size:17px}
+#obs{margin:0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .rd{margin-left:auto;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top">
+  <h1>Le tamisage<span class="ver" id="ver"></span></h1>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-mx">
+    <h2>Mélange</h2>
+    <div class="grid2" id="mixes"></div>
+    <ul class="comp" id="comp"></ul>
+  </section>
+  <section class="card c-mx">
+    <h2>Tamis (ouverture des mailles)</h2>
+    <div class="sv" id="sv"></div>
+  </section>
+  <section class="card c-ac">
+    <h2>Actions</h2>
+    <div class="acts">
+      <button id="bpour"><span class="ic">⤵</span>Verser le mélange</button>
+      <button id="bshake"><span class="ic">〰</span>Agiter</button>
+      <button id="bweigh"><span class="ic">⚖</span>Peser les fractions</button>
+      <button id="bempty"><span class="ic">↺</span>Vider</button>
+    </div>
+  </section>
+  <section class="card c-ob">
+    <h2>Observation</h2>
+    <p id="obs"></p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oTv" checked>Vue de dessus</label>
+    <span class="rd">Colonne : grains agrandis (schéma). Vue de dessus : à l'échelle.</span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+</div>
+</main>
+
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
+const fmm=m=>String(m).replace('.',',');
+
+/* ---------- Données ---------- */
+// Constituants : diamètres des grains en mm (répartition log-uniforme entre dmin et dmax), masse versée en g.
+// Valeurs typiques (pas de valeur des tables utilisée) ; classes de taille du sol : gravier > 2 mm, sable 0,063–2 mm, limon < 0,063 mm.
+const MIXES=[
+  {id:'gs',name:'Gravier + sable',comp:[
+    {n:'Gravier',col:'#8f959c',d0:4.5,d1:9,m:120},
+    {n:'Sable',col:'#dcb978',d0:0.1,d1:1.5,m:80}],
+   hint:'Les grains de gravier sont tous plus gros que les grains de sable : un seul tamis bien choisi suffit.'},
+  {id:'ss',name:'Sel + sable',comp:[
+    {n:'Sel',col:'#f3f5f7',d0:0.2,d1:0.8,m:50},
+    {n:'Sable',col:'#dcb978',d0:0.15,d1:0.9,m:50}],
+   hint:'Autre méthode : dissoudre le sel dans l\'eau, filtrer pour retenir le sable, puis évaporer l\'eau pour récupérer le sel.'},
+  {id:'fs',name:'Fer + soufre',comp:[
+    {n:'Limaille de fer',col:'#5d6670',d0:0.1,d1:0.8,m:40},
+    {n:'Soufre en poudre',col:'#f0d12a',d0:0.02,d1:0.2,m:40}],
+   hint:'Autre méthode : un aimant attire le fer et le sépare complètement du soufre.'},
+  {id:'so',name:'Terre (sol)',comp:[
+    {n:'Gravier',col:'#8a8580',d0:2,d1:8,m:30},
+    {n:'Sable grossier',col:'#b8864b',d0:0.2,d1:2,m:70},
+    {n:'Sable fin',col:'#e0c08a',d0:0.063,d1:0.2,m:70},
+    {n:'Limon',col:'#7a5a3c',d0:0.002,d1:0.063,m:30}],
+   hint:'Analyse granulométrique : la masse retenue sur chaque tamis donne la répartition des tailles de grains du sol.'}
+];
+const SIEVES=[4,2,1,0.5,0.25];           // ouvertures des mailles (mm)
+
+/* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
+const W=1000,H=640;
+const CX0=70,TW=400;                      // colonne : bord gauche intérieur, largeur intérieure
+const YTOP=96,YBOT=626;                   // haut du premier tamis, bas du fond
+const RIM=12;                             // épaisseur des parois
+const AREA=15000;                         // surface dessinée de tout le mélange (px²)
+const SHAKE=300;                          // durée d'une agitation (images, ≈ 5 s)
+const TAU=Math.PI*2;
+const rp=d=>2.2+3.2*Math.pow(d,0.6);      // rayon dessiné d'un grain (colonne, échelle non linéaire)
+
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+let MIX=MIXES[0],SEL={4:true,2:false,1:false,0.5:false,0.25:false};
+let S;
+
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return'rgb('+k(r)+','+k(g)+','+k(b)+')'}
+
+function reset(){
+  seed=7;
+  const sv=SIEVES.filter(m=>SEL[m]);
+  const trays=sv.map(m=>({m,g:[],hm:null})).concat([{m:0,g:[],hm:null}]);
+  const n=trays.length,th=Math.min(130,(YBOT-YTOP)/n);
+  trays.forEach((t,i)=>{t.y0=YBOT-th*(n-i);t.y1=t.y0+th}); // colonne posée en bas
+  S={trays,grains:[],poured:false,pour:0,shake:0,shook:0,weighed:false,t:0,sel:0,ph:0,tv:null};
+  // grains : on tire des tailles jusqu'à couvrir la surface dessinée prévue pour chaque constituant
+  const Mtot=MIX.comp.reduce((a,c)=>a+c.m,0);let id=0;
+  MIX.comp.forEach((c,ci)=>{
+    const list=[];let a=0;const target=AREA*c.m/Mtot;
+    while(a<target){const d=c.d0*Math.pow(c.d1/c.d0,rnd()),r=rp(d);a+=Math.PI*r*r;
+      const sh=[];for(let k=0;k<7;k++)sh.push(0.82+0.3*rnd());
+      list.push({id:id++,c:ci,d,r,sh,rot:rnd()*TAU,col:shade(c.col,0.86+0.24*rnd()),px:0,x:0,y:0,vy:0,tx:0,ty:0,h:0,on:false,s1:rnd(),s2:rnd(),s3:rnd()})}
+    const s3=list.reduce((a,g)=>a+g.d*g.d*g.d,0);
+    list.forEach(g=>{g.mass=c.m*g.d*g.d*g.d/s3});
+    S.grains.push(...list);
+  });
+  S.Mtot=Mtot;
+  buildPanel();upd();
+}
+
+/* ---------- Tas de grains : carte des hauteurs ---------- */
+function layout(t){
+  const hm=new Float32Array(TW);
+  for(const g of t.g){
+    let best=null;
+    for(const s of [g.s1,g.s2,g.s3,0.5*(g.s1+g.s2)]){
+      const x=Math.max(g.r,Math.min(TW-g.r,g.px+(s-0.5)*90));
+      let h=g.r;const a=Math.max(0,Math.floor(x-g.r)),b=Math.min(TW-1,Math.ceil(x+g.r));
+      for(let c=a;c<=b;c++){const dx=c-x;if(Math.abs(dx)>g.r)continue;const v=hm[c]+Math.sqrt(g.r*g.r-dx*dx);if(v>h)h=v}
+      if(!best||h<best.h-0.5)best={x,h};
+    }
+    const a=Math.max(0,Math.floor(best.x-g.r)),b=Math.min(TW-1,Math.ceil(best.x+g.r));
+    for(let c=a;c<=b;c++){const dx=c-best.x;if(Math.abs(dx)>g.r)continue;const v=best.h+Math.sqrt(g.r*g.r-dx*dx)*0.85;if(v>hm[c])hm[c]=v}
+    g.h=best.h;g.tx=CX0+best.x;g.ty=t.y1-best.h-(t.m?3:6);
+  }
+  t.hm=hm;
+}
+function layoutAll(){S.trays.forEach(layout)}
+
+/* ---------- Actions ---------- */
+function pour(){
+  if(S.poured){S.msg='poured';upd();return}
+  S.poured=true;S.pour=1;S.msg=null;
+  const t=S.trays[0];
+  // ordre mélangé
+  const gs=S.grains.slice();for(let i=gs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[gs[i],gs[j]]=[gs[j],gs[i]]}
+  gs.forEach((g,i)=>{g.px=TW*0.5+(rnd()-0.5)*TW*0.6;g.delay=Math.floor(i*70/gs.length);g.x=CX0+TW/2+30+(rnd()-0.5)*16;g.y=t.y0-40;g.vy=1;g.tray=0;t.g.push(g)});
+  layoutAll();upd();
+}
+function shake(){
+  if(!S.poured){S.msg='nopour';upd();return}
+  if(S.pour){return}
+  S.shake=SHAKE;S.weighed=false;S.msg=null;upd();
+}
+function weigh(){
+  if(!S.poured){S.msg='nopour';upd();return}
+  if(S.shake||S.pour)return;
+  S.weighed=true;S.msg=null;upd();
+}
+function empty(){reset()}
+
+/* ---------- Simulation ---------- */
+function step(){
+  S.t++;
+  if(S.pour){S.pour++;for(const g of S.grains)if(g.delay<=S.pour-1)g.on=true;if(S.pour>100&&S.grains.every(g=>Math.abs(g.y-g.ty)<1)){S.pour=0;upd()}}
+  if(S.shake){
+    S.shake--;S.ph+=0.55;
+    const n=S.trays.length;
+    for(let i=0;i<n-1;i++){
+      const t=S.trays[i],m=t.m,R=rp(m);
+      // ségrégation : les petits grains descendent entre les gros
+      const L=t.g.length,K=Math.ceil(L/2);
+      for(let k=0;k<K;k++){const j=Math.floor(Math.random()*(L-1));const a=t.g[j],b=t.g[j+1];if(b&&b.d<a.d*0.92&&Math.random()<0.6){t.g[j]=b;t.g[j+1]=a}}
+      // passage à travers les mailles : seulement les grains plus petits que l'ouverture, au contact de la toile
+      for(const g of t.g)g.px=Math.max(g.r,Math.min(TW-g.r,g.px+(Math.random()-0.5)*8)); // l'agitation étale le tas
+      const nx=S.trays[i+1];
+      for(let k=t.g.length-1;k>=0;k--){const g=t.g[k];
+        if(g.d>=m||g.h-g.r>3.5*R)continue;
+        const p=0.08*Math.sqrt(1-Math.pow(g.d/m,2));
+        if(Math.random()<p){t.g.splice(k,1);g.px=Math.max(g.r,Math.min(TW-g.r,g.x-CX0));g.vy=0.5;g.tray=i+1;nx.g.push(g)}}
+    }
+    if(S.t%3===0)layoutAll();
+    if(S.shake===0){S.shook++;layoutAll();upd()}
+    else if(S.t%15===0)upd();
+  }else if(S.pour&&S.t%3===0)layoutAll();
+  // mouvement des grains : chute libre vers le tas, sinon glissement doux
+  for(const g of S.grains){if(!g.on)continue;
+    if(g.y<g.ty-1){g.vy+=0.6;g.y=Math.min(g.ty,g.y+g.vy);g.x+=(g.tx-g.x)*(g.y<g.ty-30?0.05:0.25)}
+    else{g.vy=0;g.y+=(g.ty-g.y)*0.3;g.x+=(g.tx-g.x)*0.3}}
+}
+
+/* ---------- Analyse (texte Observation, tableau) ---------- */
+function trayName(t,short){return t.m?(short?'':'tamis ')+fmm(t.m)+' mm':'fond'}
+function stats(){
+  const nc=MIX.comp.length;
+  const T=S.trays.map(t=>{const mc=new Array(nc).fill(0);let pass=0;for(const g of t.g){mc[g.c]+=g.mass;if(t.m&&g.d<t.m)pass+=g.mass}return{t,mc,tot:mc.reduce((a,b)=>a+b,0),pass}});
+  return T;
+}
+function obsText(){
+  if(S.msg==='nopour')return'Versez d\'abord le mélange sur la colonne de tamis.';
+  if(!S.poured){
+    const n=S.trays.length-1;
+    return'Choisissez le mélange et les tamis, puis versez le mélange sur le '+(n?'tamis du haut':'fond')+'.<br>Les tamis sont empilés du plus grand au plus petit maillage, avec un <b>fond</b> en dessous.';
+  }
+  if(S.pour)return'Le mélange est versé sur le '+trayName(S.trays[0])+'.';
+  if(S.shake)return'<b>Agitation…</b> Les grains plus petits que l\'ouverture des mailles passent au travers ; les plus gros sont retenus (<b>refus</b>).';
+  const T=stats(),nc=MIX.comp.length;let s='';
+  if(!S.shook&&S.trays.length>1)return'Le mélange est sur le '+trayName(S.trays[0])+'. <b>Agitez</b> pour que les petits grains passent à travers les mailles.';
+  // où est chaque constituant ?
+  const lines=[];const main=[];
+  for(let c=0;c<nc;c++){
+    const tot=T.reduce((a,x)=>a+x.mc[c],0);const parts=T.map((x,i)=>({i,f:x.mc[c]/tot})).filter(p=>p.f>=0.005).sort((a,b)=>b.f-a.f);
+    main.push(parts[0]);
+    lines.push('<b>'+MIX.comp[c].n+'</b> : '+parts.slice(0,3).map(p=>fmt(100*p.f,0)+' % '+(S.trays[p.i].m?'sur le ':'dans le ')+trayName(S.trays[p.i])).join(', '));
+  }
+  s=lines.join('<br>');
+  const pass=T.reduce((a,x)=>a+x.pass,0)/S.Mtot;
+  // séparés ?
+  let ok=true,near=true;
+  for(let c=0;c<nc;c++){const p=main[c],x=T[p.i],q=Math.min(p.f,x.mc[c]/x.tot);if(q<0.995)ok=false;if(q<0.95)near=false}
+  const sameTray=main.some((p,c)=>main.some((q,d)=>d>c&&q.i===p.i));
+  if(MIX.id==='so')s=MIX.hint;
+  else if(ok)s+='<br><b>Les constituants sont séparés.</b>';
+  else if(near&&!sameTray)s+='<br><b>Presque séparés</b> : quelques grains de même taille restent ensemble. '+MIX.hint;
+  else{
+    if(sameTray)s+='<br><b>Pas séparés</b> : grains de tailles semblables, ils restent ensemble.';
+    else s+='<br><b>Séparation incomplète</b> : une partie des grains a la même taille.';
+    s+=' '+MIX.hint;
+  }
+  if(pass>0.01)s+='<br>Des grains peuvent encore passer : <b>agitez encore</b>.';
+  if(S.weighed)s+='<br>Somme des fractions = masse versée : rien ne se perd.';
+  return s;
+}
+/* Pesée : tableau dessiné sous la vue de dessus (visible aussi au projecteur), barres = % massique */
+function drawPe(){
+  const T=stats(),x0=TVX,w=TVS+60;let y=TVY+TVS+78;
+  ctx.textAlign='left';ctx.fillStyle='#13212b';ctx.font='600 16px "IBM Plex Sans",sans-serif';ctx.fillText('Pesée des fractions',x0,y);
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle='#5b6b76';
+  if(!S.weighed)ctx.fillText(S.poured?'(cliquez sur « Peser les fractions »)':'',x0+160,y);
+  y+=10;const rh=Math.min(26,(H-8-y)/(T.length+1));
+  ctx.font='14px "IBM Plex Sans",sans-serif';
+  T.forEach((x,i)=>{const yy=y+rh*(i+1);
+    ctx.fillStyle='#13212b';ctx.textAlign='left';ctx.fillText(x.t.m?'Refus '+fmm(x.t.m)+' mm':'Fond',x0,yy-6);
+    if(S.weighed){
+      ctx.textAlign='right';ctx.fillText(fmt(x.tot,1)+' g',x0+170,yy-6);ctx.fillText(fmt(100*x.tot/S.Mtot,1)+' %',x0+240,yy-6);
+      // barre empilée par constituant
+      let bx=x0+252;const bw=w-252,mx=Math.max(...T.map(z=>z.tot));
+      MIX.comp.forEach((c,ci)=>{const ww=bw*x.mc[ci]/mx;ctx.fillStyle=c.col;ctx.fillRect(bx,yy-rh+6,ww,rh-9);bx+=ww});
+      ctx.strokeStyle='#aebac3';ctx.lineWidth=1;ctx.strokeRect(x0+252,yy-rh+6,bw,rh-9);
+    }else{ctx.textAlign='right';ctx.fillStyle='#8a99a6';ctx.fillText('— g',x0+170,yy-6);ctx.fillText('— %',x0+240,yy-6)}
+    ctx.fillStyle='#d5dde3';ctx.fillRect(x0,yy-1,w,1);
+  });
+  const yy=y+rh*(T.length+1);ctx.fillStyle='#13212b';ctx.font='700 14px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText('Total',x0,yy-6);
+  if(S.weighed){ctx.textAlign='right';ctx.fillText(fmt(T.reduce((a,x)=>a+x.tot,0),1)+' g',x0+170,yy-6);ctx.fillText('100,0 %',x0+240,yy-6)}
+}
+let lastObs='';
+function upd(){
+  const o=obsText();
+  if(o!==lastObs){$('obs').innerHTML=o;lastObs=o}
+  const busy=S.pour||S.shake;
+  $('bpour').classList.toggle('dis',S.poured);
+  $('bshake').classList.toggle('dis',!S.poured||!!busy||S.trays.length<2);
+  $('bweigh').classList.toggle('dis',!S.poured||!!busy||S.weighed);
+  for(const m of SIEVES){const e=$('s'+m);if(e)e.disabled=S.poured}
+  $('svh').textContent=S.poured?'Pour changer les tamis : Vider.':'Du haut vers le bas : du plus grand au plus petit maillage.';
+}
+function buildPanel(){
+  $('mixes').innerHTML=MIXES.map(m=>'<button data-m="'+m.id+'"'+(m===MIX?' class="on"':'')+'>'+m.name+'</button>').join('');
+  $('comp').innerHTML=MIX.comp.map(c=>'<li><i style="background:'+c.col+'"></i>'+c.n+'<span>'+fmm(c.d0)+'–'+fmm(c.d1)+' mm · '+c.m+' g</span></li>').join('');
+  if(!$('sv').children.length){
+    $('sv').innerHTML=SIEVES.map(m=>'<label><input type="checkbox" id="s'+m+'"'+(SEL[m]?' checked':'')+'>'+fmm(m)+' mm</label>').join('')+'<p id="svh"></p>';
+    for(const m of SIEVES)$('s'+m).onchange=e=>{SEL[m]=e.target.checked;reset()};
+  }
+}
+
+/* ---------- Dessin ---------- */
+const cv=$('sc'),ctx=cv.getContext('2d');
+let K=1,OX=0,OY=0;
+function resize(){
+  const r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+}
+function grainPath(x,y,r,g){
+  ctx.beginPath();
+  for(let k=0;k<7;k++){const a=g.rot+TAU*k/7,q=r*g.sh[k];const px=x+q*Math.cos(a),py=y+q*Math.sin(a);k?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+  ctx.closePath();
+}
+function drawGrain(x,y,r,g){
+  grainPath(x,y,r,g);ctx.fillStyle=g.col;ctx.fill();
+  ctx.lineWidth=r>4?1:0.6;ctx.strokeStyle='rgba(40,40,40,.45)';ctx.stroke();
+}
+function metal(x,y,w,h){const gr=ctx.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#9aa5ae');gr.addColorStop(0.5,'#e3e8ec');gr.addColorStop(1,'#8b96a0');ctx.fillStyle=gr;ctx.fillRect(x,y,w,h)}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(K,0,0,K,OX,OY);
+  const lb=$('oLb').checked,tv=$('oTv').checked;
+  const dx=S.shake?Math.sin(S.ph)*5*Math.min(1,S.shake/20,(SHAKE-S.shake)/20+0.05):0;
+  ctx.save();ctx.translate(dx,0);
+  // grains (derrière les parois)
+  for(const g of S.grains)if(g.on)drawGrain(g.x,g.y,g.r,g);
+  // tamis
+  S.trays.forEach((t,i)=>{
+    const x0=CX0-RIM,x1=CX0+TW;
+    metal(x0,t.y0,RIM,t.y1-t.y0);metal(x1,t.y0,RIM,t.y1-t.y0);
+    ctx.strokeStyle='#5d6873';ctx.lineWidth=1;ctx.strokeRect(x0,t.y0,RIM,t.y1-t.y0);ctx.strokeRect(x1,t.y0,RIM,t.y1-t.y0);
+    if(t.m){ // toile : fils et trous dessinés à l'échelle des grains de la colonne
+      const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),pitch=hole+wire;
+      ctx.fillStyle='#4c5661';
+      for(let x=CX0;x<x1;x+=pitch)ctx.fillRect(x,t.y1-3,Math.min(wire,x1-x),3);
+      ctx.fillStyle='#6f7a85';ctx.fillRect(x0,t.y1-1,TW+2*RIM,1);
+    }else{metal(x0,t.y1-6,TW+2*RIM,6);ctx.strokeStyle='#5d6873';ctx.strokeRect(x0,t.y1-6,TW+2*RIM,6)}
+    if(i===S.sel&&tv){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.strokeRect(x0-4,t.y0+2,TW+2*RIM+8,t.y1-t.y0-2)}
+    if(lb){ctx.fillStyle='#13212b';ctx.font='600 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
+      ctx.fillText(t.m?fmm(t.m)+' mm':'Fond',CX0+TW+RIM+10,t.y1-(t.y1-t.y0)/2+5)}
+  });
+  ctx.restore();
+  if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',CX0+TW/2,S.trays[0].y0-14)}
+  if(S.pour&&S.pour<90)drawBeaker();
+  if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',CX0+TW/2,S.trays[0].y0-14)}
+  if(tv)drawTop();
+  drawPe();
+}
+function drawBeaker(){
+  ctx.save();ctx.translate(CX0+TW/2+60,S.trays[0].y0-62);ctx.rotate(-1.9);
+  ctx.fillStyle='rgba(220,235,245,.7)';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-26,-34);ctx.lineTo(-26,30);ctx.lineTo(26,30);ctx.lineTo(26,-34);ctx.fill();ctx.stroke();
+  ctx.restore();
+}
+/* Vue de dessus du tamis choisi, à l'échelle réelle : toile (fils + trous carrés) et quelques grains */
+const TVX=560,TVY=62,TVS=300;
+function drawTop(){
+  const t=S.trays[S.sel]||S.trays[0];
+  const m=t.m||(S.trays.length>1?S.trays[S.trays.length-2].m:1);
+  const k=TVS/(2.6*1.4*m);                 // px par mm : environ 3 mailles dans la fenêtre
+  ctx.fillStyle='#13212b';ctx.font='600 16px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
+  ctx.fillText('Vue de dessus : '+(t.m?'tamis '+fmm(t.m)+' mm (ouverture des mailles)':'fond'),TVX,TVY-34);
+  ctx.fillStyle='#5b6b76';ctx.font='13.5px "IBM Plex Sans",sans-serif';
+  ctx.fillText('À l\'échelle. Cliquez sur un tamis de la colonne pour le voir.',TVX,TVY-14);
+  ctx.save();ctx.beginPath();ctx.rect(TVX,TVY,TVS,TVS);ctx.clip();
+  if(t.m){
+    ctx.fillStyle='#fdfdfd';ctx.fillRect(TVX,TVY,TVS,TVS);
+    const hole=m*k,wire=0.4*m*k,p=hole+wire;
+    ctx.fillStyle='#7d8893';
+    for(let x=TVX-wire/2;x<TVX+TVS;x+=p)ctx.fillRect(x,TVY,wire,TVS);
+    for(let y=TVY-wire/2;y<TVY+TVS;y+=p)ctx.fillRect(TVX,y,TVS,wire);
+  }else{const gr=ctx.createLinearGradient(TVX,TVY,TVX+TVS,TVY+TVS);gr.addColorStop(0,'#cfd6dc');gr.addColorStop(1,'#aeb8c1');ctx.fillStyle=gr;ctx.fillRect(TVX,TVY,TVS,TVS)}
+  // grains : placement fixe tant que le contenu du tamis ne change pas
+  const key=S.sel+':'+t.g.length+':'+S.trays.length+':'+MIX.id;
+  if(!S.tv||S.tv.key!==key){
+    const P=[];let s2=13+S.sel*7+t.g.length;const r2=()=>{s2=(s2*16807)%2147483647;return(s2-1)/2147483646};
+    const hs=g=>(g.id*2654435761)%4093,gs=t.g.slice().sort((a,b)=>hs(a)-hs(b)); // ordre mélangé mais stable
+    for(const g of gs){if(P.length>=40)break;const R=g.d*k/2;if(R<1.2)continue;
+      for(let tr=0;tr<25;tr++){const x=TVX+R*0.3+r2()*(TVS-R*0.6),y=TVY+R*0.3+r2()*(TVS-R*0.6);
+        if(P.every(q=>Math.hypot(q.x-x,q.y-y)>q.R+R+2)){P.push({x,y,R,g});break}}}
+    // poussière trop fine pour être vue : petits points
+    const fine=gs.filter(g=>g.d*k/2<1.2).length;
+    S.tv={key,P,fine};
+  }
+  if(S.tv.fine){let s3=5;const r3=()=>{s3=(s3*16807)%2147483647;return(s3-1)/2147483646};ctx.fillStyle='rgba(90,70,50,.55)';
+    const n=Math.min(600,S.tv.fine*6);for(let i=0;i<n;i++){ctx.fillRect(TVX+r3()*TVS,TVY+r3()*TVS,1.4,1.4)}}
+  for(const q of S.tv.P)drawGrain(q.x,q.y,q.R,q.g);
+  ctx.restore();
+  ctx.strokeStyle='#5d6873';ctx.lineWidth=1.5;ctx.strokeRect(TVX,TVY,TVS,TVS);
+  if(!t.g.length){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('(vide)',TVX+TVS/2,TVY+TVS/2)}
+  // échelle
+  const L=[0.1,0.2,0.5,1,2,5,10].find(v=>v*k>=70)||10;
+  const y=TVY+TVS+24;ctx.strokeStyle='#13212b';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(TVX,y);ctx.lineTo(TVX+L*k,y);ctx.moveTo(TVX,y-5);ctx.lineTo(TVX,y+5);ctx.moveTo(TVX+L*k,y-5);ctx.lineTo(TVX+L*k,y+5);ctx.stroke();
+  ctx.fillStyle='#13212b';ctx.font='14px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText(fmm(L)+' mm',TVX+L*k+10,y+5);
+}
+
+function loop(){step();draw();requestAnimationFrame(loop)}
+
+/* ---------- Événements ---------- */
+$('bpour').onclick=pour;$('bshake').onclick=shake;$('bweigh').onclick=weigh;$('bempty').onclick=empty;
+$('mixes').onclick=e=>{const b=e.target.closest('button');if(!b)return;MIX=MIXES.find(m=>m.id===b.dataset.m);reset()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+window.addEventListener('resize',resize);
+function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
+cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(p.x<CX0-RIM-10||p.x>CX0+TW+RIM+70)return;
+  const i=S.trays.findIndex(t=>p.y>=t.y0&&p.y<=t.y1);if(i>=0){S.sel=i;S.tv=null}});
+$('ver').textContent='v'+VERSION;
+reset();resize();loop();
+window.__S=()=>S; // pour les tests
+</script>
+</body>
+</html>

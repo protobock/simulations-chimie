@@ -8,6 +8,7 @@
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
 | `savon/` | utilisable, en production | 1.0.9 | `docs/savon/` |
 | `chateau-eau/` | utilisable, en production | 1.0.12 | `docs/chateau-eau/` |
+| `tamisage/` | en développement (dev) | 1.0.0 | `docs/tamisage/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
@@ -35,6 +36,9 @@ CNAME, .nojekyll              GitHub Pages (ne pas supprimer)
 3. Créer `docs/<dossier>/reprise.md` et `docs/<dossier>/contexte.md` ; scripts éventuels dans `outils/<dossier>/`.
 4. Ajouter une carte dans `index.html` (copier une carte existante : icône SVG, lien, bouton Télécharger), une ligne dans `README.md` et dans le tableau ci-dessus.
 5. Réutiliser le style et les conventions du titrage (couleurs de groupes, cases à cocher, panneaux de choix) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
+
+## Vue élève (règle de Pascal, 8.12.2026)
+Chaque fois qu'une simulation a une vue élève (2e fenêtre pour le projecteur) : synchronisation à **25 images/s** et **pointeur** de l'enseignant visible chez les élèves (voir le château d'eau).
 
 ## Compatibilité (OpenBoard / QtWebEngine)
 Le navigateur intégré d'OpenBoard (TBI des classes) est un Chromium plus ancien. Donc, dans toutes les simulations :
