@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.4)
+## Où on en est (8 décembre 2026, version 1.0.5)
 
-Version 1.0.4 de `chateau-eau/index.html` sur `dev` (pas encore en production).
+Version 1.0.5 de `chateau-eau/index.html` sur `dev` (pas encore en production).
 
 ### Fonctions
+- 1.0.5 (Pascal) : onglet Nyon, un seul dessin du réservoir (plus d'encart) : échelle verticale coupée, 2,3 px/m jusqu'au fond du réservoir (516 m) puis 16 px/m (`EJ`) au-dessus, règle des altitudes coupée ; entrée en haut (filet comme au château), sortie au fond. Couleurs des flux identiques dans les deux onglets : pompe / entrée en vert, distribution / sortie en orange (comme le graphique).
 - 1.0.4 (Pascal) : cuve des Crues redessinée : entrée en vert (pompe, en haut, jet `stream`) et sortie en orange (vers la ville, au fond) avec flèches et débits, couleurs du graphique ; conduites de la scène colorées de même (`pipe(…, col)`) ; plus de trop-plein dessiné (texte seulement s'il déborde). Château d'eau inchangé.
 - 1.0.3 (Pascal) : arrivée dans le château d'eau remise comme en 1.0.1 (filet en tirets animés) ; `stream` seulement dans la cuve des Crues.
 - 1.0.2 (Pascal) : pointillé du niveau fixe (`lineDashOffset` remis à 0 après `pipe`) ; jet d'eau continu avec remous (`stream`) dans les deux cuves ; onglet Nyon : plus de traits de liaison vers la cuve agrandie, arrivée (en haut), départ vers la ville (au fond) et trop-plein dessinés et nommés dans la cuve.
