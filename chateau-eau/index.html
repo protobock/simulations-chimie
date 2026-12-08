@@ -80,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <input type="range" id="sQp" min="0" max="60" step="1" value="25" aria-label="Débit de la pompe">
     <hr>
     <div class="sub"><i style="background:#d9480f"></i>Demande en eau (village)</div>
-    <div class="seg" id="mode"><button data-m="const">Constante</button><button data-m="jour" class="on">Journée type</button></div>
+    <div class="seg" id="mode"><button data-m="const" class="on">Constante</button><button data-m="jour">Journée type</button></div>
     <div class="sl"><span id="lQd">Demande moyenne</span><b id="vQd"></b></div>
     <input type="range" id="sQd" min="0" max="60" step="1" value="20" aria-label="Demande en eau">
   </section>
@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -144,7 +144,7 @@ const prof0=h=>0.25+1.9*gs(h,7,1.3)+1.0*gs(h,12.3,1.5)+1.6*gs(h,19.2,1.8);
 const PN=(()=>{let s=0;for(let i=0;i<2400;i++)s+=prof0(i/100);return s/2400})();
 const prof=h=>prof0(((h%24)+24)%24)/PN;
 
-let S,MODE='jour',SPEED=0.5;const ST={};
+let S,MODE='const',SPEED=0.5;const ST={};
 function reset(){S=ST[TAB]={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record()}
 const lvl=()=>S.V/AREA, zs=()=>ZB+lvl();
 function demand(t){const q=+$('sQd').value;return MODE==='jour'?q*prof(t):q}
