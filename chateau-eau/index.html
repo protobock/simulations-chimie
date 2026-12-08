@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -192,7 +192,7 @@ function pipe(pts,full,q,w){
   ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
   ctx.strokeStyle='#6f7d88';ctx.lineWidth=w+3;ctx.stroke();
   ctx.strokeStyle=full?'#8cc7ee':'#eef2f4';ctx.lineWidth=w;ctx.stroke();
-  if(q>0.05){ctx.setLineDash([7,11]);ctx.lineDashOffset=-S.ph*Math.min(3,0.4+q/15)*20;ctx.strokeStyle='#1c6dd0';ctx.lineWidth=w*0.45;ctx.stroke();ctx.setLineDash([])}
+  if(q>0.05){ctx.setLineDash([7,11]);ctx.lineDashOffset=-S.ph*Math.min(3,0.4+q/15)*20;ctx.strokeStyle='#1c6dd0';ctx.lineWidth=w*0.45;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
   ctx.lineCap='butt';
 }
 function drawScene(){
@@ -233,7 +233,7 @@ function drawScene(){
   // conduites dans la cuve : arrivée (en haut, coudée) et trop-plein (ouvert en haut)
   pipe([[RX,yb],[RX,Y(ZB+HT-0.35)],[TX-5,Y(ZB+HT-0.35)]],true,S.qin,5);
   pipe([[OX2,yb],[OX2,Y(ZB+HT-0.5)]],ovq>0,ovq,4);
-  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-4,Y(ZB+HT-0.35));ctx.lineTo(TX-4,Math.min(yb,Y(Zs)));ctx.stroke();ctx.setLineDash([])}
+  if(S.qin>0)stream(TX-4,Y(ZB+HT-0.35)+3,Y(Zs),2+S.qin/12);
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-4,yt-6);ctx.lineTo(x0,yt);ctx.lineTo(x0,yb);ctx.lineTo(x0+TW,yb);ctx.lineTo(x0+TW,yt);ctx.lineTo(x0+TW+4,yt-6);ctx.stroke();
   ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-26);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
   // graduation de la cuve
@@ -270,6 +270,11 @@ function drawTaps(T,x0,lb,Zs,sh){
     const p=RHO*G*Math.max(0,dh)/1e5;
     txt(sh?'manque d\'eau':fmt(p,2)+' bar',t.x-10,t.y-14,{s:14,b:1,a:'center',c:sh?'#c92a2a':'#13212b',bg:'#fff',bd:sh?'#c92a2a':'#8a99a6'})}
 }
+// filet d'eau qui tombe dans la cuve : jet continu + remous à la surface
+function stream(x,y1,y2,w){if(y2<=y1)return;
+  const g=ctx.createLinearGradient(0,y1,0,y2);g.addColorStop(0,'rgba(90,169,222,.95)');g.addColorStop(1,'rgba(90,169,222,.55)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w/2,y1);ctx.lineTo(x+w/2,y1);ctx.lineTo(x+w*0.35,y2);ctx.lineTo(x-w*0.35,y2);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;for(let k=0;k<3;k++){const r=((S.ph*1.5+k/3)%1);ctx.globalAlpha=1-r;ctx.beginPath();ctx.ellipse(x,y2,3+r*10,1+r*2.5,0,0,TAU);ctx.stroke()}ctx.globalAlpha=1}
 function arrow(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1+5);ctx.lineTo(x2,y2-5);ctx.stroke();
   for(const [y,s] of [[y1,1],[y2,-1]]){ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1-4,y+7*s);ctx.lineTo(x1+4,y+7*s);ctx.fill()}}
 function house(x,z,w,fl){const yb=Y(z),hh=fl*3.2*PX+10;ctx.fillStyle='#f5efe3';ctx.strokeStyle='#8a7a5c';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,yb-hh,w,hh);ctx.fill();ctx.stroke();
@@ -328,11 +333,16 @@ function drawJura(){
   ctx.fillStyle='#e7ebee';ctx.fillRect(x0,yt,TWj,yb-yt);ctx.fillStyle='#3f8fcf';ctx.fillRect(x0,Y(Zs),TWj,yb-Y(Zs));
   ctx.strokeStyle='#4a5862';ctx.lineWidth=2;ctx.strokeRect(x0,yt-2,TWj,yb-yt+2);
   const ix=640,iy=40,iw=150,ih=120,sc=ih/HT;   // cuve agrandie
-  ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,yt);ctx.lineTo(ix,iy);ctx.moveTo(x0,yb);ctx.lineTo(ix,iy+ih);ctx.stroke();ctx.setLineDash([]);
+  if(lb)txt('réservoir',x0+TWj/2,yt-8,{a:'center',s:11.5,c:'#3d4a55',bg:'rgba(255,255,255,.7)'});
   ctx.fillStyle='#f4f6f8';ctx.fillRect(ix,iy,iw,ih);
   const wg=ctx.createLinearGradient(0,iy+ih-h*sc,0,iy+ih);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');ctx.fillStyle=wg;ctx.fillRect(ix,iy+ih-h*sc,iw,h*sc);
   if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=ix;x<=ix+iw;x+=4)ctx.lineTo(x,iy+ih-h*sc+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
-  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(ix+iw-20,iy+4);ctx.lineTo(ix+iw-20,iy+ih-h*sc);ctx.stroke();ctx.setLineDash([])}
+  const sy0=iy+16,ox=ix+iw-62;
+  pipe([[ix+iw+30,sy0],[ix+iw-26,sy0],[ix+iw-26,sy0+8]],true,S.qin,5);          // arrivée depuis la station (en haut)
+  if(S.qin>0)stream(ix+iw-26,sy0+10,iy+ih-h*sc,2+S.qin/12);
+  pipe([[ix+44,iy+ih-1],[ix+44,iy+ih+14],[ix-30,iy+ih+14]],h>0.02||!short(),S.qout,5); // départ vers la ville (au fond)
+  pipe([[ox,iy+5],[ox,iy+ih+4]],S.ovf>0,S.ovf,3);                                // trop-plein (ouvert en haut)
+  if(lb){txt('arrivée',ix+iw+6,sy0-8,{s:11.5,c:'#2f9e44',b:1});txt('trop-plein',ox-6,iy+16,{s:11,c:'#5b6b76',a:'right'});txt('vers la ville',ix-30,iy+ih+30,{s:11.5,c:'#1c6dd0',b:1})}
   ctx.strokeStyle='#4a5862';ctx.lineWidth=2.5;ctx.strokeRect(ix,iy,iw,ih);
   ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){const yy=iy+ih-m*sc;ctx.beginPath();ctx.moveTo(ix,yy);ctx.lineTo(ix+(m%2?5:9),yy);ctx.stroke();if(m%2===0)txt(m+' m',ix+12,yy+4,{s:11})}
   if(S.ovf>0)txt('trop-plein : '+fmt(S.ovf,0)+' m³/h',ix+iw/2,iy+ih+16,{a:'center',s:12.5,b:1,c:'#1c6dd0',bg:'rgba(255,255,255,.85)'});

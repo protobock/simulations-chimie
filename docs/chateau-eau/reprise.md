@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.1)
+## Où on en est (8 décembre 2026, version 1.0.2)
 
-Version 1.0.1 de `chateau-eau/index.html` sur `dev` (pas encore en production).
+Version 1.0.2 de `chateau-eau/index.html` sur `dev` (pas encore en production).
 
 ### Fonctions
+- 1.0.2 (Pascal) : pointillé du niveau fixe (`lineDashOffset` remis à 0 après `pipe`) ; jet d'eau continu avec remous (`stream`) dans les deux cuves ; onglet Nyon : plus de traits de liaison vers la cuve agrandie, arrivée (en haut), départ vers la ville (au fond) et trop-plein dessinés et nommés dans la cuve.
 - 1.0.1 (demandes de Pascal) : la pompe prend l'eau d'une station de traitement de l'eau potable (bâche d'eau traitée), plus du lac ; conduite montante, distribution et trop-plein à l'intérieur de la tour. Échelle de temps et cuve inchangées (Pascal utilise l'échelle de temps existante).
 - 1.0.1 : onglet « Réservoir en altitude (Nyon) » (`setTab`, `TAB` = 'tour' | 'jura', état séparé par onglet `ST`, classe `.jura` sur `.app`, carte `.jc`). Profil du terrain `JPROF` / `gJ` (altitudes absolues, `Y` avec `YJ0`, `PXJ` = 2,6 px/m), station de filtration de l'Asse (pompe) → réservoir des Crues (fond `ZB` = 516 m, cuve agrandie dans un encart) → robinets `TAPS2` : bord du lac 378 m, vieille ville 402 m, quartier de l'Asse 447 m. Manomètre glissé le long de la conduite (`MXJ`, `probe`), cadran 0–16 bar. Même cuve (≈ 302 m³) que le château d'eau.
 - Scène schématique à l'échelle des hauteurs (monde logique 1000 × 520, 11 px par mètre, `PX`, sol `Y0`) : lac et station de pompage, château d'eau (cuve cylindrique Ø 8 m, fond à 30 m, hauteur 6 m : `ZB`, `HT`, `DIAM` ; ≈ 302 m³), trop-plein, conduite de distribution enterrée vers trois robinets (`TAPS`) : maison au village (1 m), immeuble 4ᵉ étage (13 m), maison sur la colline (25 m). Règle des hauteurs à gauche.
