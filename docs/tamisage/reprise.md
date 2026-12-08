@@ -2,10 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.1)
+## Où on en est (8 décembre 2026, version 1.0.2)
 Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
-### Fonctions (1.0.0)
+### Fonctions
+- 1.0.2 (Pascal) : une couleur par tamis (`SCOL` : 4 rouge, 2 orange, 1 vert, 0,5 bleu, 0,25 violet, fond gris) sur les parois, l'étiquette, le cadre de sélection, le titre et le cadre de la vue de dessus, les cases et la pesée. Vue élève : bouton « Vue élève ↗ » (`#bel`) → fenêtre `#eleve` (`ELEVE`, classe `.eleve` : actions, options et boutons masqués, rien de cliquable), synchro 25 fois par seconde (40 ms, `elState` / `elApply`) : la fenêtre élève recrée les mêmes grains (même mélange, mêmes tamis, graine fixe) et ne reçoit que positions, répartition par tamis, état et texte Observation ; pointeur du maître (`PTR`, point rouge `#eptr`) sur la scène ou les cartes ; « ⛶ Plein écran élève » (`#belp`), « ❄ Figer » (`#belf`).
+- 1.0.1 (Pascal) : vue de dessus à échelle fixe.
 - Mélanges (`MIXES`, panneau de boutons) : constituants avec diamètres `d0`–`d1` (mm, tirage log-uniforme) et masse (g). Grains tirés jusqu'à couvrir `AREA` px² ; masse de chaque grain ∝ d³.
 - Tamis 4 / 2 / 1 / 0,5 / 0,25 mm (cases `s<m>`, `SEL`), empilés en colonne posée en bas (`S.trays`, dernier = fond). Cases bloquées une fois le mélange versé (« Vider »).
 - Tas de grains : carte des hauteurs par tamis (`layout`), positions cibles `tx`,`ty` ; chute libre puis glissement (`step`).
@@ -20,4 +22,4 @@ Gravier + sable, tamis 4 mm, une agitation : 120 g / 80 g, « séparés ». Fer 
 
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.
-- Vue élève (si demandée) : 25 images/s et pointeur (règle commune).
+

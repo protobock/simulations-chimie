@@ -55,13 +55,24 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .optbar .rd{margin-left:auto;color:var(--mute);font-size:13px}
 .cvw{flex:1;min-height:0;position:relative}
 canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{background:#0e7490;border-color:#0e7490;color:#fff}
+/* vue élève (1.0.2) : 2e fenêtre pour le projecteur, sans commandes, synchro 25 fois par seconde, pointeur du maître */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve #ver,.eleve #svh{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
 </style>
 </head>
 <body>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
 <main class="app">
 <div class="top">
   <h1>Le tamisage<span class="ver" id="ver"></span></h1>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
   <button id="bfs">⛶ Plein écran</button>
 </div>
 
@@ -103,7 +114,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -126,12 +137,13 @@ const MIXES=[
    hint:'Autre méthode : un aimant attire le fer et le sépare complètement du soufre.'},
   {id:'so',name:'Terre (sol)',comp:[
     {n:'Gravier',col:'#8a8580',d0:2,d1:8,m:30},
-    {n:'Sable grossier',col:'#b8864b',d0:0.2,d1:2,m:70},
-    {n:'Sable fin',col:'#e0c08a',d0:0.063,d1:0.2,m:70},
+    {n:'Sable grossier',col:'#b8864b',d0:0.5,d1:2,m:70},
+    {n:'Sable fin',col:'#e0c08a',d0:0.063,d1:0.5,m:70},
     {n:'Limon',col:'#7a5a3c',d0:0.002,d1:0.063,m:30}],
    hint:'Analyse granulométrique : la masse retenue sur chaque tamis donne la répartition des tailles de grains du sol.'}
 ];
 const SIEVES=[4,2,1,0.5,0.25];           // ouvertures des mailles (mm)
+const SCOL={4:'#d0342c',2:'#e07b00',1:'#2f9e44',0.5:'#2b7bd6',0.25:'#7b4fc0',0:'#5b6b76'}; // couleur de chaque tamis (1.0.2)
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
 const W=1000,H=640;
@@ -290,11 +302,12 @@ function drawPe(){
   const T=stats(),x0=TVX,w=TVS+60;let y=TVY+TVS+78;
   ctx.textAlign='left';ctx.fillStyle='#13212b';ctx.font='600 16px "IBM Plex Sans",sans-serif';ctx.fillText('Pesée des fractions',x0,y);
   ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle='#5b6b76';
-  if(!S.weighed)ctx.fillText(S.poured?'(cliquez sur « Peser les fractions »)':'',x0+160,y);
+  if(!S.weighed&&!ELEVE)ctx.fillText(S.poured?'(cliquez sur « Peser les fractions »)':'',x0+160,y);
   y+=10;const rh=Math.min(26,(H-8-y)/(T.length+1));
   ctx.font='14px "IBM Plex Sans",sans-serif';
   T.forEach((x,i)=>{const yy=y+rh*(i+1);
-    ctx.fillStyle='#13212b';ctx.textAlign='left';ctx.fillText(x.t.m?'Refus '+fmm(x.t.m)+' mm':'Fond',x0,yy-6);
+    ctx.fillStyle=SCOL[x.t.m];ctx.font='600 14px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText(x.t.m?'Refus '+fmm(x.t.m)+' mm':'Fond',x0,yy-6);
+    ctx.font='14px "IBM Plex Sans",sans-serif';ctx.fillStyle='#13212b';
     if(S.weighed){
       ctx.textAlign='right';ctx.fillText(fmt(x.tot,1)+' g',x0+170,yy-6);ctx.fillText(fmt(100*x.tot/S.Mtot,1)+' %',x0+240,yy-6);
       // barre empilée par constituant
@@ -309,6 +322,7 @@ function drawPe(){
 }
 let lastObs='';
 function upd(){
+  if(ELEVE)return;
   const o=obsText();
   if(o!==lastObs){$('obs').innerHTML=o;lastObs=o}
   const busy=S.pour||S.shake;
@@ -322,13 +336,14 @@ function buildPanel(){
   $('mixes').innerHTML=MIXES.map(m=>'<button data-m="'+m.id+'"'+(m===MIX?' class="on"':'')+'>'+m.name+'</button>').join('');
   $('comp').innerHTML=MIX.comp.map(c=>'<li><i style="background:'+c.col+'"></i>'+c.n+'<span>'+fmm(c.d0)+'–'+fmm(c.d1)+' mm · '+c.m+' g</span></li>').join('');
   if(!$('sv').children.length){
-    $('sv').innerHTML=SIEVES.map(m=>'<label><input type="checkbox" id="s'+m+'"'+(SEL[m]?' checked':'')+'>'+fmm(m)+' mm</label>').join('')+'<p id="svh"></p>';
+    $('sv').innerHTML=SIEVES.map(m=>'<label><input type="checkbox" id="s'+m+'"'+(SEL[m]?' checked':'')+'><b style="color:'+SCOL[m]+'">'+fmm(m)+' mm</b></label>').join('')+'<p id="svh"></p>';
     for(const m of SIEVES)$('s'+m).onchange=e=>{SEL[m]=e.target.checked;reset()};
   }
 }
 
 /* ---------- Dessin ---------- */
 const cv=$('sc'),ctx=cv.getContext('2d');
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 let K=1,OX=0,OY=0;
 function resize(){
   const r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;
@@ -364,9 +379,11 @@ function draw(){
       for(let x=CX0;x<x1;x+=pitch)ctx.fillRect(x,t.y1-3,Math.min(wire,x1-x),3);
       ctx.fillStyle='#6f7a85';ctx.fillRect(x0,t.y1-1,TW+2*RIM,1);
     }else{metal(x0,t.y1-6,TW+2*RIM,6);ctx.strokeStyle='#5d6873';ctx.strokeRect(x0,t.y1-6,TW+2*RIM,6)}
-    if(i===S.sel&&tv){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.strokeRect(x0-4,t.y0+2,TW+2*RIM+8,t.y1-t.y0-2)}
-    if(lb){ctx.fillStyle='#13212b';ctx.font='600 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
-      ctx.fillText(t.m?fmm(t.m)+' mm':'Fond',CX0+TW+RIM+10,t.y1-(t.y1-t.y0)/2+5)}
+    // couleur du tamis : bandes sur les parois et étiquette
+    const col=SCOL[t.m];ctx.fillStyle=col;ctx.fillRect(x0+2,t.y0+4,RIM-4,t.y1-t.y0-10);ctx.fillRect(x1+2,t.y0+4,RIM-4,t.y1-t.y0-10);
+    if(i===S.sel&&tv){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.strokeRect(x0-5,t.y0+2,TW+2*RIM+10,t.y1-t.y0-2)}
+    if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=t.m?fmm(t.m)+' mm':'Fond',tw=ctx.measureText(tx).width,ty=t.y1-(t.y1-t.y0)/2;
+      ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(CX0+TW+RIM+8,ty-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,CX0+TW+RIM+15,ty+5)}
   });
   ctx.restore();
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',CX0+TW/2,S.trays[0].y0-14)}
@@ -382,15 +399,17 @@ function drawBeaker(){
   ctx.restore();
 }
 /* Vue de dessus du tamis choisi, à l'échelle réelle : toile (fils + trous carrés) et quelques grains */
-const TVX=560,TVY=62,TVS=300,TVK=25;       // vue de dessus : 25 px/mm, fenêtre de 12 mm
+const TVX=585,TVY=62,TVS=300,TVK=25;       // vue de dessus : 25 px/mm, fenêtre de 12 mm
 function drawTop(){
   const t=S.trays[S.sel]||S.trays[0];
   const m=t.m||(S.trays.length>1?S.trays[S.trays.length-2].m:1);
   const k=TVK;                              // px par mm : même échelle pour tous les tamis (1.0.1)
   ctx.fillStyle='#13212b';ctx.font='600 16px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
-  ctx.fillText('Vue de dessus : '+(t.m?'tamis '+fmm(t.m)+' mm (ouverture des mailles)':'fond'),TVX,TVY-34);
+  const col=SCOL[t.m],lab=t.m?'tamis '+fmm(t.m)+' mm':'fond',l0='Vue de dessus : ';ctx.fillText(l0,TVX,TVY-34);
+  const lw=ctx.measureText(l0).width,bw=ctx.measureText(lab).width;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(TVX+lw,TVY-51,bw+14,24,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(lab,TVX+lw+7,TVY-34);
   ctx.fillStyle='#5b6b76';ctx.font='13.5px "IBM Plex Sans",sans-serif';
-  ctx.fillText('À l\'échelle. Cliquez sur un tamis de la colonne pour le voir.',TVX,TVY-14);
+  ctx.fillText(ELEVE?'À l\'échelle.':'À l\'échelle. Cliquez sur un tamis de la colonne pour le voir.',TVX,TVY-14);
   ctx.save();ctx.beginPath();ctx.rect(TVX,TVY,TVS,TVS);ctx.clip();
   if(t.m){
     ctx.fillStyle='#fdfdfd';ctx.fillRect(TVX,TVY,TVS,TVS);
@@ -415,7 +434,7 @@ function drawTop(){
     const n=Math.min(1500,F.length*4);for(let i=0;i<n;i++){ctx.fillStyle=F[i%F.length].col;ctx.fillRect(TVX+r3()*TVS,TVY+r3()*TVS,1.4,1.4)}}
   for(const q of S.tv.P)drawGrain(q.x,q.y,q.R,q.g);
   ctx.restore();
-  ctx.strokeStyle='#5d6873';ctx.lineWidth=1.5;ctx.strokeRect(TVX,TVY,TVS,TVS);
+  ctx.strokeStyle=SCOL[t.m];ctx.lineWidth=5;ctx.strokeRect(TVX-2.5,TVY-2.5,TVS+5,TVS+5);
   if(!t.g.length){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('(vide)',TVX+TVS/2,TVY+TVS/2)}
   // échelle
   const L=[0.1,0.2,0.5,1,2,5,10].find(v=>v*k>=70)||10;
@@ -424,7 +443,7 @@ function drawTop(){
   ctx.fillStyle='#13212b';ctx.font='14px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText(fmm(L)+' mm',TVX+L*k+10,y+5);
 }
 
-function loop(){step();draw();requestAnimationFrame(loop)}
+function loop(){if(!ELEVE)step();draw();requestAnimationFrame(loop)}
 
 /* ---------- Événements ---------- */
 $('bpour').onclick=pour;$('bshake').onclick=shake;$('bweigh').onclick=weigh;$('bempty').onclick=empty;
@@ -434,6 +453,61 @@ window.addEventListener('resize',resize);
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
 cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(p.x<CX0-RIM-10||p.x>CX0+TW+RIM+70)return;
   const i=S.trays.findIndex(t=>p.y>=t.y0&&p.y<=t.y1);if(i>=0){S.sel=i;S.tv=null}});
+
+/* ---------- Vue élève ----------
+   #eleve : commandes masquées ; la fenêtre maître envoie son état 25 fois par seconde (postMessage, marche aussi en file://).
+   Les grains sont recréés à l'identique chez l'élève (même mélange, mêmes tamis, tirage à graine fixe) : on n'envoie que positions et répartition. */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,PTR=null;
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['oLb','oTv'];
+function elState(){
+  const P=[];for(const g of S.grains)P.push(Math.round(g.x*10)/10,Math.round(g.y*10)/10,g.on?1:0);
+  return JSON.stringify({mix:MIX.id,sel:SIEVES.filter(m=>SEL[m]),P,T:S.trays.map(t=>t.g.map(g=>g.id)),
+    st:{poured:S.poured,pour:S.pour,shake:S.shake,ph:S.ph,weighed:S.weighed,sel:S.sel},obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
+function elApply(d){
+  const sel=SIEVES.filter(m=>SEL[m]);
+  if(d.mix!==MIX.id||d.sel.join()!==sel.join()){MIX=MIXES.find(m=>m.id===d.mix);SIEVES.forEach(m=>SEL[m]=d.sel.indexOf(m)>=0);reset();
+    $('mixes').innerHTML=MIXES.map(m=>'<button'+(m===MIX?' class="on"':'')+'>'+m.name+'</button>').join('');SIEVES.forEach(m=>$('s'+m).checked=SEL[m])}
+  for(let i=0;i<S.grains.length;i++){const g=S.grains[i];g.x=d.P[3*i];g.y=d.P[3*i+1];g.on=!!d.P[3*i+2]}
+  d.T.forEach((ids,i)=>{const t=S.trays[i];if(t)t.g=ids.map(id=>S.grains[id])});
+  Object.assign(S,d.st);
+  if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;
+  CBX.forEach((id,i)=>$(id).checked=d.cb[i]);showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','tamisage-eleve',ft);elUI()};
+  // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({tamisFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({tamisFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({tamis:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  // pointeur : position de la souris / du stylet sur la scène (coordonnées du monde) ou sur une carte (fractions)
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y};return}
+    const cs=[...document.querySelectorAll('.card')];for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='tamis-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.tamisFS)goFs();else if(typeof e.data.tamis==='string')elApply(JSON.parse(e.data.tamis))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('tamis-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;resize()});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
 $('ver').textContent='v'+VERSION;
 reset();resize();loop();
 window.__S=()=>S; // pour les tests
