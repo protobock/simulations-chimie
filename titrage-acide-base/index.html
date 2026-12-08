@@ -552,7 +552,7 @@ const syncChk=()=>{document.querySelectorAll('label').forEach(l=>{const i=l.quer
 document.addEventListener('change',()=>setTimeout(syncChk,0));
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 const SPA=.6; // opacité des courbes et blocs d'espèces
-const VERSION='3.0.1'
+const VERSION='3.0.2'
 // couleurs des étapes (1.0.67) : courbe, points et pastille numérotée des équations ; au-delà du dernier PE (excès) : gris
 const STC=['#c2185b','#0277bd','#f57c00','#2e7d32','#7b1fa2','#00897b','#6d4c41'] /* 1.0.76 : chaud/froid alternés pour bien voir chaque changement */,STX='#5b6b76';
 const stK=k=>(S.stc&&S.stc[k])||STC[k%STC.length]; // couleur de l'étape k = couleur de son espèce titrée (2.0.5)
@@ -919,7 +919,7 @@ function titLabel({L,T,pw,ph,ink}){
     const st=[];for(let q=1;q<=n;q++){pk.push(nf(P.fam.p[P.i0-q]));st.push(pkMod(P,P.i0-q)?'*':'')}return [io+' '+cH(m.c)+' M','pKa '+pk.map((x,q)=>x+st[q]).join(' ; ')+' (pKb '+pk.map((x,q)=>nf(14-parseFloat(x.replace(',','.')))+st[q]).join(' ; ')+')',c]});
   const vol=fmt(S.v0,1).replace(/,0$/,'')+' mL',multi=lines.length>1;
   lines.forEach((ln,i)=>{ln.j=i;ln.io=ln.hd||ionOf(S.comps[i].s);ln.sel=i===0?$('tit'):document.querySelectorAll('#mix select')[i-1];ln.cin=i===0?$('c0'):document.querySelectorAll('#mix .mrow input')[i-1]});
-  if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1}
+  if(!multi&&lines.length){lines[0][0]+=', '+vol;lines[0].vol=1;const l=lines[0];if(l[0].startsWith(l.io+' ')){l[0]=l[0].slice(l.io.length+1);l.pre=''}} // titré seul : sans son nom (3.0.2)
   let tl;{const Q=parts(S.trt),f=S.trt.f+' '+c3(S.ct)+' M';let t;
     if(!Q.fam)t='';else if(Q.fam.w)t='base forte';else if(S.mode==='b'&&Q.fam.p[Q.i0]<=-10)t='acide fort';
     else{const n=Math.max(1,Math.round(S.trt.h/Q.st)),pk=[];for(let q=0;q<n;q++){const p=S.mode==='b'?Q.fam.p[Q.i0+q]:Q.fam.p[Q.i0-1-q];if(p!=null)pk.push(nf(p))}t='pKa '+pk.join(' ; ')}
@@ -936,9 +936,9 @@ function titLabel({L,T,pw,ph,ink}){
   
   ctx.textAlign='left';ctx.textBaseline='middle';
   const row=(ln,y,dim)=>{const [a,b,c]=ln;ctx.font=FN(700,z);ctx.fillStyle=c;ctx.fillText(a,x0,y);const m=t=>ctx.measureText(t).width,w=Math.max(m(a+'   '),dim?0:AW),yt=y-lh/2;
-    if(ln.io&&a.startsWith(ln.io)){const i1=m(ln.io),i2=m(ln.io+' '),rest=a.slice(ln.io.length+1),ci=rest.indexOf(' M')+2,i3=m(ln.io+' '+rest.slice(0,ci));
+    const pre=ln.pre!=null?ln.pre:ln.io+' ';if(ln.io&&a.startsWith(pre)){const i2=m(pre),rest=a.slice(pre.length),ci=rest.indexOf(' M')+2,i3=m(pre+rest.slice(0,ci));
       HITS.push({x:x0+i2-2,y:yt,w:i3-i2+4,h:lh,act:()=>inlineEdit(ln.cin,x0+i2,yt+lh)});
-      if(ln.vol)HITS.push({x:x0+m(ln.io+' '+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(ln.io+' '+rest.slice(0,ci)+', ')+4,h:lh,act:()=>inlineEdit($('v0'),x0+m(ln.io+' '+rest.slice(0,ci)+', '),yt+lh)});}
+      if(ln.vol)HITS.push({x:x0+m(pre+rest.slice(0,ci)+', ')-2,y:yt,w:m(a)-m(pre+rest.slice(0,ci)+', ')+4,h:lh,act:()=>inlineEdit($('v0'),x0+m(pre+rest.slice(0,ci)+', '),yt+lh)});}
     if(!dim&&ln.j!=null&&/^pK/.test(b)){ctx.font=FN(500,pz);const bw=ctx.measureText(b).width;ctx.font=FN(700,z);HITS.push({x:x0+w-2,y:yt,w:bw+4,h:lh,act:()=>pkEdit(ln.j,x0+w,yt+lh)})}
     HITS.push({x:x0-6,y:yt,w:Wb,h:lh,act:()=>openPk(ln.sel)});
     ctx.font=FN(dim?400:500,pz);ctx.fillStyle=dim?mute:c;ctx.fillText(b,x0+w,y)};
