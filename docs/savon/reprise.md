@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.1)
 
-Version 1.0.1 de `savon/index.html` sur `dev` (pas encore en production).
+Version 1.0.1 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
 - Deux onglets (1.0.1, `setTab`, classe `.bul` sur `.app` ; éléments `.lav` / `.bulc` montrés selon l'onglet) : « Action lavante » et « Bulle de savon ».
