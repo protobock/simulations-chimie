@@ -1,12 +1,16 @@
-# Action lavante du savon — reprise
+# Le savon — reprise
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.0)
+## Où on en est (8 décembre 2026, version 1.0.1)
 
-Version 1.0.0 de `savon/index.html` sur `dev` (pas encore en production).
+Version 1.0.1 de `savon/index.html` sur `dev` (pas encore en production).
 
 ### Fonctions
+- Deux onglets (1.0.1, `setTab`, classe `.bul` sur `.app` ; éléments `.lav` / `.bulc` montrés selon l'onglet) : « Action lavante » et « Bulle de savon ».
+- Onglet Bulle (1.0.1, demande de Pascal, `drawBubble`) : bulle irisée qui flotte, loupe sur le film et gros plan (`ZX`, `ZY`, `ZW`, `ZH`) : air extérieur / queues / têtes / film d'eau avec Na⁺ / têtes / queues / air intérieur, molécules qui vibrent (`BM`), Na⁺ browniens dans le film (`BN`), légendes. Texte d'explication dans la carte « Bulle de savon ».
+- Na⁺ (1.0.1, demande de Pascal) : chaque ion est lié à sa molécule (`n.m`) : attiré vers sa tête au-delà de 26 px, repoussé sous 14 px ; les Na⁺ se repoussent entre eux (répartition) et n'entrent pas dans l'huile. Libres une fois leur molécule précipitée.
+- Eau dure (1.0.1, demande de Pascal, `addHard`, `hardStep`, `joinCluster`) : bouton « Eau dure : ajouter Ca²⁺ / Mg²⁺ » (+8 ions, moitié Ca vert, moitié Mg bleu-vert ; max 24 non précipités). Chaque ion va chercher la molécule non précipitée la plus proche (même à la surface, dans une micelle ou sur l'huile), en capte deux (`m.ppt`) ; l'unité (RCOO)₂M rejoint un amas (`S.cls`, `CL_MAX` = 6 unités empilées, ovale blanc « savon précipité ») qui sédimente sur le tissu. Ces molécules ne comptent plus pour laver (`endShake`). Au rinçage, les amas déposés restent sur le tissu (message « linge grisâtre »). Compteur « Précipitées ».
 - Vue schématique à l'échelle des molécules (canvas, monde logique 1000 × 640 : air, eau, tissu ; `SURF`, `FAB`). Tache d'huile en demi-disque sur le tissu (`STAIN_R`).
 - Molécule de savon = tête rouge (–COO⁻, « − » si « Charges des têtes ») + queue en zigzag (`drawMol`) ; ions Na⁺ optionnels (violet).
 - « Ajouter du savon » : +15 molécules (`ADD`, max `MAXM` = 240) et autant de Na⁺. Chaque molécule libre rejoint la place libre la plus proche (`assign`, toutes les 4 images) : surface de l'eau (tête dans l'eau, queue dans l'air, `S.surf`, écart `SURF_STEP`) ou bord de l'huile (queue dans l'huile). Quand il n'y a plus de place libre, les molécules libres forment des micelles de `NMIC` = 12 (`makeMic`, `findSpot`) ; moins de 12 restent isolées.
