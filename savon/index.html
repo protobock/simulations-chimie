@@ -52,6 +52,13 @@ input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='ht
 .optbar .rd{margin-left:auto;color:var(--mute);font-size:13px}
 .cvw{flex:1;min-height:0;position:relative}
 canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{background:#0e7490;border-color:#0e7490;color:#fff}
+/* vue élève (1.0.8) : 2e fenêtre pour le projecteur, sans commandes */
+.eleve .c-ac,.eleve .optbar,.eleve #breset,.eleve #bfs,.eleve #bel,.eleve #belp,.eleve #belf,.eleve .ver{display:none!important}
+.eleve .tabs{pointer-events:none}.eleve .tabs button:not(.on){display:none}.eleve .tabs button.on{border-radius:10px}
+.eleve canvas#sc{pointer-events:none}
+#belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
+#belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
 </style>
 </head>
@@ -61,6 +68,9 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <h1>Le savon<span class="ver" id="ver"></span></h1>
   <div class="tabs"><button id="tLav" class="on">Action lavante</button><button id="tBul">Bulle de savon</button></div>
   <button id="breset" class="lav">Recommencer</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève : la classe garde l'image actuelle pendant que vous préparez la suite">❄ Figer</button>
   <button id="bfs">⛶ Plein écran</button>
 </div>
 
@@ -122,7 +132,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -636,7 +646,7 @@ function drawLoupe(){
 }
 function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
 let TAB='lav',BT=0;
-function loop(){if(!$('oPa').checked){if(TAB==='lav'){step();S.mol.forEach(sm);S.na.forEach(sm);S.ca.forEach(sm)}else{BT++;BM.forEach(sm);BN.forEach(sm)}}TAB==='lav'?draw():drawBubble();requestAnimationFrame(loop)}
+function loop(){if(!ELEVE&&!$('oPa').checked){if(TAB==='lav'){step();S.mol.forEach(sm);S.na.forEach(sm);S.ca.forEach(sm)}else{BT++;BM.forEach(sm);BN.forEach(sm)}}TAB==='lav'?draw():drawBubble();if(!ELEVE)elSend();requestAnimationFrame(loop)}
 function setTab(t){TAB=t;$('tLav').classList.toggle('on',t==='lav');$('tBul').classList.toggle('on',t==='bul');document.querySelector('.app').classList.toggle('bul',t==='bul');
   $('rd').textContent=t==='lav'?"Vue à l'échelle des molécules (schématique)":"Bulle et gros plan sur le film (schématique)";resize()}
 
@@ -721,6 +731,85 @@ cv.addEventListener('pointerup',()=>LD=null);cv.addEventListener('pointercancel'
 function moveL(p){const P=TAB==='lav'?LP:LPB;P.x=Math.max(0,Math.min(W,p.x+LD.dx));P.y=Math.max(0,Math.min(H,p.y+LD.dy))}
 $('oLo').onchange=()=>{cv.style.cursor=$('oLo').checked?'grab':''};
 $('ver').textContent='Version '+VERSION;
+
+/* ---------- Vue élève (1.0.8, repris du titrage) ----------
+   Maître : EW = fenêtre élève ; elSend() envoie l'état à dessiner (positions arrondies) à chaque image.
+   Élève (#eleve) : classe .eleve (commandes masquées), ne simule rien, dessine l'état reçu ; « hi » toutes les 2 s. */
+var ELEVE=/^#eleve/.test(location.hash),EW=null,elFz=false;
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+const flat=(a,f)=>{const o=[];for(const x of a)f(x,o);return o};
+function elState(){
+  const d={tab:TAB,o:['oNa','oCh','oLb','oLo','oPa'].map(id=>$(id).checked?1:0),lp:[r1(LP.x),r1(LP.y)],lpb:[r1(LPB.x),r1(LPB.y)],obs:$('obs').innerHTML,cnt:$('cnt').innerHTML};
+  if(TAB==='lav'){
+    d.t=S.t;d.sh=S.shake;d.ri=S.rinse;
+    d.m=flat(S.mol,(m,o)=>o.push(r1(m.x),r1(m.y),r2(m.a),r1(m._sx===undefined?m.x:m._sx),r1(m._sy===undefined?m.y:m._sy),r2(m._sa===undefined?m.a:m._sa)));
+    d.n=flat(S.na,(n,o)=>o.push(r1(n.x),r1(n.y),r1(n._sx===undefined?n.x:n._sx),r1(n._sy===undefined?n.y:n._sy)));
+    d.c=flat(S.ca,(c,o)=>o.push(c.el==='Ca'?1:0,r1(c.x),r1(c.y),r1(c._sx===undefined?c.x:c._sx),r1(c._sy===undefined?c.y:c._sy),c.cl?1:0));
+    d.cl=flat(S.cls,(c,o)=>o.push(r1(c.x),r1(c.y),c.n));
+    d.oi=flat(S.oils,(c,o)=>o.push(r1(c.x),r1(c.y),r1(c.r),c.kind==='stain'?1:0));
+    d.mi=flat(S.mics,(c,o)=>o.push(r1(c.x),r1(c.y),c.r));
+  }else{
+    d.bt=BT;
+    d.bm=flat(BM,(m,o)=>o.push(r1(m.x),r1(m.y),r2(m.a),r1(m._sx===undefined?m.x:m._sx),r1(m._sy===undefined?m.y:m._sy),r2(m._sa===undefined?m.a:m._sa)));
+    d.bn=flat(BN,(n,o)=>o.push(r1(n.x),r1(n.y),r1(n._sx===undefined?n.x:n._sx),r1(n._sy===undefined?n.y:n._sy)));
+  }
+  return d;
+}
+function elSend(){if(!EW||elFz)return;if(EW.closed){EW=null;elUI();return}try{EW.postMessage({savonEleve:elState()},'*')}catch(e){}}
+function elRx(d){
+  if(d.tab!==TAB)setTab(d.tab);
+  ['oNa','oCh','oLb','oLo','oPa'].forEach((id,i)=>$(id).checked=!!d.o[i]);
+  LP.x=d.lp[0];LP.y=d.lp[1];LPB.x=d.lpb[0];LPB.y=d.lpb[1];
+  if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;if($('cnt').innerHTML!==d.cnt)$('cnt').innerHTML=d.cnt;
+  const grp=(a,k,f)=>{const o=[];if(a)for(let i=0;i<a.length;i+=k)o.push(f(i));return o};
+  if(d.tab==='lav'){
+    S.t=d.t;S.shake=d.sh;S.rinse=d.ri;
+    S.mol=grp(d.m,6,i=>({x:d.m[i],y:d.m[i+1],a:d.m[i+2],_sx:d.m[i+3],_sy:d.m[i+4],_sa:d.m[i+5]}));
+    S.na=grp(d.n,4,i=>({x:d.n[i],y:d.n[i+1],_sx:d.n[i+2],_sy:d.n[i+3]}));
+    S.ca=grp(d.c,6,i=>({el:d.c[i]?'Ca':'Mg',x:d.c[i+1],y:d.c[i+2],_sx:d.c[i+3],_sy:d.c[i+4],cl:d.c[i+5]?1:null}));
+    S.cls=grp(d.cl,3,i=>({x:d.cl[i],y:d.cl[i+1],n:d.cl[i+2]}));
+    S.oils=grp(d.oi,4,i=>({x:d.oi[i],y:d.oi[i+1],r:d.oi[i+2],kind:d.oi[i+3]?'stain':'drop',slots:[]}));
+    S.mics=grp(d.mi,3,i=>({x:d.mi[i],y:d.mi[i+1],r:d.mi[i+2]}));
+  }else{
+    BT=d.bt;
+    grp(d.bm,6,i=>{const m=BM[i/6];if(m){m.x=d.bm[i];m.y=d.bm[i+1];m.a=d.bm[i+2];m._sx=d.bm[i+3];m._sy=d.bm[i+4];m._sa=d.bm[i+5]}});
+    grp(d.bn,4,i=>{const n=BN[i/4];if(n){n.x=d.bn[i];n.y=d.bn[i+1];n._sx=d.bn[i+2];n._sy=d.bn[i+3]}});
+  }
+}
+let elFs=false;
+function elUI(){if(ELEVE)return;const on=!!(EW&&!EW.closed);$('belf').hidden=!on;$('belp').hidden=!on;if(!on){elFs=false;elFz=false}
+  $('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+  $('belp').classList.toggle('on',elFs);$('belp').textContent=elFs?'⛶ Quitter plein écran élève':'⛶ Plein écran élève';
+  $('belf').classList.toggle('on',elFz);$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer'}
+if(!ELEVE){
+  // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet (autorisation « gestion des fenêtres »)
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','savon-eleve',ft);if(!EW){$('bel').textContent='Vue élève ↗ (cliquer encore)';return}elUI()};
+  // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;const c=elFs?'off':'on';
+    if(c==='on')try{EW.postMessage({savonEleveFS:c},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){}
+    try{EW.postMessage({savonEleveFS:c},'*')}catch(e){}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  window.addEventListener('message',e=>{if(typeof e.data!=='string')return;
+    if(e.data.startsWith('savon-eleve:fs:')&&e.source===EW){elFs=e.data.endsWith('1');elUI();return}
+    if(e.data==='savon-eleve:hi'&&e.source){if(EW!==e.source)EW=e.source;elUI()}});
+  setInterval(elUI,2000);
+}else{
+  document.documentElement.classList.add('eleve');document.title='Le savon – vue élève';
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.savonEleveFS){if(e.data.savonEleveFS==='off'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else goFs();return}
+      if(e.data.savonEleve)elRx(e.data.savonEleve)}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('savon-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  // plein écran : sur l'autre écran si le navigateur le permet ; un clic n'importe où suffit
+  const b=document.createElement('button');b.id='belfs';b.textContent='⛶ Plein écran (cliquer)';document.body.appendChild(b);let SD=null;
+  try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;resize();try{window.opener&&window.opener.postMessage('savon-eleve:fs:'+(document.fullscreenElement?1:0),'*')}catch(e){}});
+  if(!window.opener){const m=document.createElement('p');m.id='belno';m.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';document.body.appendChild(m)}
+}
 reset();resize();loop();
 window.__S=()=>S; // pour les tests
 </script>
