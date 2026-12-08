@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Château d'eau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que le titrage, la dilution et le savon : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
+
+.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+.seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:none}
+.seg button.on{background:#f6d0de;border-color:#c2185b}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:3px 0;cursor:pointer}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;margin-top:4px}
+.sl b{font-variant-numeric:tabular-nums}
+.sub{font-weight:700;font-size:14px;margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+.sub i{display:inline-block;width:14px;height:4px;border-radius:2px}
+hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
+.cnt{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right;color:var(--ink)}
+#obs{margin:6px 0 0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+.pf{margin:0;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.pf .big{font-size:16px;font-weight:700;margin:2px 0}
+.pf small{color:var(--mute);font-size:12.5px;display:block;margin-top:3px;line-height:1.3}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+.cvg{height:31%;min-height:120px;position:relative;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top">
+  <h1>Château d'eau<span class="ver" id="ver"></span></h1>
+  <button id="breset">Recommencer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-ac">
+    <h2>Réglages</h2>
+    <div class="sub"><i style="background:#2f9e44"></i>Pompe (remplissage)</div>
+    <label class="row"><input type="checkbox" id="pOn" checked>Pompe en marche</label>
+    <label class="row"><input type="checkbox" id="pAuto" checked>Arrêt quand le réservoir est plein (flotteur)</label>
+    <div class="sl"><span>Débit de la pompe</span><b id="vQp"></b></div>
+    <input type="range" id="sQp" min="0" max="60" step="1" value="25" aria-label="Débit de la pompe">
+    <hr>
+    <div class="sub"><i style="background:#d9480f"></i>Demande en eau (village)</div>
+    <div class="seg" id="mode"><button data-m="const">Constante</button><button data-m="jour" class="on">Journée type</button></div>
+    <div class="sl"><span id="lQd">Demande moyenne</span><b id="vQd"></b></div>
+    <input type="range" id="sQd" min="0" max="60" step="1" value="20" aria-label="Demande en eau">
+  </section>
+  <section class="card c-ob">
+    <h2>Mesures</h2>
+    <ul class="cnt" id="cnt"></ul>
+    <p id="obs"></p>
+  </section>
+  <section class="card c-mo">
+    <h2>Pression au manomètre</h2>
+    <div class="pf" id="pf"></div>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oLv" checked>Ligne du niveau</label>
+    <label><input type="checkbox" id="oPr" checked>Pressions aux robinets</label>
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oPa">Pause</label>
+    <span class="spd">1 s =<span class="seg" id="spd"><button data-s="0.0833">5 min</button><button data-s="0.5" class="on">30 min</button><button data-s="2">2 h</button></span></span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+  <div class="cvg"><canvas id="gr"></canvas></div>
+</div>
+</main>
+
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const TAU=Math.PI*2;
+
+/* ---------- Physique (unités SI pratiques : m, m³, h) ---------- */
+const RHO=1000,G=9.81;               // masse volumique de l'eau (≈), intensité de la pesanteur (N/kg)
+const ZB=30,HT=6,DIAM=8;              // fond de la cuve (m au-dessus du sol), hauteur de la cuve, diamètre
+const AREA=Math.PI*DIAM*DIAM/4;       // ≈ 50,3 m²
+const VMAX=AREA*HT;                   // ≈ 302 m³
+const H_OFF=5.7,H_ON=4.5;             // flotteur : arrêt / redémarrage de la pompe (m d'eau)
+const TAPS=[                          // robinets : position dans la scène, altitude (m)
+  {name:'Maison au village',x:548,z:1},
+  {name:'Immeuble, 4ᵉ étage',x:690,z:13},
+  {name:'Maison sur la colline',x:934,z:25}];
+// profil de la journée type : faible la nuit, pointes le matin, à midi et le soir ; moyenne = 1
+const gs=(h,c,w)=>{let s=0;for(const k of [-24,0,24])s+=Math.exp(-((h-c-k)**2)/(2*w*w));return s};
+const prof0=h=>0.25+1.9*gs(h,7,1.3)+1.0*gs(h,12.3,1.5)+1.6*gs(h,19.2,1.8);
+const PN=(()=>{let s=0;for(let i=0;i<2400;i++)s+=prof0(i/100);return s/2400})();
+const prof=h=>prof0(((h%24)+24)%24)/PN;
+
+let S,MODE='jour',SPEED=0.5;
+function reset(){S={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record()}
+const lvl=()=>S.V/AREA, zs=()=>ZB+lvl();
+function demand(t){const q=+$('sQd').value;return MODE==='jour'?q*prof(t):q}
+function step(dt){
+  const h=lvl();
+  if($('pAuto').checked){if(h>=H_OFF)S.run=false;else if(h<=H_ON)S.run=true}else S.run=true;
+  const qin=$('pOn').checked&&S.run?+$('sQp').value:0,qd=demand(S.t);
+  let V=S.V+(qin-qd)*dt,ovf=0,qout=qd;
+  if(V>VMAX){ovf=(V-VMAX)/dt;V=VMAX}
+  if(V<0){qout=Math.max(0,qd+V/dt);V=0}
+  S.V=V;S.qin=qin;S.qd=qd;S.qout=qout;S.ovf=ovf;S.t+=dt;
+  if(S.t>=S.tr+0.1)record();
+}
+function record(){S.tr=S.t;S.hist.push({t:S.t,qin:S.qin,qd:S.qd,qout:S.qout,h:lvl()});if(S.hist.length>400)S.hist.shift()}
+const short=()=>S.qout<S.qd-0.01;
+
+/* ---------- Scène (monde logique 1000 × 520 ; 11 px par mètre) ---------- */
+const W=1000,H=520,Y0=470,PX=11;
+const Y=z=>Y0-z*PX;
+const TX=340,TW=DIAM*PX;             // axe du château d'eau, largeur de la cuve
+const HILL=[[745,0],[850,24],[1000,24]];
+const ground=x=>x<=745?0:x>=850?24:24*(x-745)/105;
+let MZ=10;                            // altitude du manomètre (m), glissé le long de l'axe
+const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
+const gv=$('gr'),gx=gv.getContext('2d');
+function resize(){
+  const d=window.devicePixelRatio||1;
+  let r=cv.parentNode.getBoundingClientRect();
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+  r=gv.parentNode.getBoundingClientRect();gv.width=Math.round(r.width*d);gv.height=Math.round(r.height*d);
+}
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+
+function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||14)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign=o.a||'left';ctx.textBaseline=o.bl||'alphabetic';
+  if(o.bg){const w=ctx.measureText(s).width,s2=(o.s||14);let x0=o.a==='center'?x-w/2:o.a==='right'?x-w:x;ctx.fillStyle=o.bg;ctx.beginPath();ctx.roundRect(x0-4,y-s2*0.95,w+8,s2*1.3,4);ctx.fill();if(o.bd){ctx.strokeStyle=o.bd;ctx.lineWidth=1.2;ctx.stroke()}}
+  ctx.fillStyle=o.c||'#13212b';ctx.fillText(s,x,y)}
+// tuyau : contour gris, eau qui circule en tirets (vitesse ∝ débit)
+function pipe(pts,full,q,w){
+  w=w||7;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.strokeStyle='#6f7d88';ctx.lineWidth=w+3;ctx.stroke();
+  ctx.strokeStyle=full?'#8cc7ee':'#eef2f4';ctx.lineWidth=w;ctx.stroke();
+  if(q>0.05){ctx.setLineDash([7,11]);ctx.lineDashOffset=-S.ph*Math.min(3,0.4+q/15)*20;ctx.strokeStyle='#1c6dd0';ctx.lineWidth=w*0.45;ctx.stroke();ctx.setLineDash([])}
+  ctx.lineCap='butt';
+}
+function drawScene(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(K,0,0,K,OX,OY);
+  const lb=$('oLb').checked,h=lvl(),Zs=zs(),sh=short();
+  // ciel, sol, colline, lac
+  const sky=ctx.createLinearGradient(0,0,0,Y0);sky.addColorStop(0,'#dcecf8');sky.addColorStop(1,'#f6fafd');
+  ctx.fillStyle=sky;ctx.fillRect(-OX/K,-OY/K,W+2*OX/K,Y0+OY/K);
+  ctx.fillStyle='#c9b48a';ctx.fillRect(-OX/K,Y0,W+2*OX/K,H-Y0+OY/K);
+  ctx.fillStyle='#8fbf6a';ctx.beginPath();ctx.moveTo(-OX/K,Y0);HILL.forEach(p=>ctx.lineTo(p[0],Y(p[1])));ctx.lineTo(W+OX/K,Y(24));ctx.lineTo(W+OX/K,Y0+6);ctx.lineTo(-OX/K,Y0+6);ctx.fill();
+  ctx.fillStyle='#c9b48a';ctx.beginPath();ctx.moveTo(745,Y0+6);HILL.forEach(p=>ctx.lineTo(p[0],Y(p[1])+6));ctx.lineTo(W+OX/K,Y(24)+6);ctx.lineTo(W+OX/K,Y0+6);ctx.fill();
+  // lac et station de pompage
+  ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.moveTo(-OX/K,Y(-0.4));ctx.lineTo(120,Y(-0.4));ctx.quadraticCurveTo(135,Y(-3),110,Y(-3.6));ctx.lineTo(-OX/K,Y(-3.6));ctx.fill();
+  if(lb)txt('lac',50,Y(-2.3),{c:'#fff',b:1,a:'center'});
+  const PXp=180,PYp=Y(1.6);
+  ctx.fillStyle='#eef1f3';ctx.strokeStyle='#6f7d88';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(148,Y(4),64,4*PX);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(142,Y(4));ctx.lineTo(180,Y(6.2));ctx.lineTo(218,Y(4));ctx.fill();
+  pipe([[60,Y(-2.6)],[120,Y(-2.6)],[150,Y(-2.6)],[160,Y(-0.8)],[PXp-16,PYp]],true,S.qin,6);
+  pipe([[PXp+16,PYp],[TX-62,PYp],[TX-62,Y(ZB+HT+1.5)],[TX-22,Y(ZB+HT+1.5)],[TX-22,Y(ZB+HT-0.3)]],true,S.qin,6);
+  // pompe : roue qui tourne
+  ctx.save();ctx.translate(PXp,PYp);ctx.fillStyle=S.qin>0?'#2f9e44':'#8a99a6';ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();
+  ctx.rotate(S.qin>0?S.ph*4:0);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;for(let i=0;i<4;i++){ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,4);ctx.stroke()}ctx.restore();
+  if(lb){txt('pompe',PXp,Y(7.1),{a:'center',b:1,c:S.qin>0?'#2f9e44':'#5b6b76'});txt(S.qin>0?fmt(S.qin,0)+' m³/h':'arrêtée',PXp,Y(8.4),{a:'center',s:13,c:'#5b6b76'})}
+  // tour
+  ctx.fillStyle='#dfe4e8';ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(TX-40,Y0);ctx.lineTo(TX-26,Y(ZB-0.5));ctx.lineTo(TX+26,Y(ZB-0.5));ctx.lineTo(TX+40,Y0);ctx.closePath();ctx.fill();ctx.stroke();
+  // trop-plein
+  const ovq=S.ovf;
+  pipe([[TX+TW/2-10,Y(ZB+HT-0.4)],[TX+TW/2+12,Y(ZB+HT-0.4)],[TX+TW/2+12,Y(0.3)],[TX+TW/2+30,Y(0.3)]],ovq>0,ovq,5);
+  if(ovq>0){ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.ellipse(TX+TW/2+42,Y0-2,18,4,0,0,TAU);ctx.fill();if(lb)txt('trop-plein : '+fmt(ovq,0)+' m³/h perdus',TX+TW/2+18,Y(2.2),{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
+  // cuve
+  const x0=TX-TW/2,yt=Y(ZB+HT),yb=Y(ZB);
+  ctx.fillStyle='#f4f6f8';ctx.fillRect(x0,yt,TW,yb-yt);
+  const wg=ctx.createLinearGradient(0,Y(Zs),0,yb);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');
+  ctx.fillStyle=wg;ctx.fillRect(x0,Y(Zs),TW,yb-Y(Zs));
+  if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=x0;x<=x0+TW;x+=4)ctx.lineTo(x,Y(Zs)+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
+  // filet d'eau qui tombe dans la cuve
+  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-22,Y(ZB+HT-0.3));ctx.lineTo(TX-22,Y(Zs));ctx.stroke();ctx.setLineDash([])}
+  ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-4,yt-6);ctx.lineTo(x0,yt);ctx.lineTo(x0,yb);ctx.lineTo(x0+TW,yb);ctx.lineTo(x0+TW,yt);ctx.lineTo(x0+TW+4,yt-6);ctx.stroke();
+  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-30);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
+  // graduation de la cuve
+  ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){ctx.beginPath();ctx.moveTo(x0+TW-(m%2?5:9),Y(ZB+m));ctx.lineTo(x0+TW,Y(ZB+m));ctx.stroke();if(m%2===0)txt(m+'',x0+TW-12,Y(ZB+m)+4,{s:11,a:'right',c:'#13212b'})}
+  // conduite de distribution : fond de la cuve → village
+  const qo=S.qout,full=h>0.02||!sh;
+  const T=TAPS.map(t=>({...t,y:Y(t.z),g:ground(t.x+40)}));
+  const zp=-1.1;
+  pipe([[TX,yb],[TX,Y(zp)],[745,Y(zp)],[850,Y(24+zp)],[T[2].x+14,Y(24+zp)]],full,qo,7);
+  for(let i=0;i<3;i++){const t=T[i],xb=t.x+14;pipe([[xb,Y(t.g+zp)],[xb,t.y],[t.x,t.y]],full,S.flow[i],5)}
+  // maisons
+  house(510,0,62,1);building(620,0,78,5);house(895,24,62,1);
+  // robinets et jets (portée visuelle ∝ √(hauteur d'eau), formule de Torricelli)
+  for(let i=0;i<3;i++){const t=T[i],dh=Math.max(0,Zs-t.z),q=S.flow[i];
+    ctx.fillStyle='#4a5862';ctx.fillRect(t.x-8,t.y-4,10,8);ctx.fillRect(t.x-9,t.y-2,3,8);
+    if(q>0.05&&dh>0){const v=(sh?0.5:2)*Math.sqrt(dh),xs=t.x-8,ys=t.y+5;ctx.strokeStyle='#3f8fcf';ctx.lineWidth=Math.min(5,1+q/4);ctx.lineCap='round';ctx.beginPath();
+      for(let s=0;s<=6;s+=0.25){const px=xs-v*s,py=ys+0.5*s*s;ctx.lineTo(px,py);if(py>Y(t.g)-2)break}ctx.stroke();ctx.lineCap='butt'}
+    if(lb)txt(t.name,t.x+(i===2?-10:-6),Y(t.g)+30,{s:13,a:'center',c:'#3d4a55'});
+  }
+  // ligne du niveau de l'eau et hauteurs d'eau au-dessus des robinets
+  if($('oLv').checked){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.4;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(x0,Y(Zs));ctx.lineTo(W,Y(Zs));ctx.stroke();ctx.setLineDash([]);
+    if(lb)txt('niveau de l\'eau dans le réservoir',W-6,Y(Zs)-6,{s:13,a:'right',c:'#1c6dd0',b:1})}
+  if($('oPr').checked)for(const t of T){if(sh){txt('manque d\'eau',t.x-10,t.y-14,{s:14,b:1,a:'center',c:'#c92a2a',bg:'#fff',bd:'#c92a2a'});continue}const dh=Zs-t.z,ax=t.x+28;
+    if($('oLv').checked){arrow(ax,Y(Zs),ax,t.y,'#1c6dd0');txt('h = '+fmt(dh,1)+' m',ax+6,(Y(Zs)+t.y)/2+4,{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
+    const p=RHO*G*Math.max(0,dh)/1e5;
+    txt(sh?'manque d\'eau':fmt(p,2)+' bar',t.x-10,t.y-14,{s:14,b:1,a:'center',c:sh?'#c92a2a':'#13212b',bg:'#fff',bd:sh?'#c92a2a':'#8a99a6'})}
+  // règle des hauteurs
+  ctx.strokeStyle='#5b6b76';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(26,Y(0));ctx.lineTo(26,Y(40));ctx.stroke();
+  for(let m=0;m<=40;m+=5){ctx.beginPath();ctx.moveTo(22,Y(m));ctx.lineTo(30,Y(m));ctx.stroke();txt(m+' m',34,Y(m)+4,{s:11.5,c:'#5b6b76'})}
+  // manomètre glissé le long de l'axe de la tour
+  drawGauge();
+  if(lb){txt('réservoir',x0-30,Y(ZB+HT/2),{a:'right',b:1});txt('Ø '+DIAM+' m',x0-30,Y(ZB+HT/2)+16,{a:'right',s:12,c:'#5b6b76'});txt('château d\'eau',TX,Y0+30,{a:'center',s:13,c:'#3d4a55'})}
+}
+function arrow(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1+5);ctx.lineTo(x2,y2-5);ctx.stroke();
+  for(const [y,s] of [[y1,1],[y2,-1]]){ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1-4,y+7*s);ctx.lineTo(x1+4,y+7*s);ctx.fill()}}
+function house(x,z,w,fl){const yb=Y(z),hh=fl*3.2*PX+10;ctx.fillStyle='#f5efe3';ctx.strokeStyle='#8a7a5c';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,yb-hh,w,hh);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x-6,yb-hh);ctx.lineTo(x+w/2,yb-hh-24);ctx.lineTo(x+w+6,yb-hh);ctx.fill();
+  ctx.fillStyle='#bcd9ef';ctx.fillRect(x+10,yb-hh+10,14,14);ctx.fillRect(x+w-24,yb-hh+10,14,14);ctx.fillStyle='#8a7a5c';ctx.fillRect(x+w/2-6,yb-24,12,24)}
+function building(x,z,w,fl){const yb=Y(z),hh=fl*3*PX;ctx.fillStyle='#ece9e4';ctx.strokeStyle='#8a8378';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x,yb-hh,w,hh);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#bcd9ef';for(let f=0;f<fl;f++)for(let c=0;c<3;c++)ctx.fillRect(x+8+c*23,yb-(f+1)*3*PX+11,14,16);
+  ctx.strokeStyle='#b9b2a6';ctx.lineWidth=1;for(let f=1;f<fl;f++){ctx.beginPath();ctx.moveTo(x,yb-f*3*PX);ctx.lineTo(x+w,yb-f*3*PX);ctx.stroke()}}
+function pAt(z){return short()&&z<ZB?0:RHO*G*Math.max(0,zs()-z)} // réservoir vide et demande non satisfaite : la conduite se vide
+function drawGauge(){
+  const y=Y(MZ),gxp=TX+TW/2+70,gyp=Math.min(Y(2.5),Math.max(Y(38),y)),R=26,p=pAt(MZ)/1e5;
+  ctx.strokeStyle='#c2185b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(TX,y);ctx.lineTo(gxp-R,gyp);ctx.stroke();
+  ctx.fillStyle='#c2185b';ctx.beginPath();ctx.arc(TX,y,5.5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.strokeStyle='#13212b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(gxp,gyp,R,0,TAU);ctx.fill();ctx.stroke();
+  const a0=Math.PI*0.75,a1=Math.PI*2.25,PM=4;ctx.lineWidth=1.2;
+  for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;ctx.beginPath();ctx.moveTo(gxp+Math.cos(a)*(R-3),gyp+Math.sin(a)*(R-3));ctx.lineTo(gxp+Math.cos(a)*(R-(i%2?6:9)),gyp+Math.sin(a)*(R-(i%2?6:9)));ctx.stroke();
+    if(i%2===0)txt(i/2+'',gxp+Math.cos(a)*(R-15),gyp+Math.sin(a)*(R-15)+3.5,{s:9.5,a:'center'})}
+  const a=a0+(a1-a0)*Math.min(1,p/PM);ctx.strokeStyle='#c2185b';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(gxp,gyp);ctx.lineTo(gxp+Math.cos(a)*(R-5),gyp+Math.sin(a)*(R-5));ctx.stroke();
+  ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(gxp,gyp,2.5,0,TAU);ctx.fill();
+  txt('bar',gxp,gyp+16,{s:9.5,a:'center',c:'#5b6b76'});
+  txt(fmt(p,2)+' bar',gxp,gyp+R+17,{s:14,b:1,a:'center',c:'#c2185b',bg:'#fff'});
+  if($('oLb').checked)txt('manomètre (à glisser)',gxp,gyp-R-7,{s:12,a:'center',c:'#c2185b'});
+}
+
+/* ---------- Graphique : débits et niveau sur 24 h ---------- */
+function drawGraph(){
+  const d=window.devicePixelRatio||1,w=gv.width/d,hh=gv.height/d;
+  gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,hh);
+  const L=58,R=w-14,T1=8,gap=22,ph=(hh-T1-gap-22)/2,T2=T1+ph+gap;
+  const t1=Math.max(24,S.t),t0=t1-24,X=t=>L+(t-t0)/24*(R-L);
+  gx.font='12px "IBM Plex Sans",system-ui,sans-serif';
+  const panel=(top,max,step,lab,unit)=>{gx.strokeStyle='#e3e9ed';gx.lineWidth=1;gx.fillStyle='#5b6b76';gx.textAlign='right';gx.textBaseline='middle';
+    for(let v=0;v<=max+1e-9;v+=step){const y=top+ph-v/max*ph;gx.beginPath();gx.moveTo(L,y);gx.lineTo(R,y);gx.stroke();gx.fillText(String(v),L-6,y)}
+    gx.strokeStyle='#8a99a6';gx.strokeRect(L,top,R-L,ph);
+    gx.save();gx.translate(12,top+ph/2);gx.rotate(-Math.PI/2);gx.textAlign='center';gx.fillStyle='#3d4a55';gx.font='600 12px "IBM Plex Sans",system-ui,sans-serif';gx.fillText(lab+' ('+unit+')',0,0);gx.restore();gx.font='12px "IBM Plex Sans",system-ui,sans-serif'};
+  const qmax=Math.max(60,Math.ceil(Math.max(...S.hist.map(p=>Math.max(p.qin,p.qd)))/20)*20);
+  panel(T1,qmax,20,'Débits','m³/h');panel(T2,HT,2,'Niveau','m');
+  // heures
+  gx.textAlign='center';gx.textBaseline='top';gx.fillStyle='#5b6b76';
+  for(let k=Math.ceil(t0/3)*3;k<=t1+1e-9;k+=3){const x=X(k);gx.strokeStyle='#e3e9ed';gx.beginPath();gx.moveTo(x,T1);gx.lineTo(x,T1+ph);gx.moveTo(x,T2);gx.lineTo(x,T2+ph);gx.stroke();gx.fillText((k%24)+' h',x,T2+ph+4)}
+  const pts=S.hist.filter(p=>p.t>=t0-0.1).concat([{t:S.t,qin:S.qin,qd:S.qd,qout:S.qout,h:lvl()}]);
+  const line=(f,top,max,c,lw,step)=>{gx.strokeStyle=c;gx.lineWidth=lw;gx.beginPath();let prev=null;
+    for(const p of pts){const x=X(Math.max(t0,p.t)),y=top+ph-Math.min(max,f(p))/max*ph;if(!prev)gx.moveTo(x,y);else{if(step)gx.lineTo(x,prev);gx.lineTo(x,y)}prev=y}gx.stroke()};
+  gx.save();gx.beginPath();gx.rect(L,0,R-L,hh);gx.clip();
+  // zone remplie : excédent (pompe > demande) en vert, déficit en orange
+  line(p=>p.qd,T1,qmax,'#d9480f',2.2);line(p=>p.qin,T1,qmax,'#2f9e44',2.2,true);
+  gx.fillStyle='rgba(63,143,207,.18)';gx.beginPath();gx.moveTo(X(Math.max(t0,pts[0].t)),T2+ph);for(const p of pts)gx.lineTo(X(Math.max(t0,p.t)),T2+ph-p.h/HT*ph);gx.lineTo(X(S.t),T2+ph);gx.fill();
+  line(p=>p.h,T2,HT,'#1c6dd0',2.2);
+  gx.restore();
+  gx.textAlign='left';gx.textBaseline='top';gx.font='600 12px "IBM Plex Sans",system-ui,sans-serif';
+  gx.fillStyle='#2f9e44';gx.fillText('pompe',L+8,T1+4);gx.fillStyle='#d9480f';gx.fillText('demande',L+60,T1+4);
+}
+
+/* ---------- Panneau ---------- */
+function hhmm(t){const d=Math.floor(t/24)+1,m=Math.floor((t%24)*60+1e-6);return 'jour '+d+', '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function panel(){
+  $('vQp').textContent=$('sQp').value+' m³/h';$('vQd').textContent=$('sQd').value+' m³/h';
+  $('lQd').textContent=MODE==='jour'?'Demande moyenne sur 24 h':'Demande';
+  const h=lvl(),bal=S.qin-S.qout-S.ovf;
+  $('cnt').innerHTML=[['Heure',hhmm(S.t)],['Niveau d\'eau',fmt(h,2)+' m'],['Volume',fmt(S.V,0)+' / '+fmt(VMAX,0)+' m³'],
+    ['Pompe',fmt(S.qin,0)+' m³/h'],['Demande',fmt(S.qd,1)+' m³/h'],['Bilan (entrée − sortie)',(bal>0.05?'+':'')+fmt(bal,1)+' m³/h']]
+    .map(r=>'<li>'+r[0]+'</li><b>'+r[1]+'</b>').join('');
+  let o;
+  if(short())o='<b>Réservoir vide</b> : '+(S.qin>0?'la demande dépasse le débit de la pompe, ':'')+'il manque de l\'eau dans le village et la pression tombe.';
+  else if(S.ovf>0)o='<b>Réservoir plein</b> : l\'eau en trop part par le trop-plein. Le flotteur arrêterait la pompe.';
+  else if(!$('pOn').checked)o='<b>Pompe arrêtée</b> : seul le réservoir alimente le village, le niveau baisse.';
+  else if(S.qin===0)o='<b>Pompe arrêtée par le flotteur</b> (réservoir plein) ; elle redémarre quand le niveau descend à '+fmt(H_ON,1)+' m.';
+  else if(bal>0.05)o='La pompe fournit <b>plus</b> que la demande : le réservoir se remplit et le niveau monte.';
+  else if(bal<-0.05)o='La demande dépasse le débit de la pompe : le réservoir fournit la différence et <b>le niveau baisse</b>.';
+  else o='Débit de la pompe = demande : le niveau reste constant.';
+  $('obs').innerHTML=o;
+  const zS=zs(),dh=Math.max(0,zS-MZ),p=RHO*G*dh;
+  if(pAt(MZ)===0&&dh>0){$('pf').innerHTML='<div class="big">p ≈ 0 bar</div><div>Le réservoir est vide et le village consomme plus que la pompe ne fournit : la conduite se vide, il n\'y a plus de colonne d\'eau au-dessus du manomètre.</div>';return}
+  $('pf').innerHTML='<div>p = ρ · g · h</div>'+
+    '<div>h = hauteur d\'eau au-dessus du manomètre<br>= '+fmt(zS,1)+' m − '+fmt(MZ,1)+' m = <b>'+fmt(dh,1)+' m</b></div>'+
+    '<div class="big">p = 1000 · 9,81 · '+fmt(dh,1)+' = '+fmt(p/1000,0)+' kPa = '+fmt(p/1e5,2)+' bar</div>'+
+    '<small>ρ ≈ 1000 kg/m³, g = 9,81 N/kg ; pression relative (en plus de la pression atmosphérique), eau au repos. 1 bar = 10⁵ Pa ≈ 10 m d\'eau.</small>';
+}
+
+/* ---------- Boucle ---------- */
+let last=performance.now();
+function loop(now){
+  now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
+  if(!$('oPa').checked){let dt=fs*SPEED;S.ph+=fs;while(dt>1e-9){const d=Math.min(dt,0.01);step(d);dt-=d}}
+  // répartition visuelle de la demande entre les trois robinets
+  const tot=S.qout;S.flow=[tot*0.4,tot*0.35,tot*0.25];
+  drawScene();drawGraph();panel();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Événements ---------- */
+$('breset').onclick=reset;
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+for(const b of $('mode').children)b.onclick=()=>{MODE=b.dataset.m;for(const c of $('mode').children)c.classList.toggle('on',c===b)};
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+window.addEventListener('resize',resize);
+let MD=false;
+function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
+const setMZ=p=>{MZ=Math.max(0,Math.min(ZB+HT,(Y0-p.y)/PX))};
+cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(Math.abs(p.x-TX)<45||Math.abs(p.x-(TX+TW/2+70))<35&&p.y<Y0){MD=true;setMZ(p);cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{const p=wpt(e);if(MD)setMZ(p);else cv.style.cursor=Math.abs(p.x-TX)<45&&Math.abs(p.y-Y(MZ))<30?'grab':''});
+cv.addEventListener('pointerup',()=>MD=false);cv.addEventListener('pointercancel',()=>MD=false);
+$('ver').textContent='Version '+VERSION;
+reset();resize();requestAnimationFrame(loop);
+window.__S=()=>S; // pour les tests
+</script>
+</body>
+</html>

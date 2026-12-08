@@ -11,6 +11,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`titrage-acide-base/`](titrage-acide-base/) | Titrage acide–base : montage, courbe pH = f(V), indicateurs, répartition des espèces, équations, mélanges | utilisable |
 | [`dilution/`](dilution/) | Préparation d'une solution diluée : calcul c₁V₁ = c₂V₂, pipette et ballon jaugés, ménisque à la loupe, homogénéisation, contrôle | utilisable |
 | [`savon/`](savon/) | Le savon : action lavante (surface, huile, micelles, émulsion, rinçage), eau dure (précipitation avec Ca²⁺/Mg²⁺), bulle de savon (double couche) | utilisable |
+| [`chateau-eau/`](chateau-eau/) | Château d'eau : pompe à débit constant, demande réglable (constante ou journée type), niveau du réservoir, pression p = ρ·g·h aux robinets et au manomètre | en développement |
 
 ## Utilisation en classe
 
