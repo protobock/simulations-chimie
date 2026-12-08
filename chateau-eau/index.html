@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -255,11 +255,9 @@ function drawScene(){
   if(lb){txt('réservoir',x0-30,Y(ZB+HT/2),{a:'right',b:1});txt('Ø '+DIAM+' m',x0-30,Y(ZB+HT/2)+16,{a:'right',s:12,c:'#5b6b76'});txt('château d\'eau',TX,Y0+30,{a:'center',s:13,c:'#3d4a55'})}
 }
 function drawTaps(T,x0,lb,Zs,sh){
-  // robinets et jets (portée visuelle ∝ √(hauteur d'eau), formule de Torricelli)
+  // robinets
   for(let i=0;i<3;i++){const t=T[i],dh=Math.max(0,Zs-t.z),q=S.flow[i];
     ctx.fillStyle='#4a5862';ctx.fillRect(t.x-8,t.y-4,10,8);ctx.fillRect(t.x-9,t.y-2,3,8);
-    if(q>0.05&&dh>0){const v=Math.min(10,(sh?0.5:2)*Math.sqrt(dh)),xs=t.x-8,ys=t.y+5;ctx.strokeStyle='#3f8fcf';ctx.lineWidth=Math.min(5,1+q/4);ctx.lineCap='round';ctx.beginPath();
-      for(let s=0;s<=6;s+=0.25){const px=xs-v*s,py=ys+0.5*s*s;ctx.lineTo(px,py);if(py>Y(t.g)-2)break}ctx.stroke();ctx.lineCap='butt'}
     if(lb)txt(t.name,t.x+(TAB==='jura'?0:i===2?-10:-6),Y(t.g)+(TAB==='jura'?44:30),{s:13,a:'center',c:'#3d4a55'});
   }
   // ligne du niveau de l'eau et hauteurs d'eau au-dessus des robinets
