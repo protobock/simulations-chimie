@@ -3,7 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.0)
-Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu claude.ai : voir plus bas.
+Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions (1.0.0)
 - Mélanges (`MIXES`, panneau de boutons) : constituants avec diamètres `d0`–`d1` (mm, tirage log-uniforme) et masse (g). Grains tirés jusqu'à couvrir `AREA` px² ; masse de chaque grain ∝ d³.
