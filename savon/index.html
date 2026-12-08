@@ -18,7 +18,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
 input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
 
-.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.app{display:grid;grid-template-columns:clamp(280px,23vw,316px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
 .top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
@@ -54,7 +54,8 @@ input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='ht
 canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{background:#0e7490;border-color:#0e7490;color:#fff}
 /* vue élève (1.0.8) : 2e fenêtre pour le projecteur, sans commandes */
-.eleve .c-ac,.eleve .optbar,.eleve #breset,.eleve #bfs,.eleve #bel,.eleve #belp,.eleve #belf,.eleve .ver{display:none!important}
+.eleve .side button{pointer-events:none}
+.eleve .optbar,.eleve #breset,.eleve #bfs,.eleve #bel,.eleve #belp,.eleve #belf,.eleve .ver{display:none!important}
 .eleve .tabs{pointer-events:none}.eleve .tabs button:not(.on){display:none}.eleve .tabs button.on{border-radius:10px}
 .eleve canvas#sc{pointer-events:none}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
@@ -97,22 +98,21 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
   </section>
   <section class="card c-mo mol">
     <h2>Molécule de savon</h2>
-    <svg viewBox="0 0 330 118" role="img" aria-label="Stéarate de sodium : queue hydrophobe et tête hydrophile">
+    <svg viewBox="0 0 282 133" role="img" aria-label="Stéarate de sodium : queue non polaire donc hydrophobe, tête chargée donc hydrophile">
       <text x="4" y="16" font-size="14" fill="#13212b">CH<tspan font-size="10" dy="3">3</tspan><tspan dy="-3">–(CH</tspan><tspan font-size="10" dy="3">2</tspan><tspan dy="-3">)</tspan><tspan font-size="10" dy="3">16</tspan><tspan dy="-3">–COO</tspan><tspan font-size="10" dy="-6">−</tspan><tspan dy="6"> Na</tspan><tspan font-size="10" dy="-6">+</tspan></text>
-      <text x="326" y="16" font-size="12" fill="#5b6b76" text-anchor="end">stéarate de sodium</text>
       <path id="mtail" fill="none" stroke="#4a4f57" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="262" cy="52" r="13" fill="#d0342c"/>
-      <text x="262" y="57" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">−</text>
-      <circle cx="300" cy="44" r="7" fill="#7b4fc0"/><text x="300" y="48" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">+</text>
-      <text x="300" y="66" font-size="11" fill="#7b4fc0" text-anchor="middle">Na⁺</text>
-      <path d="M20 72 v6 h220 v-6 M130 78 v6" fill="none" stroke="#4a4f57" stroke-width="1.4"/>
-      <text x="130" y="98" font-size="13" font-weight="700" fill="#4a4f57" text-anchor="middle">queue hydrophobe</text>
-      <text x="130" y="113" font-size="12" fill="#5b6b76" text-anchor="middle">chaîne carbonée apolaire</text>
-      <path d="M249 72 v6 h26 v-6 M262 78 v6" fill="none" stroke="#d0342c" stroke-width="1.4"/>
-      <text x="262" y="98" font-size="13" font-weight="700" fill="#d0342c" text-anchor="middle">tête hydrophile</text>
-      <text x="262" y="113" font-size="12" fill="#5b6b76" text-anchor="middle">–COO⁻ ionique</text>
+      <circle cx="241" cy="52" r="13" fill="#d0342c"/>
+      <text x="241" y="57" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">−</text>
+      <circle cx="272" cy="40" r="7" fill="#7b4fc0"/><text x="272" y="44" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">+</text>
+      <text x="272" y="62" font-size="11" fill="#7b4fc0" text-anchor="middle">Na⁺</text>
+      <path d="M4 72 v6 h224 v-6 M116 78 v6" fill="none" stroke="#4a4f57" stroke-width="1.4"/>
+      <path d="M228 72 v6 h26 v-6 M241 78 v6" fill="none" stroke="#d0342c" stroke-width="1.4"/>
+      <text x="4" y="98" font-size="13" font-weight="700" fill="#4a4f57">queue hydrophobe</text>
+      <text x="280" y="98" font-size="13" font-weight="700" fill="#d0342c" text-anchor="end">tête hydrophile</text>
+      <text x="4" y="114" font-size="12.5" fill="#3d4a55">chaîne carbonée <tspan font-weight="700">non polaire</tspan>, donc hydrophobe</text>
+      <text x="280" y="130" font-size="12.5" fill="#3d4a55" text-anchor="end">–COO⁻ <tspan font-weight="700">chargée</tspan>, donc hydrophile</text>
     </svg>
-    <p>Dans l'animation, chaque molécule est dessinée ainsi (schéma, pas à l'échelle).</p>
+    <p>Stéarate de sodium. Dans l'animation, chaque molécule est dessinée ainsi (schéma, pas à l'échelle).</p>
   </section>
 </div>
 
@@ -132,7 +132,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -192,7 +192,7 @@ function addHard(){
   for(let i=0;i<8;i++)S.ca.push({el:i%2?'Mg':'Ca',x:rnd(60,W-60),y:rnd(SURF+40,FAB-40),vx:0,vy:0,m:[],t:null,cl:null,idx:0,wait:rnd(30,150)});
   S.rinsed=false;S.msg='hard';upd();
 }
-function shake(){if(S.rinse>0)return;S.shake=110;S.shook=true;S.msg='shaking';upd()}
+function shake(){if(S.rinse>0)return;S.shake=60;S.shook=true;S.msg='shaking';upd()}
 function rinse(){if(S.rinse>0)return;S.shake=0;S.rinse=200;S.msg='rinsing';upd()}
 
 /* ---------- Simulation ---------- */
@@ -386,7 +386,7 @@ function endShake(){
   if(!act){S.msg=S.mol.length?'allPpt':'noSoap';upd();return}
   const cov=coverage(st);
   const need=NDROP*Math.floor(TAU*(dropR()+HR-1)/15);
-  if(cov<0.9){S.msg='lowCov';upd();return}
+  if(cov<0.8){S.msg='lowCov';upd();return}
   if(act<need){S.msg='lowTot';upd();return}
   S.lift=0;S.msg='lift';upd();
 }
@@ -714,7 +714,7 @@ function drawBubble(){
 }
 
 /* ---------- Molécule du panneau ---------- */
-(function(){let d='M20 52',n=16;for(let i=1;i<=n;i++){d+=` L${20+i*14} ${i%2?42:52}`}$('mtail').setAttribute('d',d+' L249 52')})();
+(function(){let d='M4 52',n=16;for(let i=1;i<=n;i++){d+=` L${4+i*14} ${i%2?42:52}`}$('mtail').setAttribute('d',d)})();
 
 /* ---------- Événements ---------- */
 $('bsoap').onclick=addSoap;$('bshake').onclick=shake;$('brinse').onclick=rinse;$('bhard').onclick=addHard;
@@ -760,7 +760,8 @@ function elRx(d){
   if(d.tab!==TAB)setTab(d.tab);
   ['oNa','oCh','oLb','oLo','oPa'].forEach((id,i)=>$(id).checked=!!d.o[i]);
   LP.x=d.lp[0];LP.y=d.lp[1];LPB.x=d.lpb[0];LPB.y=d.lpb[1];
-  if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;if($('cnt').innerHTML!==d.cnt)$('cnt').innerHTML=d.cnt;
+  let ch=false;if($('obs').innerHTML!==d.obs){$('obs').innerHTML=d.obs;ch=true}if($('cnt').innerHTML!==d.cnt){$('cnt').innerHTML=d.cnt;ch=true}
+  if(ch||d.tab!==fitTab)fitSide(d.tab);
   const grp=(a,k,f)=>{const o=[];if(a)for(let i=0;i<a.length;i+=k)o.push(f(i));return o};
   if(d.tab==='lav'){
     S.t=d.t;S.shake=d.sh;S.rinse=d.ri;
@@ -776,6 +777,10 @@ function elRx(d){
     grp(d.bn,4,i=>{const n=BN[i/4];if(n){n.x=d.bn[i];n.y=d.bn[i+1];n._sx=d.bn[i+2];n._sy=d.bn[i+3]}});
   }
 }
+// vue élève : tout le volet de gauche doit rester visible → réduit (zoom) s'il dépasse la hauteur
+let fitTab='';
+function fitSide(t){if(!ELEVE)return;fitTab=t||TAB;const sd=document.querySelector('.side');sd.style.zoom='1';
+  const k=sd.clientHeight/sd.scrollHeight;if(k<1)sd.style.zoom=(k*0.99).toFixed(3)}
 let elFs=false;
 function elUI(){if(ELEVE)return;const on=!!(EW&&!EW.closed);$('belf').hidden=!on;$('belp').hidden=!on;if(!on){elFs=false;elFz=false}
   $('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
@@ -807,7 +812,8 @@ if(!ELEVE){
   var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
     const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
   document.addEventListener('click',goFs);
-  document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;resize();try{window.opener&&window.opener.postMessage('savon-eleve:fs:'+(document.fullscreenElement?1:0),'*')}catch(e){}});
+  window.addEventListener('resize',()=>fitSide());
+  document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;resize();fitSide();try{window.opener&&window.opener.postMessage('savon-eleve:fs:'+(document.fullscreenElement?1:0),'*')}catch(e){}});
   if(!window.opener){const m=document.createElement('p');m.id='belno';m.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';document.body.appendChild(m)}
 }
 reset();resize();loop();
