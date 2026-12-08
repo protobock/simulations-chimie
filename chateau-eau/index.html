@@ -62,11 +62,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* vue élève : réglages, options et boutons masqués, rien de cliquable */
 .eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
 .eleve .side,.eleve .stagew{pointer-events:none}
+.elv{display:none}.eleve .elv{display:block}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
 #belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
 </style>
 </head>
 <body>
+<div id="eptr" hidden></div>
 <button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
 <main class="app" id="app">
 <div class="top">
@@ -92,6 +96,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="seg" id="mode"><button data-m="const" class="on">Constante</button><button data-m="jour">Journée type</button></div>
     <div class="sl"><span id="lQd">Demande moyenne</span><b id="vQd"></b></div>
     <input type="range" id="sQd" min="0" max="60" step="1" value="20" aria-label="Demande en eau">
+  </section>
+  <section class="card c-ob elv">
+    <h2>Débits</h2>
+    <div class="fl"><span style="color:#2f9e44">Pompe</span><b id="ePq"></b></div>
+    <div class="fl"><span style="color:#d9480f">Demande</span><b id="eDq"></b></div>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -125,7 +134,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -394,6 +403,7 @@ function hhmm(t){const d=Math.floor(t/24)+1,m=Math.floor((t%24)*60+1e-6);return 
 // OpenBoard : réécrire le panneau seulement s'il change (sinon le navigateur repeint sans cesse et les cases à cocher réagissent avec retard)
 const PH={};function setH(id,v){if(PH[id]!==v){PH[id]=v;$(id).innerHTML=v}}
 function panel(){
+  if(ELEVE){setH('ePq',S.qin>0?fmt(S.qin,0)+' m³/h':'0 (arrêtée)');setH('eDq',fmt(S.qd,MODE==='jour'?1:0)+' m³/h')}
   setH('vQp',$('sQp').value+' m³/h');setH('vQd',$('sQd').value+' m³/h');
   setH('lQd',MODE==='jour'?'Demande moyenne sur 24 h':'Demande');
   const h=lvl(),bal=S.qin-S.qout-S.ovf;
@@ -451,9 +461,16 @@ $('tTour').onclick=()=>setTab('tour');$('tJura').onclick=()=>setTab('jura');
 // #eleve : réglages et commandes masqués ; la fenêtre maître envoie son état (postMessage, marche aussi en file://).
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false;
 if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
 const CBX=['pOn','pAuto','oLv','oPr','oLb','oPa'];
-function elState(){return JSON.stringify({tab:TAB,S,mode:MODE,mz:MZ,mxj:MXJ,qp:$('sQp').value,qd:$('sQd').value,cb:CBX.map(id=>$(id).checked)})}
-function elApply(d){if(d.tab!==TAB)setTab(d.tab);const ph=S?S.ph:0;S=ST[TAB]=d.S;S.ph=ph;MODE=d.mode;MZ=d.mz;MXJ=d.mxj;$('sQp').value=d.qp;$('sQd').value=d.qd;CBX.forEach((id,i)=>$(id).checked=d.cb[i])}
+let elHK='',PTR=null;
+function elState(){const st=Object.assign({},S);delete st.hist;const hk=TAB+S.hist.length+':'+(S.hist.length?S.hist[S.hist.length-1].t:0);let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
+  return JSON.stringify({tab:TAB,S:st,hist,ptr:PTR,mode:MODE,mz:MZ,mxj:MXJ,qp:$('sQp').value,qd:$('sQd').value,cb:CBX.map(id=>$(id).checked)})}
+function elApply(d){if(d.tab!==TAB)setTab(d.tab);const ph=S?S.ph:0,oh=S?S.hist:[];S=ST[TAB]=d.S;S.ph=ph;S.hist=d.hist||oh;showPtr(d.ptr);MODE=d.mode;MZ=d.mz;MXJ=d.mxj;$('sQp').value=d.qp;$('sQd').value=d.qd;CBX.forEach((id,i)=>$(id).checked=d.cb[i])}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
     if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
@@ -463,9 +480,17 @@ if(!ELEVE){
     EW=window.open(location.href.split('#')[0]+'#eleve','chateau-eleve',ft);elUI()};
   // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
   $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({chateauFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({chateauFS:1},'*')}catch(e2){}}};
-  $('belf').onclick=()=>{elFz=!elFz;elUI()};
-  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({chateau:elState()},'*')}catch(e){}},100);
-  window.addEventListener('message',e=>{if(e.data==='chateau-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  $('belf').onclick=()=>{elFz=!elFz;elUI();if(!elFz)elHK=''};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({chateau:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  // pointeur : position de la souris / du stylet sur la scène (coordonnées du monde), le graphique ou une carte (fractions)
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y};return}
+    r=gv.getBoundingClientRect();if(inR(r,x,y)){PTR={z:'g',a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}
+    const cs=[...document.querySelectorAll('.card')];for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='chateau-eleve:hi'&&e.source){if(EW!==e.source)elHK='';EW=e.source;elUI()}});
   setInterval(elUI,1000);
 }else{
   window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
