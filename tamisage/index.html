@@ -103,7 +103,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -382,11 +382,11 @@ function drawBeaker(){
   ctx.restore();
 }
 /* Vue de dessus du tamis choisi, à l'échelle réelle : toile (fils + trous carrés) et quelques grains */
-const TVX=560,TVY=62,TVS=300;
+const TVX=560,TVY=62,TVS=300,TVK=25;       // vue de dessus : 25 px/mm, fenêtre de 12 mm
 function drawTop(){
   const t=S.trays[S.sel]||S.trays[0];
   const m=t.m||(S.trays.length>1?S.trays[S.trays.length-2].m:1);
-  const k=TVS/(2.6*1.4*m);                 // px par mm : environ 3 mailles dans la fenêtre
+  const k=TVK;                              // px par mm : même échelle pour tous les tamis (1.0.1)
   ctx.fillStyle='#13212b';ctx.font='600 16px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
   ctx.fillText('Vue de dessus : '+(t.m?'tamis '+fmm(t.m)+' mm (ouverture des mailles)':'fond'),TVX,TVY-34);
   ctx.fillStyle='#5b6b76';ctx.font='13.5px "IBM Plex Sans",sans-serif';
@@ -404,15 +404,15 @@ function drawTop(){
   if(!S.tv||S.tv.key!==key){
     const P=[];let s2=13+S.sel*7+t.g.length;const r2=()=>{s2=(s2*16807)%2147483647;return(s2-1)/2147483646};
     const hs=g=>(g.id*2654435761)%4093,gs=t.g.slice().sort((a,b)=>hs(a)-hs(b)); // ordre mélangé mais stable
-    for(const g of gs){if(P.length>=40)break;const R=g.d*k/2;if(R<1.2)continue;
+    for(const g of gs){if(P.length>=160)break;const R=g.d*k/2;if(R<1.2)continue;
       for(let tr=0;tr<25;tr++){const x=TVX+R*0.3+r2()*(TVS-R*0.6),y=TVY+R*0.3+r2()*(TVS-R*0.6);
         if(P.every(q=>Math.hypot(q.x-x,q.y-y)>q.R+R+2)){P.push({x,y,R,g});break}}}
     // poussière trop fine pour être vue : petits points
-    const fine=gs.filter(g=>g.d*k/2<1.2).length;
+    const fine=gs.filter(g=>g.d*k/2<1.2); // poussière, dessinée en points de sa couleur
     S.tv={key,P,fine};
   }
-  if(S.tv.fine){let s3=5;const r3=()=>{s3=(s3*16807)%2147483647;return(s3-1)/2147483646};ctx.fillStyle='rgba(90,70,50,.55)';
-    const n=Math.min(600,S.tv.fine*6);for(let i=0;i<n;i++){ctx.fillRect(TVX+r3()*TVS,TVY+r3()*TVS,1.4,1.4)}}
+  if(S.tv.fine.length){const F=S.tv.fine;let s3=5;const r3=()=>{s3=(s3*16807)%2147483647;return(s3-1)/2147483646};
+    const n=Math.min(1500,F.length*4);for(let i=0;i<n;i++){ctx.fillStyle=F[i%F.length].col;ctx.fillRect(TVX+r3()*TVS,TVY+r3()*TVS,1.4,1.4)}}
   for(const q of S.tv.P)drawGrain(q.x,q.y,q.R,q.g);
   ctx.restore();
   ctx.strokeStyle='#5d6873';ctx.lineWidth=1.5;ctx.strokeRect(TVX,TVY,TVS,TVS);
