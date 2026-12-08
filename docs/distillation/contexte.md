@@ -1,0 +1,20 @@
+# La distillation — contexte et choix
+
+Choix communs à toutes les simulations : `docs/contexte.md`.
+
+## Usage
+Comparer la distillation simple et la distillation fractionnée (colonne de Vigreux) : montage, rôle du thermomètre (bulbe au niveau de la sortie latérale), du réfrigérant (eau entrant par le bas), courbe θ en tête = f(volume distillé), fractions. Cas d'un soluté non volatil (sulfate de cuivre : distillat incolore) et de deux liquides miscibles (éthanol-eau avec azéotrope, cyclohexane-toluène idéal).
+
+## Choix et raisons
+| Choix | Raison |
+|---|---|
+| Deux onglets, même mélange, courbe de l'autre onglet superposée | Demande de Pascal (deux onglets) ; la comparaison des courbes montre l'effet de la colonne. |
+| Réglage automatique à ≈ 1 goutte/s par défaut | L'énergie de vaporisation par mL varie beaucoup (eau 2,25 kJ/mL, cyclohexane 0,28 kJ/mL) : à puissance fixe, la colonne ne sépare pas pareil selon le mélange. Le réglage manuel reste pour montrer l'effet d'un chauffage trop fort. |
+| Modèle à plateaux théoriques (3 pour la Vigreux) avec reflux venant des pertes thermiques | Ordre de grandeur usuel d'une colonne de Vigreux de laboratoire (2 à 4 plateaux) ; donne paliers et sauts réalistes sans simuler la colonne en détail. |
+| Volumes additifs | Simplification (la contraction éthanol-eau, ≈ 3 %, est négligée). |
+
+## Données (aucune dans les tables de l'école, sauf les éléments : toutes marquées * dans la simulation)
+- Teb, volumes molaires, cp, enthalpies de vaporisation : valeurs usuelles (CRC Handbook of Chemistry and Physics) : éthanol 78,3 °C, cyclohexane 80,7 °C, toluène 110,6 °C.
+- Constantes d'Antoine (mmHg, °C) : eau 8,07131 / 1730,63 / 233,426 ; éthanol 8,20417 / 1642,89 / 230,3 ; cyclohexane 6,84130 / 1201,53 / 222,65 ; toluène 6,95464 / 1344,8 / 219,48 (valeurs usuelles, NIST / Dortmund Data Bank).
+- Éthanol-eau : Van Laar ln γ, A₁₂ = 1,6798, A₂₁ = 0,9227 ; vérifié : azéotrope 78,2 °C à x(éthanol) ≈ 0,89 (≈ 96 % vol), y = 0,44 pour x = 0,10 (données expérimentales usuelles : 0,44).
+- Ébullioscopie de la solution de CuSO₄ : Kéb(eau) = 0,512 K·kg/mol, i ≈ 2.

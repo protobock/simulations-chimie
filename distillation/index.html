@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distillation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
+input[type=range]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
+.tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
+.tabs button.on{background:#f6d0de;border-color:#c2185b}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+.seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:none}
+.seg button.on,.grid2 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 button{min-height:34px;font-size:13.5px;padding:2px 6px;line-height:1.2}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:3px 0;cursor:pointer}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;margin-top:4px}
+.sl b{font-variant-numeric:tabular-nums}
+.sub{font-weight:700;font-size:14px;margin:6px 0 2px}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
+.cnt{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right;color:var(--ink)}
+#obs{margin:6px 0 0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+.pf{margin:0;font-size:14px;line-height:1.4}
+.ftab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:0 4px 2px 0}
+.ftab td{padding:1px 4px 1px 0;border-top:1px solid #d7e3ef}
+.ftab td:not(:first-child),.ftab th:not(:first-child){text-align:right}
+.ftab tr.cur td{font-weight:700}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+.cvg{height:31%;min-height:130px;position:relative;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:#f6d0de;border-color:#c2185b}
+/* vue élève : réglages, options et boutons masqués, rien de cliquable */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+.elv{display:none}.eleve .elv{display:block}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
+</style>
+</head>
+<body>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
+<main class="app" id="app">
+<div class="top">
+  <h1>Distillation<span class="ver" id="ver"></span></h1>
+  <div class="tabs"><button id="tSim" class="on">Distillation simple</button><button id="tVig">Colonne de Vigreux</button></div>
+  <button id="breset">Recommencer</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-ac">
+    <h2>Réglages</h2>
+    <div class="sub">Mélange dans le ballon (150 mL)</div>
+    <div class="grid2" id="mixes"></div>
+    <div id="xbox"><div class="sl"><span id="lX">Éthanol</span><b id="vX"></b></div>
+    <input type="range" id="sX" min="10" max="80" step="5" value="40" aria-label="Proportion du constituant le plus volatil"></div>
+    <p class="hint" id="xlock" hidden>Recommencer pour changer le mélange.</p>
+    <hr>
+    <label class="row"><input type="checkbox" id="hOn">Chauffe-ballon allumé</label>
+    <label class="row"><input type="checkbox" id="aOn" checked>Réglage automatique (≈ 1 goutte/s)</label>
+    <div class="sl"><span>Puissance de chauffe</span><b id="vP"></b></div>
+    <input type="range" id="sP" min="10" max="100" step="5" value="60" aria-label="Puissance de chauffe">
+    <label class="row"><input type="checkbox" id="wOn" checked>Eau de refroidissement</label>
+    <button id="bfr" style="width:100%;margin-top:4px">Changer d'éprouvette</button>
+  </section>
+  <section class="card c-ob elv">
+    <h2>Thermomètre</h2>
+    <div class="fl"><span style="color:#c2185b">θ en tête</span><b id="eTh"></b></div>
+    <div class="fl"><span>Distillat</span><b id="eV"></b></div>
+  </section>
+  <section class="card c-ob">
+    <h2>Mesures</h2>
+    <ul class="cnt" id="cnt"></ul>
+    <p id="obs"></p>
+  </section>
+  <section class="card c-mo">
+    <h2>Fractions recueillies</h2>
+    <div id="frs"></div>
+  </section>
+  <section class="card c-mo">
+    <h2>Principe</h2>
+    <p class="pf" id="pri"></p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oC">Compositions</label>
+    <label><input type="checkbox" id="oTb">θ du ballon</label>
+    <label><input type="checkbox" id="oTe" checked>Teb purs</label>
+    <label><input type="checkbox" id="oG" checked>Autre onglet</label>
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oPa">Pause</label>
+    <span class="spd">1 s =<span class="seg" id="spd"><button data-s="30">30 s</button><button data-s="60" class="on">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button></span></span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+  <div class="cvg"><canvas id="gr"></canvas></div>
+</div>
+</main>
+
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ---------- Données (valeurs hors tables de l'école : marquées *, sources dans docs/distillation/contexte.md) ---------- */
+// teb (°C, 1 atm), Vm volume molaire du liquide (mL/mol, 20 °C), cp (J/(mol·K)), dH enthalpie de vaporisation à teb (kJ/mol),
+// ant : constantes d'Antoine (p en mmHg, θ en °C), log10 p = A − B/(C + θ)
+const C={
+  eau:{n:'eau',teb:100,Vm:18.07,cp:75.3,dH:40.7,ant:[8.07131,1730.63,233.426]},
+  eth:{n:'éthanol',teb:78.3,Vm:58.4,cp:112,dH:38.6,ant:[8.20417,1642.89,230.3]},
+  cyc:{n:'cyclohexane',teb:80.7,Vm:108.8,cp:156,dH:30.0,ant:[6.84130,1201.53,222.65]},
+  tol:{n:'toluène',teb:110.6,Vm:106.9,cp:157,dH:33.2,ant:[6.95464,1344.8,219.48]}};
+// A = constituant le plus volatil ; vl = paramètres de Van Laar (ln γ) ; col = couleur d'un soluté non volatil (rgb)
+const MIX={
+  cu:{n:'Sulfate de cuivre (aq)',A:'eau',B:null,c0:0.3,col:[25,105,200]},
+  vin:{n:'Vin rouge (12 % vol)',A:'eth',B:'eau',vl:[1.6798,0.9227],xv:12,col:[125,18,48]},
+  ew:{n:'Eau + éthanol',A:'eth',B:'eau',vl:[1.6798,0.9227]},
+  ct:{n:'Cyclohexane + toluène',A:'cyc',B:'tol',vl:null}};
+const ORD=['cu','vin','ew','ct'];
+const V0=150,VFR=25,NFR=8,TAMB=20,PMAX=300,DROP=0.05,DAUTO=1;   // goutte ≈ 0,05 mL ; réglage automatique : 1 goutte/s
+// onglets : Np = plateaux théoriques de la colonne (en plus du ballon), kL = pertes thermiques du trajet de la vapeur (W/K), Cp = capacité thermique du verre (J/K)
+const GEO={sim:{Np:0,kL:0.12,Cp:40},vig:{Np:3,kL:0.6,Cp:100}};
+
+/* ---------- Équilibre liquide-vapeur (Raoult modifiée, γ de Van Laar), tabulé ---------- */
+const EQ={};let E=null;
+function buildEq(k){const m=MIX[k],a=C[m.A].ant,b=C[m.B].ant,P=(q,T)=>Math.pow(10,q[0]-q[1]/(q[2]+T));
+  const g=x=>{if(!m.vl)return[1,1];const A12=m.vl[0],A21=m.vl[1],x2=1-x,d=A12*x+A21*x2;return[Math.exp(A12*Math.pow(A21*x2/d,2)),Math.exp(A21*Math.pow(A12*x/d,2))]};
+  const N=800,X=[],Y=[],T=[];
+  for(let i=0;i<=N;i++){const x=i/N,gg=g(x);let lo=0,hi=160,t=0;
+    for(let j=0;j<50;j++){t=(lo+hi)/2;const p=x*gg[0]*P(a,t)+(1-x)*gg[1]*P(b,t);if(p>760)hi=t;else lo=t}
+    X.push(x);T.push(t);Y.push(Math.min(1,x*gg[0]*P(a,t)/760))}
+  let im=N;for(let i=N/2;i<=N;i++)if(Y[i]<=X[i]+1e-5){im=i;break}   // azéotrope (éthanol-eau : ≈ 0,89)
+  return{N,X,Y,T,im}}
+function lerp(A,x){const n=E.N,u=clamp(x,0,1)*n,i=Math.min(n-1,Math.floor(u)),f=u-i;return A[i]+(A[i+1]-A[i])*f}
+const eqY=x=>lerp(E.Y,x),tBub=x=>lerp(E.T,x);
+function invY(y){const Y=E.Y;if(y>=Y[E.im])return E.X[E.im];if(y<=0)return 0;let lo=0,hi=E.im;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(Y[m]<y)lo=m;else hi=m}return E.X[lo]+(E.X[hi]-E.X[lo])*(y-Y[lo])/(Y[hi]-Y[lo]||1)}
+const tDew=y=>tBub(invY(y));
+// composition du distillat : Np plateaux au-dessus du ballon, taux de reflux R (droite opératoire de rectification)
+function solveXD(xB,R,Np){const yS=eqY(xB);if(Np===0)return yS;
+  const g=xd=>{let y=xd;for(let k=0;k<Np;k++){const x=invY(y);y=(R*x+xd)/(R+1)}return y};
+  const hi=E.X[E.im];if(g(hi)<=yS)return hi;let lo=Math.min(yS,hi),h=hi;
+  for(let j=0;j<40;j++){const m=(lo+h)/2;if(g(m)<yS)lo=m;else h=m}return(lo+h)/2}
+
+/* ---------- État ---------- */
+let TAB='sim',MK='ew',S,SPEED=60;const ST={};
+const mix=()=>MIX[S.mk],cA=()=>C[mix().A],cB=()=>mix().B?C[mix().B]:null;
+const curXV=()=>MK==='cu'?0:MIX[MK].xv||+$('sX').value;
+const volOf=(nA,nB)=>nA*C[MIX[S.mk].A].Vm+(MIX[S.mk].B?nB*C[MIX[S.mk].B].Vm:0);
+const pctA=(nA,nB)=>{const v=volOf(nA,nB);return v>0?100*nA*cA().Vm/v:0};
+const newFr=()=>({nA:0,nB:0,t0:null,t1:null});
+function reset(){const m=MIX[MK],xv=curXV();let nA,nB=0,s=0;
+  if(MK==='cu'){nA=V0/C.eau.Vm;s=m.c0*V0/1000}else{nA=V0*xv/100/C[m.A].Vm;nB=V0*(1-xv/100)/C[m.B].Vm}
+  E=m.B?(EQ[MK]=EQ[MK]||buildEq(MK)):null;
+  S=ST[TAB]={mk:MK,xv,t:0,P:0,nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
+  rec();ui()}
+function fv(fr){return volOf(fr.nA,fr.nB)}
+function rec(){const h=S.hist,l=h[h.length-1];
+  if(l&&Math.abs(S.dist-l.v)<0.25&&Math.abs(S.Th-l.T)<0.4&&Math.abs(S.Tb-l.b)<0.4)return;
+  h.push({v:S.dist,T:S.Th,b:S.Tb,t:S.t});if(h.length>3000)h.splice(1,1)}
+
+/* ---------- Physique ---------- */
+function step(dt){
+  const m=mix(),A=cA(),B=cB(),g=GEO[TAB];
+  const VL=volOf(S.nA,S.nB);
+  if(S.on&&!S.stop&&VL<8)S.stop='sec';
+  const xB=B?S.nA/Math.max(1e-9,S.nA+S.nB):1;
+  const Tbub=B?tBub(xB):100+0.512*2*S.s/(S.nA*0.01802);   // ébullioscopie (i ≈ 2) pour la solution aqueuse
+  const Cst=S.nA*A.cp+(B?S.nB*B.cp:0)+150;                // liquide + verre et chauffe-ballon
+  const loss=0.4*(S.Tb-TAMB);
+  let Vb=0,dH=A.dH*1000;
+  if(B){const yS=eqY(xB);dH=(yS*A.dH+(1-yS)*B.dH)*1000}
+  const Lw=g.kL*Math.max(0,S.Tb-TAMB);
+  let P=0;if(S.on&&!S.stop){if($('aOn').checked){const vm=B?S.xd*A.Vm+(1-S.xd)*B.Vm:A.Vm;P=S.Tb<Tbub-0.5||S.f<1?0.7*PMAX:Math.min(PMAX,loss+Lw+dH*DAUTO*DROP/vm)}else P=PMAX*$('sP').value/100}
+  S.P=P;
+  if(S.Tb>=Tbub-0.5&&P>loss){S.Tb=Tbub;Vb=(P-loss)/dH}   // tolérance : la θ d'ébullition monte quand la composition change
+  else{S.Tb=Math.min(Tbub,S.Tb+(P-loss)/Cst*dt)}
+  // vapeur dans le col (ou la colonne) : elle se condense sur le verre froid jusqu'à ce qu'il soit chaud ; pertes kL·(θ−θamb)
+  const Q=Vb>0?Vb*dH-Lw:-Lw;
+  if(S.f<1||Q<0)S.f=clamp(S.f+Q/(g.Cp*Math.max(15,S.Tb-TAMB))*dt,0,1);
+  let D=0,xd=1,R=0;
+  if(S.f>=1&&Q>0){D=Q/dH;R=Math.min(50,(Lw/dH)/D);xd=B?solveXD(xB,R,g.Np):1}
+  S.Vb=Vb;S.D=D;S.R=R;
+  if(D>0){S.xd=xd;let dA=Math.min(S.nA,D*xd*dt),dB=B?Math.min(S.nB,D*(1-xd)*dt):0;
+    S.nA-=dA;S.nB-=dB;const dv=volOf(dA,dB);S.Dml=dv/dt;S.dist+=dv;
+    if($('wOn').checked){const fr=S.fr[S.fr.length-1],Tv=B?tDew(xd):100;fr.nA+=dA;fr.nB+=dB;   // plage de θ de la vapeur pendant la fraction
+      fr.t0=fr.t0===null?Tv:Math.min(fr.t0,Tv);fr.t1=fr.t1===null?Tv:Math.max(fr.t1,Tv);
+      if(fv(fr)>=VFR){if(S.fr.length<NFR)S.fr.push(newFr());else S.stop='plein'}}
+    else S.lost+=dv}
+  else S.Dml=0;
+  // thermomètre en tête : suit la vapeur (point de rosée du distillat) quand elle l'atteint, sinon refroidit lentement
+  const tgt=S.f>=0.999&&Vb>0?(B?tDew(xd):100):TAMB,tau=S.f>=0.999&&Vb>0?3:40;
+  S.Th+=(tgt-S.Th)*(1-Math.exp(-dt/tau));
+  S.t+=dt;rec();
+}
+
+/* ---------- Scène (monde logique 1000 × 560) ---------- */
+const W=940,H=560,XO=60,FX=230,FY=436,FR=74,FTOP=FY-Math.sqrt(FR*FR-13*13);
+const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
+const gv=$('gr'),gx=gv.getContext('2d');
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+function resize(){const d=window.devicePixelRatio||1;let r=cv.parentNode.getBoundingClientRect();
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+  r=gv.parentNode.getBoundingClientRect();gv.width=Math.round(r.width*d);gv.height=Math.round(r.height*d)}
+function geo(){const v=TAB==='vig',HY=v?150:250;const C1={x:FX+80,y:HY+26},C2={x:612,y:HY+(v?130:96)};return{v,HY,C1,C2,AX:C2.x+40,tip:392,top:HY+44}}
+const ECX=652,EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
+const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
+function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+function tube(pts,w,fill){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle=GLASS;ctx.lineWidth=w+4;ctx.stroke();ctx.strokeStyle=fill||GLIN;ctx.lineWidth=w;ctx.stroke()}
+function seg(pts,w,col){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const lp=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
+function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha||.75)+')';
+  const VL=Math.max(1,volOf(S.nA,S.nB)),c=m===MIX.cu?S.s/(VL/1000):V0/VL;   // concentration du soluté coloré
+  const a=m===MIX.cu?clamp(.22+c*0.55,.22,.95):clamp(.45+.25*(c-1),.45,.95);const k=m.col;return'rgba('+k[0]+','+k[1]+','+k[2]+','+a+')'}
+// hauteur d'une calotte sphérique de volume v dans une sphère de rayon r (fraction du volume total)
+function capH(fr){let lo=0,hi=2;for(let i=0;i<30;i++){const h=(lo+hi)/2;if(h*h*(3-h)/4<fr)lo=h;else hi=h}return(lo+hi)/2}
+
+function drawScene(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX-XO*K,OY);
+  const G=geo(),lb=$('oLb').checked,P=S.on&&!S.stop?+$('sP').value/100:0,ph=S.ph;
+  // paillasse et statif
+  ctx.fillStyle='#e8edf0';ctx.fillRect(XO,548,W,12);
+  ctx.fillStyle='#b9c4cb';ctx.fillRect(96,40,8,508);ctx.fillRect(70,540,110,8);
+  const clampAt=(y,x2)=>{ctx.fillStyle='#9aa7b0';ctx.fillRect(100,y-4,x2-100,8)};
+  clampAt(G.top+(G.v?20:-6),FX-14);
+  // chauffe-ballon
+  ctx.fillStyle='#4a5560';ctx.beginPath();ctx.roundRect(FX-100,FY+6,200,542-FY-6,10);ctx.fill();
+  ctx.fillStyle='#2d353c';ctx.beginPath();ctx.ellipse(FX,FY+8,92,12,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#6b7680';ctx.beginPath();ctx.arc(FX,FY,FR+10,0.08*Math.PI,0.92*Math.PI);ctx.lineTo(FX-FR,FY+8);ctx.fill();
+  if(P>0){const gr=ctx.createRadialGradient(FX,FY+FR,10,FX,FY+FR,FR+20);gr.addColorStop(0,'rgba(255,110,30,'+(0.35+0.5*P)+')');gr.addColorStop(1,'rgba(255,110,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(FX,FY,FR+10,0,Math.PI);ctx.fill()}
+  ctx.fillStyle=P>0?'#ff6a1a':'#7d8790';ctx.beginPath();ctx.arc(FX+70,FY+70,6,0,TAU);ctx.fill();
+  // ballon : liquide, bulles, pierre ponce
+  ctx.save();ctx.beginPath();ctx.arc(FX,FY,FR,0,TAU);ctx.fillStyle='rgba(240,247,250,.9)';ctx.fill();ctx.clip();
+  const VL=volOf(S.nA,S.nB),hh=capH(clamp(VL/250,0,1))*FR,ys=FY+FR-hh;
+  ctx.fillStyle=liqCol();ctx.fillRect(FX-FR,ys,2*FR,hh+2);
+  ctx.fillStyle='#8c8f8a';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(FX-22+i*11,FY+FR-5-(i%2)*2,3+(i%3),0,TAU);ctx.fill()}
+  if(S.Vb>0&&hh>6){const n=Math.min(30,4+S.Vb*6000);ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle='rgba(90,110,125,.5)';ctx.lineWidth=0.8;
+    for(let i=0;i<n;i++){const u=(ph*(0.8+hash(i)*0.6)+hash(i+50))%1,x=FX-30+hash(i+9)*60+Math.sin(ph*5+i)*3,y=FY+FR-6-u*(hh-6),r=1.5+u*3*hash(i+3);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke()}}
+  ctx.restore();
+  ctx.strokeStyle=GLASS;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(FX,FY,FR,-Math.PI/2+0.18,-Math.PI/2-0.18+TAU);ctx.stroke();
+  // col du ballon, colonne de Vigreux, tête de distillation
+  const yB=FTOP+2;
+  tube([{x:FX,y:yB+4},{x:FX,y:G.HY-34}],22);
+  if(G.v){ctx.strokeStyle=GLASS;ctx.lineWidth=2;   // pointes de verre (Vigreux)
+    for(let y=yB-30;y>G.top+10;y-=24){for(const sg of[-1,1]){ctx.beginPath();ctx.moveTo(FX+sg*12,y);ctx.lineTo(FX+sg*4,y+6);ctx.lineTo(FX+sg*12,y+10);ctx.stroke()}}
+    ctx.fillStyle=GLASS;ctx.fillRect(FX-15,G.top-2,30,5);ctx.fillRect(FX-15,yB-8,30,5)}
+  else{ctx.fillStyle=GLASS;ctx.fillRect(FX-15,G.top-2,30,5)}
+  tube([{x:FX+10,y:G.HY+4},G.C1],12);
+  // vapeur : du ballon jusqu'au front (f), puis dans le réfrigérant si elle a atteint la tête
+  const vcol='rgba(150,172,195,.42)',yF=yB-S.f*(yB-(G.HY-30));
+  if(S.f>0){seg([{x:FX,y:yB+2},{x:FX,y:yF}],18,vcol)}
+  if(S.Vb>0||S.f>0){ctx.fillStyle=vcol;ctx.beginPath();ctx.arc(FX,FY,FR-2,Math.PI*1.08,Math.PI*1.92);ctx.lineTo(FX,FY);ctx.fill()}
+  // réfrigérant de Liebig : manchon d'eau, tube intérieur
+  const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
+  const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wOn=$('wOn').checked;
+  tube([J1,J2],34,wOn?'rgba(150,200,240,.75)':GLIN);
+  const hin={x:J2.x+nx*17,y:J2.y+ny*17},hout={x:J1.x-nx*17,y:J1.y-ny*17};
+  tube([lp(J1,J2,0.9),{x:J2.x-ux/L*20+nx*30,y:J2.y-uy/L*20+ny*30}],7,wOn?'rgba(150,200,240,.9)':GLIN);
+  tube([lp(J1,J2,0.1),{x:J1.x+ux/L*20-nx*30,y:J1.y+uy/L*20-ny*30}],7,wOn?'rgba(150,200,240,.9)':GLIN);
+  tube([G.C1,G.C2],12);
+  // allonge et éprouvette
+  const A1={x:G.AX-12,y:G.C2.y+12};
+  tube([G.C2,A1,{x:G.AX,y:G.C2.y+30},{x:G.AX,y:G.tip}],10);
+  if(S.f>=1&&S.Vb>0){seg([{x:FX+10,y:G.HY+4},G.C1,lp(G.C1,G.C2,wOn?0.4:1)],9,vcol);if(!wOn)seg([G.C2,A1,{x:G.AX,y:G.C2.y+30},{x:G.AX,y:G.tip}],7,vcol)}
+  // gouttes de distillat dans le réfrigérant et à la sortie de l'allonge ; reflux dans la colonne
+  const rate=S.Dml*SPEED/0.05;   // gouttes (≈ 0,05 mL) par seconde affichée
+  if(S.D>0&&wOn){ctx.fillStyle='rgba(120,170,210,.95)';
+    for(let i=0;i<4;i++){const u=0.42+((ph*0.35+i/4)%1)*0.58,p=lp(G.C1,G.C2,u);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
+    if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2,'rgba(120,170,210,.9)')}
+    else{const u=(ph*Math.max(0.6,rate))%1,y=G.tip+4+u*u*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
+  if(!wOn&&S.f>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const u=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+u*40+Math.sin(ph*3+i)*6,G.tip-u*70,6+u*12,0,TAU);ctx.fill()}}
+  if(G.v&&S.f>0&&S.Vb>0){ctx.fillStyle='rgba(120,170,210,.9)';let k=0;
+    for(let y=yB-30;y>G.top+10;y-=24,k++){if(y<yF)break;for(const sg of[-1,1]){const u=(ph*0.9+hash(k*2+(sg>0))+0)%1;ctx.beginPath();ctx.arc(FX+sg*4,y+8+u*20,2.2,0,TAU);ctx.fill()}}}
+  // éprouvette en cours
+  drawCyl(ECX,EBOT,CYW,EH,S.fr[S.fr.length-1],true);
+  // fractions précédentes
+  for(let i=0;i<S.fr.length-1;i++){const x=752+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
+  // thermomètre (bulbe au niveau de la sortie latérale)
+  const ty0=G.HY-122,tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.fillRect(FX-9,G.HY-44,18,12);
+  ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp((S.Th-0)/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
+  // affichage de la température
+  const bx=FX-142,by=G.HY-92;ctx.fillStyle='#fff';ctx.strokeStyle='#c2185b';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,by,112,40,8);ctx.fill();ctx.stroke();
+  txt(fmt(S.Th,1)+' °C',bx+56,by+28,{a:'center',b:1,s:21,c:'#c2185b'});
+  seg([{x:bx+112,y:by+20},{x:FX-6,y:by+28}],1.2,'#c2185b');
+  if($('oTb').checked){ctx.fillStyle='#fff';ctx.strokeStyle='#2b7bd6';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(FX+108,FY+40,128,28,6);ctx.fill();ctx.stroke();txt('ballon : '+fmt(S.Tb,1)+' °C',FX+172,FY+59,{a:'center',b:1,s:14,c:'#1c5fae'})}
+  if(lb){
+    txt('chauffe-ballon',FX,FY+100,{a:'center',c:'#fff',b:1});
+    txt('ballon',FX+FR*0.72+8,FY-FR*0.72,{b:1});
+    txt('thermomètre',FX+12,ty0+6,{b:1});
+    if(G.v){txt('colonne',FX+22,(yB+G.top)/2,{b:1});txt('de Vigreux',FX+22,(yB+G.top)/2+15,{b:1})}
+    const mc=lp(G.C1,G.C2,0.5);txt('réfrigérant',mc.x+nx*-30,mc.y-ny*30-4,{a:'center',b:1});
+    if(wOn){txt('eau froide',J2.x+nx*30+4,J2.y+ny*30+26,{a:'center',s:12,c:'#1c5fae'});txt('eau tiède',J1.x-nx*30+40,J1.y-ny*30-10,{a:'center',s:12,c:'#1c5fae'})}
+    txt('allonge',G.AX+12,G.C2.y+36,{s:12});
+    txt('distillat',ECX+24,EBOT-16,{b:1,s:12.5});
+    if(S.fr.length>1)txt('fractions précédentes',752,EBOT-96,{s:12})}
+  const VLb=volOf(S.nA,S.nB);
+  if($('oC').checked&&mix().B)txt(fmt(pctA(S.nA,S.nB),0)+' % vol '+cA().n,FX,ys-6>FY-FR+12?ys-6:FY-FR+16,{a:'center',b:1,s:12,c:'#13212b'});
+  txt(fmt(VLb,0)+' mL',FX-FR+4,FY+FR-6>ys+14?FY+FR-8:ys+14,{s:11.5,c:'#13212b'});
+}
+function drawCyl(cx,bot,w,h,fr,big){const v=fv(fr),top=bot-h-(big?18:8);
+  ctx.fillStyle='rgba(240,247,250,.9)';ctx.fillRect(cx-w/2,top,w,bot-top);
+  const lh=clamp(v/VFR,0,1)*h;let col='rgba(205,228,242,.85)';
+  if($('oC').checked&&mix().B&&v>0.05){const p=pctA(fr.nA,fr.nB)/100;col='rgba('+Math.round(205+(240-205)*p)+','+Math.round(228+(150-228)*p)+','+Math.round(242+(40-242)*p)+',.85)'}
+  ctx.fillStyle=col;ctx.fillRect(cx-w/2,bot-lh,w,lh);
+  ctx.strokeStyle=GLASS;ctx.lineWidth=big?2:1.5;ctx.beginPath();ctx.moveTo(cx-w/2,top);ctx.lineTo(cx-w/2,bot);ctx.lineTo(cx+w/2,bot);ctx.lineTo(cx+w/2,top);ctx.stroke();
+  ctx.fillStyle=GLASS;ctx.fillRect(cx-w/2-6,bot,w+12,big?5:3);
+  ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;for(let i=1;i<=(big?25:5);i++){const y=bot-i/(big?25:5)*h,l=big?(i%5?5:10):5;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+l,y);ctx.stroke();if(big&&i%5===0)txt(i===25?'25 mL':String(i),cx-w/2-4,y+4,{a:'right',s:10.5,c:'#5b6b76'})}
+  if($('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),0)+' %',cx,top-4,{a:'center',s:big?12:10.5,b:1,c:'#13212b'})}
+
+/* ---------- Graphique θ en tête = f(volume distillé) ---------- */
+function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
+  const L=54,R=w-14,T=10,B=h-30,X=v=>L+(R-L)*v/V0,TMIN=10,TMAX=120,Yt=t=>B-(B-T)*(t-TMIN)/(TMAX-TMIN);
+  gx.font='12px "IBM Plex Sans",system-ui,sans-serif';gx.lineWidth=1;
+  // fractions (bandes)
+  let v0=0;S.fr.forEach((fr,i)=>{const v1=v0+fv(fr);if(i%2===0&&v1>v0){gx.fillStyle='#f3f6f8';gx.fillRect(X(v0),T,X(v1)-X(v0),B-T)}
+    if(X(v1)-X(v0)>16){gx.fillStyle='#8a99a6';gx.textAlign='center';gx.fillText('F'+(i+1),(X(v0)+X(v1))/2,T+12)}v0=v1});
+  gx.strokeStyle='#e3e9ed';gx.fillStyle='#5b6b76';
+  for(let t=20;t<=TMAX;t+=10){gx.beginPath();gx.moveTo(L,Yt(t));gx.lineTo(R,Yt(t));gx.stroke();gx.textAlign='right';gx.fillText(String(t),L-6,Yt(t)+4)}
+  for(let v=0;v<=V0;v+=25){gx.beginPath();gx.moveTo(X(v),T);gx.lineTo(X(v),B);gx.stroke();gx.textAlign='center';gx.fillText(String(v),X(v),B+15)}
+  gx.textAlign='right';gx.fillText('volume distillé (mL)',R,B+28>h?h-2:B+28);
+  gx.save();gx.translate(13,(T+B)/2);gx.rotate(-Math.PI/2);gx.textAlign='center';gx.fillText('θ (°C)',0,0);gx.restore();
+  gx.strokeStyle='#8a99a6';gx.beginPath();gx.moveTo(L,T);gx.lineTo(L,B);gx.lineTo(R,B);gx.stroke();
+  const m=mix();
+  if($('oTe').checked){const cs=m.B?[cA(),cB()]:[cA()];gx.setLineDash([5,4]);gx.strokeStyle='#9c6b00';gx.fillStyle='#9c6b00';
+    for(const c of cs){gx.beginPath();gx.moveTo(L,Yt(c.teb));gx.lineTo(R,Yt(c.teb));gx.stroke();gx.textAlign='right';gx.fillText('Teb '+c.n+(c.n==='eau'?'':'*')+' = '+fmt(c.teb,1)+' °C',R-4,Yt(c.teb)-4)}
+    gx.setLineDash([])}
+  const line=(hs,k,col,dash,w2)=>{if(hs.length<2)return;gx.strokeStyle=col;gx.lineWidth=w2||2.2;gx.setLineDash(dash||[]);gx.beginPath();hs.forEach((p,i)=>{const x=X(p.v),y=Yt(clamp(p[k],TMIN,TMAX));i?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();gx.setLineDash([]);gx.lineWidth=1};
+  const O=ST[TAB==='sim'?'vig':'sim'];let gl='';
+  if($('oG').checked&&O&&O.mk===S.mk&&O.xv===S.xv&&O.hist.length>1){line(O.hist,'T','#9aa7b0',[2,0],2);gl=TAB==='sim'?'colonne de Vigreux':'distillation simple'}
+  if($('oTb').checked)line(S.hist,'b','#2b7bd6',[6,4],1.8);
+  line(S.hist,'T','#c2185b');
+  // légende
+  gx.textAlign='left';let lx=R-250,ly=B-8-16*((gl?1:0)+($('oTb').checked?1:0));const lg=(c,s,dash)=>{gx.strokeStyle=c;gx.lineWidth=2.2;gx.setLineDash(dash||[]);gx.beginPath();gx.moveTo(lx,ly-4);gx.lineTo(lx+20,ly-4);gx.stroke();gx.setLineDash([]);gx.fillStyle='#33424d';gx.fillText(s,lx+26,ly);ly+=16};
+  lg('#c2185b','θ en tête (thermomètre)');if($('oTb').checked)lg('#2b7bd6','θ du ballon',[6,4]);if(gl)lg('#9aa7b0','θ en tête, '+gl);
+}
+
+/* ---------- Panneau ---------- */
+const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
+const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
+function ui(){const m=MIX[MK];
+  for(const b of $('mixes').children)b.classList.toggle('on',b.dataset.k===MK);
+  $('xbox').hidden=MK==='cu'||MK==='vin';$('lX').textContent=MK==='ct'?'Cyclohexane':'Éthanol';
+  const started=S&&(S.t>0&&(S.Tb>TAMB+0.5||S.dist>0));$('sX').disabled=started;$('xlock').hidden=!started||$('xbox').hidden;
+  $('vX').textContent=$('sX').value+' % vol';const au=$('aOn').checked;$('sP').disabled=au;$('vP').textContent=au?(S&&S.P>0?Math.round(S.P)+' W (auto)':'auto'):$('sP').value+' % ('+Math.round(PMAX*$('sP').value/100)+' W)';
+  setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
+    :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 3 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
+}
+function panel(){const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
+  $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
+  let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>θ en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
+    '<li>θ du ballon</li><b>'+fmt(S.Tb,1)+' °C</b><li>Volume distillé</li><b>'+fmt(S.dist,1)+' mL</b>'+
+    '<li>Débit du distillat</li><b>'+fmt(S.Dml/DROP,1)+' goutte/s</b><li>Liquide dans le ballon</li><b>'+fmt(VL,0)+' mL</b>';
+  if(oc&&B)c+='<li>Ballon : '+A.n+'</li><b>'+fmt(pctA(S.nA,S.nB),1)+' % vol</b>'+(S.D>0?'<li>Distillat : '+A.n+'</li><b>'+fmt(100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),1)+' % vol</b>':'');
+  if(oc&&!B)c+='<li>Ballon : Cu²⁺</li><b>'+fmt(S.s/(VL/1000),2)+' mol/L</b>';
+  if(S.lost>0.05)c+='<li>Vapeur perdue</li><b>'+fmt(S.lost,1)+' mL</b>';
+  setH('cnt',c);
+  $('eTh').textContent=fmt(S.Th,1)+' °C';$('eV').textContent=fmt(S.dist,1)+' mL';
+  // fractions
+  let f='<table class="ftab"><tr><th>Fraction</th><th>V (mL)</th><th>θ en tête (°C)</th>'+(oc?'<th>'+(B?A.n+' (% vol)':'Cu²⁺')+'</th>':'')+'</tr>';
+  S.fr.forEach((fr,i)=>{const v=fv(fr);if(v<0.05&&i<S.fr.length-1)return;
+    f+='<tr'+(i===S.fr.length-1?' class="cur"':'')+'><td>F'+(i+1)+(i===S.fr.length-1&&!S.stop?' (en cours)':'')+'</td><td>'+fmt(v,1)+'</td><td>'+(fr.t0===null?'–':Math.round(fr.t0)===Math.round(fr.t1)?fmt(fr.t0,0):fmt(fr.t0,0)+'–'+fmt(fr.t1,0))+'</td>'+
+      (oc?'<td>'+(v<0.05?'–':B?fmt(pctA(fr.nA,fr.nB),0):'aucun')+'</td>':'')+'</tr>'});
+  setH('frs',f+'</table>');
+  setH('obs',obsText());ui()}
+function obsText(){const m=mix(),A=cA(),B=cB(),oc=$('oC').checked,wOn=$('wOn').checked;
+  if(S.stop==='sec')return'<b>Ballon presque sec : chauffage coupé.</b> On ne distille jamais à sec (risque de surchauffe et de casse).';
+  if(S.stop==='plein')return'<b>Toutes les éprouvettes sont pleines : chauffage coupé.</b>';
+  if(!S.on)return S.Tb>TAMB+1?'Chauffage éteint : le ballon refroidit.':'Allumez le chauffe-ballon pour commencer.';
+  if(S.Vb<=0)return'Le mélange chauffe (θ ballon = '+fmt(S.Tb,1)+' °C). Pas encore d\'ébullition.'+(S.Tb>TAMB+5&&+$('sP').value<25?' <b>Le chauffage est peut-être trop faible.</b>':'');
+  if(S.D<=0){const Lw=GEO[TAB].kL*(S.Tb-TAMB);
+    if(S.Vb*(B?A.dH:A.dH)*1000<Lw*1.02)return'Le mélange bout, mais <b>toute la vapeur se condense '+(TAB==='vig'?'dans la colonne':'dans le col')+' et retombe</b> (reflux total) : le thermomètre n\'est pas atteint. Augmentez le chauffage.';
+    return'Ébullition : la vapeur monte '+(TAB==='vig'?'dans la colonne':'dans le col')+' et se condense d\'abord sur le verre froid, qui se réchauffe. Le thermomètre n\'indique pas encore la température de la vapeur.'}
+  let o='';
+  if(!wOn)o+='<b>Sans eau de refroidissement, la vapeur ne se condense pas : elle s\'échappe.</b> ';
+  o+='Distillation : θ en tête = '+fmt(S.Th,1)+' °C, '+fmt(S.Dml/DROP,1)+' goutte/s. ';
+  if(!B)return o+'La température reste à <b>100 °C</b> : c\'est de l\'<b>eau pure</b> qui distille (distillat incolore). Le sulfate de cuivre, non volatil, reste dans le ballon, dont la couleur fonce.';
+  const pd=100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),pb=pctA(S.nA,S.nB);
+  if(S.Th<A.teb+1.5)o+='θ proche de Teb('+A.n+') : le distillat est '+(m.vl?'<b>très riche en '+A.n+'</b> (au mieux ≈ 96 % vol : azéotrope éthanol-eau).':'<b>presque du '+A.n+' pur</b>.');
+  else if(S.Th>B.teb-1.5)o+='θ ≈ Teb('+B.n+') : il ne distille presque plus que du <b>'+B.n+'</b>'+(oc?'':'')+'.';
+  else o+='θ entre les deux Teb : le distillat est un <b>mélange</b>, plus riche en '+A.n+' que le liquide du ballon.';
+  if(oc)o+=' Distillat : '+fmt(pd,0)+' % vol, ballon : '+fmt(pb,0)+' % vol.';
+  if(TAB==='vig'&&S.Dml/DROP>2.5)o+=' <b>Débit trop fort : peu de reflux, la colonne sépare moins bien. Visez 1 à 2 gouttes par seconde.</b>';
+  return o}
+
+/* ---------- Boucle ---------- */
+let last=performance.now(),lastP=0;
+function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
+  S.ph+=fs;
+  if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}}
+  drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
+  requestAnimationFrame(loop)}
+
+/* ---------- Événements ---------- */
+$('mixes').innerHTML=ORD.map(k=>'<button data-k="'+k+'">'+MIX[k].n+'</button>').join('');
+for(const b of $('mixes').children)b.onclick=()=>{MK=b.dataset.k;reset()};
+$('sX').oninput=()=>{$('vX').textContent=$('sX').value+' % vol';reset()};
+$('sP').oninput=$('aOn').onchange=()=>ui();
+$('hOn').onchange=()=>{S.on=$('hOn').checked};
+$('bfr').onclick=()=>{if(fv(S.fr[S.fr.length-1])>=0.1&&S.fr.length<NFR&&!S.stop)S.fr.push(newFr())};
+$('breset').onclick=()=>{$('hOn').checked=false;reset()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+window.addEventListener('resize',resize);
+$('ver').textContent='Version '+VERSION;
+function setTab(t){TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
+  $('hOn').checked=S.on;$('tSim').classList.toggle('on',t==='sim');$('tVig').classList.toggle('on',t==='vig');ui()}
+$('tSim').onclick=()=>setTab('sim');$('tVig').onclick=()=>setTab('vig');
+
+/* ---------- Vue élève (2e fenêtre pour le projecteur, même principe que le château d'eau) ---------- */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false;
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+(v.x-XO)*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['hOn','aOn','wOn','oC','oTb','oTe','oG','oLb','oPa'];
+let elHK='',elOK='',PTR=null;
+function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
+  const O=ST[TAB==='sim'?'vig':'sim'],ok=O?O.mk+O.xv+':'+O.hist.length+':'+O.t:'';if(ok!==elOK){elOK=ok;oh=O?{mk:O.mk,xv:O.xv,t:O.t,hist:O.hist}:null}
+  return JSON.stringify({tab:TAB,mk:MK,S:st,hist,oh,ptr:PTR,sp:SPEED,x:$('sX').value,p:$('sP').value,cb:CBX.map(id=>$(id).checked)})}
+function elApply(d){MK=d.mk;$('sX').value=d.x;$('sP').value=d.p;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SPEED=d.sp;
+  const ph=S?S.ph:0,oh=S&&TAB===d.tab?S.hist:[];TAB=d.tab;S=ST[TAB]=d.S;S.ph=ph;S.hist=d.hist||oh;
+  if(d.oh!==undefined){const o=TAB==='sim'?'vig':'sim';ST[o]=d.oh}
+  E=MIX[S.mk].B?(EQ[S.mk]=EQ[S.mk]||buildEq(S.mk)):null;
+  $('tSim').classList.toggle('on',TAB==='sim');$('tVig').classList.toggle('on',TAB==='vig');showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','distillation-eleve',ft);elHK=elOK='';elUI()};
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({distFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({distFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI();if(!elFz)elHK=elOK=''};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({dist:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K+XO,y:((e.clientY-r.top)*d-OY)/K}};
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y};return}
+    r=gv.getBoundingClientRect();if(inR(r,x,y)){PTR={z:'g',a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}
+    const cs=[...document.querySelectorAll('.card')];for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='distillation-eleve:hi'&&e.source){if(EW!==e.source)elHK=elOK='';EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.distFS)goFs();else if(typeof e.data.dist==='string')elApply(JSON.parse(e.data.dist))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('distillation-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
+for(const cb of document.querySelectorAll('input[type=checkbox]')){const lb=cb.parentNode,sync=()=>lb.classList.toggle('on',cb.checked);cb.addEventListener('change',sync);sync()}
+setTab('sim');resize();requestAnimationFrame(loop);
+window.__S=()=>S;window.__step=(n,d)=>{for(let i=0;i<n;i++)step(d||0.25)};window.__ST=ST; // pour les tests
+</script>
+</body>
+</html>
