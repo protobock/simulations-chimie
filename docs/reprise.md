@@ -7,7 +7,7 @@
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
 | `savon/` | utilisable, en production | 1.0.7 | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production (1.0.7) | 1.0.8 (dev) | `docs/chateau-eau/` |
+| `chateau-eau/` | utilisable, en production (1.0.7) | 1.0.9 (dev) | `docs/chateau-eau/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
@@ -41,7 +41,8 @@ Le navigateur intégré d'OpenBoard (TBI des classes) est un Chromium plus ancie
 - pas de `light-dark()` ni de `:has()` pour des états importants (poser des classes en JS) ;
 - compléter `ctx.roundRect` s'il manque ;
 - pas de liste déroulante native (`<select>` visible) : très lente dans OpenBoard ; utiliser un panneau de boutons ;
-- afficher les erreurs JavaScript dans un cadre visible pour que Pascal puisse les signaler.
+- afficher les erreurs JavaScript dans un cadre visible pour que Pascal puisse les signaler ;
+- ne pas réécrire le HTML du panneau à chaque image d'animation (seulement s'il change, quelques fois par seconde) : sinon les cases à cocher mettent longtemps à changer d'aspect (château d'eau 1.0.9).
 Détails et problèmes connus par simulation dans ses docs.
 
 ## Idées de simulations

@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -382,13 +382,15 @@ function drawGraph(){
 
 /* ---------- Panneau ---------- */
 function hhmm(t){const d=Math.floor(t/24)+1,m=Math.floor((t%24)*60+1e-6);return 'jour '+d+', '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+// OpenBoard : réécrire le panneau seulement s'il change (sinon le navigateur repeint sans cesse et les cases à cocher réagissent avec retard)
+const PH={};function setH(id,v){if(PH[id]!==v){PH[id]=v;$(id).innerHTML=v}}
 function panel(){
-  $('vQp').textContent=$('sQp').value+' m³/h';$('vQd').textContent=$('sQd').value+' m³/h';
-  $('lQd').textContent=MODE==='jour'?'Demande moyenne sur 24 h':'Demande';
+  setH('vQp',$('sQp').value+' m³/h');setH('vQd',$('sQd').value+' m³/h');
+  setH('lQd',MODE==='jour'?'Demande moyenne sur 24 h':'Demande');
   const h=lvl(),bal=S.qin-S.qout-S.ovf;
-  $('cnt').innerHTML=[['Heure',hhmm(S.t)],['Niveau d\'eau',fmt(h,2)+' m'],['Volume',fmt(S.V,0)+' / '+fmt(VMAX,0)+' m³'],
+  setH('cnt',[['Heure',hhmm(S.t)],['Niveau d\'eau',fmt(h,2)+' m'],['Volume',fmt(S.V,0)+' / '+fmt(VMAX,0)+' m³'],
     ['Pompe',fmt(S.qin,0)+' m³/h'],['Demande',fmt(S.qd,1)+' m³/h'],['Bilan (entrée − sortie)',(bal>0.05?'+':'')+fmt(bal,1)+' m³/h']]
-    .map(r=>'<li>'+r[0]+'</li><b>'+r[1]+'</b>').join('');
+    .map(r=>'<li>'+r[0]+'</li><b>'+r[1]+'</b>').join(''));
   let o;
   if(short())o='<b>Réservoir vide</b> : '+(S.qin>0?'la demande dépasse le débit de la pompe, ':'')+'il manque de l\'eau dans le village et la pression tombe.';
   else if(S.ovf>0)o='<b>Réservoir plein</b> : l\'eau en trop part par le trop-plein. Le flotteur arrêterait la pompe.';
@@ -397,23 +399,23 @@ function panel(){
   else if(bal>0.05)o='La pompe fournit <b>plus</b> que la demande : le réservoir se remplit et le niveau monte.';
   else if(bal<-0.05)o='La demande dépasse le débit de la pompe : le réservoir fournit la différence et <b>le niveau baisse</b>.';
   else o='Débit de la pompe = demande : le niveau reste constant.';
-  $('obs').innerHTML=o;
+  setH('obs',o);
   const MZp=probe().z,zS=zs(),dh=Math.max(0,zS-MZp),p=RHO*G*dh;
-  if(pAt(MZp)===0&&dh>0){$('pf').innerHTML='<div class="big">p ≈ 0 bar</div><div>Le réservoir est vide et le village consomme plus que la pompe ne fournit : la conduite se vide, il n\'y a plus de colonne d\'eau au-dessus du manomètre.</div>';return}
-  $('pf').innerHTML='<div>p = ρ · g · h</div>'+
+  if(pAt(MZp)===0&&dh>0){setH('pf','<div class="big">p ≈ 0 bar</div><div>Le réservoir est vide et le village consomme plus que la pompe ne fournit : la conduite se vide, il n\'y a plus de colonne d\'eau au-dessus du manomètre.</div>');return}
+  setH('pf','<div>p = ρ · g · h</div>'+
     '<div>h = '+(TAB==='jura'?'différence d\'altitude entre le niveau de l\'eau et le manomètre':'hauteur d\'eau au-dessus du manomètre')+'<br>= '+fmt(zS,1)+' m − '+fmt(MZp,1)+' m = <b>'+fmt(dh,1)+' m</b></div>'+
     '<div class="big">p = 1000 · 9,81 · '+fmt(dh,1)+' = '+fmt(p/1000,0)+' kPa = '+fmt(p/1e5,2)+' bar</div>'+(TAB==='jura'?'<div>Équivaut à une colonne d\'eau de '+fmt(dh,0)+' m.</div>':'')+
-    '<small>ρ ≈ 1000 kg/m³, g = 9,81 N/kg ; pression relative (en plus de la pression atmosphérique), eau au repos. 1 bar = 10⁵ Pa ≈ 10 m d\'eau.</small>';
+    '<small>ρ ≈ 1000 kg/m³, g = 9,81 N/kg ; pression relative (en plus de la pression atmosphérique), eau au repos. 1 bar = 10⁵ Pa ≈ 10 m d\'eau.</small>');
 }
 
 /* ---------- Boucle ---------- */
-let last=performance.now();
+let last=performance.now(),lastP=0;
 function loop(now){
   now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
   if(!$('oPa').checked){let dt=fs*SPEED;S.ph+=fs;while(dt>1e-9){const d=Math.min(dt,0.01);step(d);dt-=d}}
   // répartition visuelle de la demande entre les trois robinets
   const tot=S.qout;S.flow=[tot*0.4,tot*0.35,tot*0.25];
-  drawScene();drawGraph();panel();
+  drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop);
 }
 
@@ -423,6 +425,7 @@ $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen()
 for(const b of $('mode').children)b.onclick=()=>{MODE=b.dataset.m;for(const c of $('mode').children)c.classList.toggle('on',c===b)};
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 window.addEventListener('resize',resize);
+$('sQp').oninput=$('sQd').oninput=()=>panel();
 let MD=false;
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
 const setMZ=p=>{if(TAB==='jura')MXJ=Math.max(120,Math.min(845,p.x));else MZ=Math.max(0,Math.min(ZB+HT,(Y0-p.y)/PX))};
