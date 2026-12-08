@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.10)
+## Où on en est (8 décembre 2026, version 1.0.11)
 
-Version 1.0.10 de `chateau-eau/index.html` sur `dev` ; 1.0.9 en production (8 décembre 2026).
+Version 1.0.11 de `chateau-eau/index.html` sur `dev` ; 1.0.9 en production (8 décembre 2026).
 
 ### Fonctions
+- 1.0.11 (Pascal) : retour aux cases à cocher habituelles (comme les autres simulations ; tant pis pour la lenteur dans OpenBoard). Vue élève comme le titrage : bouton « Vue élève ↗ » (`#bel`) → fenêtre `#eleve` (`ELEVE`, classe `.eleve` sur `<html>` : carte Réglages, barre d'options et boutons masqués, rien de cliquable), ouverte en plein écran sur l'autre écran si Chrome / Edge le permet ; « ⛶ Plein écran élève » (`#belp`, délégation du geste) ; « ❄ Figer » (`#belf`). Le maître envoie tout son état toutes les 100 ms (`elState` : onglet, `S` avec l'historique, mode, curseurs, cases, manomètre) ; l'élève ne calcule rien (`elApply`), seule l'animation tourne. Dans la fenêtre élève, un clic passe en plein écran (`#belfs`).
 - 1.0.10 : la 1.0.9 n'a pas suffi (Pascal). Cases à cocher : vraie case cachée, aspect donné par `<i class="ck">` et la classe `.on` posée sur le `label` en JS à l'événement `change` (plus de style `:checked`). À confirmer dans OpenBoard.
 - 1.0.9 (Pascal : cases à cocher lentes à changer d'aspect dans OpenBoard) : le panneau n'est plus réécrit à chaque image ; `panel` toutes les 200 ms et `setH` n'écrit le HTML que s'il a changé (curseurs : mise à jour immédiate). À confirmer dans OpenBoard.
 - 1.0.8 (Pascal) : plus aucun jet d'eau aux robinets (les deux onglets).

@@ -15,11 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex San
 button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:hover{border-color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-/* cases à cocher : la vraie case est cachée, l'aspect vient de la classe .on posée en JS (OpenBoard redessine :checked avec beaucoup de retard) */
-input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.ck{flex:none;display:inline-block;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff}
-label.on .ck{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
-input:focus-visible+.ck{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
 input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
 
 .app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
@@ -61,15 +58,24 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .cvw{flex:1;min-height:0;position:relative}
 .cvg{height:31%;min-height:120px;position:relative;border-top:1px solid var(--line)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:#f6d0de;border-color:#c2185b}
+/* vue élève : réglages, options et boutons masqués, rien de cliquable */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
 </style>
 </head>
 <body>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
 <main class="app" id="app">
 <div class="top">
   <h1>Château d'eau<span class="ver" id="ver"></span></h1>
   <div class="tabs"><button id="tTour" class="on">Château d'eau</button><button id="tJura">Réservoir en altitude (Nyon)</button></div>
   <button id="breset">Recommencer</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
   <button id="bfs">⛶ Plein écran</button>
 </div>
 
@@ -77,8 +83,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <section class="card c-ac">
     <h2>Réglages</h2>
     <div class="sub"><i style="background:#2f9e44"></i>Pompe (remplissage)</div>
-    <label class="row"><input type="checkbox" id="pOn" checked><i class="ck"></i>Pompe en marche</label>
-    <label class="row"><input type="checkbox" id="pAuto" checked><i class="ck"></i>Arrêt quand le réservoir est plein (flotteur)</label>
+    <label class="row"><input type="checkbox" id="pOn" checked>Pompe en marche</label>
+    <label class="row"><input type="checkbox" id="pAuto" checked>Arrêt quand le réservoir est plein (flotteur)</label>
     <div class="sl"><span>Débit de la pompe</span><b id="vQp"></b></div>
     <input type="range" id="sQp" min="0" max="60" step="1" value="25" aria-label="Débit de la pompe">
     <hr>
@@ -105,10 +111,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 <div class="stagew">
   <div class="optbar">
-    <label><input type="checkbox" id="oLv" checked><i class="ck"></i>Ligne du niveau</label>
-    <label><input type="checkbox" id="oPr" checked><i class="ck"></i>Pressions aux robinets</label>
-    <label><input type="checkbox" id="oLb" checked><i class="ck"></i>Légendes</label>
-    <label><input type="checkbox" id="oPa"><i class="ck"></i>Pause</label>
+    <label><input type="checkbox" id="oLv" checked>Ligne du niveau</label>
+    <label><input type="checkbox" id="oPr" checked>Pressions aux robinets</label>
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oPa">Pause</label>
     <span class="spd">1 s =<span class="seg" id="spd"><button data-s="0.0833">5 min</button><button data-s="0.5" class="on">30 min</button><button data-s="2">2 h</button></span></span>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
@@ -119,7 +125,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -415,7 +421,7 @@ function panel(){
 let last=performance.now(),lastP=0;
 function loop(now){
   now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
-  if(!$('oPa').checked){let dt=fs*SPEED;S.ph+=fs;while(dt>1e-9){const d=Math.min(dt,0.01);step(d);dt-=d}}
+  if(ELEVE)S.ph+=fs;else if(!$('oPa').checked){let dt=fs*SPEED;S.ph+=fs;while(dt>1e-9){const d=Math.min(dt,0.01);step(d);dt-=d}}
   // répartition visuelle de la demande entre les trois robinets
   const tot=S.qout;S.flow=[tot*0.4,tot*0.35,tot*0.25];
   drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
@@ -441,6 +447,37 @@ $('ver').textContent='Version '+VERSION;
 function setTab(t){TAB=t;ZB=t==='jura'?516:30;TAPS=t==='jura'?TAPS2:TAPS1;S=ST[t];if(!S)reset();
   $('tTour').classList.toggle('on',t==='tour');$('tJura').classList.toggle('on',t==='jura');$('app').classList.toggle('jura',t==='jura')}
 $('tTour').onclick=()=>setTab('tour');$('tJura').onclick=()=>setTab('jura');
+/* ---------- Vue élève (2e fenêtre pour le projecteur, même principe que le titrage) ---------- */
+// #eleve : réglages et commandes masqués ; la fenêtre maître envoie son état (postMessage, marche aussi en file://).
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false;
+if(ELEVE)document.documentElement.classList.add('eleve');
+const CBX=['pOn','pAuto','oLv','oPr','oLb','oPa'];
+function elState(){return JSON.stringify({tab:TAB,S,mode:MODE,mz:MZ,mxj:MXJ,qp:$('sQp').value,qd:$('sQd').value,cb:CBX.map(id=>$(id).checked)})}
+function elApply(d){if(d.tab!==TAB)setTab(d.tab);const ph=S?S.ph:0;S=ST[TAB]=d.S;S.ph=ph;MODE=d.mode;MZ=d.mz;MXJ=d.mxj;$('sQp').value=d.qp;$('sQd').value=d.qd;CBX.forEach((id,i)=>$(id).checked=d.cb[i])}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet (autorisation « gestion des fenêtres » demandée une fois)
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','chateau-eleve',ft);elUI()};
+  // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({chateauFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({chateauFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({chateau:elState()},'*')}catch(e){}},100);
+  window.addEventListener('message',e=>{if(e.data==='chateau-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.chateauFS)goFs();else if(typeof e.data.chateau==='string')elApply(JSON.parse(e.data.chateau))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('chateau-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
 setTab('tour');resize();requestAnimationFrame(loop);
 window.__S=()=>S; // pour les tests
 </script>
