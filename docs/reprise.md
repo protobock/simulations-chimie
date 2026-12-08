@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
+| `savon/` | en développement (dev) | 1.0.0 | `docs/savon/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<a class="card">`). Site : https://simulations.truan.ch/
 

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action lavante du savon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que le titrage et la dilution : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}button.dis{opacity:.4;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+
+.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.acts{display:grid;gap:6px}
+.acts button{min-height:42px;font-weight:600;box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3;text-align:left;display:flex;align-items:center;gap:8px}
+.acts button:active{box-shadow:none;transform:translateY(2px)}
+.acts button.dis{box-shadow:none}
+.acts .ic{flex:none;width:26px;text-align:center;font-size:18px}
+#obs{margin:0;font-size:15px;line-height:1.38}
+#obs b{color:#7a4a00}
+.cnt{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:13.5px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right}
+.mol svg{width:100%;height:auto;display:block}
+.mol p{margin:4px 0 0;font-size:13.5px;color:#3d4a55;line-height:1.3}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .rd{margin-left:auto;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top">
+  <h1>Action lavante du savon<span class="ver" id="ver"></span></h1>
+  <button id="breset">Recommencer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-ac">
+    <h2>Actions</h2>
+    <div class="acts">
+      <button id="bsoap"><span class="ic">🧴</span>Ajouter du savon</button>
+      <button id="bshake"><span class="ic">〰</span>Frotter / agiter</button>
+      <button id="brinse"><span class="ic">🚿</span>Rincer à l'eau</button>
+    </div>
+  </section>
+  <section class="card c-ob">
+    <h2>Observation</h2>
+    <p id="obs"></p>
+    <ul class="cnt" id="cnt"></ul>
+  </section>
+  <section class="card c-mo mol">
+    <h2>Molécule de savon</h2>
+    <svg viewBox="0 0 330 118" role="img" aria-label="Stéarate de sodium : queue hydrophobe et tête hydrophile">
+      <text x="4" y="16" font-size="14" fill="#13212b">CH<tspan font-size="10" dy="3">3</tspan><tspan dy="-3">–(CH</tspan><tspan font-size="10" dy="3">2</tspan><tspan dy="-3">)</tspan><tspan font-size="10" dy="3">16</tspan><tspan dy="-3">–COO</tspan><tspan font-size="10" dy="-6">−</tspan><tspan dy="6"> Na</tspan><tspan font-size="10" dy="-6">+</tspan></text>
+      <text x="326" y="16" font-size="12" fill="#5b6b76" text-anchor="end">stéarate de sodium</text>
+      <path id="mtail" fill="none" stroke="#4a4f57" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="262" cy="52" r="13" fill="#d0342c"/>
+      <text x="262" y="57" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">−</text>
+      <circle cx="300" cy="44" r="7" fill="#7b4fc0"/><text x="300" y="48" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">+</text>
+      <text x="300" y="66" font-size="11" fill="#7b4fc0" text-anchor="middle">Na⁺</text>
+      <path d="M20 72 v6 h220 v-6 M130 78 v6" fill="none" stroke="#4a4f57" stroke-width="1.4"/>
+      <text x="130" y="98" font-size="13" font-weight="700" fill="#4a4f57" text-anchor="middle">queue hydrophobe</text>
+      <text x="130" y="113" font-size="12" fill="#5b6b76" text-anchor="middle">chaîne carbonée apolaire</text>
+      <path d="M249 72 v6 h26 v-6 M262 78 v6" fill="none" stroke="#d0342c" stroke-width="1.4"/>
+      <text x="262" y="98" font-size="13" font-weight="700" fill="#d0342c" text-anchor="middle">tête hydrophile</text>
+      <text x="262" y="113" font-size="12" fill="#5b6b76" text-anchor="middle">–COO⁻ ionique</text>
+    </svg>
+    <p>Dans l'animation, chaque molécule est dessinée ainsi (schéma, pas à l'échelle).</p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oNa">Ions Na⁺</label>
+    <label><input type="checkbox" id="oCh" checked>Charges des têtes</label>
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oPa">Pause</label>
+    <span class="rd">Vue à l'échelle des molécules (schématique)</span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+</div>
+</main>
+
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+
+/* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
+const W=1000,H=640,SURF=110,FAB=560;      // surface de l'eau, dessus du tissu
+const L=30,HR=6;                          // longueur de la queue, rayon de la tête
+const ADD=15,MAXM=240;                     // molécules ajoutées par clic, maximum
+const NMIC=12,RMIC=L+4;                    // molécules par micelle, rayon des têtes
+const STAIN_R=85,NDROP=3;                  // tache d'huile, nombre de gouttelettes
+const SURF_STEP=22;                        // écart entre molécules à la surface
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+
+let S; // état
+function reset(){
+  S={mol:[],na:[],surf:[],oils:[],mics:[],shake:0,rinse:0,lift:-1,t:0,
+     detached:false,rinsed:false,shook:false,msg:'start'};
+  for(let x=SURF_STEP;x<W-SURF_STEP/2;x+=SURF_STEP)S.surf.push({k:'surf',x,m:null});
+  S.oils.push(makeOil(500,FAB,STAIN_R,'stain'));
+  upd();
+}
+function makeOil(x,y,r,kind){
+  const o={k:'oil',kind,x,y,r,vx:0,vy:0,slots:[]};
+  const rr=r+HR-1, n=Math.floor((kind==='stain'?Math.PI:TAU)*rr/15);
+  for(let i=0;i<n;i++){
+    const th=kind==='stain'? -Math.PI+0.22+(Math.PI-0.44)*i/(n-1) : TAU*i/n;
+    o.slots.push({k:'oil',c:o,th,m:null});
+  }
+  return o;
+}
+function makeMic(x,y){
+  const c={k:'mic',x,y,r:RMIC,vx:0,vy:0,slots:[]};
+  const off=Math.random()*TAU;
+  for(let i=0;i<NMIC;i++)c.slots.push({k:'mic',c,th:off+TAU*i/NMIC,m:null});
+  return c;
+}
+// position cible d'une place : tête (x,y) et direction de la queue a
+function slotPos(s){
+  if(s.k==='surf')return{x:s.x,y:SURF+HR+1,a:-Math.PI/2};
+  const c=s.c,R=s.k==='mic'?c.r:c.r+HR-1;
+  return{x:c.x+R*Math.cos(s.th),y:c.y+R*Math.sin(s.th),a:s.th+Math.PI};
+}
+
+/* ---------- Actions ---------- */
+function addSoap(){
+  if(S.rinse>0)return;
+  if(S.mol.length>=MAXM){S.msg='full';upd();return}
+  for(let i=0;i<ADD;i++){
+    const x=rnd(380,620),y=rnd(SURF+20,SURF+90);
+    S.mol.push({x,y,a:rnd(0,TAU),vx:rnd(-1.5,1.5),vy:rnd(0.5,2),slot:null});
+    S.na.push({x:x+rnd(-15,15),y:y+rnd(-10,10),vx:rnd(-1,1),vy:rnd(0,1.5)});
+  }
+  S.rinsed=false;S.msg='add';upd();
+}
+function shake(){if(S.rinse>0)return;S.shake=110;S.shook=true;S.msg='shaking';upd()}
+function rinse(){if(S.rinse>0)return;S.shake=0;S.rinse=200;S.msg='rinsing';upd()}
+
+/* ---------- Simulation ---------- */
+const stain=()=>S.oils.find(o=>o.kind==='stain');
+function freeSlots(){
+  const r=[];for(const s of S.surf)if(!s.m)r.push(s);
+  for(const o of S.oils)for(const s of o.slots)if(!s.m)r.push(s);
+  return r;
+}
+function bind(m,s){m.slot=s;s.m=m}
+function release(m){if(m.slot){m.slot.m=null;m.slot=null}}
+function assign(){
+  if(S.rinse>0)return;
+  let free=S.mol.filter(m=>!m.slot);
+  let slots=freeSlots();
+  // une gouttelette d'huile manque de savon et il n'y a plus de molécules libres : une micelle se défait
+  if(!free.length&&S.mics.length&&slots.some(s=>s.k==='oil')){
+    const s=slots.find(s=>s.k==='oil');let best=null,bd=1e9;
+    for(const c of S.mics){const d=Math.hypot(c.x-s.c.x,c.y-s.c.y);if(d<bd){bd=d;best=c}}
+    for(const t of best.slots)if(t.m)release(t.m);
+    S.mics.splice(S.mics.indexOf(best),1);
+    free=S.mol.filter(m=>!m.slot);
+  }
+  for(const m of free){
+    if(!slots.length)break;
+    let bi=0,bd=1e9;
+    for(let i=0;i<slots.length;i++){const p=slotPos(slots[i]),d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd){bd=d;bi=i}}
+    bind(m,slots[bi]);slots.splice(bi,1);
+  }
+  // plus de place à la surface ni autour de l'huile : les molécules libres forment des micelles
+  free=S.mol.filter(m=>!m.slot);
+  while(free.length>=NMIC){
+    const seed=free[0],pos=findSpot(seed.x,seed.y);if(!pos)break;
+    const c=makeMic(pos.x,pos.y);S.mics.push(c);
+    free.sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y));
+    for(const s of c.slots){
+      const m=free.shift();bind(m,s);
+    }
+    // place de chaque molécule : la plus proche de sa position actuelle (moins de croisements)
+    c.slots.forEach(s=>{s.th=Math.atan2(s.m.y-c.y,s.m.x-c.x)});
+    c.slots.sort((a,b)=>a.th-b.th);const off=c.slots[0].th;c.slots.forEach((s,i)=>s.th=off+TAU*i/NMIC);
+  }
+}
+function bodies(){return S.oils.concat(S.mics)}
+function findSpot(x0,y0){
+  for(let k=0;k<60;k++){
+    const x=k<10?x0+rnd(-60,60):rnd(60,W-60), y=k<10?y0+rnd(-60,60):rnd(SURF+70,FAB-60);
+    if(x<RMIC+20||x>W-RMIC-20||y<SURF+RMIC+30||y>FAB-RMIC-20)continue;
+    if(bodies().every(b=>Math.hypot(b.x-x,b.y-y)>b.r+RMIC+(b.kind==='stain'?30:22)))return{x,y};
+  }
+  return null;
+}
+function step(){
+  S.t++;
+  const sh=S.shake>0, flow=S.rinse>0;
+  if(S.t%4===0)assign();
+  // corps : micelles et gouttelettes (mouvement brownien lent, se repoussent)
+  const bs=bodies().filter(b=>b.kind!=='stain');
+  for(const b of bs){
+    const kick=sh?1.1:0.12;
+    b.vx+=rnd(-kick,kick);b.vy+=rnd(-kick,kick);
+    if(flow)b.vx+=0.35;
+    b.vx*=0.94;b.vy*=0.94;
+  }
+  for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){
+    const a=bs[i],c=bs[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,min=a.r+c.r+26;
+    if(d<min){const f=(min-d)*0.02;a.vx-=f*dx/d;a.vy-=f*dy/d;c.vx+=f*dx/d;c.vy+=f*dy/d}
+  }
+  const st=stain();
+  for(const b of bs){
+    if(st){const dx=b.x-st.x,dy=b.y-st.y,d=Math.hypot(dx,dy)||1,min=st.r+b.r+26;if(d<min){const f=(min-d)*0.03;b.vx+=f*dx/d;b.vy+=f*dy/d}}
+    b.x+=b.vx;b.y+=b.vy;
+    const m=b.r+HR+14;
+    if(!flow){if(b.x<m){b.x=m;b.vx=Math.abs(b.vx)}if(b.x>W-m){b.x=W-m;b.vx=-Math.abs(b.vx)}}
+    if(b.y<SURF+m+12){b.y=SURF+m+12;b.vy=Math.abs(b.vy)}if(b.y>FAB-m){b.y=FAB-m;b.vy=-Math.abs(b.vy)}
+  }
+  // tache qui se décolle (après frottement avec assez de savon)
+  if(S.lift>=0&&st){
+    S.lift++;st.y=FAB-STAIN_R*0.55*Math.min(1,S.lift/70);
+    if(S.lift>=80)split(st);
+  }
+  // molécules
+  for(const m of S.mol){
+    if(m.slot){
+      const p=slotPos(m.slot),dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+      const base=sh?4:2.4,v=(m.slot.k!=='surf'&&d<60)?Math.max(base,d*0.5):base;
+      if(d>v){m.x+=dx/d*v+rnd(-0.6,0.6);m.y+=dy/d*v+rnd(-0.6,0.6)}
+      else{m.x=p.x+rnd(-0.35,0.35);m.y=p.y+rnd(-0.35,0.35)}
+      let da=((p.a-m.a)%TAU+TAU*1.5)%TAU-Math.PI;
+      m.a+=da*(d<40?0.18:0.06);
+    }else{
+      const k=sh?1.2:0.35;
+      m.vx+=rnd(-k,k);m.vy+=rnd(-k,k);m.vx*=0.9;m.vy*=0.9;
+      if(flow)m.vx+=0.9;
+      m.x+=m.vx;m.y+=m.vy;m.a+=rnd(-0.12,0.12);
+      waterClamp(m,flow);
+      for(const o of S.oils){const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy)||1;if(d<o.r+HR+2){m.x=o.x+dx/d*(o.r+HR+2);m.y=o.y+dy/d*(o.r+HR+2)}}
+    }
+  }
+  for(const n of S.na){
+    const k=sh?1.2:0.4;n.vx+=rnd(-k,k);n.vy+=rnd(-k,k);n.vx*=0.9;n.vy*=0.9;if(flow)n.vx+=0.9;
+    n.x+=n.vx;n.y+=n.vy;waterClamp(n,flow);
+  }
+  if(flow){
+    // tout ce qui est dans l'eau part avec l'eau de rinçage ; la surface aussi est renouvelée
+    for(const s of S.surf)if(s.m&&S.rinse<180){s.m.slot=null;s.m=null}
+    S.mics=S.mics.filter(c=>c.x<W+80);
+    S.oils=S.oils.filter(o=>o.kind==='stain'||o.x<W+80);
+    for(const o of S.oils)if(o.kind==='stain')for(const s of o.slots)if(s.m&&S.rinse<160){s.m.slot=null;s.m=null}
+    S.mol=S.mol.filter(m=>m.x<W+60||m.slot);
+    S.na=S.na.filter(n=>n.x<W+40);
+    S.rinse--;
+    if(S.rinse===0){S.mics=[];S.oils=S.oils.filter(o=>o.kind==='stain');S.mol=[];S.na=[];S.rinsed=true;S.msg='rinsed';upd()}
+  }
+  if(S.shake>0){S.shake--;if(S.shake===0)endShake()}
+  if(S.t%30===0)upd();
+}
+function waterClamp(p,flow){
+  if(p.y<SURF+HR+4){p.y=SURF+HR+4;p.vy=Math.abs(p.vy)}
+  if(p.y>FAB-HR-4){p.y=FAB-HR-4;p.vy=-Math.abs(p.vy)}
+  if(p.x<HR+4){p.x=HR+4;p.vx=Math.abs(p.vx)}
+  if(!flow&&p.x>W-HR-4){p.x=W-HR-4;p.vx=-Math.abs(p.vx)}
+}
+function coverage(o){return o.slots.filter(s=>s.m&&Math.hypot(slotPos(s).x-s.m.x,slotPos(s).y-s.m.y)<6).length/o.slots.length}
+function endShake(){
+  const st=stain();
+  if(!st){S.msg='shook';upd();return}
+  if(!S.mol.length){S.msg='noSoap';upd();return}
+  const cov=coverage(st);
+  const need=NDROP*Math.floor(TAU*(dropR()+HR-1)/15);
+  if(cov<0.9){S.msg='lowCov';upd();return}
+  if(S.mol.length<need){S.msg='lowTot';upd();return}
+  S.lift=0;S.msg='lift';upd();
+}
+const dropR=()=>STAIN_R/Math.sqrt(2*NDROP); // même volume (aire) que la demi-tache
+function split(st){
+  for(const s of st.slots)if(s.m)release(s.m);
+  S.oils.splice(S.oils.indexOf(st),1);S.lift=-1;
+  const r=dropR(),off=[[-1,0.2],[0,-0.6],[1,0.2]];
+  for(let i=0;i<NDROP;i++){
+    const o=makeOil(st.x+off[i][0]*r*1.6,st.y+off[i][1]*r*1.4,r,'drop');
+    o.vx=off[i][0]*1.5;o.vy=-1;S.oils.push(o);
+  }
+  S.detached=true;S.msg='detached';upd();
+}
+
+/* ---------- Textes ---------- */
+const MSG={
+  start:"Une tache d'<b>huile</b> sur un tissu, dans de l'eau. L'huile est <b>apolaire</b> et l'eau <b>polaire</b> : elles ne se mélangent pas. Ajoute du savon.",
+  add:"",
+  full:"Il y a déjà beaucoup de savon : inutile d'en ajouter.",
+  shaking:"On frotte : l'eau est agitée…",
+  noSoap:"Sans savon, frotter ne suffit pas : l'huile (apolaire) n'est pas attirée par l'eau (polaire) et reste sur le tissu.",
+  lowCov:"La tache n'est pas encore entièrement entourée de molécules de savon : elle reste accrochée au tissu. Ajoute du savon.",
+  lowTot:"Pas assez de savon pour entourer toute l'huile une fois en gouttelettes : ajoute du savon, puis frotte encore.",
+  lift:"Entourée de savon, la tache d'huile se détache du tissu et se divise en <b>gouttelettes</b>…",
+  detached:"Chaque gouttelette d'huile est entourée de molécules de savon, queues dans l'huile, têtes dans l'eau : elle est dispersée dans l'eau (<b>émulsion</b>). Les têtes sont <b>chargées négativement</b> : les gouttelettes se repoussent et ne se réunissent plus. Il reste à rincer.",
+  shook:"L'huile est déjà dispersée en gouttelettes. Il reste à rincer.",
+  rinsing:"L'eau de rinçage emporte les micelles, les gouttelettes d'huile et les ions.",
+  rinsed:""
+};
+function obsText(){
+  const st=stain(),n=S.mol.length;
+  if(S.msg==='rinsed'){
+    if(st&&!S.detached)return n||S.shook?"L'eau de rinçage n'a pas emporté la tache : il faut d'abord que le savon l'entoure et la détache en frottant.":"L'eau seule n'enlève pas l'huile : apolaire, elle ne se mélange pas à l'eau.";
+    return "Le rinçage a emporté l'huile avec le savon : le <b>tissu est propre</b>. « Recommencer » pour une nouvelle tache.";
+  }
+  if(S.msg==='add'){
+    if(n===0)return MSG.start;
+    const freeS=freeSlots().length;
+    if(S.mics.length)return "La surface de l'eau et l'huile sont occupées : les molécules libres s'assemblent en <b>micelles</b>, queues hydrophobes au centre, à l'abri de l'eau, têtes hydrophiles vers l'eau."+(st&&!S.detached?" Frotte pour détacher la tache.":"");
+    if(freeS)return "Les molécules de savon se placent à la <b>surface de l'eau</b> (tête dans l'eau, queue hors de l'eau) et autour de l'<b>huile</b> (queue dans l'huile, tête dans l'eau)."+(S.detached?"":" Ajoute encore du savon.");
+    return "La surface de l'eau et la tache d'huile sont couvertes de molécules de savon."+(st&&!S.detached?" Frotte pour détacher la tache.":"");
+  }
+  return MSG[S.msg];
+}
+function upd(){
+  $('obs').innerHTML=obsText();
+  const c={surf:0,oil:0,mic:0,free:0};
+  for(const m of S.mol)c[m.slot?m.slot.k:'free']++;
+  $('cnt').innerHTML=S.mol.length?`<li>À la surface de l'eau</li><b>${c.surf}</b><li>Autour de l'huile</li><b>${c.oil}</b><li>Dans des micelles (${S.mics.length})</li><b>${c.mic}</b><li>Isolées dans l'eau</li><b>${c.free}</b>`:'';
+  $('bsoap').classList.toggle('dis',S.mol.length>=MAXM||S.rinse>0);
+  $('bshake').classList.toggle('dis',S.rinse>0);
+  $('brinse').classList.toggle('dis',S.rinse>0);
+}
+
+/* ---------- Dessin ---------- */
+const cv=$('sc'),ctx=cv.getContext('2d');
+let K=1,OX=0,OY=0;
+function resize(){
+  const r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+}
+function drawMol(m,showCh){
+  const ca=Math.cos(m.a),sa=Math.sin(m.a),px=-sa,py=ca;
+  ctx.beginPath();
+  const x0=m.x+ca*HR,y0=m.y+sa*HR,n=8;ctx.moveTo(x0,y0);
+  for(let i=1;i<=n;i++){const t=L*i/n,z=(i%2?3:-3);ctx.lineTo(m.x+ca*(HR+t)+px*z,m.y+sa*(HR+t)+py*z)}
+  ctx.strokeStyle='#4a4f57';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(m.x,m.y,HR,0,TAU);ctx.fillStyle='#d0342c';ctx.fill();
+  if(showCh){ctx.fillStyle='#fff';ctx.fillRect(m.x-3,m.y-0.8,6,1.6)}
+}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  let jx=0,jy=0;if(S.shake>0){jx=rnd(-4,4);jy=rnd(-2,2)}
+  ctx.setTransform(K,0,0,K,OX+jx*K,OY+jy*K);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  // air
+  ctx.fillStyle='#fbfdff';ctx.fillRect(0,0,W,SURF);
+  // eau (surface ondulée si on agite)
+  ctx.beginPath();ctx.moveTo(0,FAB);ctx.lineTo(0,SURF);
+  for(let x=0;x<=W;x+=20){const y=SURF+(S.shake>0?Math.sin(x/45+S.t/4)*5:Math.sin(x/90+S.t/40)*1.2);ctx.lineTo(x,y)}
+  ctx.lineTo(W,FAB);ctx.closePath();ctx.fillStyle='#d9ebf8';ctx.fill();
+  ctx.strokeStyle='#7fb2d8';ctx.lineWidth=2;ctx.stroke();
+  // courant de rinçage
+  if(S.rinse>0){
+    ctx.strokeStyle='rgba(43,123,214,.35)';ctx.lineWidth=3;
+    for(let i=0;i<7;i++){const y=SURF+40+i*60,x=((S.t*6+i*137)%(W+200))-100;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+70,y);ctx.lineTo(x+60,y-7);ctx.moveTo(x+70,y);ctx.lineTo(x+60,y+7);ctx.stroke()}
+  }
+  // tissu : fibres tissées
+  ctx.fillStyle='#e8dcc4';ctx.fillRect(0,FAB,W,H-FAB);
+  ctx.strokeStyle='#cdbb98';ctx.lineWidth=5;
+  for(let r=0;r<3;r++){const y=FAB+14+r*24;ctx.beginPath();
+    for(let x=0;x<=W;x+=10){const yy=y+Math.sin((x/40+r)*Math.PI)*4;x?ctx.lineTo(x,yy):ctx.moveTo(x,yy)}ctx.stroke()}
+  ctx.fillStyle='#d6c49f';for(let x=20;x<W;x+=40)for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(x+(r%2)*20,FAB+14+r*24,4,9,0,0,TAU);ctx.fill()}
+  // huile
+  for(const o of S.oils){
+    ctx.save();
+    if(o.kind==='stain'){ctx.beginPath();ctx.rect(0,0,W,FAB+3);ctx.clip()}
+    ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,TAU);
+    const g=ctx.createRadialGradient(o.x-o.r*0.3,o.y-o.r*0.4,o.r*0.1,o.x,o.y,o.r);
+    g.addColorStop(0,'#ffe58a');g.addColorStop(1,'#f0b62a');ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='#c98f12';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  }
+  // ions Na+
+  if($('oNa').checked)for(const n of S.na){
+    ctx.beginPath();ctx.arc(n.x,n.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(n.x-2.5,n.y-0.7,5,1.4);ctx.fillRect(n.x-0.7,n.y-2.5,1.4,5);
+  }
+  const ch=$('oCh').checked;
+  for(const m of S.mol)drawMol(m,ch);
+  // légendes
+  if($('oLb').checked){
+    ctx.font='600 22px "IBM Plex Sans",system-ui,sans-serif';ctx.textBaseline='middle';
+    lab('air',14,30,'#5b6b76');lab('eau',14,SURF+28,'#2b6fa6');lab('tissu',14,FAB+40,'#7a6332');
+    ctx.font='600 18px "IBM Plex Sans",system-ui,sans-serif';
+    const st=stain();if(st)lab('huile',st.x,st.y-st.r*0.35,'#7a5200','center');
+    const dr=S.oils.find(o=>o.kind==='drop'&&o.x>120&&o.x<W-120);if(dr){ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';lab("gouttelette d'huile",dr.x,dr.y-dr.r-24,'#7a5200','center')}
+    const mic=S.mics.find(c=>c.x>80&&c.x<W-80&&c.y>SURF+70);
+    if(mic){ctx.font='600 16px "IBM Plex Sans",system-ui,sans-serif';lab('micelle',mic.x,mic.y-mic.r-20,'#13212b','center')}
+  }
+  ctx.restore();
+  ctx.strokeStyle='#aebac3';ctx.lineWidth=2;ctx.strokeRect(0,0,W,H);
+}
+function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
+function loop(){if(!$('oPa').checked)step();draw();requestAnimationFrame(loop)}
+
+/* ---------- Molécule du panneau ---------- */
+(function(){let d='M20 52',n=16;for(let i=1;i<=n;i++){d+=` L${20+i*14} ${i%2?42:52}`}$('mtail').setAttribute('d',d+' L249 52')})();
+
+/* ---------- Événements ---------- */
+$('bsoap').onclick=addSoap;$('bshake').onclick=shake;$('brinse').onclick=rinse;
+$('breset').onclick=reset;
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+window.addEventListener('resize',resize);
+$('ver').textContent='Version '+VERSION;
+reset();resize();loop();
+window.__S=()=>S; // pour les tests
+</script>
+</body>
+</html>
