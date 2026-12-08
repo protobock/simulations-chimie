@@ -9,7 +9,7 @@
 | `savon/` | utilisable, en production (1.0.8) | 1.0.9 (dev) | `docs/savon/` |
 | `chateau-eau/` | utilisable, en production | 1.0.12 | `docs/chateau-eau/` |
 
-Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
+Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
 ## Organisation
 ```
