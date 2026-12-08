@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
-| `savon/` | utilisable, en production | 1.0.9 | `docs/savon/` |
+| `savon/` | utilisable, en production (1.0.9) | 1.0.10 (dev) | `docs/savon/` |
 | `chateau-eau/` | utilisable, en production | 1.0.12 | `docs/chateau-eau/` |
 | `tamisage/` | en développement (dev) | 1.0.2 | `docs/tamisage/` |
 

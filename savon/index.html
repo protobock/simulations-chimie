@@ -58,6 +58,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 .eleve .optbar,.eleve #breset,.eleve #bfs,.eleve #bel,.eleve #belp,.eleve #belf,.eleve .ver{display:none!important}
 .eleve .tabs{pointer-events:none}.eleve .tabs button:not(.on){display:none}.eleve .tabs button.on{border-radius:10px}
 .eleve canvas#sc{pointer-events:none}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
 #belfs{position:fixed;top:8px;right:8px;z-index:50;min-height:34px;padding:0 12px;border-radius:10px;font-size:14px;opacity:.85}
 #belno{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:#fff4d6;border:1px solid #d98a00;border-radius:10px;padding:8px 14px;margin:0}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
@@ -129,10 +130,11 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 </div>
 </main>
 
+<div id="eptr" hidden></div>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -739,7 +741,7 @@ var ELEVE=/^#eleve/.test(location.hash),EW=null,elFz=false;
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const flat=(a,f)=>{const o=[];for(const x of a)f(x,o);return o};
 function elState(){
-  const d={tab:TAB,o:['oNa','oCh','oLb','oLo','oPa'].map(id=>$(id).checked?1:0),lp:[r1(LP.x),r1(LP.y)],lpb:[r1(LPB.x),r1(LPB.y)],obs:$('obs').innerHTML,cnt:$('cnt').innerHTML};
+  const d={p:PTR,tab:TAB,o:['oNa','oCh','oLb','oLo','oPa'].map(id=>$(id).checked?1:0),lp:[r1(LP.x),r1(LP.y)],lpb:[r1(LPB.x),r1(LPB.y)],obs:$('obs').innerHTML,cnt:$('cnt').innerHTML};
   if(TAB==='lav'){
     d.t=S.t;d.sh=S.shake;d.ri=S.rinse;
     d.m=flat(S.mol,(m,o)=>o.push(r1(m.x),r1(m.y),r2(m.a),r1(m._sx===undefined?m.x:m._sx),r1(m._sy===undefined?m.y:m._sy),r2(m._sa===undefined?m.a:m._sa)));
@@ -757,6 +759,7 @@ function elState(){
 }
 function elSend(){if(!EW||elFz)return;if(EW.closed){EW=null;elUI();return}try{EW.postMessage({savonEleve:elState()},'*')}catch(e){}}
 function elRx(d){
+  showPtr(d.p);
   if(d.tab!==TAB)setTab(d.tab);
   ['oNa','oCh','oLb','oLo','oPa'].forEach((id,i)=>$(id).checked=!!d.o[i]);
   LP.x=d.lp[0];LP.y=d.lp[1];LPB.x=d.lpb[0];LPB.y=d.lpb[1];
@@ -781,6 +784,12 @@ function elRx(d){
 let fitTab='';
 function fitSide(t){if(!ELEVE)return;fitTab=t||TAB;const sd=document.querySelector('.side');sd.style.zoom='1';
   const k=sd.clientHeight/sd.scrollHeight;if(k<1)sd.style.zoom=(k*0.99).toFixed(3)}
+// pointeur (1.0.10, comme le château d'eau) : souris / stylet du maître sur la scène (coordonnées du monde) ou sur une carte du volet
+let PTR=null;
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='c'){const c=[...document.querySelectorAll('.side .card')].filter(x=>x.offsetParent)[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
 let elFs=false;
 function elUI(){if(ELEVE)return;const on=!!(EW&&!EW.closed);$('belf').hidden=!on;$('belp').hidden=!on;if(!on){elFs=false;elFz=false}
   $('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
@@ -795,7 +804,14 @@ if(!ELEVE){
   $('belp').onclick=()=>{if(!EW||EW.closed)return;const c=elFs?'off':'on';
     if(c==='on')try{EW.postMessage({savonEleveFS:c},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){}
     try{EW.postMessage({savonEleveFS:c},'*')}catch(e){}};
-  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  $('belf').onclick=()=>{if(!elFz){const p=PTR;PTR=null;elSend();PTR=p}elFz=!elFz;elUI()};
+  const inR=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:r1(p.x),y:r1(p.y)};return}
+    const cs=[...document.querySelectorAll('.side .card')].filter(c=>c.offsetParent);
+    for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:r2((x-r.left)/r.width),b:r2((y-r.top)/r.height)};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
   window.addEventListener('message',e=>{if(typeof e.data!=='string')return;
     if(e.data.startsWith('savon-eleve:fs:')&&e.source===EW){elFs=e.data.endsWith('1');elUI();return}
     if(e.data==='savon-eleve:hi'&&e.source){if(EW!==e.source)EW=e.source;elUI()}});
