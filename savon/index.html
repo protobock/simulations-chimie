@@ -111,7 +111,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
     <label><input type="checkbox" id="oNa">Ions Na⁺</label>
     <label><input type="checkbox" id="oCh" checked>Charges des têtes</label>
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
-    <label><input type="checkbox" id="oLo">Loupe : eau et têtes</label>
+    <label><input type="checkbox" id="oLo">Loupe</label>
     <label><input type="checkbox" id="oPa">Pause</label>
     <span class="rd" id="rd">Vue à l'échelle des molécules (schématique)</span>
   </div>
@@ -122,7 +122,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -442,9 +442,14 @@ function resize(){
   cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
   K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
 }
+// positions lissées (_sx, _sy, _sa) : sous la loupe, le mouvement brownien grossi ×7 serait trop agité
+function sm(o){if(o._sx===undefined){o._sx=o.x;o._sy=o.y;o._sa=o.a||0;return}
+  o._sx+=(o.x-o._sx)*0.06;o._sy+=(o.y-o._sy)*0.06;if(o.a!==undefined){const d=((o.a-o._sa)%TAU+TAU*1.5)%TAU-Math.PI;o._sa+=d*0.06}}
+const V=o=>o._sx===undefined?o:{x:o._sx,y:o._sy,a:o._sa,el:o.el};
 function headO(m){const ca=Math.cos(m.a),sa=Math.sin(m.a),r=[];
   for(const s of [-1,1]){const b=m.a+Math.PI+s*1.05;r.push({x:m.x+ca*HR*0.3+Math.cos(b)*3.6,y:m.y+sa*HR*0.3+Math.sin(b)*3.6})}return r}
 function drawMol(m,showCh,det){
+  if(det)m=V(m);
   const ca=Math.cos(m.a),sa=Math.sin(m.a),px=-sa,py=ca;
   ctx.beginPath();
   const x0=m.x+ca*HR,y0=m.y+sa*HR,n=8;ctx.moveTo(x0,y0);
@@ -516,7 +521,7 @@ function drawWorld(det){
     ctx.strokeStyle='#c98f12';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
   }
   // ions Na+
-  if($('oNa').checked)for(const n of S.na){
+  if($('oNa').checked)for(const n0 of S.na){const n=det?V(n0):n0;
     ctx.beginPath();ctx.arc(n.x,n.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
     ctx.fillStyle='#fff';ctx.fillRect(n.x-2.5,n.y-0.7,5,1.4);ctx.fillRect(n.x-0.7,n.y-2.5,1.4,5);
   }
@@ -527,7 +532,7 @@ function drawWorld(det){
   }
   const ch=$('oCh').checked;
   for(const m of S.mol)drawMol(m,ch,det);
-  for(const c of S.ca){
+  for(const c0 of S.ca){const c=det?V(c0):c0;
     ctx.beginPath();ctx.arc(c.x,c.y,8,0,TAU);ctx.fillStyle=c.el==='Ca'?'#2f9e44':'#0b7285';ctx.fill();
     ctx.fillStyle='#fff';ctx.font='700 8px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('2+',c.x,c.y+0.5);
   }
@@ -565,7 +570,7 @@ function drawWaters(cx,cy,vr,mols,ions,inW){
     headO(m).forEach((o,q)=>{
       const out=Math.atan2(o.y-m.y,o.x-m.x);
       for(const s of [-0.62,0.62]){
-        const u=out+s+Math.sin(T*0.04+k+q*2+s*5)*0.12,dd=OH+HB;
+        const u=out+s+Math.sin(T*0.012+k+q*2+s*5)*0.05,dd=OH+HB;
         const x=o.x+Math.cos(u)*dd,y=o.y+Math.sin(u)*dd;
         if(Math.hypot(x-cx,y-cy)>vr+6||!free(x,y,4.4))continue;
         const tw=Math.sin(T*0.05+k+q+s*3)*0.35;               // rotation autour de l'axe de la liaison H
@@ -577,16 +582,16 @@ function drawWaters(cx,cy,vr,mols,ions,inW){
   for(const n of ions){
     const nb=n.r>6?8:6,dd=n.r+2.9;
     for(let i=0;i<nb;i++){
-      const u=TAU*i/nb+T*0.004+n.x*0.1,x=n.x+Math.cos(u)*dd,y=n.y+Math.sin(u)*dd;
+      const u=TAU*i/nb+T*0.001+n.x*0.1,x=n.x+Math.cos(u)*dd,y=n.y+Math.sin(u)*dd;
       if(Math.hypot(x-cx,y-cy)>vr+6||!free(x,y,4.0))continue;
       ws.push({x,y,a:u,ion:n});
     }
   }
   // 3) eau libre
   for(let i=Math.floor((cx-vr)/LG);i<=Math.ceil((cx+vr)/LG);i++)for(let j=Math.floor((cy-vr)/LG);j<=Math.ceil((cy+vr)/LG);j++){
-    const x=(i+0.2+0.6*hsh(i,j,1))*LG+Math.sin(T*0.05+hsh(i,j,3)*9)*0.35,y=(j+0.2+0.6*hsh(i,j,2))*LG+Math.cos(T*0.06+hsh(i,j,4)*9)*0.35;
+    const x=(i+0.2+0.6*hsh(i,j,1))*LG+Math.sin(T*0.015+hsh(i,j,3)*9)*0.15,y=(j+0.2+0.6*hsh(i,j,2))*LG+Math.cos(T*0.018+hsh(i,j,4)*9)*0.15;
     if(Math.hypot(x-cx,y-cy)>vr+4||!free(x,y,4.6))continue;
-    ws.push({x,y,a:hsh(i,j,5)*TAU+Math.sin(T*0.02+hsh(i,j,6)*9)*0.5});
+    ws.push({x,y,a:hsh(i,j,5)*TAU+Math.sin(T*0.008+hsh(i,j,6)*9)*0.25});
   }
   ctx.setLineDash([0.55,0.5]);ctx.strokeStyle='#1d5fae';ctx.lineWidth=0.4;
   for(const b of bonds){ctx.beginPath();ctx.moveTo(b.x-Math.cos(b.u)*(OH+0.9),b.y-Math.sin(b.u)*(OH+0.9));ctx.lineTo(b.o.x+Math.cos(b.u)*2.4,b.o.y+Math.sin(b.u)*2.4);ctx.stroke()}
@@ -606,13 +611,13 @@ function drawLoupe(){
   const nr=(x,y,r)=>Math.hypot(x-cx,y-cy)<vr+r;
   if(lav){
     drawWorld(true);
-    const mols=S.mol.filter(m=>nr(m.x,m.y,L+12));
-    const ions=($('oNa').checked?S.na:[]).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5})).concat(S.ca.filter(c=>nr(c.x,c.y,14)).map(c=>({x:c.x,y:c.y,r:8})));
+    const mols=S.mol.map(V).filter(m=>nr(m.x,m.y,L+12));
+    const ions=($('oNa').checked?S.na:[]).map(V).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5})).concat(S.ca.map(V).filter(c=>nr(c.x,c.y,14)).map(c=>({x:c.x,y:c.y,r:8})));
     drawWaters(cx,cy,vr,mols,ions,(x,y)=>y>SURF+2&&y<FAB-1&&!S.oils.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+1.5));
     ctx.font='700 5px "IBM Plex Sans",system-ui,sans-serif';
   }else{
     drawFilm(true);
-    const mols=BM.filter(m=>nr(m.x,m.y,L+12)),ions=($('oNa').checked?BN:[]).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5}));
+    const mols=BM.map(V).filter(m=>nr(m.x,m.y,L+12)),ions=($('oNa').checked?BN:[]).map(V).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5}));
     drawWaters(cx,cy,vr,mols,ions,(x,y)=>y>FT-HR-1&&y<FB+HR+1);
   }
   ctx.restore();
@@ -626,7 +631,7 @@ function drawLoupe(){
 }
 function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
 let TAB='lav',BT=0;
-function loop(){if(!$('oPa').checked){if(TAB==='lav')step();else BT++}TAB==='lav'?draw():drawBubble();requestAnimationFrame(loop)}
+function loop(){if(!$('oPa').checked){if(TAB==='lav'){step();S.mol.forEach(sm);S.na.forEach(sm);S.ca.forEach(sm)}else{BT++;BM.forEach(sm);BN.forEach(sm)}}TAB==='lav'?draw():drawBubble();requestAnimationFrame(loop)}
 function setTab(t){TAB=t;$('tLav').classList.toggle('on',t==='lav');$('tBul').classList.toggle('on',t==='bul');document.querySelector('.app').classList.toggle('bul',t==='bul');
   $('rd').textContent=t==='lav'?"Vue à l'échelle des molécules (schématique)":"Bulle et gros plan sur le film (schématique)";resize()}
 
@@ -646,12 +651,12 @@ function drawFilm(det){
         const dt=n.y-FT,db=FB-n.y;if(Math.min(dt,db)>30)n.vy+=dt<db?-0.05:0.05; // restent près des têtes
         n.vx*=0.9;n.vy*=0.9;n.x+=n.vx;n.y+=n.vy;
         if(n.x<ZX+8)n.x=ZX+ZW-10;if(n.x>ZX+ZW-8)n.x=ZX+10;n.y=Math.max(FT+15,Math.min(FB-15,n.y))}
-      ctx.beginPath();ctx.arc(n.x,n.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
-      ctx.fillStyle='#fff';ctx.fillRect(n.x-2.5,n.y-0.7,5,1.4);ctx.fillRect(n.x-0.7,n.y-2.5,1.4,5);
+      const q=det?V(n):n;ctx.beginPath();ctx.arc(q.x,q.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
+      ctx.fillStyle='#fff';ctx.fillRect(q.x-2.5,q.y-0.7,5,1.4);ctx.fillRect(q.x-0.7,q.y-2.5,1.4,5);
     }
   }
   const ch=$('oCh').checked;
-  for(const m of BM){if(!det){const t=BT*0.05+m.ph;m.x=m.bx+Math.sin(t)*1.5;m.y=m.by+Math.sin(t*1.3)*1.2;m.a=m.ba+Math.sin(t*0.8)*0.18}drawMol(m,ch,det)}
+  for(const m of BM){if(!det){const t=BT*0.05+m.ph;m.x=m.bx+Math.sin(t)*0.8;m.y=m.by+Math.sin(t*1.3)*0.6;m.a=m.ba+Math.sin(t*0.8)*0.1}drawMol(m,ch,det)}
 }
 function drawBubble(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
