@@ -7,7 +7,8 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Version 1.0.1 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
-- 1.0.5 (sur dev, demande de Pascal) : mouvement calmé sous la loupe : positions lissées (`sm`, `V`, champs `_sx` `_sy` `_sa`) pour molécules et ions, vibrations de l'eau plus lentes et plus faibles, vibration du film de la bulle réduite. Case renommée « Loupe ».
+- 1.0.6 (sur dev, demande de Pascal) : Na⁺ tenus entre 34 et 46 px de leur tête et repoussés de toutes les têtes à moins de 30 px (bulle : Na⁺ à plus de 30 px des rangées de têtes), pour ne pas voir Na⁺ et têtes ensemble sous la loupe ; liaisons H plus épaisses et plus longues (`HB` = 5,4) ; sous la loupe la queue part du C du carboxylate.
+- 1.0.5 : mouvement calmé sous la loupe : positions lissées (`sm`, `V`, champs `_sx` `_sy` `_sa`) pour molécules et ions, vibrations de l'eau plus lentes et plus faibles, vibration du film de la bulle réduite. Case renommée « Loupe ».
 - 1.0.4 : loupe ×7 (`LZ`), aussi dans l'onglet Bulle (`LPB`, `drawFilm(true)`). Eau en couches orientées (`drawWaters`) : 2 molécules par O du carboxylate avec O–H···O alignés (`OH`, `HB`), 6 (8 pour Ca²⁺/Mg²⁺) autour de chaque cation, O vers l'ion ; puis eau libre orientée au hasard.
 - 1.0.3 : case « Loupe » (`drawLoupe`) : loupe ×3,6 à glisser (ou clic là où regarder, `LP`) qui redessine la scène grossie (`drawWorld(true)` : tête détaillée C + 2 O, `headO`) et ajoute des molécules d'eau (réseau pseudo-aléatoire `LG`, `hsh`) : un H tourné vers un O du carboxylate (pointillés = attraction), O tourné vers Na⁺ / Ca²⁺ / Mg²⁺, orientation aléatoire ailleurs.
 - 1.0.2 : plus de trait au-dessus de l'air (cadre de la scène sans bord supérieur).

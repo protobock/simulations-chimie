@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
-| `savon/` | utilisable, en production (dev : 1.0.5) | 1.0.5 | `docs/savon/` |
+| `savon/` | utilisable, en production (dev : 1.0.6) | 1.0.6 | `docs/savon/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 

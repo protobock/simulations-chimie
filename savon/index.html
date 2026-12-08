@@ -122,7 +122,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -291,8 +291,8 @@ function step(){
     const k=sh?1.2:0.4;n.vx+=rnd(-k,k);n.vy+=rnd(-k,k);
     if(n.m&&!n.m.ppt&&!flow){
       const dx=n.m.x-n.x,dy=n.m.y-n.y,d=Math.hypot(dx,dy)||1;
-      if(d>26){const f=Math.min(0.9,0.02*(d-26));n.vx+=f*dx/d;n.vy+=f*dy/d}
-      else if(d<14){n.vx-=0.3*dx/d;n.vy-=0.3*dy/d}
+      if(d>46){const f=Math.min(0.9,0.02*(d-46));n.vx+=f*dx/d;n.vy+=f*dy/d}
+      else if(d<34){n.vx-=0.15*dx/d;n.vy-=0.15*dy/d}
     }
     n.vx*=0.88;n.vy*=0.88;if(flow)n.vx+=0.9;
     n.x+=n.vx;n.y+=n.vy;waterClamp(n,flow);
@@ -301,6 +301,11 @@ function step(){
   if(S.t%2===0)for(let i=0;i<S.na.length;i++)for(let j=i+1;j<S.na.length;j++){
     const a=S.na[i],b=S.na[j],dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)>14||Math.abs(dy)>14)continue;
     const d=Math.hypot(dx,dy)||1;if(d<14){const f=(14-d)*0.04;a.vx-=f*dx/d;a.vy-=f*dy/d;b.vx+=f*dx/d;b.vy+=f*dy/d}
+  }
+  // Na⁺ tenus à distance de toutes les têtes –COO⁻ (1.0.6 : ne pas les voir ensemble sous la loupe)
+  if(!flow&&S.t%2===1)for(const n of S.na)for(const m of S.mol){
+    const dx=n.x-m.x,dy=n.y-m.y;if(Math.abs(dx)>30||Math.abs(dy)>30)continue;
+    const d=Math.hypot(dx,dy)||1;if(d<30){const f=(30-d)*0.03;n.vx+=f*dx/d;n.vy+=f*dy/d}
   }
   hardStep(sh,flow);
   if(flow){
@@ -452,8 +457,8 @@ function drawMol(m,showCh,det){
   if(det)m=V(m);
   const ca=Math.cos(m.a),sa=Math.sin(m.a),px=-sa,py=ca;
   ctx.beginPath();
-  const x0=m.x+ca*HR,y0=m.y+sa*HR,n=8;ctx.moveTo(x0,y0);
-  for(let i=1;i<=n;i++){const t=L*i/n,z=(i%2?3:-3);ctx.lineTo(m.x+ca*(HR+t)+px*z,m.y+sa*(HR+t)+py*z)}
+  const hk=det?HR*0.3:HR,x0=m.x+ca*hk,y0=m.y+sa*hk,n=8; // sous la loupe, la queue part du C du carboxylatectx.moveTo(x0,y0);
+  for(let i=1;i<=n;i++){const t=(L+HR-hk)*i/n,z=(i%2?3:-3);ctx.lineTo(x0+ca*t+px*z,y0+sa*t+py*z)}
   ctx.strokeStyle='#4a4f57';ctx.lineWidth=det?1:2;ctx.lineJoin='round';ctx.stroke();
   if(det){
     // tête détaillée : carbone + deux oxygènes du carboxylate, charge − partagée
@@ -540,7 +545,7 @@ function drawWorld(det){
 /* ---------- Loupe : molécules d'eau autour des têtes et des ions ---------- */
 // Grossissement LZ ; eau : couche d'hydratation orientée autour de chaque O du carboxylate (un H pointé vers l'O : liaison H)
 // et autour de chaque cation (O de l'eau vers l'ion), puis eau « libre » orientée au hasard pour remplir.
-const LR=150,LZ=7,LG=6.4,OH=2.5,HB=4.6;          // rayon de la loupe, grossissement, maille de l'eau libre, O–H, distance H···O
+const LR=150,LZ=7,LG=6.4,OH=2.5,HB=5.4;          // rayon de la loupe, grossissement, maille de l'eau libre, O–H, distance H···O
 const LP={x:330,y:SURF+4},LPB={x:-1,y:0}; // LPB placé au premier usage (constantes de la bulle définies plus bas)
 function initLPB(){if(LPB.x<0){LPB.x=ZX+ZW/2;LPB.y=FT+4}}
 const hsh=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
@@ -593,7 +598,7 @@ function drawWaters(cx,cy,vr,mols,ions,inW){
     if(Math.hypot(x-cx,y-cy)>vr+4||!free(x,y,4.6))continue;
     ws.push({x,y,a:hsh(i,j,5)*TAU+Math.sin(T*0.008+hsh(i,j,6)*9)*0.25});
   }
-  ctx.setLineDash([0.55,0.5]);ctx.strokeStyle='#1d5fae';ctx.lineWidth=0.4;
+  ctx.setLineDash([1.1,0.7]);ctx.strokeStyle='#0d47a1';ctx.lineWidth=0.9;
   for(const b of bonds){ctx.beginPath();ctx.moveTo(b.x-Math.cos(b.u)*(OH+0.9),b.y-Math.sin(b.u)*(OH+0.9));ctx.lineTo(b.o.x+Math.cos(b.u)*2.4,b.o.y+Math.sin(b.u)*2.4);ctx.stroke()}
   for(const w of ws)if(w.ion){const n=w.ion;ctx.beginPath();ctx.moveTo(w.x-Math.cos(w.a)*1.6,w.y-Math.sin(w.a)*1.6);ctx.lineTo(n.x+Math.cos(w.a)*n.r,n.y+Math.sin(w.a)*n.r);ctx.stroke()}
   ctx.setLineDash([]);
@@ -640,7 +645,7 @@ const ZX=470,ZY=40,ZW=510,ZH=560;              // cadre du gros plan
 const FT=ZY+235,FB=ZY+395;                     // têtes de la couche du haut / du bas
 const BM=[],BN=[];
 for(let x=ZX+16;x<ZX+ZW-8;x+=22){BM.push({bx:x,by:FT,ba:-Math.PI/2,ph:rnd(0,TAU)});BM.push({bx:x+11,by:FB,ba:Math.PI/2,ph:rnd(0,TAU)})}
-for(let i=0;i<BM.length;i++)BN.push({x:rnd(ZX+20,ZX+ZW-20),y:rnd(FT+16,FB-16),vx:0,vy:0});
+for(let i=0;i<BM.length;i++)BN.push({x:rnd(ZX+20,ZX+ZW-20),y:rnd(FT+32,FB-32),vx:0,vy:0});
 function drawFilm(det){
   ctx.fillStyle='#fbfdff';ctx.fillRect(ZX,ZY,ZW,ZH);
   ctx.fillStyle='#d9ebf8';ctx.fillRect(ZX,FT-HR-2,ZW,FB-FT+2*HR+4);
@@ -648,9 +653,8 @@ function drawFilm(det){
   if($('oNa').checked){
     for(const n of BN){
       if(!det&&!$('oPa').checked){n.vx+=rnd(-0.3,0.3);n.vy+=rnd(-0.3,0.3);
-        const dt=n.y-FT,db=FB-n.y;if(Math.min(dt,db)>30)n.vy+=dt<db?-0.05:0.05; // restent près des têtes
         n.vx*=0.9;n.vy*=0.9;n.x+=n.vx;n.y+=n.vy;
-        if(n.x<ZX+8)n.x=ZX+ZW-10;if(n.x>ZX+ZW-8)n.x=ZX+10;n.y=Math.max(FT+15,Math.min(FB-15,n.y))}
+        if(n.x<ZX+8)n.x=ZX+ZW-10;if(n.x>ZX+ZW-8)n.x=ZX+10;n.y=Math.max(FT+30,Math.min(FB-30,n.y))} // à distance des têtes (1.0.6)
       const q=det?V(n):n;ctx.beginPath();ctx.arc(q.x,q.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
       ctx.fillStyle='#fff';ctx.fillRect(q.x-2.5,q.y-0.7,5,1.4);ctx.fillRect(q.x-0.7,q.y-2.5,1.4,5);
     }
