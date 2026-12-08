@@ -116,7 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -314,8 +314,8 @@ function drawJura(){
   // lac Léman
   ctx.fillStyle='#5aa9de';ctx.fillRect(L,Y(372),110-L,Y(362)-Y(372));if(lb)txt('Léman (372 m)',40,Y(366),{c:'#fff',b:1,a:'center',s:13});
   // conduites : refoulement (station → réservoir) et distribution (réservoir → ville)
-  const up=[],dn=[];for(let x=600;x<=760;x+=8)up.push([x,Y(gJ(x)-4)]);
-  for(let x=750;x>=120;x-=8)dn.push([x,Y(gJ(x)-10)]);
+  const up=[],dn=[[860,Y(ZB)],[860,Y(gJ(860)-10)]];for(let x=600;x<=784;x+=8)up.push([x,Y(gJ(x)-4)]);up.push([784,Y(gJ(784)-4)]); // l'arrivée monte ensuite dans le réservoir
+  for(let x=852;x>=120;x-=8)dn.push([x,Y(gJ(x)-10)]);
   const qo=S.qout,full=h>0.02||!sh;
   pipe(up,true,S.qin,4,'#2f9e44');pipe(dn,full,qo,4,'#d9480f');
   const T=TAPS.map(t=>({...t,y:Y(t.z),g:gJ(t.x)}));
@@ -334,16 +334,16 @@ function drawJura(){
   const wg=ctx.createLinearGradient(0,ws,0,yb);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');ctx.fillStyle=wg;ctx.fillRect(x0,ws,x1-x0,yb-ws);
   if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=x0;x<=x1;x+=4)ctx.lineTo(x,ws+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
   // entrée (en haut) et sortie (au fond), même style que le château d'eau
-  const xi=x0+26,yi=yt-12;
-  pipe([[760,Y(gJ(760)-4)],[748,yi],[xi,yi],[xi,yt+4]],true,S.qin,6,GR);
-  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(xi,yt+4);ctx.lineTo(xi,Math.min(yb,ws));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
-  pipe([[x0+56,yb-2],[x0+56,yb+16],[750,Y(gJ(750)-10)]],full,qo,6,OR);
+  const xi=x0+30,yi=Y(ZB+HT-0.35);
+  pipe([[x0+14,Y(gJ(784)-4)],[x0+14,yi],[xi-2,yi]],true,S.qin,6,GR);   // tuyau montant à l'intérieur, coudé en haut
+  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(xi,yi);ctx.lineTo(xi,Math.min(yb,ws));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
+
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.strokeRect(x0,yt,x1-x0,yb-yt);
   ctx.fillStyle='#8fbf6a';ctx.fillRect(x0-4,yt-5,x1-x0+8,5);                       // réservoir enterré : herbe sur le toit
   ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){ctx.beginPath();ctx.moveTo(x1,Y(ZB+m));ctx.lineTo(x1-(m%2?5:9),Y(ZB+m));ctx.stroke();if(m%2===0)txt(m+' m',x1-12,Y(ZB+m)+4,{s:11,a:'right'})}
   if(S.ovf>0)txt('trop-plein : '+fmt(S.ovf,0)+' m³/h perdus',(x0+x1)/2,yt+18,{a:'center',s:12.5,b:1,c:'#1c6dd0',bg:'rgba(255,255,255,.85)'});
   if(lb){txt('réservoir des Crues',(x0+x1)/2,yt-34,{a:'center',b:1,s:13,bg:'rgba(255,255,255,.75)'});txt('(Gingins, fond ≈ '+ZB+' m)',(x0+x1)/2,yt-20,{a:'center',s:11.5,c:'#5b6b76'})}
-  txt('entrée : '+(S.qin>0?fmt(S.qin,0):'0')+' m³/h',742,yi-8,{a:'right',s:13,b:1,c:GR,bg:'rgba(255,255,255,.8)'});
+  txt('entrée : '+(S.qin>0?fmt(S.qin,0):'0')+' m³/h',x0-8,yt+16,{a:'right',s:13,b:1,c:GR,bg:'rgba(255,255,255,.8)'});
   txt('sortie : '+fmt(S.qout,1)+' m³/h',x0+66,yb+22,{s:13,b:1,c:OR,bg:'rgba(255,255,255,.8)'});
   drawTaps(T,0,lb,Zs,sh);
   // règle des altitudes (coupée : au-dessus de 516 m, échelle dilatée pour le réservoir)
