@@ -21,7 +21,10 @@ input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;curso
 
 .app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
+.tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
+.tabs button.on{background:#f6d0de;border-color:#c2185b}
+.app:not(.jura) .jc{display:none}
 .top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
 .top button{min-height:36px;border-radius:10px;font-size:14.5px}
 .seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
@@ -59,9 +62,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 </head>
 <body>
-<main class="app">
+<main class="app" id="app">
 <div class="top">
   <h1>Château d'eau<span class="ver" id="ver"></span></h1>
+  <div class="tabs"><button id="tTour" class="on">Château d'eau</button><button id="tJura">Réservoir en altitude (Nyon)</button></div>
   <button id="breset">Recommencer</button>
   <button id="bfs">⛶ Plein écran</button>
 </div>
@@ -85,6 +89,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <ul class="cnt" id="cnt"></ul>
     <p id="obs"></p>
   </section>
+  <section class="card c-mo jc">
+    <h2>Exemple de Nyon</h2>
+    <p class="pf">L'eau du lac, pompée à Promenthoux, est traitée à la <b>station de filtration de l'Asse</b> (env. 460 m), puis pompée jusqu'au <b>réservoir des Crues</b>, au pied du Jura (Gingins, env. 520 m). De là, elle descend par gravité vers la ville (vieille ville env. 400 m, lac 372 m).
+    <small>Altitudes : swisstopo (lieux-dits, ±5 m). Cuve de la simulation : même taille que celle du château d'eau (volume réel non publié). En réalité le réseau est découpé en étages de pression (plusieurs réservoirs, réducteurs de pression) pour ne pas dépasser quelques bars au robinet.</small></p>
+  </section>
   <section class="card c-mo">
     <h2>Pression au manomètre</h2>
     <div class="pf" id="pf"></div>
@@ -107,29 +116,36 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
 
 /* ---------- Physique (unités SI pratiques : m, m³, h) ---------- */
 const RHO=1000,G=9.81;               // masse volumique de l'eau (≈), intensité de la pesanteur (N/kg)
-const ZB=30,HT=6,DIAM=8;              // fond de la cuve (m au-dessus du sol), hauteur de la cuve, diamètre
+const HT=6,DIAM=8;                    // hauteur de la cuve, diamètre
 const AREA=Math.PI*DIAM*DIAM/4;       // ≈ 50,3 m²
 const VMAX=AREA*HT;                   // ≈ 302 m³
+let TAB='tour',ZB=30;                 // altitude du fond de la cuve : 30 m (château d'eau) ou 516 m (réservoir des Crues)
 const H_OFF=5.7,H_ON=4.5;             // flotteur : arrêt / redémarrage de la pompe (m d'eau)
-const TAPS=[                          // robinets : position dans la scène, altitude (m)
+const TAPS1=[                         // robinets : position dans la scène, altitude (m au-dessus du sol)
   {name:'Maison au village',x:548,z:1},
   {name:'Immeuble, 4ᵉ étage',x:690,z:13},
   {name:'Maison sur la colline',x:934,z:25}];
+// onglet Nyon : altitudes (m) d'après swisstopo (map.geo.admin.ch) ; voir docs/chateau-eau/contexte.md
+const TAPS2=[
+  {name:'Nyon, bord du lac',x:150,z:378},
+  {name:'Nyon, vieille ville',x:290,z:402},
+  {name:'Quartier de l\'Asse',x:470,z:447}];
+let TAPS=TAPS1;
 // profil de la journée type : faible la nuit, pointes le matin, à midi et le soir ; moyenne = 1
 const gs=(h,c,w)=>{let s=0;for(const k of [-24,0,24])s+=Math.exp(-((h-c-k)**2)/(2*w*w));return s};
 const prof0=h=>0.25+1.9*gs(h,7,1.3)+1.0*gs(h,12.3,1.5)+1.6*gs(h,19.2,1.8);
 const PN=(()=>{let s=0;for(let i=0;i<2400;i++)s+=prof0(i/100);return s/2400})();
 const prof=h=>prof0(((h%24)+24)%24)/PN;
 
-let S,MODE='jour',SPEED=0.5;
-function reset(){S={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record()}
+let S,MODE='jour',SPEED=0.5;const ST={};
+function reset(){S=ST[TAB]={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record()}
 const lvl=()=>S.V/AREA, zs=()=>ZB+lvl();
 function demand(t){const q=+$('sQd').value;return MODE==='jour'?q*prof(t):q}
 function step(dt){
@@ -147,11 +163,15 @@ const short=()=>S.qout<S.qd-0.01;
 
 /* ---------- Scène (monde logique 1000 × 520 ; 11 px par mètre) ---------- */
 const W=1000,H=520,Y0=470,PX=11;
-const Y=z=>Y0-z*PX;
+const YJ0=500,PXJ=2.6,ZJ=360;        // onglet Nyon : altitude 360 m en bas, 2,6 px par mètre
+const Y=z=>TAB==='jura'?YJ0-(z-ZJ)*PXJ:Y0-z*PX;
 const TX=340,TW=DIAM*PX;             // axe du château d'eau, largeur de la cuve
 const HILL=[[745,0],[850,24],[1000,24]];
 const ground=x=>x<=745?0:x>=850?24:24*(x-745)/105;
-let MZ=10;                            // altitude du manomètre (m), glissé le long de l'axe
+let MZ=10,MXJ=340;                    // manomètre : altitude sur l'axe de la tour (m) ; position sur la conduite (onglet Nyon)
+const JPROF=[[-60,368],[110,372],[150,377],[290,401],[420,428],[560,462],[700,488],[860,521],[930,570],[1060,690]];
+function gJ(x){for(let i=1;i<JPROF.length;i++){const a=JPROF[i-1],b=JPROF[i];if(x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 690}
+const probe=()=>TAB==='jura'?{x:MXJ,z:gJ(MXJ)-10}:{x:TX,z:MZ};
 const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
 const gv=$('gr'),gx=gv.getContext('2d');
 function resize(){
@@ -178,6 +198,7 @@ function pipe(pts,full,q,w){
 function drawScene(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(K,0,0,K,OX,OY);
+  if(TAB==='jura')return drawJura();
   const lb=$('oLb').checked,h=lvl(),Zs=zs(),sh=short();
   // ciel, sol, colline, lac
   const sky=ctx.createLinearGradient(0,0,0,Y0);sky.addColorStop(0,'#dcecf8');sky.addColorStop(1,'#f6fafd');
@@ -185,65 +206,69 @@ function drawScene(){
   ctx.fillStyle='#c9b48a';ctx.fillRect(-OX/K,Y0,W+2*OX/K,H-Y0+OY/K);
   ctx.fillStyle='#8fbf6a';ctx.beginPath();ctx.moveTo(-OX/K,Y0);HILL.forEach(p=>ctx.lineTo(p[0],Y(p[1])));ctx.lineTo(W+OX/K,Y(24));ctx.lineTo(W+OX/K,Y0+6);ctx.lineTo(-OX/K,Y0+6);ctx.fill();
   ctx.fillStyle='#c9b48a';ctx.beginPath();ctx.moveTo(745,Y0+6);HILL.forEach(p=>ctx.lineTo(p[0],Y(p[1])+6));ctx.lineTo(W+OX/K,Y(24)+6);ctx.lineTo(W+OX/K,Y0+6);ctx.fill();
-  // lac et station de pompage
-  ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.moveTo(-OX/K,Y(-0.4));ctx.lineTo(120,Y(-0.4));ctx.quadraticCurveTo(135,Y(-3),110,Y(-3.6));ctx.lineTo(-OX/K,Y(-3.6));ctx.fill();
-  if(lb)txt('lac',50,Y(-2.3),{c:'#fff',b:1,a:'center'});
-  const PXp=180,PYp=Y(1.6);
-  ctx.fillStyle='#eef1f3';ctx.strokeStyle='#6f7d88';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(148,Y(4),64,4*PX);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(142,Y(4));ctx.lineTo(180,Y(6.2));ctx.lineTo(218,Y(4));ctx.fill();
-  pipe([[60,Y(-2.6)],[120,Y(-2.6)],[150,Y(-2.6)],[160,Y(-0.8)],[PXp-16,PYp]],true,S.qin,6);
-  pipe([[PXp+16,PYp],[TX-62,PYp],[TX-62,Y(ZB+HT+1.5)],[TX-22,Y(ZB+HT+1.5)],[TX-22,Y(ZB+HT-0.3)]],true,S.qin,6);
-  // pompe : roue qui tourne
-  ctx.save();ctx.translate(PXp,PYp);ctx.fillStyle=S.qin>0?'#2f9e44':'#8a99a6';ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();
-  ctx.rotate(S.qin>0?S.ph*4:0);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;for(let i=0;i<4;i++){ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,4);ctx.stroke()}ctx.restore();
-  if(lb){txt('pompe',PXp,Y(7.1),{a:'center',b:1,c:S.qin>0?'#2f9e44':'#5b6b76'});txt(S.qin>0?fmt(S.qin,0)+' m³/h':'arrêtée',PXp,Y(8.4),{a:'center',s:13,c:'#5b6b76'})}
-  // tour
+  // tour (avant les tuyaux : ils passent à l'intérieur)
   ctx.fillStyle='#dfe4e8';ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(TX-40,Y0);ctx.lineTo(TX-26,Y(ZB-0.5));ctx.lineTo(TX+26,Y(ZB-0.5));ctx.lineTo(TX+40,Y0);ctx.closePath();ctx.fill();ctx.stroke();
-  // trop-plein
-  const ovq=S.ovf;
-  pipe([[TX+TW/2-10,Y(ZB+HT-0.4)],[TX+TW/2+12,Y(ZB+HT-0.4)],[TX+TW/2+12,Y(0.3)],[TX+TW/2+30,Y(0.3)]],ovq>0,ovq,5);
-  if(ovq>0){ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.ellipse(TX+TW/2+42,Y0-2,18,4,0,0,TAU);ctx.fill();if(lb)txt('trop-plein : '+fmt(ovq,0)+' m³/h perdus',TX+TW/2+18,Y(2.2),{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
+  // station de traitement de l'eau potable : bâche d'eau traitée + pompe
+  const PXp=185,PYp=Y(1.2);
+  ctx.fillStyle='#eef1f3';ctx.strokeStyle='#6f7d88';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(70,Y(5),160,5*PX);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#6f7d88';ctx.fillRect(64,Y(5)-5,172,5);
+  ctx.fillStyle='#7fc0ec';ctx.fillRect(82,Y(2.6),70,2.6*PX-2);ctx.strokeStyle='#4a5862';ctx.lineWidth=1.5;ctx.strokeRect(82,Y(3.2),70,3.2*PX-2);
+  if(lb){txt('station de traitement',150,Y(5)-24,{a:'center',b:1,s:13});txt('de l\'eau potable',150,Y(5)-10,{a:'center',b:1,s:13});txt('eau traitée',117,Y(1.4),{a:'center',s:11.5})}
+  pipe([[140,Y(0.6)],[PXp-14,PYp]],true,S.qin,5);
+  const RX=TX-14;
+  pipe([[PXp+14,PYp],[RX,PYp],[RX,Y(ZB+HT-0.6)]],true,S.qin,6);
+  ctx.save();ctx.translate(PXp,PYp);ctx.fillStyle=S.qin>0?'#2f9e44':'#8a99a6';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();
+  ctx.rotate(S.qin>0?S.ph*4:0);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;for(let i=0;i<4;i++){ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(9,4);ctx.stroke()}ctx.restore();
+  if(lb){txt('pompe',PXp+22,Y(3.3),{b:1,c:S.qin>0?'#2f9e44':'#5b6b76',s:13});txt(S.qin>0?fmt(S.qin,0)+' m³/h':'arrêtée',PXp+22,Y(3.3)+14,{s:12,c:'#5b6b76'})}
   // cuve
-  const x0=TX-TW/2,yt=Y(ZB+HT),yb=Y(ZB);
+  const x0=TX-TW/2,yt=Y(ZB+HT),yb=Y(ZB),ovq=S.ovf,OX2=TX+15;
+  // trop-plein : descend dans la tour puis sort au pied
+  pipe([[OX2,yb],[OX2,Y(0.4)],[TX+60,Y(0.4)]],ovq>0,ovq,4);
+  if(ovq>0){ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.ellipse(TX+72,Y0-2,16,4,0,0,TAU);ctx.fill();if(lb)txt('trop-plein : '+fmt(ovq,0)+' m³/h perdus',TX+48,Y(2.2),{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
   ctx.fillStyle='#f4f6f8';ctx.fillRect(x0,yt,TW,yb-yt);
   const wg=ctx.createLinearGradient(0,Y(Zs),0,yb);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');
   ctx.fillStyle=wg;ctx.fillRect(x0,Y(Zs),TW,yb-Y(Zs));
   if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=x0;x<=x0+TW;x+=4)ctx.lineTo(x,Y(Zs)+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
-  // filet d'eau qui tombe dans la cuve
-  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-22,Y(ZB+HT-0.3));ctx.lineTo(TX-22,Y(Zs));ctx.stroke();ctx.setLineDash([])}
+  // conduites dans la cuve : arrivée (en haut, coudée) et trop-plein (ouvert en haut)
+  pipe([[RX,yb],[RX,Y(ZB+HT-0.35)],[TX-5,Y(ZB+HT-0.35)]],true,S.qin,5);
+  pipe([[OX2,yb],[OX2,Y(ZB+HT-0.5)]],ovq>0,ovq,4);
+  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-4,Y(ZB+HT-0.35));ctx.lineTo(TX-4,Math.min(yb,Y(Zs)));ctx.stroke();ctx.setLineDash([])}
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-4,yt-6);ctx.lineTo(x0,yt);ctx.lineTo(x0,yb);ctx.lineTo(x0+TW,yb);ctx.lineTo(x0+TW,yt);ctx.lineTo(x0+TW+4,yt-6);ctx.stroke();
-  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-30);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
+  ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-26);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
   // graduation de la cuve
-  ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){ctx.beginPath();ctx.moveTo(x0+TW-(m%2?5:9),Y(ZB+m));ctx.lineTo(x0+TW,Y(ZB+m));ctx.stroke();if(m%2===0)txt(m+'',x0+TW-12,Y(ZB+m)+4,{s:11,a:'right',c:'#13212b'})}
+  ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){ctx.beginPath();ctx.moveTo(x0+TW+(m%2?5:9),Y(ZB+m));ctx.lineTo(x0+TW,Y(ZB+m));ctx.stroke();if(m%2===0)txt(m+' m',x0+TW+12,Y(ZB+m)+4,{s:11,c:'#13212b'})}
   // conduite de distribution : fond de la cuve → village
   const qo=S.qout,full=h>0.02||!sh;
   const T=TAPS.map(t=>({...t,y:Y(t.z),g:ground(t.x+40)}));
   const zp=-1.1;
-  pipe([[TX,yb],[TX,Y(zp)],[745,Y(zp)],[850,Y(24+zp)],[T[2].x+14,Y(24+zp)]],full,qo,7);
+  pipe([[TX+1,yb],[TX+1,Y(zp)],[745,Y(zp)],[850,Y(24+zp)],[T[2].x+14,Y(24+zp)]],full,qo,6);
   for(let i=0;i<3;i++){const t=T[i],xb=t.x+14;pipe([[xb,Y(t.g+zp)],[xb,t.y],[t.x,t.y]],full,S.flow[i],5)}
   // maisons
   house(510,0,62,1);building(620,0,78,5);house(895,24,62,1);
-  // robinets et jets (portée visuelle ∝ √(hauteur d'eau), formule de Torricelli)
-  for(let i=0;i<3;i++){const t=T[i],dh=Math.max(0,Zs-t.z),q=S.flow[i];
-    ctx.fillStyle='#4a5862';ctx.fillRect(t.x-8,t.y-4,10,8);ctx.fillRect(t.x-9,t.y-2,3,8);
-    if(q>0.05&&dh>0){const v=(sh?0.5:2)*Math.sqrt(dh),xs=t.x-8,ys=t.y+5;ctx.strokeStyle='#3f8fcf';ctx.lineWidth=Math.min(5,1+q/4);ctx.lineCap='round';ctx.beginPath();
-      for(let s=0;s<=6;s+=0.25){const px=xs-v*s,py=ys+0.5*s*s;ctx.lineTo(px,py);if(py>Y(t.g)-2)break}ctx.stroke();ctx.lineCap='butt'}
-    if(lb)txt(t.name,t.x+(i===2?-10:-6),Y(t.g)+30,{s:13,a:'center',c:'#3d4a55'});
-  }
-  // ligne du niveau de l'eau et hauteurs d'eau au-dessus des robinets
-  if($('oLv').checked){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.4;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(x0,Y(Zs));ctx.lineTo(W,Y(Zs));ctx.stroke();ctx.setLineDash([]);
-    if(lb)txt('niveau de l\'eau dans le réservoir',W-6,Y(Zs)-6,{s:13,a:'right',c:'#1c6dd0',b:1})}
-  if($('oPr').checked)for(const t of T){if(sh){txt('manque d\'eau',t.x-10,t.y-14,{s:14,b:1,a:'center',c:'#c92a2a',bg:'#fff',bd:'#c92a2a'});continue}const dh=Zs-t.z,ax=t.x+28;
-    if($('oLv').checked){arrow(ax,Y(Zs),ax,t.y,'#1c6dd0');txt('h = '+fmt(dh,1)+' m',ax+6,(Y(Zs)+t.y)/2+4,{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
-    const p=RHO*G*Math.max(0,dh)/1e5;
-    txt(sh?'manque d\'eau':fmt(p,2)+' bar',t.x-10,t.y-14,{s:14,b:1,a:'center',c:sh?'#c92a2a':'#13212b',bg:'#fff',bd:sh?'#c92a2a':'#8a99a6'})}
+  drawTaps(T,x0,lb,Zs,sh);
   // règle des hauteurs
   ctx.strokeStyle='#5b6b76';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(26,Y(0));ctx.lineTo(26,Y(40));ctx.stroke();
   for(let m=0;m<=40;m+=5){ctx.beginPath();ctx.moveTo(22,Y(m));ctx.lineTo(30,Y(m));ctx.stroke();txt(m+' m',34,Y(m)+4,{s:11.5,c:'#5b6b76'})}
   // manomètre glissé le long de l'axe de la tour
   drawGauge();
   if(lb){txt('réservoir',x0-30,Y(ZB+HT/2),{a:'right',b:1});txt('Ø '+DIAM+' m',x0-30,Y(ZB+HT/2)+16,{a:'right',s:12,c:'#5b6b76'});txt('château d\'eau',TX,Y0+30,{a:'center',s:13,c:'#3d4a55'})}
+}
+function drawTaps(T,x0,lb,Zs,sh){
+  // robinets et jets (portée visuelle ∝ √(hauteur d'eau), formule de Torricelli)
+  for(let i=0;i<3;i++){const t=T[i],dh=Math.max(0,Zs-t.z),q=S.flow[i];
+    ctx.fillStyle='#4a5862';ctx.fillRect(t.x-8,t.y-4,10,8);ctx.fillRect(t.x-9,t.y-2,3,8);
+    if(q>0.05&&dh>0){const v=Math.min(10,(sh?0.5:2)*Math.sqrt(dh)),xs=t.x-8,ys=t.y+5;ctx.strokeStyle='#3f8fcf';ctx.lineWidth=Math.min(5,1+q/4);ctx.lineCap='round';ctx.beginPath();
+      for(let s=0;s<=6;s+=0.25){const px=xs-v*s,py=ys+0.5*s*s;ctx.lineTo(px,py);if(py>Y(t.g)-2)break}ctx.stroke();ctx.lineCap='butt'}
+    if(lb)txt(t.name,t.x+(TAB==='jura'?0:i===2?-10:-6),Y(t.g)+(TAB==='jura'?44:30),{s:13,a:'center',c:'#3d4a55'});
+  }
+  // ligne du niveau de l'eau et hauteurs d'eau au-dessus des robinets
+  if($('oLv').checked){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.4;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(TAB==='jura'?0:x0,Y(Zs));ctx.lineTo(W,Y(Zs));ctx.stroke();ctx.setLineDash([]);
+    if(lb)txt('niveau de l\'eau dans le réservoir',TAB==='jura'?60:W-6,Y(Zs)-6,{s:13,a:TAB==='jura'?'left':'right',c:'#1c6dd0',b:1})}
+  if($('oPr').checked)for(const t of T){if(sh){txt('manque d\'eau',t.x-10,t.y-14,{s:14,b:1,a:'center',c:'#c92a2a',bg:'#fff',bd:'#c92a2a'});continue}const dh=Zs-t.z,ax=t.x+28;
+    if($('oLv').checked){arrow(ax,Y(Zs),ax,t.y,'#1c6dd0');txt('h = '+fmt(dh,1)+' m',ax+6,(Y(Zs)+t.y)/2+4,{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
+    const p=RHO*G*Math.max(0,dh)/1e5;
+    txt(sh?'manque d\'eau':fmt(p,2)+' bar',t.x-10,t.y-14,{s:14,b:1,a:'center',c:sh?'#c92a2a':'#13212b',bg:'#fff',bd:sh?'#c92a2a':'#8a99a6'})}
 }
 function arrow(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1+5);ctx.lineTo(x2,y2-5);ctx.stroke();
   for(const [y,s] of [[y1,1],[y2,-1]]){ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1-4,y+7*s);ctx.lineTo(x1+4,y+7*s);ctx.fill()}}
@@ -255,18 +280,68 @@ function building(x,z,w,fl){const yb=Y(z),hh=fl*3*PX;ctx.fillStyle='#ece9e4';ctx
   ctx.strokeStyle='#b9b2a6';ctx.lineWidth=1;for(let f=1;f<fl;f++){ctx.beginPath();ctx.moveTo(x,yb-f*3*PX);ctx.lineTo(x+w,yb-f*3*PX);ctx.stroke()}}
 function pAt(z){return short()&&z<ZB?0:RHO*G*Math.max(0,zs()-z)} // réservoir vide et demande non satisfaite : la conduite se vide
 function drawGauge(){
-  const y=Y(MZ),gxp=TX+TW/2+70,gyp=Math.min(Y(2.5),Math.max(Y(38),y)),R=26,p=pAt(MZ)/1e5;
-  ctx.strokeStyle='#c2185b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(TX,y);ctx.lineTo(gxp-R,gyp);ctx.stroke();
-  ctx.fillStyle='#c2185b';ctx.beginPath();ctx.arc(TX,y,5.5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  const P=probe(),y=Y(P.z),J=TAB==='jura',R=26,p=pAt(P.z)/1e5;
+  const gxp=J?P.x+60:TX+TW/2+70,gyp=J?Math.min(H-34,y+50):Math.min(Y(2.5),Math.max(Y(38),y));
+  ctx.strokeStyle='#c2185b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(P.x,y);ctx.lineTo(gxp-R,gyp);ctx.stroke();
+  ctx.fillStyle='#c2185b';ctx.beginPath();ctx.arc(P.x,y,5.5,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#fff';ctx.strokeStyle='#13212b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(gxp,gyp,R,0,TAU);ctx.fill();ctx.stroke();
-  const a0=Math.PI*0.75,a1=Math.PI*2.25,PM=4;ctx.lineWidth=1.2;
+  const a0=Math.PI*0.75,a1=Math.PI*2.25,PM=J?16:4;ctx.lineWidth=1.2;
   for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;ctx.beginPath();ctx.moveTo(gxp+Math.cos(a)*(R-3),gyp+Math.sin(a)*(R-3));ctx.lineTo(gxp+Math.cos(a)*(R-(i%2?6:9)),gyp+Math.sin(a)*(R-(i%2?6:9)));ctx.stroke();
-    if(i%2===0)txt(i/2+'',gxp+Math.cos(a)*(R-15),gyp+Math.sin(a)*(R-15)+3.5,{s:9.5,a:'center'})}
+    if(i%2===0)txt(i/8*PM+'',gxp+Math.cos(a)*(R-15),gyp+Math.sin(a)*(R-15)+3.5,{s:9.5,a:'center'})}
   const a=a0+(a1-a0)*Math.min(1,p/PM);ctx.strokeStyle='#c2185b';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(gxp,gyp);ctx.lineTo(gxp+Math.cos(a)*(R-5),gyp+Math.sin(a)*(R-5));ctx.stroke();
   ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(gxp,gyp,2.5,0,TAU);ctx.fill();
   txt('bar',gxp,gyp+16,{s:9.5,a:'center',c:'#5b6b76'});
-  txt(fmt(p,2)+' bar',gxp,gyp+R+17,{s:14,b:1,a:'center',c:'#c2185b',bg:'#fff'});
-  if($('oLb').checked)txt('manomètre (à glisser)',gxp,gyp-R-7,{s:12,a:'center',c:'#c2185b'});
+  txt(fmt(p,J?1:2)+' bar',J?gxp+R+8:gxp,J?gyp+5:gyp+R+17,{s:14,b:1,a:J?'left':'center',c:'#c2185b',bg:'#fff'});
+  if($('oLb').checked)txt('manomètre (à glisser)',gxp,J?gyp+R+15:gyp-R-7,{s:12,a:'center',c:'#c2185b'});
+}
+
+/* ---------- Onglet Nyon : réservoir en altitude ---------- */
+function drawJura(){
+  const lb=$('oLb').checked,h=lvl(),Zs=zs(),sh=short(),L=-OX/K,Rr=W+OX/K;
+  const sky=ctx.createLinearGradient(0,0,0,YJ0);sky.addColorStop(0,'#dcecf8');sky.addColorStop(1,'#f6fafd');
+  ctx.fillStyle=sky;ctx.fillRect(L,-OY/K,Rr-L,H+2*OY/K);
+  // le Jura au loin
+  ctx.fillStyle='#c5d3dc';ctx.beginPath();ctx.moveTo(560,Y(470));ctx.quadraticCurveTo(760,Y(560),900,-10);ctx.lineTo(Rr,-10);ctx.lineTo(Rr,Y(470));ctx.fill();
+  if(lb)txt('Jura',960,40,{b:1,s:18,c:'#6f8796',a:'center'});
+  // terrain
+  const ter=(dz,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(L,Y(gJ(L)+dz));for(let x=L;x<=Rr;x+=10)ctx.lineTo(x,Y(gJ(x)+dz));ctx.lineTo(Rr,H+OY/K);ctx.lineTo(L,H+OY/K);ctx.fill()};
+  ter(0,'#8fbf6a');ter(-2.5,'#c9b48a');
+  // lac Léman
+  ctx.fillStyle='#5aa9de';ctx.fillRect(L,Y(372),110-L,Y(362)-Y(372));if(lb)txt('Léman (372 m)',40,Y(366),{c:'#fff',b:1,a:'center',s:13});
+  // conduites : refoulement (station → réservoir) et distribution (réservoir → ville)
+  const up=[],dn=[];for(let x=600;x<=846;x+=8)up.push([x,Y(gJ(x)-4)]);
+  for(let x=846;x>=120;x-=8)dn.push([x,Y(gJ(x)-10)]);
+  const qo=S.qout,full=h>0.02||!sh;
+  pipe(up,true,S.qin,4);pipe(dn,full,qo,4);
+  const T=TAPS.map(t=>({...t,y:Y(t.z),g:gJ(t.x)}));
+  for(let i=0;i<3;i++){const t=T[i],xb=t.x+10;pipe([[xb,Y(t.g-10)],[xb,t.y],[t.x,t.y]],full,S.flow[i],3)}
+  // villes / quartiers (bâtiments agrandis, schématiques)
+  for(const t of T){const yb=Y(t.g);ctx.fillStyle='#f5efe3';ctx.strokeStyle='#8a7a5c';ctx.lineWidth=1.2;ctx.beginPath();ctx.rect(t.x-22,yb-26,40,26);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(t.x-26,yb-26);ctx.lineTo(t.x-2,yb-40);ctx.lineTo(t.x+22,yb-26);ctx.fill()}
+  // station de filtration de l'Asse
+  const sx=600,sy=Y(gJ(600));ctx.fillStyle='#eef1f3';ctx.strokeStyle='#6f7d88';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(sx-38,sy-28,62,28);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(sx+4,sy-6);ctx.fillStyle=S.qin>0?'#2f9e44':'#8a99a6';ctx.beginPath();ctx.arc(0,0,8,0,TAU);ctx.fill();ctx.rotate(S.qin>0?S.ph*4:0);ctx.strokeStyle='#fff';ctx.lineWidth=1.8;for(let i=0;i<4;i++){ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(6,2.5);ctx.stroke()}ctx.restore();
+  if(lb){txt('station de filtration',sx-6,sy+20,{a:'center',b:1,s:12.5});txt('de l\'Asse (≈ 460 m)',sx-6,sy+34,{a:'center',s:12,c:'#3d4a55'});
+    txt('pompe : '+(S.qin>0?fmt(S.qin,0)+' m³/h':'arrêtée'),sx-6,sy+50,{a:'center',s:12.5,b:1,c:S.qin>0?'#2f9e44':'#5b6b76',bg:'rgba(255,255,255,.8)'})}
+  // réservoir enterré des Crues (à l'échelle) + loupe agrandie
+  const rx=846,x0=rx-24,TWj=48,yt=Y(ZB+HT),yb=Y(ZB);
+  ctx.fillStyle='#e7ebee';ctx.fillRect(x0,yt,TWj,yb-yt);ctx.fillStyle='#3f8fcf';ctx.fillRect(x0,Y(Zs),TWj,yb-Y(Zs));
+  ctx.strokeStyle='#4a5862';ctx.lineWidth=2;ctx.strokeRect(x0,yt-2,TWj,yb-yt+2);
+  const ix=640,iy=40,iw=150,ih=120,sc=ih/HT;   // cuve agrandie
+  ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,yt);ctx.lineTo(ix,iy);ctx.moveTo(x0,yb);ctx.lineTo(ix,iy+ih);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#f4f6f8';ctx.fillRect(ix,iy,iw,ih);
+  const wg=ctx.createLinearGradient(0,iy+ih-h*sc,0,iy+ih);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');ctx.fillStyle=wg;ctx.fillRect(ix,iy+ih-h*sc,iw,h*sc);
+  if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=ix;x<=ix+iw;x+=4)ctx.lineTo(x,iy+ih-h*sc+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
+  if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(ix+iw-20,iy+4);ctx.lineTo(ix+iw-20,iy+ih-h*sc);ctx.stroke();ctx.setLineDash([])}
+  ctx.strokeStyle='#4a5862';ctx.lineWidth=2.5;ctx.strokeRect(ix,iy,iw,ih);
+  ctx.strokeStyle='#13212b';ctx.lineWidth=1;for(let m=0;m<=HT;m++){const yy=iy+ih-m*sc;ctx.beginPath();ctx.moveTo(ix,yy);ctx.lineTo(ix+(m%2?5:9),yy);ctx.stroke();if(m%2===0)txt(m+' m',ix+12,yy+4,{s:11})}
+  if(S.ovf>0)txt('trop-plein : '+fmt(S.ovf,0)+' m³/h',ix+iw/2,iy+ih+16,{a:'center',s:12.5,b:1,c:'#1c6dd0',bg:'rgba(255,255,255,.85)'});
+  if(lb){txt('réservoir des Crues',ix+iw/2,iy-20,{a:'center',b:1,s:13});txt('(Gingins, fond ≈ '+ZB+' m ; cuve agrandie)',ix+iw/2,iy-6,{a:'center',s:11.5,c:'#5b6b76'})}
+  drawTaps(T,0,lb,Zs,sh);
+  // règle des altitudes
+  ctx.strokeStyle='#5b6b76';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L+26,Y(360));ctx.lineTo(L+26,Y(540));ctx.stroke();
+  for(let m=360;m<=540;m+=20){ctx.beginPath();ctx.moveTo(L+22,Y(m));ctx.lineTo(L+30,Y(m));ctx.stroke();txt(m+' m',L+34,Y(m)+4,{s:11.5,c:'#5b6b76'})}
+  drawGauge();
 }
 
 /* ---------- Graphique : débits et niveau sur 24 h ---------- */
@@ -316,11 +391,11 @@ function panel(){
   else if(bal<-0.05)o='La demande dépasse le débit de la pompe : le réservoir fournit la différence et <b>le niveau baisse</b>.';
   else o='Débit de la pompe = demande : le niveau reste constant.';
   $('obs').innerHTML=o;
-  const zS=zs(),dh=Math.max(0,zS-MZ),p=RHO*G*dh;
-  if(pAt(MZ)===0&&dh>0){$('pf').innerHTML='<div class="big">p ≈ 0 bar</div><div>Le réservoir est vide et le village consomme plus que la pompe ne fournit : la conduite se vide, il n\'y a plus de colonne d\'eau au-dessus du manomètre.</div>';return}
+  const MZp=probe().z,zS=zs(),dh=Math.max(0,zS-MZp),p=RHO*G*dh;
+  if(pAt(MZp)===0&&dh>0){$('pf').innerHTML='<div class="big">p ≈ 0 bar</div><div>Le réservoir est vide et le village consomme plus que la pompe ne fournit : la conduite se vide, il n\'y a plus de colonne d\'eau au-dessus du manomètre.</div>';return}
   $('pf').innerHTML='<div>p = ρ · g · h</div>'+
-    '<div>h = hauteur d\'eau au-dessus du manomètre<br>= '+fmt(zS,1)+' m − '+fmt(MZ,1)+' m = <b>'+fmt(dh,1)+' m</b></div>'+
-    '<div class="big">p = 1000 · 9,81 · '+fmt(dh,1)+' = '+fmt(p/1000,0)+' kPa = '+fmt(p/1e5,2)+' bar</div>'+
+    '<div>h = '+(TAB==='jura'?'différence d\'altitude entre le niveau de l\'eau et le manomètre':'hauteur d\'eau au-dessus du manomètre')+'<br>= '+fmt(zS,1)+' m − '+fmt(MZp,1)+' m = <b>'+fmt(dh,1)+' m</b></div>'+
+    '<div class="big">p = 1000 · 9,81 · '+fmt(dh,1)+' = '+fmt(p/1000,0)+' kPa = '+fmt(p/1e5,2)+' bar</div>'+(TAB==='jura'?'<div>Équivaut à une colonne d\'eau de '+fmt(dh,0)+' m.</div>':'')+
     '<small>ρ ≈ 1000 kg/m³, g = 9,81 N/kg ; pression relative (en plus de la pression atmosphérique), eau au repos. 1 bar = 10⁵ Pa ≈ 10 m d\'eau.</small>';
 }
 
@@ -343,12 +418,16 @@ for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.datas
 window.addEventListener('resize',resize);
 let MD=false;
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
-const setMZ=p=>{MZ=Math.max(0,Math.min(ZB+HT,(Y0-p.y)/PX))};
-cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(Math.abs(p.x-TX)<45||Math.abs(p.x-(TX+TW/2+70))<35&&p.y<Y0){MD=true;setMZ(p);cv.setPointerCapture(e.pointerId)}});
-cv.addEventListener('pointermove',e=>{const p=wpt(e);if(MD)setMZ(p);else cv.style.cursor=Math.abs(p.x-TX)<45&&Math.abs(p.y-Y(MZ))<30?'grab':''});
+const setMZ=p=>{if(TAB==='jura')MXJ=Math.max(120,Math.min(845,p.x));else MZ=Math.max(0,Math.min(ZB+HT,(Y0-p.y)/PX))};
+const nearG=p=>{const P=probe();if(TAB==='jura')return Math.abs(p.x-P.x-30)<70&&Math.abs(p.y-Y(P.z)-30)<60;return Math.abs(p.x-TX)<45||Math.abs(p.x-(TX+TW/2+70))<35&&p.y<Y0};
+cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(nearG(p)){MD=true;setMZ(p);cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{const p=wpt(e);if(MD)setMZ(p);else cv.style.cursor=nearG(p)?'grab':''});
 cv.addEventListener('pointerup',()=>MD=false);cv.addEventListener('pointercancel',()=>MD=false);
 $('ver').textContent='Version '+VERSION;
-reset();resize();requestAnimationFrame(loop);
+function setTab(t){TAB=t;ZB=t==='jura'?516:30;TAPS=t==='jura'?TAPS2:TAPS1;S=ST[t];if(!S)reset();
+  $('tTour').classList.toggle('on',t==='tour');$('tJura').classList.toggle('on',t==='jura');$('app').classList.toggle('jura',t==='jura')}
+$('tTour').onclick=()=>setTab('tour');$('tJura').onclick=()=>setTab('jura');
+setTab('tour');resize();requestAnimationFrame(loop);
 window.__S=()=>S; // pour les tests
 </script>
 </body>

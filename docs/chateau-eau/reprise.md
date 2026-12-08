@@ -2,13 +2,15 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.0)
+## Où on en est (8 décembre 2026, version 1.0.1)
 
-Version 1.0.0 de `chateau-eau/index.html` sur `dev` (pas encore en production).
+Version 1.0.1 de `chateau-eau/index.html` sur `dev` (pas encore en production).
 
 ### Fonctions
+- 1.0.1 (demandes de Pascal) : la pompe prend l'eau d'une station de traitement de l'eau potable (bâche d'eau traitée), plus du lac ; conduite montante, distribution et trop-plein à l'intérieur de la tour. Échelle de temps et cuve inchangées (Pascal utilise l'échelle de temps existante).
+- 1.0.1 : onglet « Réservoir en altitude (Nyon) » (`setTab`, `TAB` = 'tour' | 'jura', état séparé par onglet `ST`, classe `.jura` sur `.app`, carte `.jc`). Profil du terrain `JPROF` / `gJ` (altitudes absolues, `Y` avec `YJ0`, `PXJ` = 2,6 px/m), station de filtration de l'Asse (pompe) → réservoir des Crues (fond `ZB` = 516 m, cuve agrandie dans un encart) → robinets `TAPS2` : bord du lac 378 m, vieille ville 402 m, quartier de l'Asse 447 m. Manomètre glissé le long de la conduite (`MXJ`, `probe`), cadran 0–16 bar. Même cuve (≈ 302 m³) que le château d'eau.
 - Scène schématique à l'échelle des hauteurs (monde logique 1000 × 520, 11 px par mètre, `PX`, sol `Y0`) : lac et station de pompage, château d'eau (cuve cylindrique Ø 8 m, fond à 30 m, hauteur 6 m : `ZB`, `HT`, `DIAM` ; ≈ 302 m³), trop-plein, conduite de distribution enterrée vers trois robinets (`TAPS`) : maison au village (1 m), immeuble 4ᵉ étage (13 m), maison sur la colline (25 m). Règle des hauteurs à gauche.
-- Pompe à débit constant réglable (curseur, 0–60 m³/h, défaut 25), case « Pompe en marche », case « Arrêt quand le réservoir est plein (flotteur) » : arrêt à `H_OFF` = 5,7 m, redémarrage à `H_ON` = 4,5 m. Sans flotteur, l'excédent part par le trop-plein (débit affiché).
+- Pompe (station de traitement) à débit constant réglable (curseur, 0–60 m³/h, défaut 25), case « Pompe en marche », case « Arrêt quand le réservoir est plein (flotteur) » : arrêt à `H_OFF` = 5,7 m, redémarrage à `H_ON` = 4,5 m. Sans flotteur, l'excédent part par le trop-plein (débit affiché).
 - Demande : « Constante » ou « Journée type » (profil `prof` : nuit faible, pointes vers 7 h, 12 h et 19 h, moyenne 1) ; curseur 0–60 m³/h (défaut 20, moyenne sur 24 h en journée type). Répartition visuelle 40 / 35 / 25 % entre les robinets.
 - Bilan (`step`, pas ≤ 0,01 h) : dV = (Q pompe − Q demande)·dt ; réservoir vide → débit distribué limité à la pompe, badges « manque d'eau », manomètre à 0 (conduite qui se vide).
 - Pression hydrostatique p = ρ·g·h (ρ = 1000 kg/m³, g = 9,81 N/kg), h = niveau de l'eau dans la cuve − altitude du point ; pertes de charge ignorées (eau au repos). Badges en bar aux robinets, flèches h jusqu'à la ligne du niveau (pointillés), jets dont la portée ∝ √h. Manomètre à glisser le long de l'axe de la tour (`MZ`, 0 à 36 m), calcul détaillé dans la carte « Pression au manomètre ».
