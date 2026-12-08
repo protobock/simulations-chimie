@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.9)
+## Où on en est (8 décembre 2026, version 1.0.10)
 
-Version 1.0.9 de `chateau-eau/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
+Version 1.0.10 de `chateau-eau/index.html` sur `dev` ; 1.0.9 en production (8 décembre 2026).
 
 ### Fonctions
+- 1.0.10 : la 1.0.9 n'a pas suffi (Pascal). Cases à cocher : vraie case cachée, aspect donné par `<i class="ck">` et la classe `.on` posée sur le `label` en JS à l'événement `change` (plus de style `:checked`). À confirmer dans OpenBoard.
 - 1.0.9 (Pascal : cases à cocher lentes à changer d'aspect dans OpenBoard) : le panneau n'est plus réécrit à chaque image ; `panel` toutes les 200 ms et `setH` n'écrit le HTML que s'il a changé (curseurs : mise à jour immédiate). À confirmer dans OpenBoard.
 - 1.0.8 (Pascal) : plus aucun jet d'eau aux robinets (les deux onglets).
 - 1.0.7 (Pascal) : onglet Nyon, tuyau montant enterré le long de la pente puis vertical à l'intérieur du réservoir (coudé en haut, filet), comme au château ; sortie verticale sous le réservoir.

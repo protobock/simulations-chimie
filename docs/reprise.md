@@ -7,7 +7,7 @@
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
 | `savon/` | utilisable, en production | 1.0.7 | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production | 1.0.9 | `docs/chateau-eau/` |
+| `chateau-eau/` | utilisable, en production (1.0.9) | 1.0.10 (dev) | `docs/chateau-eau/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` qui couvre toute la carte, bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
@@ -42,7 +42,8 @@ Le navigateur intégré d'OpenBoard (TBI des classes) est un Chromium plus ancie
 - compléter `ctx.roundRect` s'il manque ;
 - pas de liste déroulante native (`<select>` visible) : très lente dans OpenBoard ; utiliser un panneau de boutons ;
 - afficher les erreurs JavaScript dans un cadre visible pour que Pascal puisse les signaler ;
-- ne pas réécrire le HTML du panneau à chaque image d'animation (seulement s'il change, quelques fois par seconde) : sinon les cases à cocher mettent longtemps à changer d'aspect (château d'eau 1.0.9).
+- ne pas réécrire le HTML du panneau à chaque image d'animation (seulement s'il change, quelques fois par seconde) : utile mais n'a pas suffi pour les cases à cocher (château d'eau 1.0.9) ;
+- cases à cocher : OpenBoard redessine `:checked` avec beaucoup de retard ; essai en cours (château d'eau 1.0.10) : aspect donné par une classe `.on` posée en JS sur le `label`.
 Détails et problèmes connus par simulation dans ses docs.
 
 ## Idées de simulations
