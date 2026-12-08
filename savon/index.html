@@ -111,7 +111,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
     <label><input type="checkbox" id="oNa">Ions Na⁺</label>
     <label><input type="checkbox" id="oCh" checked>Charges des têtes</label>
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
-    <label class="lav"><input type="checkbox" id="oLo">Loupe : eau et têtes</label>
+    <label><input type="checkbox" id="oLo">Loupe : eau et têtes</label>
     <label><input type="checkbox" id="oPa">Pause</label>
     <span class="rd" id="rd">Vue à l'échelle des molécules (schématique)</span>
   </div>
@@ -122,7 +122,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -457,7 +457,7 @@ function drawMol(m,showCh,det){
     for(const o of os){ctx.beginPath();ctx.moveTo(m.x+ca*HR*0.3,m.y+sa*HR*0.3);ctx.lineTo(o.x,o.y);ctx.stroke()}
     ctx.beginPath();ctx.arc(m.x+ca*HR*0.3,m.y+sa*HR*0.3,1.7,0,TAU);ctx.fillStyle='#4a4f57';ctx.fill();
     for(const o of os){ctx.beginPath();ctx.arc(o.x,o.y,2.4,0,TAU);ctx.fillStyle='#d0342c';ctx.fill()}
-    if(showCh){ctx.fillStyle='#d0342c';ctx.font='700 5px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('−',m.x-ca*5.2,m.y-sa*5.2)}
+    if(showCh){ctx.fillStyle='#d0342c';ctx.font='700 4px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('−',m.x-ca*3.4,m.y-sa*3.4)}
     return;
   }
   ctx.beginPath();ctx.arc(m.x,m.y,HR,0,TAU);ctx.fillStyle='#d0342c';ctx.fill();
@@ -493,7 +493,7 @@ function drawWorld(det){
   ctx.beginPath();ctx.moveTo(0,FAB);ctx.lineTo(0,SURF);
   for(let x=0;x<=W;x+=20){const y=SURF+(S.shake>0?Math.sin(x/45+S.t/4)*5:Math.sin(x/90+S.t/40)*1.2);ctx.lineTo(x,y)}
   ctx.lineTo(W,FAB);ctx.closePath();ctx.fillStyle='#d9ebf8';ctx.fill();
-  ctx.strokeStyle='#7fb2d8';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='#7fb2d8';ctx.lineWidth=det?0.5:2;ctx.stroke();
   // courant de rinçage
   if(S.rinse>0){
     ctx.strokeStyle='rgba(43,123,214,.35)';ctx.lineWidth=3;
@@ -533,61 +533,96 @@ function drawWorld(det){
   }
 }
 /* ---------- Loupe : molécules d'eau autour des têtes et des ions ---------- */
-const LR=125,LZ=3.6,LG=7.5;                       // rayon de la loupe (monde), grossissement, maille des molécules d'eau
-const LP={x:330,y:SURF+6};
+// Grossissement LZ ; eau : couche d'hydratation orientée autour de chaque O du carboxylate (un H pointé vers l'O : liaison H)
+// et autour de chaque cation (O de l'eau vers l'ion), puis eau « libre » orientée au hasard pour remplir.
+const LR=150,LZ=7,LG=6.4,OH=2.5,HB=4.6;          // rayon de la loupe, grossissement, maille de l'eau libre, O–H, distance H···O
+const LP={x:330,y:SURF+4},LPB={x:-1,y:0}; // LPB placé au premier usage (constantes de la bulle définies plus bas)
+function initLPB(){if(LPB.x<0){LPB.x=ZX+ZW/2;LPB.y=FT+4}}
 const hsh=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
 function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function drawWater(x,y,a){ // a = direction de la bissectrice O→H
-  const h1={x:x+Math.cos(a-0.91)*2.5,y:y+Math.sin(a-0.91)*2.5},h2={x:x+Math.cos(a+0.91)*2.5,y:y+Math.sin(a+0.91)*2.5};
-  ctx.strokeStyle='#8a99a6';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(h1.x,h1.y);ctx.lineTo(x,y);ctx.lineTo(h2.x,h2.y);ctx.stroke();
-  for(const h of [h1,h2]){ctx.beginPath();ctx.arc(h.x,h.y,1.15,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#5b6b76';ctx.lineWidth=0.45;ctx.stroke()}
-  ctx.beginPath();ctx.arc(x,y,1.9,0,TAU);ctx.fillStyle='#e8705f';ctx.fill();
+  const h1={x:x+Math.cos(a-0.91)*OH,y:y+Math.sin(a-0.91)*OH},h2={x:x+Math.cos(a+0.91)*OH,y:y+Math.sin(a+0.91)*OH};
+  ctx.strokeStyle='#5b6b76';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(h1.x,h1.y);ctx.lineTo(x,y);ctx.lineTo(h2.x,h2.y);ctx.stroke();
+  for(const h of [h1,h2]){ctx.beginPath();ctx.arc(h.x,h.y,0.95,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#5b6b76';ctx.lineWidth=0.3;ctx.stroke()}
+  ctx.beginPath();ctx.arc(x,y,1.65,0,TAU);ctx.fillStyle='#e8705f';ctx.fill();
   return[h1,h2];
 }
+function drawWaters(cx,cy,vr,mols,ions,inW){
+  const T=S.t+BT,ws=[],bonds=[];
+  const free=(x,y,d)=>{
+    if(!inW(x,y))return false;
+    for(const m of mols){
+      if(Math.hypot(x-m.x,y-m.y)<HR+0.4)return false;
+      if(segD(x,y,m.x+Math.cos(m.a)*HR,m.y+Math.sin(m.a)*HR,m.x+Math.cos(m.a)*(HR+L),m.y+Math.sin(m.a)*(HR+L))<4.2)return false;
+    }
+    for(const n of ions)if(Math.hypot(x-n.x,y-n.y)<n.r+1.5)return false;
+    for(const w of ws)if(Math.hypot(x-w.x,y-w.y)<d)return false;
+    return true;
+  };
+  // 1) liaisons H avec les O du carboxylate : O–H···O alignés
+  for(const m of mols){
+    const k=Math.round(m.x*7+m.y*13);
+    headO(m).forEach((o,q)=>{
+      const out=Math.atan2(o.y-m.y,o.x-m.x);
+      for(const s of [-0.62,0.62]){
+        const u=out+s+Math.sin(T*0.04+k+q*2+s*5)*0.12,dd=OH+HB;
+        const x=o.x+Math.cos(u)*dd,y=o.y+Math.sin(u)*dd;
+        if(Math.hypot(x-cx,y-cy)>vr+6||!free(x,y,4.4))continue;
+        const tw=Math.sin(T*0.05+k+q+s*3)*0.35;               // rotation autour de l'axe de la liaison H
+        ws.push({x,y,a:u+Math.PI+0.91+tw*0});bonds.push({x,y,u,o});
+      }
+    });
+  }
+  // 2) hydratation des cations : O vers l'ion
+  for(const n of ions){
+    const nb=n.r>6?8:6,dd=n.r+2.9;
+    for(let i=0;i<nb;i++){
+      const u=TAU*i/nb+T*0.004+n.x*0.1,x=n.x+Math.cos(u)*dd,y=n.y+Math.sin(u)*dd;
+      if(Math.hypot(x-cx,y-cy)>vr+6||!free(x,y,4.0))continue;
+      ws.push({x,y,a:u,ion:n});
+    }
+  }
+  // 3) eau libre
+  for(let i=Math.floor((cx-vr)/LG);i<=Math.ceil((cx+vr)/LG);i++)for(let j=Math.floor((cy-vr)/LG);j<=Math.ceil((cy+vr)/LG);j++){
+    const x=(i+0.2+0.6*hsh(i,j,1))*LG+Math.sin(T*0.05+hsh(i,j,3)*9)*0.35,y=(j+0.2+0.6*hsh(i,j,2))*LG+Math.cos(T*0.06+hsh(i,j,4)*9)*0.35;
+    if(Math.hypot(x-cx,y-cy)>vr+4||!free(x,y,4.6))continue;
+    ws.push({x,y,a:hsh(i,j,5)*TAU+Math.sin(T*0.02+hsh(i,j,6)*9)*0.5});
+  }
+  ctx.setLineDash([0.55,0.5]);ctx.strokeStyle='#1d5fae';ctx.lineWidth=0.4;
+  for(const b of bonds){ctx.beginPath();ctx.moveTo(b.x-Math.cos(b.u)*(OH+0.9),b.y-Math.sin(b.u)*(OH+0.9));ctx.lineTo(b.o.x+Math.cos(b.u)*2.4,b.o.y+Math.sin(b.u)*2.4);ctx.stroke()}
+  for(const w of ws)if(w.ion){const n=w.ion;ctx.beginPath();ctx.moveTo(w.x-Math.cos(w.a)*1.6,w.y-Math.sin(w.a)*1.6);ctx.lineTo(n.x+Math.cos(w.a)*n.r,n.y+Math.sin(w.a)*n.r);ctx.stroke()}
+  ctx.setLineDash([]);
+  for(const w of ws){
+    if(w.ion)drawWater(w.x,w.y,w.a);                                   // H vers l'extérieur, O vers l'ion
+    else if(bonds.some(b=>b.x===w.x&&b.y===w.y)){const b=bonds.find(b=>b.x===w.x&&b.y===w.y);drawWater(w.x,w.y,b.u+Math.PI+0.91)} // un H exactement vers l'O
+    else drawWater(w.x,w.y,w.a);
+  }
+}
 function drawLoupe(){
-  const cx=LP.x,cy=LP.y,vr=LR/LZ;
+  initLPB();const lav=TAB==='lav',P=lav?LP:LPB,cx=P.x,cy=P.y,vr=LR/LZ;
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,LR,0,TAU);ctx.clip();
   ctx.fillStyle='#fff';ctx.fillRect(cx-LR,cy-LR,2*LR,2*LR);
   ctx.translate(cx,cy);ctx.scale(LZ,LZ);ctx.translate(-cx,-cy);
-  drawWorld(true);
-  // molécules d'eau : réseau pseudo-aléatoire, seulement dans l'eau et hors des autres particules
-  const near=S.mol.filter(m=>Math.hypot(m.x-cx,m.y-cy)<vr+L+10&&!(m.slot&&false));
-  const ions=($('oNa').checked?S.na:[]).filter(n=>Math.hypot(n.x-cx,n.y-cy)<vr+10).map(n=>({x:n.x,y:n.y,r:4.5})).concat(S.ca.filter(c=>Math.hypot(c.x-cx,c.y-cy)<vr+12).map(c=>({x:c.x,y:c.y,r:8})));
-  const heads=[];for(const m of near)for(const o of headO(m))heads.push(o);
-  const T=S.t+BT;
-  ctx.setLineDash([0.9,0.8]);
-  for(let i=Math.floor((cx-vr)/LG);i<=Math.ceil((cx+vr)/LG);i++)for(let j=Math.floor((cy-vr)/LG);j<=Math.ceil((cy+vr)/LG);j++){
-    let x=(i+0.2+0.6*hsh(i,j,1))*LG+Math.sin(T*0.05+hsh(i,j,3)*9)*0.5,y=(j+0.2+0.6*hsh(i,j,2))*LG+Math.cos(T*0.06+hsh(i,j,4)*9)*0.5;
-    if(Math.hypot(x-cx,y-cy)>vr+3||y<SURF+2.5||y>FAB-1)continue;
-    if(S.oils.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+1.5))continue;
-    let skip=false,best=null,bd=7.5;
-    for(const m of near){
-      const dh=Math.hypot(x-m.x,y-m.y);if(dh<HR+0.5){skip=true;break}
-      if(segD(x,y,m.x+Math.cos(m.a)*HR,m.y+Math.sin(m.a)*HR,m.x+Math.cos(m.a)*(HR+L),m.y+Math.sin(m.a)*(HR+L))<4.2){skip=true;break}
-    }
-    if(skip)continue;
-    let ion=null,id=1e9;for(const n of ions){const d=Math.hypot(x-n.x,y-n.y);if(d<n.r+2.2){skip=true;break}if(d<n.r+5&&d<id){id=d;ion=n}}
-    if(skip)continue;
-    for(const o of heads){const d=Math.hypot(x-o.x,y-o.y);if(d<bd){bd=d;best=o}}
-    let a;
-    if(best){a=Math.atan2(best.y-y,best.x-x)+0.91;}      // un H pointe vers un O du carboxylate (liaison hydrogène)
-    else if(ion){a=Math.atan2(y-ion.y,x-ion.x);}            // O vers le cation, H vers l'extérieur
-    else a=hsh(i,j,5)*TAU+Math.sin(T*0.02+hsh(i,j,6)*9)*0.6;
-    const hs=drawWater(x,y,a);
-    ctx.strokeStyle='#1d5fae';ctx.lineWidth=0.7;
-    if(best){ctx.beginPath();ctx.moveTo(hs[0].x,hs[0].y);ctx.lineTo(best.x,best.y);ctx.stroke()}
-    else if(ion){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ion.x-(ion.x-x)/id*ion.r,ion.y-(ion.y-y)/id*ion.r);ctx.stroke()}
+  const nr=(x,y,r)=>Math.hypot(x-cx,y-cy)<vr+r;
+  if(lav){
+    drawWorld(true);
+    const mols=S.mol.filter(m=>nr(m.x,m.y,L+12));
+    const ions=($('oNa').checked?S.na:[]).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5})).concat(S.ca.filter(c=>nr(c.x,c.y,14)).map(c=>({x:c.x,y:c.y,r:8})));
+    drawWaters(cx,cy,vr,mols,ions,(x,y)=>y>SURF+2&&y<FAB-1&&!S.oils.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+1.5));
+    ctx.font='700 5px "IBM Plex Sans",system-ui,sans-serif';
+  }else{
+    drawFilm(true);
+    const mols=BM.filter(m=>nr(m.x,m.y,L+12)),ions=($('oNa').checked?BN:[]).filter(n=>nr(n.x,n.y,12)).map(n=>({x:n.x,y:n.y,r:4.5}));
+    drawWaters(cx,cy,vr,mols,ions,(x,y)=>y>FT-HR-1&&y<FB+HR+1);
   }
-  ctx.setLineDash([]);
   ctx.restore();
   ctx.beginPath();ctx.arc(cx,cy,LR,0,TAU);ctx.lineWidth=7;ctx.strokeStyle='#3d4a55';ctx.stroke();
   ctx.lineWidth=2;ctx.strokeStyle='#c7d0d6';ctx.beginPath();ctx.arc(cx,cy,LR-4,0,TAU);ctx.stroke();
   const ha=Math.PI*0.25;ctx.lineCap='round';ctx.lineWidth=14;ctx.strokeStyle='#3d4a55';ctx.beginPath();
   ctx.moveTo(cx+Math.cos(ha)*(LR+4),cy+Math.sin(ha)*(LR+4));ctx.lineTo(cx+Math.cos(ha)*(LR+60),cy+Math.sin(ha)*(LR+60));ctx.stroke();ctx.lineCap='butt';
-  // légende sous la loupe
-  const ly=cy+LR+(cy+LR+70<FAB+60?26:-2*LR-26);
+  const ly=cy+LR+26<H-10?cy+LR+26:cy-LR-22;
   ctx.font='600 14px "IBM Plex Sans",system-ui,sans-serif';ctx.textBaseline='middle';
-  lab('Loupe ×'+String(LZ).replace('.',',')+' : H₂O (O δ−, H δ+)  ┄ attraction',cx,ly,'#2b4f73','center');
+  lab('Loupe ×'+LZ+' : H₂O (O δ−, H δ+)   ┈ attraction',cx,ly,'#2b4f73','center');
 }
 function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
 let TAB='lav',BT=0;
@@ -601,6 +636,23 @@ const FT=ZY+235,FB=ZY+395;                     // têtes de la couche du haut / 
 const BM=[],BN=[];
 for(let x=ZX+16;x<ZX+ZW-8;x+=22){BM.push({bx:x,by:FT,ba:-Math.PI/2,ph:rnd(0,TAU)});BM.push({bx:x+11,by:FB,ba:Math.PI/2,ph:rnd(0,TAU)})}
 for(let i=0;i<BM.length;i++)BN.push({x:rnd(ZX+20,ZX+ZW-20),y:rnd(FT+16,FB-16),vx:0,vy:0});
+function drawFilm(det){
+  ctx.fillStyle='#fbfdff';ctx.fillRect(ZX,ZY,ZW,ZH);
+  ctx.fillStyle='#d9ebf8';ctx.fillRect(ZX,FT-HR-2,ZW,FB-FT+2*HR+4);
+  ctx.strokeStyle='#7fb2d8';ctx.lineWidth=det?0.5:2;ctx.beginPath();ctx.moveTo(ZX,FT-HR-2);ctx.lineTo(ZX+ZW,FT-HR-2);ctx.moveTo(ZX,FB+HR+2);ctx.lineTo(ZX+ZW,FB+HR+2);ctx.stroke();
+  if($('oNa').checked){
+    for(const n of BN){
+      if(!det&&!$('oPa').checked){n.vx+=rnd(-0.3,0.3);n.vy+=rnd(-0.3,0.3);
+        const dt=n.y-FT,db=FB-n.y;if(Math.min(dt,db)>30)n.vy+=dt<db?-0.05:0.05; // restent près des têtes
+        n.vx*=0.9;n.vy*=0.9;n.x+=n.vx;n.y+=n.vy;
+        if(n.x<ZX+8)n.x=ZX+ZW-10;if(n.x>ZX+ZW-8)n.x=ZX+10;n.y=Math.max(FT+15,Math.min(FB-15,n.y))}
+      ctx.beginPath();ctx.arc(n.x,n.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
+      ctx.fillStyle='#fff';ctx.fillRect(n.x-2.5,n.y-0.7,5,1.4);ctx.fillRect(n.x-0.7,n.y-2.5,1.4,5);
+    }
+  }
+  const ch=$('oCh').checked;
+  for(const m of BM){if(!det){const t=BT*0.05+m.ph;m.x=m.bx+Math.sin(t)*1.5;m.y=m.by+Math.sin(t*1.3)*1.2;m.a=m.ba+Math.sin(t*0.8)*0.18}drawMol(m,ch,det)}
+}
 function drawBubble(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(K,0,0,K,OX,OY);
@@ -620,21 +672,7 @@ function drawBubble(){
   ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(lx+lr*0.6,ly-lr*0.8);ctx.lineTo(ZX,ZY);ctx.moveTo(lx+lr*0.6,ly+lr*0.8);ctx.lineTo(ZX,ZY+ZH);ctx.stroke();ctx.setLineDash([]);
   // gros plan
   ctx.save();ctx.beginPath();ctx.rect(ZX,ZY,ZW,ZH);ctx.clip();
-  ctx.fillStyle='#fbfdff';ctx.fillRect(ZX,ZY,ZW,ZH);
-  ctx.fillStyle='#d9ebf8';ctx.fillRect(ZX,FT-HR-2,ZW,FB-FT+2*HR+4);
-  ctx.strokeStyle='#7fb2d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ZX,FT-HR-2);ctx.lineTo(ZX+ZW,FT-HR-2);ctx.moveTo(ZX,FB+HR+2);ctx.lineTo(ZX+ZW,FB+HR+2);ctx.stroke();
-  if($('oNa').checked){
-    for(const n of BN){
-      if(!$('oPa').checked){n.vx+=rnd(-0.3,0.3);n.vy+=rnd(-0.3,0.3);
-        const dt=n.y-FT,db=FB-n.y;if(Math.min(dt,db)>30)n.vy+=dt<db?-0.05:0.05; // restent près des têtes
-        n.vx*=0.9;n.vy*=0.9;n.x+=n.vx;n.y+=n.vy;
-        if(n.x<ZX+8)n.x=ZX+ZW-10;if(n.x>ZX+ZW-8)n.x=ZX+10;n.y=Math.max(FT+15,Math.min(FB-15,n.y))}
-      ctx.beginPath();ctx.arc(n.x,n.y,4.5,0,TAU);ctx.fillStyle='#7b4fc0';ctx.fill();
-      ctx.fillStyle='#fff';ctx.fillRect(n.x-2.5,n.y-0.7,5,1.4);ctx.fillRect(n.x-0.7,n.y-2.5,1.4,5);
-    }
-  }
-  const ch=$('oCh').checked;
-  for(const m of BM){const t=BT*0.05+m.ph;drawMol({x:m.bx+Math.sin(t)*1.5,y:m.by+Math.sin(t*1.3)*1.2,a:m.ba+Math.sin(t*0.8)*0.18},ch)}
+  drawFilm(false);
   ctx.restore();
   ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.strokeRect(ZX,ZY,ZW,ZH);
   if($('oLb').checked){
@@ -653,6 +691,7 @@ function drawBubble(){
     ctx.strokeStyle='#13212b';ctx.lineWidth=1.5;
     for(const [y0,y1] of [[FT-HR-L-2,FT+HR],[FB-HR,FB+HR+L+2]]){ctx.beginPath();ctx.moveTo(ZX+10,y0);ctx.lineTo(ZX+4,y0);ctx.lineTo(ZX+4,y1);ctx.lineTo(ZX+10,y1);ctx.stroke()}
   }
+  if($('oLo').checked)drawLoupe();
 }
 
 /* ---------- Molécule du panneau ---------- */
@@ -666,11 +705,11 @@ window.addEventListener('resize',resize);
 // loupe : on la glisse (ou on clique là où on veut regarder)
 let LD=null;
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
-cv.addEventListener('pointerdown',e=>{if(TAB!=='lav'||!$('oLo').checked)return;const p=wpt(e);
-  LD=Math.hypot(p.x-LP.x,p.y-LP.y)<LR+60?{dx:LP.x-p.x,dy:LP.y-p.y}:{dx:0,dy:0};moveL(p);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(!$('oLo').checked)return;initLPB();const p=wpt(e),P=TAB==='lav'?LP:LPB;
+  LD=Math.hypot(p.x-P.x,p.y-P.y)<LR+60?{dx:P.x-p.x,dy:P.y-p.y}:{dx:0,dy:0};moveL(p);cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(LD)moveL(wpt(e))});
 cv.addEventListener('pointerup',()=>LD=null);cv.addEventListener('pointercancel',()=>LD=null);
-function moveL(p){LP.x=Math.max(0,Math.min(W,p.x+LD.dx));LP.y=Math.max(0,Math.min(H,p.y+LD.dy))}
+function moveL(p){const P=TAB==='lav'?LP:LPB;P.x=Math.max(0,Math.min(W,p.x+LD.dx));P.y=Math.max(0,Math.min(H,p.y+LD.dy))}
 $('oLo').onchange=()=>{cv.style.cursor=$('oLo').checked?'grab':''};
 $('ver').textContent='Version '+VERSION;
 reset();resize();loop();
