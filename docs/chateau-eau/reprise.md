@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.7)
 
-Version 1.0.7 de `chateau-eau/index.html` sur `dev` (pas encore en production).
+Version 1.0.7 de `chateau-eau/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
 
 ### Fonctions
 - 1.0.7 (Pascal) : onglet Nyon, tuyau montant enterré le long de la pente puis vertical à l'intérieur du réservoir (coudé en haut, filet), comme au château ; sortie verticale sous le réservoir.
