@@ -129,7 +129,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -139,22 +139,22 @@ const fmm=m=>String(m).replace('.',',');
 // Valeurs typiques (pas de valeur des tables utilisée) ; classes de taille du sol : gravier > 2 mm, sable 0,063–2 mm, limon < 0,063 mm.
 const MIXES=[
   {id:'gs',name:'Gravier + sable',comp:[
-    {n:'Gravier',col:'#8f959c',d0:4.5,d1:9,m:120},
-    {n:'Sable',col:'#dcb978',d0:0.1,d1:1.5,m:80}],
+    {n:'Gravier',col:'#8f959c',k:'peb',d0:4.5,d1:9,m:120},
+    {n:'Sable',col:'#dcb978',k:'ang',d0:0.1,d1:1.5,m:80}],
    hint:'Les grains de gravier sont tous plus gros que les grains de sable : un seul tamis bien choisi suffit.'},
   {id:'ss',name:'Sel + sable',comp:[
-    {n:'Sel',col:'#f3f5f7',d0:0.2,d1:0.8,m:50},
-    {n:'Sable',col:'#dcb978',d0:0.15,d1:0.9,m:50}],
+    {n:'Sel',col:'#f3f5f7',k:'cub',d0:0.2,d1:0.8,m:50},
+    {n:'Sable',col:'#dcb978',k:'ang',d0:0.15,d1:0.9,m:50}],
    hint:'Autre méthode : dissoudre le sel dans l\'eau, filtrer pour retenir le sable, puis évaporer l\'eau pour récupérer le sel.'},
   {id:'fs',name:'Fer + soufre',comp:[
-    {n:'Limaille de fer',col:'#5d6670',d0:0.1,d1:0.8,m:40},
-    {n:'Soufre en poudre',col:'#f0d12a',d0:0.02,d1:0.2,m:40}],
+    {n:'Limaille de fer',col:'#5d6670',k:'sli',d0:0.1,d1:0.8,m:40},
+    {n:'Soufre en poudre',col:'#f0d12a',k:'pow',d0:0.02,d1:0.2,m:40}],
    hint:'Autre méthode : un aimant attire le fer et le sépare complètement du soufre.'},
   {id:'so',name:'Terre (sol)',comp:[
-    {n:'Gravier',col:'#8a8580',d0:2,d1:8,m:30},
-    {n:'Sable grossier',col:'#b8864b',d0:0.5,d1:2,m:70},
-    {n:'Sable fin',col:'#e0c08a',d0:0.063,d1:0.5,m:70},
-    {n:'Limon',col:'#7a5a3c',d0:0.002,d1:0.063,m:30}],
+    {n:'Gravier',col:'#8a8580',k:'peb',d0:2,d1:8,m:30},
+    {n:'Sable grossier',col:'#b8864b',k:'ang',d0:0.5,d1:2,m:70},
+    {n:'Sable fin',col:'#e0c08a',k:'ang',d0:0.063,d1:0.5,m:70},
+    {n:'Limon',col:'#7a5a3c',k:'pow',d0:0.002,d1:0.063,m:30}],
    hint:'Analyse granulométrique : la masse retenue sur chaque tamis donne la répartition des tailles de grains du sol.'}
 ];
 const SIEVES=[4,2,1,0.5,0.25];           // ouvertures des mailles (mm)
@@ -162,8 +162,8 @@ const SCOL={4:'#d0342c',2:'#e07b00',1:'#2f9e44',0.5:'#2b7bd6',0.25:'#7b4fc0',0:'
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
 const W=1000,H=640;
-const CX0=70,TW=400;                      // colonne : bord gauche intérieur, largeur intérieure
-const YTOP=96,YBOT=626;                   // haut du premier tamis, bas du fond
+const CX0=60,TW=380;                      // colonne : bord gauche intérieur, largeur intérieure
+const YTOP=96,YBOT=574;                   // haut du premier tamis, bas du fond
 const RIM=12;                             // épaisseur des parois
 const AREA=15000;                         // surface dessinée de tout le mélange (px²)
 const SHAKE=300;                          // durée d'une agitation (images, ≈ 5 s)
@@ -189,8 +189,8 @@ function reset(){
   MIX.comp.forEach((c,ci)=>{
     const list=[];let a=0;const target=AREA*c.m/Mtot;
     while(a<target){const d=c.d0*Math.pow(c.d1/c.d0,rnd()),r=rp(d);a+=Math.PI*r*r;
-      const sh=[];for(let k=0;k<7;k++)sh.push(0.82+0.3*rnd());
-      list.push({id:id++,c:ci,d,r,sh,rot:rnd()*TAU,col:shade(c.col,0.86+0.24*rnd()),px:0,x:0,y:0,vy:0,tx:0,ty:0,h:0,on:false,s1:rnd(),s2:rnd(),s3:rnd()})}
+      const sh=[];for(let k=0;k<9;k++)sh.push(0.8+0.32*rnd());const f=0.86+0.24*rnd();
+      list.push({id:id++,c:ci,d,r,sh,rot:rnd()*TAU,k:c.k,col:shade(c.col,f),dk:shade(c.col,f*0.6),px:0,x:0,y:0,vy:0,tx:0,ty:0,h:0,on:false,s1:rnd(),s2:rnd(),s3:rnd()})}
     const s3=list.reduce((a,g)=>a+g.d*g.d*g.d,0);
     list.forEach(g=>{g.mass=c.m*g.d*g.d*g.d/s3});
     S.grains.push(...list);
@@ -327,7 +327,7 @@ function drawPe(){
       ctx.textAlign='right';ctx.fillText(fmt(x.tot,1)+' g',x0+170,yy-6);ctx.fillText(fmt(100*x.tot/S.Mtot,1)+' %',x0+240,yy-6);
       // barre empilée par constituant
       let bx=x0+252;const bw=w-252,mx=Math.max(...T.map(z=>z.tot));
-      MIX.comp.forEach((c,ci)=>{const ww=bw*x.mc[ci]/mx;ctx.fillStyle=c.col;ctx.fillRect(bx,yy-rh+6,ww,rh-9);bx+=ww});
+      MIX.comp.forEach((c,ci)=>{const ww=bw*x.mc[ci]/mx;ctx.fillStyle=c.col;ctx.fillRect(bx,yy-rh+6,ww,rh-9);if(ww>0.5){ctx.strokeStyle='rgba(60,70,80,.45)';ctx.lineWidth=0.8;ctx.strokeRect(bx,yy-rh+6,ww,rh-9)}bx+=ww});
       ctx.strokeStyle='#aebac3';ctx.lineWidth=1;ctx.strokeRect(x0+252,yy-rh+6,bw,rh-9);
     }else{ctx.textAlign='right';ctx.fillStyle='#8a99a6';ctx.fillText('— g',x0+170,yy-6);ctx.fillText('— %',x0+240,yy-6)}
     ctx.fillStyle='#d5dde3';ctx.fillRect(x0,yy-1,w,1);
@@ -365,14 +365,28 @@ function resize(){
   cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
   K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
 }
+/* Grains (1.0.4) : forme selon le constituant (galet arrondi, grain anguleux, cristal cubique, copeau de fer, poudre), éclairés en haut à gauche */
 function grainPath(x,y,r,g){
-  ctx.beginPath();
-  for(let k=0;k<7;k++){const a=g.rot+TAU*k/7,q=r*g.sh[k];const px=x+q*Math.cos(a),py=y+q*Math.sin(a);k?ctx.lineTo(px,py):ctx.moveTo(px,py)}
-  ctx.closePath();
+  ctx.beginPath();const sh=g.sh,a0=g.rot;
+  if(g.k==='pow'){ctx.arc(x,y,r*0.9,0,TAU);return}
+  if(g.k==='cub'){const c=Math.cos(a0),s=Math.sin(a0),h=r*0.78;
+    const P=[[-1,-1],[1,-1],[1,1],[-1,1]].map((q,i)=>[x+h*sh[i]*(q[0]*c-q[1]*s),y+h*sh[i]*(q[0]*s+q[1]*c)]);
+    P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();return}
+  if(g.k==='sli'){const c=Math.cos(a0),s=Math.sin(a0),L=r*1.45,w=r*0.5;
+    const P=[[-1,0.1],[-0.5,-0.9],[0.3,-0.7],[1,-0.2],[0.6,0.8],[-0.4,0.9]].map((q,i)=>{const u=q[0]*L*sh[i],v=q[1]*w;return[x+u*c-v*s,y+u*s+v*c]});
+    P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();return}
+  const n=g.k==='peb'?9:6,P=[];
+  for(let k=0;k<n;k++){const a=a0+TAU*k/n,q=r*sh[k];P.push([x+q*Math.cos(a),y+q*Math.sin(a)*(g.k==='peb'?0.82:1)])}
+  if(g.k==='peb'){ // galet : contour lissé par les milieux des côtés
+    const M=i=>{const p=P[i%n],q=P[(i+1)%n];return[(p[0]+q[0])/2,(p[1]+q[1])/2]};
+    let m=M(n-1);ctx.moveTo(m[0],m[1]);for(let k=0;k<n;k++){m=M(k);ctx.quadraticCurveTo(P[k][0],P[k][1],m[0],m[1])}ctx.closePath();return}
+  P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
 }
-function drawGrain(x,y,r,g){
+function drawGrain(x,y,r,g,shadow){
+  if(shadow){grainPath(x+r*0.16,y+r*0.2,r,g);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fill()}
   grainPath(x,y,r,g);ctx.fillStyle=g.col;ctx.fill();
-  ctx.lineWidth=r>4?1:0.6;ctx.strokeStyle='rgba(40,40,40,.45)';ctx.stroke();
+  if(r>=2.6){grainPath(x-r*0.24,y-r*0.28,r*0.48,g);ctx.fillStyle=g.k==='cub'?'rgba(255,255,255,.75)':g.k==='sli'?'rgba(220,230,240,.45)':'rgba(255,255,255,.28)';ctx.fill();grainPath(x,y,r,g)}
+  ctx.lineWidth=r>4?1:0.6;ctx.strokeStyle=g.k==='cub'?'#a9b4bd':g.dk;ctx.stroke();
 }
 function metal(x,y,w,h){const gr=ctx.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#9aa5ae');gr.addColorStop(0.5,'#e3e8ec');gr.addColorStop(1,'#8b96a0');ctx.fillStyle=gr;ctx.fillRect(x,y,w,h)}
 function draw(){
@@ -381,40 +395,84 @@ function draw(){
   const lb=$('oLb').checked,tv=$('oTv').checked;
   const dx=S.shake?Math.sin(S.ph)*5*Math.min(1,S.shake/20,(SHAKE-S.shake)/20+0.05):0;
   ctx.save();ctx.translate(dx,0);
+  const x0=CX0-RIM,x1=CX0+TW,T0=S.trays[0],lid=S.poured&&!S.pour;
+  // intérieur des cadres (paroi du fond, vue en coupe)
+  for(const t of S.trays){const gr=ctx.createLinearGradient(0,t.y0,0,t.y1);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(1,'#e2e7eb');ctx.fillStyle=gr;ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0)}
   // grains (derrière les parois)
   for(const g of S.grains)if(g.on)drawGrain(g.x,g.y,g.r,g);
   // tamis
   S.trays.forEach((t,i)=>{
-    const x0=CX0-RIM,x1=CX0+TW;
-    metal(x0,t.y0,RIM,t.y1-t.y0);metal(x1,t.y0,RIM,t.y1-t.y0);
-    ctx.strokeStyle='#5d6873';ctx.lineWidth=1;ctx.strokeRect(x0,t.y0,RIM,t.y1-t.y0);ctx.strokeRect(x1,t.y0,RIM,t.y1-t.y0);
-    if(t.m){ // toile : fils et trous dessinés à l'échelle des grains de la colonne
-      const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),pitch=hole+wire;
+    const h=t.y1-t.y0,col=SCOL[t.m];
+    // cadre inox : paroi, rebord en haut, jupe plus étroite en bas qui s'emboîte dans le tamis suivant
+    for(const [xa,o] of [[x0,1],[x1,-1]]){
+      metal(xa,t.y0+5,RIM,h-13);metal(o>0?xa+3:xa,t.y1-8,RIM-3,8);metal(o>0?xa-3:xa,t.y0,RIM+3,6);
+      ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(xa,t.y0+5,RIM,h-13);ctx.strokeRect(o>0?xa+3:xa,t.y1-8,RIM-3,8);ctx.strokeRect(o>0?xa-3:xa,t.y0,RIM+3,6);
+      ctx.fillStyle=col;ctx.fillRect(xa+2.5,t.y0+12,RIM-5,Math.max(6,h-30)); // repère de couleur
+    }
+    if(t.m){ // toile tissée vue en coupe : fils de chaîne (ronds) et fil de trame ondulé, à l'échelle des grains de la colonne
+      const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),pitch=hole+wire,yw=t.y1-4;
       ctx.fillStyle='#4c5661';
-      for(let x=CX0;x<x1;x+=pitch)ctx.fillRect(x,t.y1-3,Math.min(wire,x1-x),3);
-      ctx.fillStyle='#6f7a85';ctx.fillRect(x0,t.y1-1,TW+2*RIM,1);
-    }else{metal(x0,t.y1-6,TW+2*RIM,6);ctx.strokeStyle='#5d6873';ctx.strokeRect(x0,t.y1-6,TW+2*RIM,6)}
-    // couleur du tamis : bandes sur les parois et étiquette
-    const col=SCOL[t.m];ctx.fillStyle=col;ctx.fillRect(x0+2,t.y0+4,RIM-4,t.y1-t.y0-10);ctx.fillRect(x1+2,t.y0+4,RIM-4,t.y1-t.y0-10);
-    if(i===S.sel&&tv){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.strokeRect(x0-5,t.y0+2,TW+2*RIM+10,t.y1-t.y0-2)}
-    if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=t.m?fmm(t.m)+' mm':'Fond',tw=ctx.measureText(tx).width,ty=t.y1-(t.y1-t.y0)/2;
-      ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(CX0+TW+RIM+8,ty-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,CX0+TW+RIM+15,ty+5)}
+      for(let x=CX0+wire/2;x<x1;x+=pitch){ctx.beginPath();ctx.arc(x,yw,wire/2,0,TAU);ctx.fill()}
+      ctx.strokeStyle='#7d8893';ctx.lineWidth=Math.max(1,wire*0.45);ctx.beginPath();
+      for(let x=CX0;x<=x1;x+=1){const yy=yw+Math.sin((x-CX0-wire/2)/pitch*Math.PI+Math.PI/2)*wire*0.55;x===CX0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
+    }else{ // fond : cuvette pleine
+      const gr=ctx.createLinearGradient(0,t.y1-7,0,t.y1);gr.addColorStop(0,'#dfe5ea');gr.addColorStop(1,'#8b96a0');ctx.fillStyle=gr;
+      ctx.beginPath();ctx.roundRect(x0+3,t.y1-7,TW+2*RIM-6,7,[0,0,4,4]);ctx.fill();ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.stroke()}
+    if(i===S.sel&&tv){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.strokeRect(x0-7,t.y0-1,TW+2*RIM+14,h+1)}
+    if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=t.m?fmm(t.m)+' mm':'Fond',tw=ctx.measureText(tx).width,ty=t.y1-h/2;
+      ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x1+RIM+20,ty-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,x1+RIM+27,ty+5)}
   });
+  // tiges de serrage, et couvercle + barre de serrage une fois le mélange versé
+  const ytop=lid?T0.y0-22:T0.y0+10;
+  metal(x0-14,ytop,6,YBOT+8-ytop);metal(x1+RIM+8,ytop,6,YBOT+8-ytop);
+  if(lid){metal(x0-4,T0.y0-8,TW+2*RIM+8,8);ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(x0-4,T0.y0-8,TW+2*RIM+8,8);
+    ctx.fillStyle='#3d464f';ctx.beginPath();ctx.roundRect(x0-18,T0.y0-22,TW+2*RIM+40,9,4);ctx.fill();
+    ctx.beginPath();ctx.roundRect(CX0+TW/2-14,T0.y0-30,28,10,3);ctx.fill()}
+  // plateau vibrant
+  metal(x0-20,YBOT,TW+2*RIM+40,10);ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(x0-20,YBOT,TW+2*RIM+40,10);
   ctx.restore();
+  { // socle de la tamiseuse
+    const bx=CX0-RIM-30,bw=TW+2*RIM+60,gr=ctx.createLinearGradient(0,YBOT+10,0,H);gr.addColorStop(0,'#58626c');gr.addColorStop(1,'#2f363d');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(bx,YBOT+10,bw,H-YBOT-16,[4,4,8,8]);ctx.fill();
+    ctx.fillStyle='#1e2328';ctx.fillRect(bx+16,H-7,30,6);ctx.fillRect(bx+bw-46,H-7,30,6);
+    ctx.fillStyle='#cfd6dc';ctx.font='600 12px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText('TAMISEUSE',bx+14,YBOT+38);
+    ctx.fillStyle=S.shake?'#3ddc6a':'#1f4a2b';ctx.beginPath();ctx.arc(bx+bw-24,YBOT+32,5,0,TAU);ctx.fill();
+    ctx.fillStyle='#1e2328';ctx.beginPath();ctx.roundRect(bx+bw-110,YBOT+23,60,18,3);ctx.fill();
+    ctx.fillStyle=S.shake?'#7ff0a0':'#4d6b57';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(S.shake?Math.ceil(S.shake/60)+' s':'0 s',bx+bw-80,YBOT+36);
+  }
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',CX0+TW/2,S.trays[0].y0-14)}
   if(S.pour&&S.pour<90)drawBeaker();
   if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',CX0+TW/2,S.trays[0].y0-14)}
   if(tv)drawTop();
   drawPe();
 }
-function drawBeaker(){
-  ctx.save();ctx.translate(CX0+TW/2+60,S.trays[0].y0-62);ctx.rotate(-1.9);
-  ctx.fillStyle='rgba(220,235,245,.7)';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(-26,-34);ctx.lineTo(-26,30);ctx.lineTo(26,30);ctx.lineTo(26,-34);ctx.fill();ctx.stroke();
+function drawBeaker(){ // bécher en verre qui bascule, avec bec verseur et graduations
+  const t=Math.min(1,S.pour/18),lv=Math.max(0,1-S.pour/75);
+  ctx.save();ctx.translate(CX0+TW/2+60,S.trays[0].y0-62);ctx.rotate(-1.9*t);
+  // contenu
+  if(lv>0){ctx.save();ctx.beginPath();ctx.rect(-24,-32,48,60);ctx.clip();
+    ctx.rotate(1.9*t);const yy=28-60*lv*0.75;ctx.fillStyle=MIX.comp[0].col;ctx.fillRect(-80,yy-20,160,120);
+    ctx.fillStyle=MIX.comp[MIX.comp.length-1].col;for(let i=0;i<40;i++)ctx.fillRect(-40+(i*37)%80,yy-18+(i*53)%60,3,3);ctx.restore()}
+  ctx.fillStyle='rgba(215,232,244,.35)';ctx.strokeStyle='#6f8290';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(-31,-38);ctx.quadraticCurveTo(-27,-36,-26,-31);ctx.lineTo(-26,26);ctx.quadraticCurveTo(-26,30,-22,30);ctx.lineTo(22,30);ctx.quadraticCurveTo(26,30,26,26);ctx.lineTo(26,-34);ctx.lineTo(28,-36);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(111,130,144,.8)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<4;i++){ctx.moveTo(-20,18-i*12);ctx.lineTo(-12,18-i*12)}ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(18,-26);ctx.lineTo(18,20);ctx.stroke();
   ctx.restore();
 }
 /* Vue de dessus du tamis choisi, à l'échelle réelle : toile (fils + trous carrés) et quelques grains */
-const TVX=585,TVY=62,TVS=300,TVK=25;       // vue de dessus : 25 px/mm, fenêtre de 12 mm
+const TVX=585,TVY=62,TVS=300,TVK=25;
+// toile métallique tissée (1.0.4) : fils ombrés, dessus / dessous en alternance aux croisements
+function weave(hole,w){
+  const p=hole+w,n=Math.ceil(TVS/p)+1;
+  const gx=x=>{const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#5b6570');g.addColorStop(0.45,'#e6ebef');g.addColorStop(1,'#4f5963');return g};
+  const gy=y=>{const g=ctx.createLinearGradient(0,y,0,y+w);g.addColorStop(0,'#5b6570');g.addColorStop(0.45,'#e6ebef');g.addColorStop(1,'#4f5963');return g};
+  const X=i=>TVX-w/2+i*p;
+  for(let i=0;i<n;i++){ctx.fillStyle=gx(X(i));ctx.fillRect(X(i),TVY,w,TVS)}
+  for(let j=0;j<n;j++){ctx.fillStyle=gy(X(j)-TVX+TVY);ctx.fillRect(TVX,X(j)-TVX+TVY,TVS,w)}
+  for(let i=0;i<n;i++){ctx.fillStyle=gx(X(i));for(let j=(i%2);j<n;j+=2){const y=X(j)-TVX+TVY;ctx.fillRect(X(i),y-w*0.15,w,w*1.3)}}
+  // ombre portée des fils sur le fond clair
+  ctx.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<n;i++){ctx.fillRect(X(i)+w,TVY,Math.min(2,hole*0.2),TVS);ctx.fillRect(TVX,X(i)-TVX+TVY+w,TVS,Math.min(2,hole*0.2))}
+}       // vue de dessus : 25 px/mm, fenêtre de 12 mm
 function drawTop(){
   const t=S.trays[S.sel]||S.trays[0];
   const m=t.m||(S.trays.length>1?S.trays[S.trays.length-2].m:1);
@@ -427,11 +485,8 @@ function drawTop(){
   ctx.fillText(ELEVE?'À l\'échelle.':'À l\'échelle. Cliquez sur un tamis de la colonne pour le voir.',TVX,TVY-14);
   ctx.save();ctx.beginPath();ctx.rect(TVX,TVY,TVS,TVS);ctx.clip();
   if(t.m){
-    ctx.fillStyle='#fdfdfd';ctx.fillRect(TVX,TVY,TVS,TVS);
-    const hole=m*k,wire=0.4*m*k,p=hole+wire;
-    ctx.fillStyle='#7d8893';
-    for(let x=TVX-wire/2;x<TVX+TVS;x+=p)ctx.fillRect(x,TVY,wire,TVS);
-    for(let y=TVY-wire/2;y<TVY+TVS;y+=p)ctx.fillRect(TVX,y,TVS,wire);
+    ctx.fillStyle='#f6f8fa';ctx.fillRect(TVX,TVY,TVS,TVS);
+    weave(m*k,0.4*m*k);
   }else{const gr=ctx.createLinearGradient(TVX,TVY,TVX+TVS,TVY+TVS);gr.addColorStop(0,'#cfd6dc');gr.addColorStop(1,'#aeb8c1');ctx.fillStyle=gr;ctx.fillRect(TVX,TVY,TVS,TVS)}
   // grains : placement fixe tant que le contenu du tamis ne change pas
   const key=S.sel+':'+t.g.length+':'+S.trays.length+':'+MIX.id;
@@ -447,10 +502,10 @@ function drawTop(){
   }
   if(S.tv.fine.length){const F=S.tv.fine;let s3=5;const r3=()=>{s3=(s3*16807)%2147483647;return(s3-1)/2147483646};
     const n=Math.min(1500,F.length*4);for(let i=0;i<n;i++){ctx.fillStyle=F[i%F.length].col;ctx.fillRect(TVX+r3()*TVS,TVY+r3()*TVS,1.4,1.4)}}
-  for(const q of S.tv.P)drawGrain(q.x,q.y,q.R,q.g);
+  for(const q of S.tv.P)drawGrain(q.x,q.y,q.R,q.g,true);
   ctx.restore();
   ctx.strokeStyle=SCOL[t.m];ctx.lineWidth=5;ctx.strokeRect(TVX-2.5,TVY-2.5,TVS+5,TVS+5);
-  if(!t.g.length){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('(vide)',TVX+TVS/2,TVY+TVS/2)}
+  if(!t.g.length){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(TVX+TVS/2-34,TVY+TVS/2-16,68,28,8);ctx.fill();ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('(vide)',TVX+TVS/2,TVY+TVS/2+3)}
   // échelle
   const L=[0.1,0.2,0.5,1,2,5,10].find(v=>v*k>=70)||10;
   const y=TVY+TVS+24;ctx.strokeStyle='#13212b';ctx.lineWidth=2;
