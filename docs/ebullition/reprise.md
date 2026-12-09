@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.4)
+## Où on en est (9 décembre 2026, version 1.0.5)
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). Pas encore en production. Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.5 (Pascal) : option « Évap. / condens. » (`oEv`, décochée par défaut) qui montre les anneaux d'évaporation et de condensation et leur légende.
 - 1.0.4 (Pascal, « supprimer » le cadre des pressions) : option « Pressions » décochée par défaut ; barres raccourcies (ne touchent plus les valeurs).
 - 1.0.3 (Pascal) : vue élève synchronisée à chaque image (`elSend` dans `loop`, demande de Pascal, exception à la règle des 25 images/s comme la centrifugation) ; la bulle qui sort par le haut cesse progressivement d'écarter le liquide ; au détachement, plus de molécules liquides qui apparaissent d'un coup sous la bulle : écartement interpolé en 0,8 s entre la bulle accrochée (`M.rise.c0`, `attMap`) et la bulle qui monte.
 - 1.0.2 (Pascal) : option « Eau en bleu » (`oBg`, décochée : fond blanc dans le gros plan) ; « Molécules rapides » décochée par défaut ; sans « Rayure et air », pas non plus de bulles d'air dans le bécher ; agitation du liquide nettement croissante avec θ (`AGV` vitesse 0,4 → 1,2 entre 20 et 100 °C, `AGA` amplitude).

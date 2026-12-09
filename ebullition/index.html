@@ -140,6 +140,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oRy">Rayure et air</label>
     <label><input type="checkbox" id="oCt">Contour des bulles</label>
     <label><input type="checkbox" id="oBg">Eau en bleu</label>
+    <label><input type="checkbox" id="oEv">Évap. / condens.</label>
     <label><input type="checkbox" id="oPr">Pressions</label>
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
     <label><input type="checkbox" id="oPa">Pause</label>
@@ -152,7 +153,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -441,7 +442,7 @@ function drawMicro(){const pr=press(),g=pr.g,lb=$('oLb').checked;
   const GW=[],GA=[];ctx.strokeStyle='rgba(90,130,160,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
   for(const m of M.g){const v=Math.hypot(m.vx,m.vy)||1;ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx/v*22,m.y-m.vy/v*22);(m.k==='w'?GW:GA).push(m)}ctx.stroke();
   for(const m of M.g)m.a+=0.05;waters(GW);diat(GA);
-  for(const f of M.fx){const k=(M.mt-f.t)/1;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':f.k==='c'?'#1f5fd1':'#3e9c52';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
+  if($('oEv').checked)for(const f of M.fx){const k=(M.mt-f.t)/1;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':f.k==='c'?'#1f5fd1':'#3e9c52';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
   // paroi du bécher avec la rayure
   const gr=ctx.createLinearGradient(0,WALL,0,MY1);gr.addColorStop(0,'#b9c6cf');gr.addColorStop(1,'#8c9ba6');ctx.fillStyle=gr;
   ctx.beginPath();ctx.moveTo(MX0,WALL);if(crv){ctx.lineTo(CX-RC,WALL);ctx.lineTo(CX-RB,WALL+CD);ctx.lineTo(CX+RB,WALL+CD);ctx.lineTo(CX+RC,WALL)}ctx.lineTo(MX1,WALL);ctx.lineTo(MX1,MY1);ctx.lineTo(MX0,MY1);ctx.closePath();ctx.fill();
@@ -464,15 +465,15 @@ function drawPress(pr){const x=MX0+12,y=MY0+10,w=372,bw=196,sc=bw/Math.max(pr.po
   key('#2b7bd6','vapeur');if(CRV())key('#9aa7b0','air');key('#5b6b76','atmosphère');key('#7fbbe6','eau');key('#b05fd0','tension sup.');
   const d=pr.pin-pr.pout;txt('hPa',x+w-8,y+65,{s:11,a:'right',c:'#5b6b76'});
   txt(Math.abs(d)<4?'= : la '+(poc?'poche':'bulle')+' garde sa taille':d>0?'> : la '+(poc?'poche':'bulle')+' grossit':'< : la '+(poc?'poche':'bulle')+' rétrécit',x+8,y+91,{s:14,b:1,c:Math.abs(d)<4?'#5b6b76':d>0?'#118a3c':'#1f5fd1'})}
-function drawLegend(){const x=MX1-176,y=MY0+10,fast=$('oF').checked,h=(fast?192:170)-(CRV()?0:44);
+function drawLegend(){const x=MX1-176,y=MY0+10,fast=$('oF').checked,h=(fast?192:170)-(CRV()?0:44)-($('oEv').checked?0:44);
   ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,166,h,8);ctx.fill();ctx.stroke();
   let yy=y+22;const row=s=>{txt(s,x+44,yy+5,{s:12.5});yy+=22};
   waters([{x:x+20,y:yy,a:-1.57}]);row('H₂O liquide');
   ctx.strokeStyle='rgba(90,130,160,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+12,yy);ctx.lineTo(x+32,yy);ctx.stroke();waters([{x:x+20,y:yy,a:-1.57}]);row('H₂O gaz (vapeur)');
   if(CRV()){diat([{x:x+20,y:yy,a:0,k:'n'}]);row('N₂ (air)');diat([{x:x+20,y:yy,a:0,k:'o'}]);row('O₂ (air)')}
   if(fast){ctx.fillStyle='rgba(255,170,30,.55)';ctx.beginPath();ctx.arc(x+20,yy,12,0,TAU);ctx.fill();waters([{x:x+20,y:yy,a:-1.57}]);row('molécule rapide')}
-  ctx.lineWidth=2.5;ctx.strokeStyle='#f08a00';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('évaporation');
-  ctx.strokeStyle='#1f5fd1';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('condensation');
+  if($('oEv').checked){ctx.lineWidth=2.5;ctx.strokeStyle='#f08a00';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('évaporation');
+  ctx.strokeStyle='#1f5fd1';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('condensation')}
 }
 function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);drawMacro();drawMicro()}
 function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
@@ -533,7 +534,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['hOn','oF','oH','oRy','oCt','oBg','oPr','oLb','oPa'];
+const CBX=['hOn','oF','oH','oRy','oCt','oBg','oEv','oPr','oLb','oPa'];
 let elHK='',PTR=null;
 const rnd=(k,v)=>typeof v==='number'?Math.round(v*100)/100:v;
 function elState(){const st=Object.assign({},S);delete st.hist;const hk=S.hist.length+':'+S.hist[0][0];let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
