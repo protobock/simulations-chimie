@@ -2,13 +2,14 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.9)
+## Où on en est (9 décembre 2026, version 1.0.14)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
-Version 1.0.9 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
+Version 1.0.14 de `savon/index.html` en production (9 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
-- 1.0.13 (sur dev, demande de Pascal) : eau de la loupe simulée (`LW` : positions relatives au centre, construite par le réseau initial quand la scène visée change, clé mode/contexte/ion ou saut de cible > 25) : mouvement brownien lent, rotation, répulsion, ponts H recalculés à chaque image (`bondsOf` : H aligné (cos > 0,72) vers un O à 16–40, 2 par O d'eau, 3 par O du carboxylate) qui tirent et orientent légèrement ; les ponts se font et se défont ; une molécule qui sort entre ailleurs. Chaque fenêtre (maître, élève) simule sa propre eau.
+- 1.0.14 : ions Na⁺ affichés par défaut (case cochée).
+- 1.0.13 (demande de Pascal) : eau de la loupe simulée (`LW` : positions relatives au centre, construite par le réseau initial quand la scène visée change, clé mode/contexte/ion ou saut de cible > 25) : mouvement brownien lent, rotation, répulsion, ponts H recalculés à chaque image (`bondsOf` : H aligné (cos > 0,72) vers un O à 16–40, 2 par O d'eau, 3 par O du carboxylate) qui tirent et orientent légèrement ; les ponts se font et se défont ; une molécule qui sort entre ailleurs. Chaque fenêtre (maître, élève) simule sa propre eau.
 - 1.0.12 : loupe : tête en C=O (O δ−) et C–O⁻ (charge −) ; molécules d'eau qui bougent les unes par rapport aux autres (±3,5 et ±0,16 rad, ponts H recalculés) ; l'ion le plus proche est montré solvaté s'il est plus près du centre que la tête (Na⁺ visible en visant un Na⁺).
 - 1.0.11 (demande de Pascal) : loupe réécrite (`drawLoupe`) : plus un grossissement mais un schéma réorganisé (échelle `LS`, rayon `LR` = 180) : tête la plus proche (≤ 110, `LT` évite les sauts) avec C, deux O, liaisons délocalisées (trait + pointillés), δ− sur chaque O, queue vers l'air / l'huile / le cœur de la micelle (région colorée, contexte `ctxT`) ; eau construite en réseau de ponts H (3 molécules par O du carboxylate, O–H···O alignés, δ+ sur les H liés ; puis chaque H libre donne et chaque O reçoit un pont H ; grille de complément) ; sinon ion hydraté (Na⁺, Ca²⁺, Mg²⁺, δ− sur les O de l'eau), eau seule, huile (aucun pont H) ou air. Légende sous la loupe selon le cas.
 - 1.0.10 (sur dev, demande de Pascal) : pointeur en vue élève comme le château d'eau (`PTR`, `showPtr`, `#eptr` point rouge) : souris / stylet du maître sur la scène (coordonnées du monde) ou sur une carte visible du volet (position relative) ; caché ailleurs et quand on fige. Fréquence de synchro inchangée.

@@ -134,7 +134,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 
 <div class="stagew">
   <div class="optbar">
-    <label><input type="checkbox" id="oNa">Ions Na⁺</label>
+    <label><input type="checkbox" id="oNa" checked>Ions Na⁺</label>
     <label><input type="checkbox" id="oCh" checked>Charges des têtes</label>
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
     <label><input type="checkbox" id="oLo">Loupe</label>
@@ -149,7 +149,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
