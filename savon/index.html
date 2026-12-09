@@ -149,7 +149,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -578,6 +578,7 @@ function drawWorld(det){
    Le réseau d'eau est construit de proche en proche (chaque H libre donne un pont H, chaque O en reçoit). */
 const LR=180,LS=1.35,RR=LR/LS;                    // rayon de la loupe (monde), échelle du schéma, rayon utile en unités du schéma
 const LP={x:330,y:SURF+120},LPB={x:-1,y:0},LT={x:-999,y:-999}; // LPB placé au premier usage ; LT = dernière cible (évite de sauter d'une tête à l'autre)
+const LW={key:'',anc:null,ws:[],T:0};  // eau de la loupe : petite simulation persistante (positions relatives au centre de la loupe)
 function initLPB(){if(LPB.x<0){LPB.x=ZX+ZW/2;LPB.y=FT+70}}
 const hsh=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
 const LOH=17,LHB=30,LOW=10,LHW=6;                    // O–H, H···O, rayons O et H de l'eau (unités de la loupe)
@@ -630,7 +631,7 @@ function drawLoupe(){
     cap="Air : pas de molécules d'eau";
   }else{
     // ---- graines du réseau d'eau
-    const Q=[];
+    const Q=[];let first=[],HO=null,IA=null;
     const free=(x,y)=>Math.hypot(x-cx,y-cy)<RR+12&&!tailTest(x,y)&&atoms.every(a=>Math.hypot(x-a.x,y-a.y)>a.r+LOW+16);
     const addW=(x,y,b,usedH)=>{const w={x,y,b,uh:usedH,acc:0,i:ws.length};ws.push(w);atoms.push({x,y,r:LOW+6});Q.push(w);return w};
     ctx.setLineDash([5,4]);
@@ -648,10 +649,9 @@ function drawLoupe(){
       for(let i=1;i<10;i++){const z=i%2?11:-11;ctx.lineTo(C.x+u.x*i*20+pp.x*z,C.y+u.y*i*20+pp.y*z)}ctx.stroke();
       // tête : C + deux O
       const O=[-1,1].map(s=>{const d=dir(a+Math.PI+s*1.05);return{x:C.x+d.x*28,y:C.y+d.y*28,d,a:a+Math.PI+s*1.05}});
-      atoms.push({x:C.x,y:C.y,r:10});O.forEach(o=>atoms.push({x:o.x,y:o.y,r:14}));
+      atoms.push({x:C.x,y:C.y,r:10});O.forEach(o=>atoms.push({x:o.x,y:o.y,r:14}));HO={C,O,u,pp};
       // eau liée aux O du carboxylate : 3 par O, un H pointé vers l'O (O–H···O alignés)
       ctx.setLineDash([5,4]);
-      const first=[];
       O.forEach((o,k)=>{for(const da of [-0.95,0,0.95]){const e=dir(o.a+da),x=o.x+e.x*(14+LHB-LHW+LOH),y=o.y+e.y*(14+LHB-LHW+LOH);
         if(!free(x,y))continue;
         const back=Math.atan2(-e.y,-e.x);let s=1;{const f1=dir(back+1.82),f2=dir(back-1.82);if(Math.hypot(x+f2.x*LOH-C.x,y+f2.y*LOH-C.y)>Math.hypot(x+f1.x*LOH-C.x,y+f1.y*LOH-C.y))s=-1}
@@ -666,7 +666,7 @@ function drawLoupe(){
         ctx.font='700 12px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText('C',C.x,C.y+0.5);
         O.forEach((o,k)=>{ctx.beginPath();ctx.arc(o.x,o.y,14,0,TAU);ctx.fillStyle='#d0342c';ctx.fill();ctx.fillStyle='#fff';ctx.font='700 14px "IBM Plex Sans",system-ui,sans-serif';ctx.fillText('O',o.x,o.y+0.5);
           const oth=O[1-k],n=Math.hypot(o.x-oth.x,o.y-oth.y)||1;
-          ctx.font='700 19px "IBM Plex Sans",system-ui,sans-serif';lab(k===0?'δ−':'−',o.x+(o.x-oth.x)/n*25-u.x*4,o.y+(o.y-oth.y)/n*25-u.y*4,'#c62828','center')});
+          ctx.font='700 19px "IBM Plex Sans",system-ui,sans-serif';lab(k===0?'δ−':'−',o.x+(o.x-oth.x)/n*14+u.x*24,o.y+(o.y-oth.y)/n*14+u.y*24,'#c62828','center')});
         for(const w of first){const t=dir(Math.atan2(w.to.y-w.y,w.to.x-w.x)),h={x:w.x+t.x*LOH,y:w.y+t.y*LOH},n={x:-t.y,y:t.x};
           ctx.font='700 12px "IBM Plex Sans",system-ui,sans-serif';lab('δ+',h.x+n.x*13,h.y+n.y*13,'#1d5fae','center')}
         if(ctxT!=='water'){ctx.font='700 15px "IBM Plex Sans",system-ui,sans-serif';
@@ -676,7 +676,7 @@ function drawLoupe(){
       cap="–COO⁻ : C=O (O δ−) et C–O⁻ ; ┈ ponts H avec l'eau";
     }else if(mode==='ion'){
       const r=ion.k==='Na'?16:19,col=ion.k==='Na'?'#7b4fc0':ion.k==='Ca'?'#2f9e44':'#0b7285';
-      const n=6,off=T*0.002,first=[];
+      const n=6,off=T*0.002;IA={x:cx,y:cy,r};
       for(let i=0;i<n;i++){const a=off+TAU*i/n,d=dir(a),x=cx+d.x*(r+28),y=cy+d.y*(r+28);if(free(x,y))first.push(addW(x,y,a,[]))}
       atoms.push({x:cx,y:cy,r});                    // l'ion après sa couche d'eau (sinon trop proche pour free)
       var drawHead=()=>{
@@ -690,28 +690,68 @@ function drawLoupe(){
       addW(cx,cy,-Math.PI/2+Math.sin(T*0.003)*0.3,[]);
       cap="Eau : ┈ ponts H entre H δ+ et O δ−";
     }
+    // ---- construction initiale du réseau seulement quand la scène visée change ; ensuite l'eau évolue (simulation lente)
+    const key=mode+'|'+ctxT+'|'+(ion?ion.k:''),anc=head?{x:head.x,y:head.y}:ion?{x:ion.x,y:ion.y}:null;
+    if(LW.key!==key||(anc&&(!LW.anc||Math.hypot(anc.x-LW.anc.x,anc.y-LW.anc.y)>25))){
     // ---- réseau : chaque H libre donne un pont H à une nouvelle molécule, chaque O en reçoit un
-    const bonds=[];
-    for(let qi=0;qi<Q.length&&ws.length<70;qi++){
-      const w=Q[qi];
-      [-1,1].forEach((s,k)=>{if(w.uh.indexOf(k)>=0)return;const e=dir(w.b+s*0.91),x=w.x+e.x*(LOH+LHB),y=w.y+e.y*(LOH+LHB);
-        if(!free(x,y))return;const n2=addW(x,y,Math.atan2(e.y,e.x)+(hsh(qi,k,1)-0.5)*1.2,[]);n2.acc++;bonds.push({w,k,to:n2})});
-      if(w.acc<2){const lp=w.b+Math.PI+(qi%2?0.95:-0.95),e=dir(lp),x=w.x+e.x*(LOH+LHB),y=w.y+e.y*(LOH+LHB);
-        if(free(x,y)){const s=hsh(qi,3,2)<0.5?-1:1,n2=addW(x,y,Math.atan2(-e.y,-e.x)-0.91*s,[s<0?0:1]);w.acc++;bonds.push({w:n2,k:s<0?0:1,to:w})}}
+      const bonds=[];
+      for(let qi=0;qi<Q.length&&ws.length<70;qi++){
+        const w=Q[qi];
+        [-1,1].forEach((s,k)=>{if(w.uh.indexOf(k)>=0)return;const e=dir(w.b+s*0.91),x=w.x+e.x*(LOH+LHB),y=w.y+e.y*(LOH+LHB);
+          if(!free(x,y))return;const n2=addW(x,y,Math.atan2(e.y,e.x)+(hsh(qi,k,1)-0.5)*1.2,[]);n2.acc++;bonds.push({w,k,to:n2})});
+        if(w.acc<2){const lp=w.b+Math.PI+(qi%2?0.95:-0.95),e=dir(lp),x=w.x+e.x*(LOH+LHB),y=w.y+e.y*(LOH+LHB);
+          if(free(x,y)){const s=hsh(qi,3,2)<0.5?-1:1,n2=addW(x,y,Math.atan2(-e.y,-e.x)-0.91*s,[s<0?0:1]);w.acc++;bonds.push({w:n2,k:s<0?0:1,to:w})}}
+      }
+      // compléter : molécules d'eau sur une grille, chacune donne un pont H à la plus proche
+      for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+        const x=cx+i*44+(j%2?22:0)+(hsh(i,j,1)-0.5)*10,y=cy+j*40+(hsh(i,j,2)-0.5)*10;if(!free(x,y))continue;
+        let nb=null,nd=1e9;for(const o of ws){const d=Math.hypot(o.x-x,o.y-y);if(d<nd){nd=d;nb=o}}
+        const w=addW(x,y,hsh(i,j,3)*TAU,[]);
+        if(nb&&nd<70){const t=Math.atan2(nb.y-y,nb.x-x);w.b=t+0.91;w.uh=[0];bonds.push({w,k:0,to:nb})}
+      }
+    LW.ws=ws.map(w=>({x:w.x-cx,y:w.y-cy,b:w.b,vx:0,vy:0}));LW.key=key;LW.T=T;
     }
-    // compléter : molécules d'eau sur une grille, chacune donne un pont H à la plus proche
-    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
-      const x=cx+i*44+(j%2?22:0)+(hsh(i,j,1)-0.5)*10,y=cy+j*40+(hsh(i,j,2)-0.5)*10;if(!free(x,y))continue;
-      let nb=null,nd=1e9;for(const o of ws){const d=Math.hypot(o.x-x,o.y-y);if(d<nd){nd=d;nb=o}}
-      const w=addW(x,y,hsh(i,j,3)*TAU,[]);
-      if(nb&&nd<70){const t=Math.atan2(nb.y-y,nb.x-x);w.b=t+0.91;w.uh=[0];bonds.push({w,k:0,to:nb})}
+    LW.anc=anc;
+    const fixA=[],fixO=[];                            // accepteurs fixes (O du carboxylate) et obstacles, coordonnées relatives
+    if(HO){fixO.push({x:HO.C.x-cx,y:HO.C.y-cy,r:10});HO.O.forEach(o=>{const q={x:o.x-cx,y:o.y-cy,r:14,cap:3,o};fixA.push(q);fixO.push(q)})}
+    if(IA)fixO.push({x:0,y:0,r:IA.r});
+    const inTail=w=>tailTest(cx+w.x,cy+w.y);
+    const bondsOf=()=>{ // ponts H actuels : H d'une molécule aligné vers un O (eau ou carboxylate) à bonne distance
+      const c=[],L=LW.ws;
+      L.forEach((w,i)=>[0,1].forEach(k=>{const e=dir(w.b+(k?0.91:-0.91)),hx=w.x+e.x*LOH,hy=w.y+e.y*LOH;
+        const tryA=(t,j)=>{const vx=t.x-hx,vy=t.y-hy,d=Math.hypot(vx,vy);if(d<16||d>40)return;if((vx*e.x+vy*e.y)/d<0.72)return;c.push({i,k,hx,hy,t,j,d})};
+        L.forEach((t,j)=>{if(j!==i)tryA(t,j)});fixA.forEach(t=>tryA(t,-1))}));
+      c.sort((p,q)=>p.d-q.d);const usedH={},cap=new Map(),out=[];
+      for(const b of c){const hk=b.i+'_'+b.k;if(usedH[hk])continue;const n=cap.get(b.t)||0;if(n>=(b.t.cap||2))continue;usedH[hk]=1;cap.set(b.t,n+1);out.push(b)}
+      return out};
+    if(LW.T!==T){
+      const nst=Math.min(3,Math.max(1,T-LW.T));LW.T=T;
+      for(let st=0;st<nst;st++){
+        const L=LW.ws,bs=bondsOf();
+        for(const w of L){w.vx+=rnd(-0.13,0.13);w.vy+=rnd(-0.13,0.13);w.b+=rnd(-0.045,0.045)}
+        for(const b of bs){const w=L[b.i],cur=w.b+(b.k?0.91:-0.91),tg=Math.atan2(b.t.y-w.y,b.t.x-w.x);w.b+=(((tg-cur)%TAU+TAU*1.5)%TAU-Math.PI)*0.03;
+          const dx=b.t.x-w.x,dy=b.t.y-w.y,d=Math.hypot(dx,dy)||1,f=(d-(LOH+LHB))*0.004;w.vx+=f*dx/d;w.vy+=f*dy/d;if(b.j>=0){L[b.j].vx-=f*dx/d;L[b.j].vy-=f*dy/d}}
+        for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1;
+          if(d<42){const f=(42-d)*0.04;a.vx-=f*dx/d;a.vy-=f*dy/d;c.vx+=f*dx/d;c.vy+=f*dy/d}}
+        if(IA)for(const w of L){const d=Math.hypot(w.x,w.y)||1;if(d<IA.r+55){const tg=Math.atan2(w.y,w.x);w.b+=(((tg-w.b)%TAU+TAU*1.5)%TAU-Math.PI)*0.05;const f=(d-(IA.r+28))*0.01;w.vx-=f*w.x/d;w.vy-=f*w.y/d}}
+        for(const w of L){
+          w.vx*=0.92;w.vy*=0.92;const ox=w.x,oy=w.y;w.x+=w.vx;w.y+=w.vy;
+          for(const o of fixO){const dx=w.x-o.x,dy=w.y-o.y,d=Math.hypot(dx,dy)||1,m=o.r+LOW+8;if(d<m){w.x=o.x+dx/d*m;w.y=o.y+dy/d*m}}
+          if(inTail(w)){w.x=ox;w.y=oy;w.vx=-w.vx;w.vy=-w.vy}
+          if(Math.hypot(w.x,w.y)>RR+14){ // sortie de la loupe : une autre molécule entre ailleurs
+            for(let t=0;t<20;t++){const a=rnd(0,TAU),r=RR+4,x=Math.cos(a)*r,y=Math.sin(a)*r;
+              if(!inTail({x,y})&&L.every(o=>o===w||Math.hypot(o.x-x,o.y-y)>40)&&fixO.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+LOW+10)){w.x=x;w.y=y;w.vx=-Math.cos(a)*0.3;w.vy=-Math.sin(a)*0.3;w.b=rnd(0,TAU);break}}}
+        }
+      }
     }
-    // agitation : chaque molécule bouge un peu par rapport aux autres (positions et orientation)
-    ws.forEach((w,i)=>{const f=0.035+0.02*hsh(i,7,1),ph=hsh(i,7,2)*TAU;w.x+=Math.sin(T*f+ph)*3.5;w.y+=Math.cos(T*f*1.3+ph*1.7)*3.5;w.b+=Math.sin(T*f*0.8+ph*2.3)*0.16});
+    const BS=bondsOf();
+    ws.length=0;LW.ws.forEach(w=>ws.push({x:cx+w.x,y:cy+w.y,b:w.b}));
+    first.length=0;
+    if(HO)for(const b of BS)if(b.j<0)first.push({x:ws[b.i].x,y:ws[b.i].y,to:b.t.o});
+    if(IA)for(const w of ws)if(Math.hypot(w.x-cx,w.y-cy)<IA.r+42)first.push(w);
     // ponts H (pointillés) puis molécules d'eau
     ctx.setLineDash([5,4]);ctx.strokeStyle='#0d47a1';ctx.lineWidth=2.6;
-    for(const b of bonds){const e=dir(b.w.b+(b.k?0.91:-0.91)),hx=b.w.x+e.x*LOH,hy=b.w.y+e.y*LOH;hbond(hx,hy,b.to.x,b.to.y,LHW,LOW)}
-    for(const w of ws)if(w.to){const e=dir(Math.atan2(w.to.y-w.y,w.to.x-w.x)),hx=w.x+e.x*LOH,hy=w.y+e.y*LOH;hbond(hx,hy,w.to.x,w.to.y,LHW,14)}
+    for(const b of BS)hbond(cx+b.hx,cy+b.hy,cx+b.t.x,cy+b.t.y,LHW,b.j<0?14:LOW);
     ctx.setLineDash([]);
     ws.forEach((w,i)=>lzW(w,T,i));
     if(typeof drawHead==='function')drawHead();
