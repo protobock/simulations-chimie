@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.4)
+## Où on en est (8 décembre 2026, version 1.0.5)
 Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.5 (Pascal) : option « Échelle en % » décochée par défaut.
 - 1.0.4 (Pascal) : bascule régulière : au démarrage, l'angle des godets croît linéairement jusqu'à 88° (`TH1`) en 4 s (vitesse `nOf(θ)`), puis la vitesse monte à la consigne en 1,5 s ; arrêt inverse (remplace les rampes de 1.0.2).
 - 1.0.3 (Pascal) : tableau « Mesure des couches » et bouton « Mesurer » supprimés (l'hématocrite reste dans l'Observation et sur l'échelle en %).
 - 1.0.2 (Pascal) : afficheur (tr/min, g, chrono) supprimé ; démarrage lent (`acc` : 0 → 150 tr/min en 3,5 s puis consigne en 1,5 s ; `dec` symétrique, 150 → 0 en 3 s) ; bascule des godets réaliste `swing(n)` : tan θ = ω²r/g ; coupe : tubes aux proportions du tube vu de côté (`TWC`, `TLC`, `AIRC`), pivots rapprochés de l'axe.
