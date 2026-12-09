@@ -220,12 +220,13 @@ function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||14)+'px "IBM Plex S
   if(o.bg){const w=ctx.measureText(s).width,s2=(o.s||14);let x0=o.a==='center'?x-w/2:o.a==='right'?x-w:x;ctx.fillStyle=o.bg;ctx.beginPath();ctx.roundRect(x0-4,y-s2*0.95,w+8,s2*1.3,4);ctx.fill();if(o.bd){ctx.strokeStyle=o.bd;ctx.lineWidth=1.2;ctx.stroke()}}
   ctx.fillStyle=o.c||'#13212b';ctx.fillText(s,x,y)}
 // tuyau : contour gris, eau qui circule en tirets (vitesse ∝ débit)
-function pipe(pts,full,q,w,col){
+const FPH={};   // phase des tirets par flux, avancée selon le débit (sens et vitesse cohérents)
+function pipe(pts,full,q,w,col,key){
   w=w||7;ctx.lineJoin='round';ctx.lineCap='round';
   ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
   ctx.strokeStyle='#6f7d88';ctx.lineWidth=w+3;ctx.stroke();
   ctx.strokeStyle=full?'#8cc7ee':'#eef2f4';ctx.lineWidth=w;ctx.stroke();
-  if(q>0.05){ctx.setLineDash([7,11]);ctx.lineDashOffset=-S.ph*Math.min(3,0.4+q/15)*20;ctx.strokeStyle=col||'#1c6dd0';ctx.lineWidth=w*0.45;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
+  if(q>0.05){ctx.setLineDash([7,11]);ctx.lineDashOffset=-(FPH[key]||0);ctx.strokeStyle=col||'#1c6dd0';ctx.lineWidth=w*0.45;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
   ctx.lineCap='butt';
 }
 function drawScene(){
@@ -248,24 +249,24 @@ function drawScene(){
   ctx.fillStyle='#6f7d88';ctx.fillRect(64,Y(5)-5,172,5);
   ctx.fillStyle='#7fc0ec';ctx.fillRect(82,Y(2.6),70,2.6*PX-2);ctx.strokeStyle='#4a5862';ctx.lineWidth=1.5;ctx.strokeRect(82,Y(3.2),70,3.2*PX-2);
   if(lb){txt('station de traitement',150,Y(5)-24,{a:'center',b:1,s:13});txt('de l\'eau potable',150,Y(5)-10,{a:'center',b:1,s:13});txt('eau traitée',117,Y(1.4),{a:'center',s:11.5})}
-  pipe([[140,Y(0.6)],[PXp-14,PYp]],true,S.qin,5,'#2f9e44');
+  pipe([[140,Y(0.6)],[PXp-14,PYp]],true,S.qin,5,'#2f9e44','in');
   const RX=TX-14;
-  pipe([[PXp+14,PYp],[RX,PYp],[RX,Y(ZB+HT-0.6)]],true,S.qin,6,'#2f9e44');
+  pipe([[PXp+14,PYp],[RX,PYp],[RX,Y(ZB+HT-0.6)]],true,S.qin,6,'#2f9e44','in');
   ctx.save();ctx.translate(PXp,PYp);ctx.fillStyle=S.qin>0?'#2f9e44':'#8a99a6';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();
   ctx.rotate(S.qin>0?S.ph*4:0);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;for(let i=0;i<4;i++){ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(9,4);ctx.stroke()}ctx.restore();
   if(lb){txt('pompe',PXp+22,Y(3.3),{b:1,c:S.qin>0?'#2f9e44':'#5b6b76',s:13});txt(S.qin>0?fmt(S.qin,0)+' m³/h':'arrêtée',PXp+22,Y(3.3)+14,{s:12,c:'#5b6b76'})}
   // cuve
   const x0=TX-TW/2,yt=Y(ZB+HT),yb=Y(ZB),ovq=S.ovf,OX2=TX+15;
   // trop-plein : descend dans la tour puis sort au pied
-  pipe([[OX2,yb],[OX2,Y(0.4)],[TX+60,Y(0.4)]],ovq>0,ovq,4);
+  pipe([[OX2,yb],[OX2,Y(0.4)],[TX+60,Y(0.4)]],ovq>0,ovq,4,undefined,'ovf');
   if(ovq>0){ctx.fillStyle='#5aa9de';ctx.beginPath();ctx.ellipse(TX+72,Y0-2,16,4,0,0,TAU);ctx.fill();if(lb)txt('trop-plein : '+fmt(ovq,0)+' m³/h perdus',TX+48,Y(2.2),{s:13,c:'#1c6dd0',b:1,bg:'rgba(255,255,255,.85)'})}
   ctx.fillStyle='#f4f6f8';ctx.fillRect(x0,yt,TW,yb-yt);
   const wg=ctx.createLinearGradient(0,Y(Zs),0,yb);wg.addColorStop(0,'#7fc0ec');wg.addColorStop(1,'#3f8fcf');
   ctx.fillStyle=wg;ctx.fillRect(x0,Y(Zs),TW,yb-Y(Zs));
   if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=x0;x<=x0+TW;x+=4)ctx.lineTo(x,Y(Zs)+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
   // conduites dans la cuve : arrivée (en haut, coudée) et trop-plein (ouvert en haut)
-  pipe([[RX,yb],[RX,Y(ZB+HT-0.35)],[TX-5,Y(ZB+HT-0.35)]],true,S.qin,5,'#2f9e44');
-  pipe([[OX2,yb],[OX2,Y(ZB+HT-0.5)]],ovq>0,ovq,4);
+  pipe([[RX,yb],[RX,Y(ZB+HT-0.35)],[TX-5,Y(ZB+HT-0.35)]],true,S.qin,5,'#2f9e44','in');
+  pipe([[OX2,yb],[OX2,Y(ZB+HT-0.5)]],ovq>0,ovq,4,undefined,'ovf');
   if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(TX-4,Y(ZB+HT-0.35));ctx.lineTo(TX-4,Math.min(yb,Y(Zs)));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-4,yt-6);ctx.lineTo(x0,yt);ctx.lineTo(x0,yb);ctx.lineTo(x0+TW,yb);ctx.lineTo(x0+TW,yt);ctx.lineTo(x0+TW+4,yt-6);ctx.stroke();
   ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(x0-8,yt-6);ctx.lineTo(TX,yt-26);ctx.lineTo(x0+TW+8,yt-6);ctx.fill();
@@ -275,8 +276,8 @@ function drawScene(){
   const qo=S.qout,full=h>0.02||!sh;
   const T=TAPS.map(t=>({...t,y:Y(t.z),g:ground(t.x+40)}));
   const zp=-1.1;
-  pipe([[TX+1,yb],[TX+1,Y(zp)],[745,Y(zp)],[850,Y(24+zp)],[T[2].x+14,Y(24+zp)]],full,qo,6,'#d9480f');
-  for(let i=0;i<3;i++){const t=T[i],xb=t.x+14;pipe([[xb,Y(t.g+zp)],[xb,t.y],[t.x,t.y]],full,S.flow[i],5,'#d9480f')}
+  pipe([[TX+1,yb],[TX+1,Y(zp)],[745,Y(zp)],[850,Y(24+zp)],[T[2].x+14,Y(24+zp)]],full,qo,6,'#d9480f','out');
+  for(let i=0;i<3;i++){const t=T[i],xb=t.x+14;pipe([[xb,Y(t.g+zp)],[xb,t.y],[t.x,t.y]],full,S.flow[i],5,'#d9480f','t'+i)}
   // maisons
   house(510,0,62,1);building(620,0,78,5);house(895,24,62,1);
   drawTaps(T,x0,lb,Zs,sh);
@@ -348,9 +349,9 @@ function drawJura(){
   const up=[],dn=[[860,Y(ZB)],[860,Y(gJ(860)-10)]];for(let x=600;x<=784;x+=8)up.push([x,Y(gJ(x)-4)]);up.push([784,Y(gJ(784)-4)]); // l'arrivée monte ensuite dans le réservoir
   for(let x=852;x>=120;x-=8)dn.push([x,Y(gJ(x)-10)]);
   const qo=S.qout,full=h>0.02||!sh;
-  pipe(up,true,S.qin,4,'#2f9e44');pipe(dn,full,qo,4,'#d9480f');
+  pipe(up,true,S.qin,4,'#2f9e44','in');pipe(dn,full,qo,4,'#d9480f','out');
   const T=TAPS.map(t=>({...t,y:Y(t.z),g:gJ(t.x)}));
-  for(let i=0;i<3;i++){const t=T[i],xb=t.x+10;pipe([[xb,Y(t.g-10)],[xb,t.y],[t.x,t.y]],full,S.flow[i],3,'#d9480f')}
+  for(let i=0;i<3;i++){const t=T[i],xb=t.x+10;pipe([[xb,Y(t.g-10)],[xb,t.y],[t.x,t.y]],full,S.flow[i],3,'#d9480f','t'+i)}
   // villes / quartiers (bâtiments agrandis, schématiques)
   for(const t of T){const yb=Y(t.g);ctx.fillStyle='#f5efe3';ctx.strokeStyle='#8a7a5c';ctx.lineWidth=1.2;ctx.beginPath();ctx.rect(t.x-22,yb-26,40,26);ctx.fill();ctx.stroke();
     ctx.fillStyle='#b5534a';ctx.beginPath();ctx.moveTo(t.x-26,yb-26);ctx.lineTo(t.x-2,yb-40);ctx.lineTo(t.x+22,yb-26);ctx.fill()}
@@ -366,7 +367,7 @@ function drawJura(){
   if(h>0.02){ctx.strokeStyle='#1c6dd0';ctx.lineWidth=1.6;ctx.beginPath();for(let x=x0;x<=x1;x+=4)ctx.lineTo(x,ws+Math.sin(x*0.2+S.ph*3)*0.9);ctx.stroke()}
   // entrée (en haut) et sortie (au fond), même style que le château d'eau
   const xi=x0+30,yi=Y(ZB+HT-0.35);
-  pipe([[x0+14,Y(gJ(784)-4)],[x0+14,yi],[xi-2,yi]],true,S.qin,6,GR);   // tuyau montant à l'intérieur, coudé en haut
+  pipe([[x0+14,Y(gJ(784)-4)],[x0+14,yi],[xi-2,yi]],true,S.qin,6,GR,'in');   // tuyau montant à l'intérieur, coudé en haut
   if(S.qin>0){ctx.strokeStyle='#5aa9de';ctx.lineWidth=2+S.qin/20;ctx.setLineDash([5,4]);ctx.lineDashOffset=-S.ph*40;ctx.beginPath();ctx.moveTo(xi,yi);ctx.lineTo(xi,Math.min(yb,ws));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
 
   ctx.strokeStyle='#4a5862';ctx.lineWidth=3;ctx.strokeRect(x0,yt,x1-x0,yb-yt);
@@ -449,6 +450,8 @@ function loop(now){
   if(ELEVE)S.ph+=fs;else if(!$('oPa').checked){let dt=fs*SPEED;S.ph+=fs;while(dt>1e-9){const d=Math.min(dt,0.01);step(d);dt-=d}}
   // répartition visuelle de la demande entre les trois robinets
   const tot=S.qout;S.flow=[tot*0.4,tot*0.35,tot*0.25];
+  // tirets : vitesse proportionnelle au débit (sans plafond trop bas), avancés seulement quand le temps tourne
+  if(ELEVE||!$('oPa').checked){const adv=(k,q)=>{FPH[k]=((FPH[k]||0)+fs*q*1.6)%1e6};adv('in',S.qin);adv('out',S.qout);adv('ovf',S.ovf);S.flow.forEach((q,i)=>adv('t'+i,q))}
   drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop);
 }
