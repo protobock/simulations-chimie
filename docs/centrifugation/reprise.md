@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (9 décembre 2026, version 1.0.12)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
-Créée le 8.12.2026. Version 1.0.8 en production le 9 décembre 2026 (1.0.5 le matin même) (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
+Créée le 8.12.2026. Version 1.0.12 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), sans la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
 ### Fonctions
 - 1.0.12 (Pascal) : 3D, bras bien reliés : bras du bord du moyeu (rayon 15) à une traverse, deux branches jusqu'aux axes de bascule de part et d'autre du godet (`beam`, `P3`).
