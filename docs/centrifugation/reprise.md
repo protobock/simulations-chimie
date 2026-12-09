@@ -4,7 +4,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (9 décembre 2026, version 1.0.13)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
-Créée le 8.12.2026. Version 1.0.12 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), sans la distillation (copie des fichiers sur main, puis main fusionné dans dev).
+Créée le 8.12.2026. Version 1.0.13 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), sans la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
 ### Fonctions
 - 1.0.13 (Pascal) : portoir et tube vu de côté intervertis : portoir au milieu (`RKX` dès 517), tube vu de côté à droite (`TX` = 835).
