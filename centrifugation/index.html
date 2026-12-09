@@ -130,7 +130,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -307,7 +307,7 @@ function sliceCol(p,dry=SMP.dry){
 }
 const rgb=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
 /* Tube vu de côté */
-const TX=575,TR=30,Y0=170,PX=5,Y1=Y0+L*PX,YT=112;   // colonne de 80 mm de Y0 à Y1 (5 px/mm)
+const TX=835,TR=30,Y0=170,PX=5,Y1=Y0+L*PX,YT=112;   // colonne de 80 mm de Y0 à Y1 (5 px/mm)
 function tubePath(){ctx.beginPath();ctx.moveTo(TX-TR,YT);ctx.lineTo(TX-TR,Y1-TR);ctx.arc(TX,Y1-TR,TR,Math.PI,0,true);ctx.lineTo(TX+TR,YT)}
 function drawTube(){
   const lb=$('oLb').checked,sc=$('oSc').checked,Ly=layers(),Nm=names();
@@ -454,7 +454,7 @@ function drawCut(sw,wb){
     ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-168,CY+176)}
 }
 /* ---------- Portoir, glisser-déposer et petite animation (1.0.9) ---------- */
-const RKX=i=>868+i*29,RKY=270,RS=1.25;      // RS : échelle des tubes du portoir              // centre du tube i dans le portoir ; haut des tubes (bouchon)
+const RKX=i=>517+i*29,RKY=270,RS=1.25;      // RS : échelle des tubes du portoir              // centre du tube i dans le portoir ; haut des tubes (bouchon)
 const QB=0.62,BAX=50;                       // échelle de la vue de dessus, rayon des axes des godets (unités de la coupe)
 const bp=k=>{if($('o3').checked){const q=tubeMid3(k);return[q.x,q.y]}const a=S.ang+k*TAU/4;return[RX+BAX*QB*Math.cos(a),RY+BAX*QB*Math.sin(a)]};
 const rackC=T=>[RKX(T.home),RKY+RS*(TLC+7)/2];
@@ -505,7 +505,7 @@ function hitTube(p){
     if(T.loc<0){const c=rackC(T);if(Math.abs(p.x-c[0])<15&&Math.abs(p.y-c[1])<RS*(TLC+7)/2+6)return T}
     else if(S.rpm===0){const c=bp(T.loc);if(Math.hypot(p.x-c[0],p.y-c[1])<16)return T}}
   return null}
-const inCuve=p=>$('o3').checked?(p.x<IN3X&&p.y>20):Math.hypot(p.x-RX,p.y-RY)<135,inRack=p=>p.x>RKX(0)-30&&p.y>RKY-40&&p.y<RKY+RS*(TLC+7)+30;
+const inCuve=p=>$('o3').checked?(p.x<IN3X&&p.y>20):Math.hypot(p.x-RX,p.y-RY)<135,inRack=p=>p.x>RKX(0)-30&&p.x<RKX(7)+30&&p.y>RKY-40&&p.y<RKY+RS*(TLC+7)+30;
 function freeBucket(p){let best=-1,bd=1e9;for(let k=0;k<4;k++){if(occ(k))continue;const c=bp(k),d=Math.hypot(p.x-c[0],p.y-c[1]);if(d<bd){bd=d;best=k}}return best}
 /* ---------- Vue 3D orientable (1.0.11) : comme le tamisage 1.0.6, projection en perspective dans le canevas 2D (ni WebGL ni bibliothèque).
    Monde : Y vers le haut, axe du rotor = axe Y ; mêmes dimensions que la coupe (axes des godets à 50, godets de longueur TLC + 14).
