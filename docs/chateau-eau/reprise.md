@@ -5,7 +5,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 ## Où on en est (9 décembre 2026, version 1.0.13)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
-Version 1.0.13 de `chateau-eau/index.html` sur `dev` ; 1.0.12 en production (8 décembre 2026).
+Version 1.0.13 de `chateau-eau/index.html` en production (9 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
 
 ### Fonctions
 - 1.0.13 (Pascal : en journée type, les tirets vers les consommateurs changeaient de sens et de vitesse) : la phase des tirets n'est plus `S.ph × facteur(débit)` (qui reculait quand le débit baissait) mais une phase cumulée par flux (`FPH`, clés 'in', 'out', 'ovf', 't0'–'t2'), avancée de débit × 1,6 px/s à chaque image ; vitesse apparente proportionnelle au débit, toujours dans le sens de l'écoulement.
