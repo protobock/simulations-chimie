@@ -3,6 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (9 décembre 2026, version 1.0.10)
+Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 Créée le 8.12.2026. Version 1.0.8 en production le 9 décembre 2026 (1.0.5 le matin même) (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
@@ -28,7 +29,7 @@ Créée le 8.12.2026. Version 1.0.8 en production le 9 décembre 2026 (1.0.5 le 
 ### Contrôles de référence (`__T`)
 3000 tr/min (1006 g), 10 min : séparé, Ht 45 / 30 / 60 %. 2000 tr/min 10 min : normal presque, anémie séparée, polyglobulie non. 1000 tr/min 10 min : incomplet. Repos 24 h : ≈ 16 mm de plasma, incomplet.
 
-Depuis 1.0.9 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+Depuis 1.0.9 (9.12.2026, en production le 9.12) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
 
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.
