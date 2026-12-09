@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.12)
+## Où on en est (9 décembre 2026, version 1.0.13)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
-Créée le 8.12.2026. Version 1.0.12 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), sans la distillation (copie des fichiers sur main, puis main fusionné dans dev).
+Créée le 8.12.2026. Version 1.0.13 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), sans la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
 ### Fonctions
+- 1.0.13 (Pascal) : portoir et tube vu de côté intervertis : portoir au milieu (`RKX` dès 517), tube vu de côté à droite (`TX` = 835).
 - 1.0.12 (Pascal) : 3D, bras bien reliés : bras du bord du moyeu (rayon 15) à une traverse, deux branches jusqu'aux axes de bascule de part et d'autre du godet (`beam`, `P3`).
 - 1.0.11 (Pascal) : **vue 3D orientable** (case « Vue 3D », cochée par défaut ; décochée = vue de dessus + coupe d'avant), comme le tamisage 1.0.6 : `prj` (perspective, `V3.a` lacet, `V3.b` inclinaison, `V3.z` zoom), carrosserie cylindrique (`RO3`, cuve `RI3`, fond `YF3`) ouverte devant (`wall`, `band`, tranches), axe du moteur, rotor (`drawRotor3` : bras, godets `cyl3` qui basculent selon `swing`, tubes avec profil en 24 tranches, bouchons, axes de bascule ; tri par profondeur autour du moyeu), traînée floue. Glisser hors d'un tube = tourner la vue, molette ou pincement = zoom. Les tubes se déposent aussi dans la vue 3D (`tubeMid3`, `bp` en 3D). Vue élève : angle et zoom (`v3`) et case 3D transmis.
 - 1.0.10 : numéro de version distinct après la fusion de deux 1.0.9 (✎ Écrire, autre fil ; portoir, ce fil). Écriture vérifiée : un trait sur le portoir ne déplace pas les tubes.
