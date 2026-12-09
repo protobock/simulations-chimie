@@ -90,8 +90,8 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 
 <div class="side">
   <section class="card c-mx">
-    <h2>Échantillon de sang</h2>
-    <div class="grid2" id="smps"></div>
+    <h2>Tubes</h2>
+    <p class="desc" style="margin-top:0">Glissez un tube du portoir dans un godet (ou cliquez le tube, puis le godet). Cliquez un tube de sang pour le voir de côté.</p>
     <p class="desc" id="sdesc"></p>
   </section>
   <section class="card c-mx">
@@ -100,14 +100,13 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
     <div class="grid3" id="spds"></div>
     <div class="sub">Durée</div>
     <div class="grid3" id="durs"></div>
-    <label class="chk" id="balw"><input type="checkbox" id="bal" checked>Tube d'équilibrage en face</label>
   </section>
   <section class="card c-ac">
     <h2>Actions</h2>
     <div class="acts">
       <button id="bgo"><span class="ic">▶</span>Lancer</button>
       <button id="bstop"><span class="ic">■</span>Arrêter</button>
-      <button id="bnew"><span class="ic">↺</span>Nouveau tube</button>
+      <button id="bnew"><span class="ic">↺</span>Tubes neufs</button>
     </div>
   </section>
   <section class="card c-ob">
@@ -156,26 +155,39 @@ const RUN=8;                               // durée affichée d'une centrifugat
 const TAU=Math.PI*2;
 let SMP=SMPS[0],SPD=3000,DUR=10;
 let S;
+/* Tubes (1.0.9) : 4 tubes de sang (un par échantillon) et 4 tubes d'eau dans le portoir ; loc = -1 (portoir) ou n° du godet (0 à 3).
+   Le tube de sang choisi (SEL) est montré de côté : S.phi pointe sur son profil, S.pf / S.tsim / S.spun en sont des copies (syncSel). */
+let TUBES=[],SEL=null,PICK=null,DRAG=null,FLY=[];
 function reset(){
-  const phi=new Float64Array(N).fill(SMP.ht*PHM);
-  S={phi,pf:0,tsim:0,runT:0,ph:'idle',pt:0,rpm:0,ang:0,wob:0,msg:null,G:1,spun:false,lastSpd:SPD};
+  TUBES=SMPS.map((m,i)=>({id:i,kind:'b',smp:m,phi:new Float64Array(N).fill(m.ht*PHM),pf:0,t:0,spun:false,home:i,loc:-1}))
+    .concat([0,1,2,3].map(i=>({id:4+i,kind:'w',smp:null,home:4+i,loc:-1})));
+  S={phi:null,pf:0,tsim:0,runT:0,ph:'idle',pt:0,rpm:0,ang:0,wob:0,msg:null,G:1,spun:false,lastSpd:SPD};
+  PICK=null;DRAG=null;FLY=[];select(TUBES[0]);
   buildPanel();upd();
 }
+function select(t){SEL=t;SMP=t.smp;S.phi=t.phi;syncSel()}
+function syncSel(){S.pf=SEL.pf;S.tsim=SEL.t;S.spun=SEL.spun}
+const tubeAt=k=>TUBES.find(t=>t.loc===k&&!t.fly)||null;
+const occ=k=>TUBES.some(t=>t.loc===k);
+const balanced=()=>occ(0)===occ(2)&&occ(1)===occ(3);
 /* ---------- Sédimentation : modèle de Kynch (1D), flux de Godunov ----------
    flux vers le bas f(φ) = v·φ·(1−φ/φm)·exp(−kφ) (k = 2,7 : vitesse du front ≈ 17 % de celle d'un globule seul pour φ = 0,43) (sédimentation gênée : les globules se gênent quand ils sont serrés). */
 function flux(p,v){return p>=PHM?0:v*p*(1-p/PHM)*Math.exp(-NH*p)}
 let PST=0;for(let q=0,b=0;q<PHM;q+=1e-4){const f=flux(q,1);if(f>b){b=f;PST=q}}   // maximum de f
-function sedStep(dt,v){
-  const p=S.phi,F=new Float64Array(N+1);
+function sedStep(dt,v,p){
+  const F=new Float64Array(N+1);
   for(let i=1;i<N;i++){const a=p[i-1],b=p[i];
     F[i]=a<=b?Math.min(flux(a,v),flux(b,v)):((b<PST&&PST<a)?flux(PST,v):Math.max(flux(a,v),flux(b,v)))}
   for(let i=0;i<N;i++)p[i]+=dt/DZ*(F[i]-F[i+1]);
 }
 function advance(dtMin,G,ramp){
   const v=VRBC*G,dmax=0.8*DZ/v,n=Math.ceil(dtMin/dmax),dt=dtMin/n;
-  for(let k=0;k<n;k++)sedStep(dt,v);
-  S.pf+=VPLT*G*dtMin;
-  if(!ramp){S.tsim+=dtMin;S.runT+=dtMin}
+  // au repos (1 g) : tous les tubes de sang ; sinon ceux qui sont dans les godets
+  for(const t of TUBES){if(t.kind!=='b'||(SPD&&t.loc<0))continue;
+    for(let k=0;k<n;k++)sedStep(dt,v,t.phi);
+    t.pf+=VPLT*G*dtMin;if(!ramp){t.t+=dtMin;if(SPD)t.spun=true}}
+  if(!ramp)S.runT+=dtMin;
+  syncSel();
 }
 // pendant l'accélération et le freinage (1.0.8) : la séparation se fait aussi, avec l'accélération du moment (godet aligné sur la résultante : √(1+a²) g)
 // bascule lente (< n1) : temps simulé réel ≈ 15 s, non compté ; montée et descente de la vitesse (1,5 s chacune) : comptées dans la durée choisie
@@ -194,7 +206,8 @@ function go(){
   if(S.ph!=='idle')return;
   S.msg=null;S.runT=0;S.pt=0;S.lastSpd=SPD;
   if(SPD===0){S.ph='run';S.G=1}
-  else if(!$('bal').checked){S.ph='wob';S.G=0}
+  else if(!TUBES.some(t=>t.loc>=0)){S.msg='empty';upd();return}
+  else if(!balanced()){S.ph='wob';S.G=0}
   else{S.ph='acc';S.G=0}
   upd();
 }
@@ -209,14 +222,14 @@ function step(dt){
     rampSed(dt);if(S.rpm>=tgt){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
   else if(S.ph==='run'){
     const dm=Math.min(runEnd()-S.runT,DUR/RUN*dt);if(dm>0)advance(dm,rcf(tgt));
-    S.rpm=tgt;if(tgt)S.spun=true;
+    S.rpm=tgt;
     if(S.runT>=runEnd()-1e-9){if(tgt){S.ph='dec';S.pt=0}else{S.ph='idle';upd()}}
   }
   else if(S.ph==='dec'){  // arrêt (1.0.4) : inverse du démarrage
     const th1=Math.min(TH1,swAng(tgt)),n1=nOf(th1);
     if(S.rpm>n1+1e-6)S.rpm=Math.max(n1,S.rpm-(tgt-n1)*dt/1.5);
     else S.rpm=nOf(Math.max(0,swAng(S.rpm)-th1*dt/4));
-    rampSed(dt);if(S.rpm<0.5){S.rpm=0;S.ph='idle';const r=DUR-S.runT;if(r>0&&r<0.02*DUR){S.runT=DUR;S.tsim+=r}upd()}}
+    rampSed(dt);if(S.rpm<0.5){S.rpm=0;S.ph='idle';const r=DUR-S.runT;if(r>0&&r<0.02*DUR){S.runT=DUR;for(const t of TUBES)if(t.kind==='b'&&t.loc>=0)t.t+=r;syncSel()}upd()}}
   else if(S.ph==='wob'){S.pt+=dt;S.rpm=Math.min(700,S.rpm+600*dt);S.wob=Math.min(1,S.pt/1.5);
     if(S.pt>2.2){S.ph='dec2';S.msg='unbal';upd()}}
   else if(S.ph==='dec2'){S.rpm=Math.max(0,S.rpm-500*dt);S.wob=S.rpm/700;if(S.rpm<=0){S.rpm=0;S.wob=0;S.ph='idle';upd()}}
@@ -231,14 +244,15 @@ const durName=m=>m<60?m+' min':(m/60)+' h';
 function names(){return SMP.dry?{pl:'Sérum',pls:'du sérum',sed:'Caillot',seds:'le caillot (globules + fibrine)'}:{pl:'Plasma',pls:'du plasma',sed:'Globules rouges',seds:'les globules rouges'}}
 function obsText(){
   const Nm=names(),Ly=layers();
-  if(S.msg==='unbal')return'<b>Déséquilibre !</b> Un tube seul déséquilibre le rotor : la centrifugeuse vibre et s\'arrête. Placez toujours un tube de même masse <b>en face</b>.';
+  if(S.msg==='empty')return'Mettez d\'abord des tubes dans les godets : glissez-les depuis le portoir.';
+  if(S.msg==='unbal')return'<b>Déséquilibre !</b> Un tube sans tube en face déséquilibre le rotor : la centrifugeuse vibre et s\'arrête. Placez toujours un tube de même masse <b>en face</b> (un tube d\'eau, par exemple).';
   if(S.ph==='wob')return'<b>Le rotor vibre…</b>';
   if(S.ph==='acc')return'La centrifugeuse accélère jusqu\'à '+SPD+' tr/min.';
   if(S.ph==='run'||S.ph==='dec'){
     if(SPD===0)return'Le tube est laissé au repos : seule la pesanteur (1 g) agit. Les globules rouges, un peu plus denses que le plasma, descendent <b>très lentement</b>.';
     return'<b>Centrifugation à '+fmt(rcf(SPD),0)+' g.</b> Dans le tube qui tourne, tout se passe comme si la pesanteur était '+fmt(rcf(SPD),0)+' fois plus forte : les globules rouges, plus denses (1,10 g/mL) que le plasma (1,025 g/mL), sont poussés vers le fond.';
   }
-  if(S.tsim===0)return'Choisissez l\'échantillon, la vitesse et la durée, puis <b>lancez</b> la centrifugeuse.<br>Dans un tube au repos, le sang paraît homogène : les cellules sont en suspension dans le plasma.';
+  if(S.tsim===0)return(SEL.loc<0&&S.ph==='idle'?'Le tube <b>'+(SEL.id+1)+' ('+SMP.name.toLowerCase()+')</b> est dans le portoir. ':'')+'Placez les tubes dans les godets, choisissez la vitesse et la durée, puis <b>lancez</b> la centrifugeuse.<br>Dans un tube au repos, le sang paraît homogène : les cellules sont en suspension dans le plasma.';
   let s='Après '+ftime(S.tsim)+' en tout : ';
   if(Ly.done){
     s+='<b>séparation terminée</b>. En haut, '+Nm.pls+(SMP.dry?' (liquide jaune, sans fibrinogène)':' (liquide jaune)')+(SMP.dry?'':', au milieu une fine couche blanchâtre (<b>globules blancs et plaquettes</b>)')+', au fond '+Nm.seds+', les plus denses.';
@@ -260,21 +274,19 @@ function upd(){
   setOn();
 }
 function setOn(){
-  for(const b of $('smps').children)b.classList.toggle('on',b.dataset.k===SMP.id);
   for(const b of $('spds').children)b.classList.toggle('on',+b.dataset.k===SPD);
   for(const b of $('durs').children)b.classList.toggle('on',+b.dataset.k===DUR);
-  $('sdesc').textContent=SMP.d;
+  $('sdesc').innerHTML='<b>Tube '+(SEL.id+1)+' : '+SMP.name+'.</b> '+SMP.d;
 }
 function buildPanel(){
-  if(!$('smps').children.length){
-    $('smps').innerHTML=SMPS.map(m=>'<button data-k="'+m.id+'">'+m.name+'</button>').join('');
+  if(!$('spds').children.length){
     $('spds').innerHTML=SPDS.map(n=>'<button data-k="'+n+'">'+(n?n+'<small> tr/min</small>':'Repos (1 g)')+'</button>').join('');
     $('durs').innerHTML=DURS.map(m=>'<button data-k="'+m+'">'+durName(m)+'</button>').join('');
   }
   setOn();
 }
 /* ---------- Dessin ---------- */
-const W=1000,H=640;
+const W=1100,H=640;   // 1.0.9 : place pour le portoir à droite
 const cv=$('sc'),ctx=cv.getContext('2d');
 if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 let K=1,OX=0,OY=0;
@@ -287,14 +299,14 @@ const F=(w,s)=>ctx.font=(w?w+' ':'')+s+'px "IBM Plex Sans",sans-serif';
 function mix(a,b,t){return[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t))}
 const C_PL=[240,206,96],C_SE=[236,200,110],C_BL=[176,22,40],C_PK=[118,10,22],C_CL=[92,10,18];
 /* couleur d'une tranche : le sang paraît rouge opaque dès qu'il contient un peu de globules ; le culot fonce en se tassant */
-function sliceCol(p){
-  const pl=SMP.dry?C_SE:C_PL,r=p/PHM;
+function sliceCol(p,dry=SMP.dry){
+  const pl=dry?C_SE:C_PL,r=p/PHM;
   if(r<0.3){const t=Math.pow(Math.min(1,r/0.25),0.7);return mix(pl,C_BL,t)}
-  return mix(C_BL,SMP.dry?C_CL:C_PK,Math.max(0,Math.min(1,(r-0.45)/0.55)));
+  return mix(C_BL,dry?C_CL:C_PK,Math.max(0,Math.min(1,(r-0.45)/0.55)));
 }
 const rgb=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
 /* Tube vu de côté */
-const TX=600,TR=30,Y0=170,PX=5,Y1=Y0+L*PX,YT=112;   // colonne de 80 mm de Y0 à Y1 (5 px/mm)
+const TX=575,TR=30,Y0=170,PX=5,Y1=Y0+L*PX,YT=112;   // colonne de 80 mm de Y0 à Y1 (5 px/mm)
 function tubePath(){ctx.beginPath();ctx.moveTo(TX-TR,YT);ctx.lineTo(TX-TR,Y1-TR);ctx.arc(TX,Y1-TR,TR,Math.PI,0,true);ctx.lineTo(TX+TR,YT)}
 function drawTube(){
   const lb=$('oLb').checked,sc=$('oSc').checked,Ly=layers(),Nm=names();
@@ -312,14 +324,14 @@ function drawTube(){
   tubePath();ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.stroke();
   // bouchon
   ctx.fillStyle=SMP.cap;ctx.beginPath();ctx.roundRect(TX-TR-5,YT-30,2*TR+10,34,6);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();
-  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Tube (vu de côté)',TX,YT-42);
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Tube '+(SEL.id+1)+' : '+SMP.name.toLowerCase()+' (vu de côté)',TX,YT-42);
   // échelle de l'hématocrite : 0 % au fond, 100 % en haut de la colonne
   if(sc){const x=TX-TR-10;ctx.strokeStyle='#13212b';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,Y0);ctx.lineTo(x,Y1);
     for(let k=0;k<=100;k+=5){const y=Y1-k/100*(Y1-Y0),w=k%10?4:8;ctx.moveTo(x-w,y);ctx.lineTo(x,y)}ctx.stroke();
     F(400,12.5);ctx.fillStyle='#13212b';ctx.textAlign='right';for(let k=0;k<=100;k+=10)ctx.fillText(k+(k===100?' %':''),x-11,Y1-k/100*(Y1-Y0)+4);
     if(Ly.done&&!SMP.dry&&S.tsim>0){const y=Y0+Ly.st*DZ*PX;ctx.strokeStyle='#c2185b';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x-40,y);ctx.lineTo(TX+TR,y);ctx.stroke();ctx.setLineDash([])}}
   // force (référentiel du tube)
-  if($('oFo').checked&&S.rpm>0){const g=rcf(S.rpm);arrow(TX,Y0+14,TX,Y0+96,'#0e7490');F(700,15);ctx.fillStyle='#0e7490';ctx.textAlign='center';ctx.fillText(fmt(g,0)+' g',TX,Y0+116)}
+  if($('oFo').checked&&S.rpm>0&&SEL.loc>=0){const g=rcf(S.rpm);arrow(TX,Y0+14,TX,Y0+96,'#0e7490');F(700,15);ctx.fillStyle='#0e7490';ctx.textAlign='center';ctx.fillText(fmt(g,0)+' g',TX,Y0+116)}
   // légendes
   if(lb&&S.tsim>0){
     const xl=TX+TR+16;const lab=(y,t,c)=>{ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(TX+TR-6,y);ctx.lineTo(xl,y);ctx.stroke();F(600,14.5);ctx.fillStyle=c||'#13212b';ctx.textAlign='left';ctx.fillText(t,xl+5,y+5)};
@@ -340,7 +352,7 @@ const nOf=th=>Math.sqrt(Math.tan(th)/(1.118e-5*RROT)),TH1=88*Math.PI/180;   // v
 function drawRotor(){
   const sw=swing(S.rpm),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
   // vue de dessus (1.0.7) : mêmes dimensions que la coupe (godets, tubes), réduites de QV ; cuve en inox, rotor à godets oscillants
-  const QV=0.62,th=sw*Math.PI/2,sn=Math.sin(th),cs=Math.cos(th),hw=TWC/2,bw=hw+4,ax=50,gl=TLC+12,bal=$('bal').checked;
+  const QV=0.62,th=sw*Math.PI/2,sn=Math.sin(th),cs=Math.cos(th),hw=TWC/2,bw=hw+4,ax=50,gl=TLC+12;
   ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(QV,QV);
   // carrosserie et cuve
   let g=ctx.createLinearGradient(-212,-212,212,212);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#c9d1d8');
@@ -359,16 +371,16 @@ function drawRotor(){
       const L=gl*sn;g=ctx.createLinearGradient(0,-bw,0,bw);g.addColorStop(0,'#8d98a2');g.addColorStop(0.35,'#e4e9ed');g.addColorStop(1,'#7a858f');
       ctx.fillStyle=g;ctx.strokeStyle='#4c5661';ctx.beginPath();ctx.moveTo(ax,-bw);ctx.lineTo(ax+L,-bw);ctx.arc(ax+L,0,bw,-Math.PI/2,Math.PI/2);ctx.lineTo(ax,bw);ctx.ellipse(ax,0,Math.max(1,bw*cs),bw,0,Math.PI/2,1.5*Math.PI);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle='#3e4851';ctx.beginPath();ctx.ellipse(ax,0,Math.max(0.5,(bw-2)*cs),bw-2,0,0,TAU);ctx.fill();   // intérieur du godet
-      const tube=k===0?'s':(k===2&&bal?'w':null);
+      const T=tubeAt(k),tube=T?(T.kind==='b'?'s':'w'):null;
       if(tube){const x0=ax+8*sn,len=TLC*sn;
         if(len>2){ctx.save();ctx.beginPath();ctx.rect(x0,-hw,len,TWC);ctx.arc(x0+len,0,hw,-Math.PI/2,Math.PI/2);ctx.clip();
           const a2=x0+len*AIRC,b2=x0+len+hw;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-hw,a2-x0,TWC);
-          if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a2+(b2-a2)*i/N,-hw,(b2-a2)/N+0.6,TWC)}}
+          if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(T.phi[i],T.smp.dry));ctx.fillRect(a2+(b2-a2)*i/N,-hw,(b2-a2)/N+0.6,TWC)}}
           else{ctx.fillStyle='#a9d0ec';ctx.fillRect(a2,-hw,b2-a2,TWC)}
           const gg=ctx.createLinearGradient(0,-hw,0,hw);gg.addColorStop(0,'rgba(0,0,0,.18)');gg.addColorStop(0.3,'rgba(255,255,255,.4)');gg.addColorStop(0.5,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(0,0,0,.2)');
           ctx.fillStyle=gg;ctx.fillRect(x0,-hw,len+hw,TWC);ctx.restore()}
         // bouchon vu du dessus (cercle quand le tube est vertical)
-        ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;
+        ctx.fillStyle=tube==='s'?T.smp.cap:'#5d8fb8';ctx.strokeStyle=T===PICK?'#c2185b':'rgba(0,0,0,.45)';ctx.lineWidth=T===PICK?3:1;
         ctx.beginPath();ctx.ellipse(ax+6*sn,0,Math.max(3*sn,(hw+1)*cs),hw+1,0,0,TAU);ctx.fill();ctx.stroke()}
       // axes de bascule
       ctx.fillStyle='#2c353d';ctx.beginPath();ctx.arc(ax,-bw-4,3.5,0,TAU);ctx.arc(ax,bw+4,3.5,0,TAU);ctx.fill();
@@ -383,10 +395,11 @@ function drawRotor(){
   one(S.ang,1);
   ctx.restore();
   // forces : vers l'extérieur sur le tube de sang (repère du tube)
-  if($('oFo').checked&&S.rpm>0){const a=S.ang;const c=Math.cos(a),s=Math.sin(a);const r1=(50+(TLC+12)*sw+8)*0.62;arrow(RX+c*r1,RY+s*r1,RX+c*(r1+60),RY+s*(r1+60),'#0e7490')}
+  if($('oFo').checked&&S.rpm>0&&SEL.loc>=0){const a=S.ang+SEL.loc*TAU/4;const c=Math.cos(a),s=Math.sin(a);const r1=(50+(TLC+12)*sw+8)*0.62;arrow(RX+c*r1,RY+s*r1,RX+c*(r1+60),RY+s*(r1+60),'#0e7490')}
   const lb=$('oLb').checked;
   F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse vue de dessus',RX,RY-(RR+18)*SC-12);
-  if(lb&&S.rpm===0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText(bal?'Tube de sang (bouchon coloré) et tube d\'eau en face':'Un seul tube : rotor déséquilibré !',RX,RY+(RR+18)*SC+24)}
+  if(lb&&S.rpm===0){F(400,13.5);const no=!TUBES.some(t=>t.loc>=0),ok=balanced();ctx.fillStyle=no||ok?'#5b6b76':'#c62828';
+    ctx.fillText(no?'Glissez des tubes du portoir dans les godets.':(ok?'Chaque tube a un tube en face : rotor équilibré.':'Il manque un tube en face : rotor déséquilibré !'),RX,RY+(RR+18)*SC+24)}
   if(lb&&S.rpm>0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText('En tournant, les tubes se couchent : le fond vers l\'extérieur.',RX,RY+(RR+18)*SC+24)}
   if(S.msg==='unbal'||S.ph==='wob'){F(700,20);ctx.fillStyle='#c62828';ctx.fillText('⚠ Déséquilibre',RX,RY+6)}
   drawCut(sw,wb);
@@ -396,7 +409,7 @@ function drawRotor(){
 const CY=368;                              // haut de la coupe
 const TWC=14,TLC=Math.round(TWC*(Y1-YT)/(2*TR)),AIRC=(Y0-YT)/(Y1-YT);
 function drawCut(sw,wb){
-  const cx=RX+wb,lb=$('oLb').checked,bal=$('bal').checked,py=CY+56,ax=50,th=sw*Math.PI/2,hw=TWC/2;
+  const cx=RX+wb,lb=$('oLb').checked,py=CY+56,ax=50,th=sw*Math.PI/2,hw=TWC/2;
   F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse en coupe (de côté)',RX,CY-8);
   // carrosserie et couvercle
   ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx-185,CY,370,216,10);ctx.fill();ctx.stroke();
@@ -415,17 +428,17 @@ function drawCut(sw,wb){
     const p0=P(ax,0,it),p1=P(ax+Lb*Math.sin(th),Lb*Math.cos(th),it),dx=p1[0]-p0[0],dy=p1[1]-p0[1],pl=Math.max(TWC,Math.hypot(dx,dy));
     ctx.save();ctx.translate(p0[0],p0[1]);ctx.rotate(Math.atan2(dy,dx));ctx.scale(pl/Lb,1);
     ctx.fillStyle='#b9c3cb';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(2,-hw-4,gl,TWC+8,[3,hw+4,hw+4,3]);ctx.fill();ctx.stroke();
-    const tube=it.k===0?'s':(it.k===2&&bal?'w':null);
+    const T=tubeAt(it.k),tube=T?(T.kind==='b'?'s':'w'):null;
     if(tube){const x0=8,len=TLC;ctx.save();ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.clip();
       const a=x0+len*AIRC,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-hw,a-x0,TWC);
-      if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-hw,(b-a)/N+0.6,TWC)}}
+      if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(T.phi[i],T.smp.dry));ctx.fillRect(a+(b-a)*i/N,-hw,(b-a)/N+0.6,TWC)}}
       else{ctx.fillStyle='#a9d0ec';ctx.fillRect(a,-hw,b-a,TWC)}
       ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.stroke();
-      ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-4,-hw-2,8,TWC+4)}
+      ctx.fillStyle=tube==='s'?T.smp.cap:'#5d8fb8';ctx.fillRect(x0-4,-hw-2,8,TWC+4)}
     ctx.restore();
     ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(p0[0],p0[1],3.5,0,TAU);ctx.fill();   // axe de bascule
     // force vers l'extérieur sur le tube de sang, quand il est de profil
-    if(it.k===0&&$('oFo').checked&&S.rpm>0&&th>1.4&&Math.abs(it.c)>0.7){const sg=Math.sign(it.c);arrow(p1[0]+sg*6,p1[1],p1[0]+sg*56,p1[1],'#0e7490')}
+    if(it.k===SEL.loc&&$('oFo').checked&&S.rpm>0&&th>1.4&&Math.abs(it.c)>0.7){const sg=Math.sign(it.c);arrow(p1[0]+sg*6,p1[1],p1[0]+sg*56,p1[1],'#0e7490')}
   };
   for(const it of its)if(it.s<0){arm(it);bucket(it)}
   ctx.fillStyle='#7d8893';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx-20,py-12,40,22,4);ctx.fill();ctx.stroke();
@@ -438,23 +451,85 @@ function drawCut(sw,wb){
     ctx.textAlign='left';ctx.fillText('axe',cx+9,CY+128);
     ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-168,CY+176)}
 }
+/* ---------- Portoir, glisser-déposer et petite animation (1.0.9) ---------- */
+const RKX=i=>868+i*29,RKY=270,RS=1.25;      // RS : échelle des tubes du portoir              // centre du tube i dans le portoir ; haut des tubes (bouchon)
+const QB=0.62,BAX=50;                       // échelle de la vue de dessus, rayon des axes des godets (unités de la coupe)
+const bp=k=>{const a=S.ang+k*TAU/4;return[RX+BAX*QB*Math.cos(a),RY+BAX*QB*Math.sin(a)]};
+const rackC=T=>[RKX(T.home),RKY+RS*(TLC+7)/2];
+const canMove=()=>S.ph==='idle'&&S.rpm===0;
+function drawUp(T,cx,cy,sc,lf){   // tube debout centré en (cx, cy), échelle sc, longueur visible lf (0 à 1)
+  const w=TWC*sc,full=(TLC+7)*sc,top=cy-full/2,len=TLC*sc*lf,c0=top+7*sc;
+  if(len>1){ctx.save();ctx.beginPath();ctx.roundRect(cx-w/2,c0,w,len,[0,0,w/2,w/2]);ctx.clip();
+    const a=c0+len*AIRC,b=c0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(cx-w/2,c0,w,a-c0);
+    if(T.kind==='b')for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(T.phi[i],T.smp.dry));ctx.fillRect(cx-w/2,a+(b-a)*i/N,w,(b-a)/N+0.6)}
+    else{ctx.fillStyle='#a9d0ec';ctx.fillRect(cx-w/2,a,w,b-a)}
+    const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(0.3,'rgba(255,255,255,.45)');g.addColorStop(0.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.18)');
+    ctx.fillStyle=g;ctx.fillRect(cx-w/2,c0,w,len);ctx.restore();
+    ctx.strokeStyle='#5d6873';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(cx-w/2,c0,w,len,[0,0,w/2,w/2]);ctx.stroke()}
+  ctx.fillStyle=T.kind==='b'?T.smp.cap:'#5d8fb8';ctx.beginPath();ctx.roundRect(cx-w/2-1.5*sc,top,w+3*sc,7.5*sc,2*sc);ctx.fill();
+  if(T===PICK){ctx.strokeStyle='#c2185b';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(cx-w/2-5,top-4,w+10,full+8,6);ctx.stroke()}
+}
+function drawRack(){
+  const x0=RKX(0)-22,x1=RKX(7)+22,lb=$('oLb').checked;
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Portoir',(x0+x1)/2,RKY-22);
+  // montants et plaque arrière
+  ctx.fillStyle='#e3e8ec';ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x0,RKY+36,x1-x0,RS*TLC-14,4);ctx.fill();ctx.stroke();
+  for(const T of TUBES){if(T.loc>=0||T.fly||T.drag)continue;const c=rackC(T);drawUp(T,c[0],c[1],RS,1)}
+  // plaque percée et socle (devant les tubes)
+  ctx.fillStyle='rgba(197,208,216,.92)';ctx.beginPath();ctx.roundRect(x0-4,RKY+44,x1-x0+8,10,3);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#b5c1ca';ctx.beginPath();ctx.roundRect(x0-6,RKY+RS*(TLC+7)-2,x1-x0+12,12,3);ctx.fill();ctx.stroke();
+  F(700,13);ctx.textAlign='center';
+  for(let i=0;i<8;i++){ctx.fillStyle=i<4?'#8a1020':'#2b6a96';ctx.fillText(String(i+1),RKX(i),RKY+RS*(TLC+7)+30)}
+  if(lb){F(400,13);ctx.textAlign='left';let y=RKY+RS*(TLC+7)+58;
+    SMPS.forEach((m,i)=>{ctx.fillStyle='#8a1020';F(700,13);ctx.fillText(String(i+1),x0,y);ctx.fillStyle='#13212b';F(400,13);ctx.fillText(m.name,x0+16,y);y+=18});
+    ctx.fillStyle='#2b6a96';F(700,13);ctx.fillText('5–8',x0,y);ctx.fillStyle='#13212b';F(400,13);ctx.fillText('Eau (pour équilibrer)',x0+30,y)}
+}
+function drawMoving(){
+  for(const f of FLY){const u=f.u,e=u<0.5?2*u*u:1-2*(1-u)*(1-u),x=f.x0+(f.x1-f.x0)*e,y=f.y0+(f.y1-f.y0)*e-60*Math.sin(Math.PI*u),sc=f.s0+(f.s1-f.s0)*e;
+    drawUp(f.T,x,y,sc,f.into?1-Math.max(0,(u-0.65)/0.35):1)}
+  if(DRAG&&DRAG.moved)drawUp(DRAG.T,DRAG.x,DRAG.y,0.9,1);
+}
+function flyTo(T,to,from){
+  const p0=from||(T.loc<0?rackC(T):bp(T.loc)),p1=to<0?rackC(T):bp(to);
+  FLY=FLY.filter(f=>f.T!==T);
+  FLY.push({T,x0:p0[0],y0:p0[1],x1:p1[0],y1:p1[1],u:0,dur:Math.min(0.9,0.35+Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/1200),s0:T.loc<0&&!from?RS:(from?0.9:QB),s1:to<0?RS:QB,into:to>=0});
+  T.fly=true;T.loc=to;S.msg=null;
+  if(T.kind==='b'&&to>=0)select(T);
+  upd();
+}
+function stepFly(dt){for(const f of FLY){f.u=Math.min(1,f.u+dt/f.dur);if(f.u>=1)f.T.fly=false}FLY=FLY.filter(f=>f.u<1)}
+function hitTube(p){
+  for(const T of TUBES){if(T.fly)continue;
+    if(T.loc<0){const c=rackC(T);if(Math.abs(p.x-c[0])<15&&Math.abs(p.y-c[1])<RS*(TLC+7)/2+6)return T}
+    else if(S.rpm===0){const c=bp(T.loc);if(Math.hypot(p.x-c[0],p.y-c[1])<16)return T}}
+  return null}
+const inCuve=p=>Math.hypot(p.x-RX,p.y-RY)<135,inRack=p=>p.x>RKX(0)-30&&p.y>RKY-40&&p.y<RKY+RS*(TLC+7)+30;
+function freeBucket(p){let best=-1,bd=1e9;for(let k=0;k<4;k++){if(occ(k))continue;const c=bp(k),d=Math.hypot(p.x-c[0],p.y-c[1]);if(d<bd){bd=d;best=k}}return best}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(K,0,0,K,OX,OY);
-  drawRotor();drawTube();   // tableau « Mesure des couches » supprimé (1.0.3)
+  drawRotor();drawTube();drawRack();drawMoving();   // tableau « Mesure des couches » supprimé (1.0.3)
 }
 let tPrev=0;
-function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE){step(dt);elSend()}draw();requestAnimationFrame(loop)}
+function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE){step(dt);stepFly(dt);elSend()}draw();requestAnimationFrame(loop)}
 function elSend(){if(EW&&!EW.closed&&!elFz)try{EW.postMessage({centri:elState()},'*')}catch(e){}}
 /* ---------- Événements ---------- */
 $('bgo').onclick=go;$('bstop').onclick=stop;$('bnew').onclick=()=>{if(S.ph==='idle')reset()};
-$('smps').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SMP=SMPS.find(m=>m.id===b.dataset.k);reset()};
 $('spds').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SPD=+b.dataset.k;S.msg=null;upd()};
 $('durs').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;DUR=+b.dataset.k;upd()};
-$('bal').onchange=()=>{S.msg=null;upd()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 window.addEventListener('resize',resize);
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
+// glisser un tube (ou cliquer le tube puis le godet / le portoir) ; cliquer un tube de sang le montre de côté
+cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wpt(e),T=hitTube(p);
+  if(T){if(canMove()){DRAG={T,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(err){}}else{if(T.kind==='b'){select(T);upd()}}return}
+  if(PICK&&canMove()){if(inCuve(p)){const k=freeBucket(p);if(k>=0)flyTo(PICK,k)}else if(inRack(p)&&PICK.loc>=0)flyTo(PICK,-1)}
+  PICK=null});
+cv.addEventListener('pointermove',e=>{if(!DRAG)return;const p=wpt(e);DRAG.x=p.x;DRAG.y=p.y;if(!DRAG.moved&&Math.hypot(p.x-DRAG.sx,p.y-DRAG.sy)>6){DRAG.moved=true;DRAG.T.drag=true;PICK=null}});
+cv.addEventListener('pointerup',e=>{if(!DRAG)return;const T=DRAG.T,p=wpt(e),from=[DRAG.x,DRAG.y];
+  if(DRAG.moved){T.drag=false;let to=T.loc;if(inCuve(p)){const k=freeBucket(p);if(k>=0)to=k}else if(inRack(p))to=-1;flyTo(T,to,from)}
+  else{if(T.kind==='b')select(T);PICK=PICK===T?null:T;upd()}
+  DRAG=null});
 /* ---------- Vue élève ----------
    #eleve : commandes masquées ; la fenêtre maître envoie son état à chaque image (postMessage, marche aussi en file://). */
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,PTR=null;
@@ -463,15 +538,20 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oLb','oSc','oFo','bal'];
+const CBX=['oLb','oSc','oFo'];
 function elState(){
-  const st={};for(const k of['pf','tsim','runT','ph','rpm','ang','wob','msg','spun'])st[k]=S[k];
-  return JSON.stringify({smp:SMP.id,spd:SPD,dur:DUR,phi:Array.from(S.phi,v=>Math.round(v*1e4)/1e4),st,obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
+  const st={};for(const k of['runT','ph','rpm','ang','wob','msg'])st[k]=S[k];
+  const tb=TUBES.map(t=>({l:t.loc,f:t.fly?1:0,d:t.drag?1:0,pf:t.pf,t:t.t,s:t.spun,phi:t.kind==='b'?Array.from(t.phi,v=>Math.round(v*1e4)/1e4):0}));
+  return JSON.stringify({spd:SPD,dur:DUR,tb,sel:SEL.id,pick:PICK?PICK.id:-1,drag:DRAG&&DRAG.moved?[DRAG.T.id,DRAG.x,DRAG.y]:0,
+    fly:FLY.map(f=>[f.T.id,f.x0,f.y0,f.x1,f.y1,f.u,f.s0,f.s1,f.into?1:0]),st,obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
 function elApply(d){
-  if(d.smp!==SMP.id){SMP=SMPS.find(m=>m.id===d.smp);reset()}
-  SPD=d.spd;DUR=d.dur;setOn();
-  for(let i=0;i<N;i++)S.phi[i]=d.phi[i];
-  Object.assign(S,d.st);
+  SPD=d.spd;DUR=d.dur;
+  d.tb.forEach((x,i)=>{const t=TUBES[i];t.loc=x.l;t.fly=!!x.f;t.drag=!!x.d;if(t.kind==='b'){t.pf=x.pf;t.t=x.t;t.spun=x.s;for(let k=0;k<N;k++)t.phi[k]=x.phi[k]}});
+  if(SEL.id!==d.sel)select(TUBES[d.sel]);else syncSel();
+  PICK=d.pick>=0?TUBES[d.pick]:null;
+  DRAG=d.drag?{T:TUBES[d.drag[0]],x:d.drag[1],y:d.drag[2],moved:true}:null;
+  FLY=d.fly.map(f=>({T:TUBES[f[0]],x0:f[1],y0:f[2],x1:f[3],y1:f[4],u:f[5],s0:f[6],s1:f[7],into:!!f[8]}));
+  Object.assign(S,d.st);setOn();
   if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;
   CBX.forEach((id,i)=>$(id).checked=d.cb[i]);showPtr(d.ptr)}
 if(!ELEVE){
