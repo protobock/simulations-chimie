@@ -3,7 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (9 décembre 2026, version 1.0.5)
-Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). Pas encore en production. Aperçu : lien raw.githack figé du commit.
+Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). En production depuis le 9.12.2026 (1.0.5, copie des fichiers sur main, sans la distillation). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
 - 1.0.5 (Pascal) : option « Évap. / condens. » (`oEv`, décochée par défaut) qui montre les anneaux d'évaporation et de condensation et leur légende.
