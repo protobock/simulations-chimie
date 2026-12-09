@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ébullition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
+input[type=range]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
+.tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
+.tabs button.on{background:#f6d0de;border-color:#c2185b}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+.seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:none}
+.seg button.on,.grid2 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 button{min-height:34px;font-size:13.5px;padding:2px 6px;line-height:1.2}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:3px 0;cursor:pointer}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;margin-top:4px}
+.sl b{font-variant-numeric:tabular-nums}
+.sub{font-weight:700;font-size:14px;margin:6px 0 2px}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
+.cnt{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right;color:var(--ink)}
+#obs{margin:6px 0 0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+.pf{margin:0;font-size:14px;line-height:1.4}
+.ftab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:0 4px 2px 0}
+.ftab td{padding:1px 4px 1px 0;border-top:1px solid #d7e3ef}
+.ftab td:not(:first-child),.ftab th:not(:first-child){text-align:right}
+.ftab tr.cur td{font-weight:700}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+.cvg{height:31%;min-height:130px;position:relative;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:#f6d0de;border-color:#c2185b}
+/* vue élève : réglages, options et boutons masqués, rien de cliquable */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+.elv{display:none}.eleve .elv{display:block}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
+/* écriture à la main (reprise du titrage 2.0.0) */
+#ink{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:55;pointer-events:none;touch-action:none}#ink.on{pointer-events:auto;cursor:crosshair}
+#inkb{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:62;display:flex;gap:5px;align-items:center;padding:5px 8px;background:#fff;border:2px solid #2b4f73;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#inkb[hidden]{display:none}#inkb.bas{top:auto;bottom:6px}
+#inkb button{min-height:40px;padding:0 10px;font-size:15px;white-space:nowrap}#inkb [data-c]:not([data-c="-1"]){width:40px;padding:0;background:var(--k);border:3px solid #fff;box-shadow:0 0 0 1px #aebac3}
+#inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
+#inkb button:disabled{opacity:.4;cursor:default}.top #bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}#binkx[hidden]{display:none}
+.eleve #bink,.eleve #binkx,.eleve #inkb{display:none!important}
+.grid2 button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.cvg{height:24%;min-height:110px}
+</style>
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="inkb" hidden role="toolbar" aria-label="Écriture à la main"><span class="inkl">✎</span>
+<button data-c="0" style="--k:#d0021b" title="Rouge"></button><button data-c="1" style="--k:#1f5fd1" title="Bleu"></button><button data-c="2" style="--k:#13212b" title="Noir"></button><button data-c="3" style="--k:#118a3c" title="Vert"></button>
+<button data-w="0" class="iw" title="Trait fin">fin</button><button data-w="1" class="iw" title="Trait épais">épais</button>
+<button data-c="-1" title="Gomme : effacer les traits touchés">⌫ Gomme</button><button id="inku" title="Annuler le dernier trait">↶</button><button id="inkx" title="Tout effacer">✕ Tout</button>
+<button id="inkmv" title="Déplacer cette barre en haut / en bas">⇅</button><button id="inkok" class="on" title="Revenir à la simulation (les traits restent ; Échap)">✓ Terminer</button></div>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
+<main class="app" id="app">
+<div class="top">
+  <h1>Ébullition de l'eau<span class="ver" id="ver"></span></h1>
+  <span style="margin-right:auto"></span>
+  <button id="breset">Recommencer</button>
+  <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
+  <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-ac">
+    <h2>Réglages</h2>
+    <label class="row"><input type="checkbox" id="hOn">Plaque chauffante allumée</label>
+    <div class="sl"><span>Puissance</span><b id="vP"></b></div>
+    <input type="range" id="sP" min="100" max="1000" step="50" value="600" aria-label="Puissance de la plaque chauffante">
+    <hr>
+    <div class="sub">Pression extérieure</div>
+    <div class="grid2" id="pres"></div>
+  </section>
+  <section class="card c-ob elv">
+    <h2>Thermomètre</h2>
+    <div class="fl"><span style="color:#2b7bd6">θ de l'eau</span><b id="eT"></b></div>
+    <div class="fl"><span>θ éb</span><b id="eTb"></b></div>
+  </section>
+  <section class="card c-ob">
+    <h2>Mesures</h2>
+    <ul class="cnt" id="cnt"></ul>
+    <p id="obs"></p>
+  </section>
+  <section class="card c-mo">
+    <h2>Au niveau des molécules</h2>
+    <p class="pf" id="pri"></p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oF" checked>Molécules rapides</label>
+    <label><input type="checkbox" id="oH">Liaisons H</label>
+    <label><input type="checkbox" id="oPr" checked>Pressions</label>
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oTw">θ du fond</label>
+    <label><input type="checkbox" id="oPa">Pause</label>
+    <span class="spd">1 s =<span class="seg" id="spd"><button data-s="1">1 s</button><button data-s="10" class="on">10 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button></span></span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+  <div class="cvg"><canvas id="gr"></canvas></div>
+</div>
+</main>
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
+const fmtP=p=>Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+/* ---------- Données (valeurs hors tables de l'école marquées *, sources dans docs/ebullition/contexte.md) ---------- */
+// *Pression de vapeur de l'eau : équation d'Antoine (NIST), p en mmHg, θ en °C ; 2e jeu au-dessus de 100 °C, raccordé à 100 °C
+const ANT1=[8.07131,1730.63,233.426],ANT2=[8.14019,1810.94,244.485];
+const ant=(a,T)=>Math.pow(10,a[0]-a[1]/(a[2]+T))*1.333224;
+const KA2=ant(ANT1,100)/ant(ANT2,100);
+function psat(T){return T<=100?ant(ANT1,T):ant(ANT2,T)*KA2}            // hPa
+function tebOf(P){let lo=-20,hi=200;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(psat(m)<P)lo=m;else hi=m}return (lo+hi)/2}
+const sigma=T=>(75.6-0.1675*T)/1000;                                   // *tension superficielle de l'eau (N/m) : 72,3 mN/m à 20 °C, 58,9 à 100 °C
+// *solubilité de l'air relative à 20 °C sous 1013 hPa (tendance de la solubilité de O2 : ≈ 0,5 à 60 °C, 0,3 à 80 °C, 0 à l'ébullition)
+const sat=(T,P)=>Math.exp(-0.012*(T-20))*Math.max(0,P-psat(T))/(1013.25-psat(20));
+// pressions extérieures (*atmosphère standard pour les altitudes)
+const PRES=[{k:'vide',n:'Pompe à vide',p:100},{k:'eve',n:'Everest (8849 m)',p:314},{k:'jfj',n:'Jungfraujoch (3454 m)',p:662},
+  {k:'nyon',n:'Nyon (≈ 400 m)',p:966},{k:'mer',n:'Niveau de la mer',p:1013},{k:'cook',n:'Autocuiseur',p:1813}];
+const M0=400,CW=4.18,CB=120,KL=1.2,PMAX=1000,TAMB=20,LV=2257;          // g, J/(g·K), J/K (bécher), W/K (pertes), W, °C, J/g (tables : ΔvapH 40,7 kJ/mol)
+const RHOG=0.98;                                                       // hPa par cm d'eau
+
+/* ---------- Monde ---------- */
+const W=1200,H=640;
+// macro : bécher (intérieur), échelle PXMM px/mm
+const BX0=70,BX1=390,BBOT=556,BTOP=112,PXMM=320/85,AREA=Math.PI*4.25*4.25; // cm² (diamètre 8,5 cm)
+const hW=m=>m/AREA;                                                    // hauteur d'eau (cm)
+// micro : gros plan au fond, sous la loupe
+const MX0=468,MY0=10,MX1=1190,MY1=630,WALL=552,CX=830,RC=30,CD=62,RB=7,SMIN=9,SCAP=0.75*RC,SMAX=222,SP=30;
+const hw=y=>RC-(RC-RB)*(y-WALL)/CD;                                    // demi-largeur de la rayure à la profondeur y
+
+let S,M,G=[],NB=[],SPEED=10,PK='mer',last=0,lastP=0,lastH=0;
+function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// grille des molécules d'eau liquide (déterministe : identique dans la vue élève)
+(function(){const r=rng(7);const dy=SP*0.87;let row=0;
+  for(let y=MY0+14;y<WALL-10;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
+    G.push({x:x+(r()-.5)*6,y:Math.min(WALL-11,y+(r()-.5)*6),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8,cr:0});
+  for(let y=WALL+12;y<WALL+CD-8;y+=21){const w=hw(y)-9;for(let x=CX-w;x<=CX+w+0.1;x+=Math.max(1,2*w/Math.max(1,Math.round(2*w/22))))
+    G.push({x,y,a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8,cr:1})}
+  for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y);if(d<SP*1.2)NB.push([i,j,r()*TAU,.3+r()*.5])}})();
+
+function reset(){const P=pext();
+  S={t:0,T:TAMB,Tw:TAMB,m:M0,c:sat(TAMB,P),on:$('hOn').checked,ev:0,dc:0,hist:[[0,TAMB,TAMB]],
+    si:[],vb:[],ab:[],mi:[],sp:[],chant:0};
+  // sites de nucléation (rayures) : rayon de la rayure (µm) ; le site 0 est sous la loupe
+  const r=rng(3),xs=[230,112,350,170,290,140,320,200,260,95,370];
+  xs.forEach((x,i)=>S.si.push({x,rc:i===0?10:6+r()*40,r:0,w:r()*0.6}));
+  M={s:0.62*RC,nA:0,ph:0,mt:0,g:[],rise:null,holes:[],air:[],fx:[]};
+  M.nA=Math.max(30,(P+RHOG*hW(S.m)-psat(TAMB))*Math.pow(M.s/RC,3));
+  ui();lastH=0}
+const pext=()=>PRES.find(p=>p.k===PK).p;
+const teb=()=>tebOf(pext());
+const Lmax=(rc,T)=>2*sigma(T)/(rc*1e-6)/100;                          // hPa (Laplace 2σ/r)
+
+/* ---------- Bilan thermique (temps simulé, accéléré par SPEED) ---------- */
+function step(dt){const P=pext(),Tb=tebOf(P),pw=S.on?+$('sP').value:0,Cth=S.m*CW+CB;
+  let q=pw-KL*(S.T-TAMB);S.dc=0;
+  S.T+=q*dt/Cth;
+  if(S.T>Tb){const e=(S.T-Tb)*Cth*(S.T>Tb+0.5?Math.min(1,dt/8):1);const dm=Math.min(S.m,e/LV);S.m-=dm;S.ev+=dm;S.dc=dm/dt;S.T-=e/Cth}  // palier : l'énergie en trop vaporise l'eau (ébullition brusque si la pression baisse)
+  // fond du bécher (paroi) : plus chaud que l'eau quand on chauffe ; surchauffe limitée pendant l'ébullition
+  const u=pw/PMAX;let tw=S.T+(pw?14*Math.pow(u,0.7):0);if(pw)tw=Math.min(tw,Math.max(S.T,Tb)+3+6*u);
+  S.Tw+=(tw-S.Tw)*Math.min(1,dt/3);
+  // air dissous : se dégage quand il dépasse la solubilité (plus vite à l'ébullition)
+  const ex=S.c-sat(S.T,P);if(ex>0)S.c-=ex*dt/90;if(S.T>=Tb-0.3)S.c-=S.c*dt/30;if(S.c<0)S.c=0;
+  if(S.m<60&&S.on){S.on=false;$('hOn').checked=false;S.stop=1}
+  S.t+=dt;if(S.t-lastH>=2){lastH=S.t;S.hist.push([+S.t.toFixed(1),+S.T.toFixed(2),+S.Tw.toFixed(2)])}}
+
+/* ---------- Gros plan : la bulle de la rayure sous la loupe (temps réel ralenti) ---------- */
+// s = taille de la poche de gaz : dans la rayure (s < SCAP), calotte qui sort de la rayure (SCAP–RC), puis bulle de rayon s
+function capGeo(s){if(s<SCAP){const yl=WALL+CD*(1-(s-SMIN)/(SCAP-SMIN));return {yl:clamp(yl,WALL,WALL+CD-4),cap:null}}
+  let a,rho,cy;if(s<RC){const hb=Math.max(0.5,RC*(s-SCAP)/(RC-SCAP));a=RC;rho=(a*a+hb*hb)/(2*hb);cy=WALL-hb+rho}
+  else{rho=s;a=RC+0.62*(s-RC);a=Math.min(a,rho);cy=WALL-Math.sqrt(Math.max(0,rho*rho-a*a))}
+  return {yl:WALL,cap:{x:CX,y:cy,r:rho,a}}}
+const segA=(r,d)=>{d=clamp(d,-r,r);return r*r*Math.acos(d/r)-d*Math.sqrt(r*r-d*d)};
+function areaUp(c){const d=WALL-c.y;return d>=0?Math.PI*c.r*c.r-segA(c.r,d):segA(c.r,-d)}
+function crevA(yl){const y1=WALL+CD;return (y1-yl)*(hw(yl)+hw(y1))}
+function inAtt(x,y,g){if(y>=WALL)return y<=WALL+CD&&y>=g.yl&&Math.abs(x-CX)<hw(y);return !!g.cap&&Math.hypot(x-g.cap.x,y-g.cap.y)<g.cap.r}
+function press(){const P=pext(),Tw=S.Tw,s=M.s,g=capGeo(s);
+  const pv=psat(Tw),pa=M.nA*Math.pow(RC/s,3)*(Tw+273)/373,pe=RHOG*hW(S.m);
+  const L=g.cap?2*sigma(Tw)/(S.si[0].rc*1e-6*g.cap.r/RC)/100:0;
+  return {pv,pa,pin:pv+pa,P,pe,L,pout:P+pe+L,g}}
+function mstep(dt){M.mt+=dt;const Tk=S.Tw+273;M.ph+=dt*Math.sqrt(Tk/373);
+  const P=pext(),ex=S.c-sat(S.Tw,P);
+  // air dissous qui diffuse vers la poche (proportionnel à sa surface)
+  if(ex>0)M.nA+=dt*ex*260*(1+Math.pow(M.s/RC,2));
+  let pr=press(),ds=0.7*(pr.pin-pr.pout);ds=clamp(ds,-80,M.s<RC?25:45);
+  M.s=clamp(M.s+ds*dt,SMIN,SMAX);
+  if(M.s>=SMAX){ // détachement
+    const g=capGeo(M.s);M.rise={x:CX,y:g.cap.y,r:g.cap.r,vy:0};for(const m of M.g)if(!m.b)m.b=1;
+    M.s=SCAP+2;M.nA=Math.max(30,M.nA*0.002);S.si[0].det=1}
+  if(M.rise){const R=M.rise,Tb=tebOf(P);R.vy=Math.min(420,R.vy+500*dt);R.y-=R.vy*dt;
+    if(S.T<Tb-0.3){R.r-=dt*Math.min(150,30*(Tb-S.T));for(const m of M.g)if(m.b&&Math.hypot(m.x-R.x,m.y-R.y)>R.r-6){m.dead=1;M.fx.push({x:m.x,y:m.y,t:M.mt,k:'c'})}} // eau plus froide : la vapeur se recondense
+    if(R.y+R.r<MY0-5||R.r<12){M.rise=null;M.g=M.g.filter(m=>!m.b)}else M.g=M.g.filter(m=>!m.dead)}
+  pr=press();const g=pr.g;
+  // nombre de molécules de gaz à montrer dans la poche (densité exagérée ≈ 10 fois)
+  const A=(g.cap?areaUp(g.cap):0)+crevA(g.cap?WALL:g.yl),nt=A*2.1e-4*(pr.pin/1013)*(373/Tk);
+  const nw=nt*pr.pv/pr.pin,na=nt*pr.pa/pr.pin;
+  const att=M.g.filter(m=>!m.b),cw=att.filter(m=>m.k==='w').length,ca=att.length-cw;
+  M.cool=(M.cool||0)-dt;
+  if(M.cool<=0){
+    if(cw<nw-0.4){evap(g);M.cool=0.09}
+    else if(cw>nw+0.7){cond(g,'w');M.cool=0.09}
+    else if(ca<na-0.4){airIn(g);M.cool=0.15}
+    else if(ca>na+0.9){cond(g,'a');M.cool=0.2}
+    else if(cw>0&&Math.random()<dt*0.35*cw){evap(g);cond(g,'w');M.cool=0.3}}  // équilibre dynamique : autant d'évaporations que de condensations
+  // molécules de gaz
+  for(const m of M.g){const v=150*Math.sqrt(Tk/373)*(m.k==='w'?1:0.78);const sp=Math.hypot(m.vx,m.vy)||1;m.vx*=v/sp;m.vy*=v/sp;
+    const ox=m.x,oy=m.y;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.b&&M.rise)m.y-=M.rise.vy*dt;
+    const ins=(x,y)=>m.b?(M.rise&&Math.hypot(x-M.rise.x,y-M.rise.y)<M.rise.r-8):inAtt(x,y,g);
+    if(!ins(m.x,m.y)){m.x=ox;m.y=oy-(m.b&&M.rise?M.rise.vy*dt:0);
+      let cx,cy;if(m.b&&M.rise){cx=M.rise.x;cy=M.rise.y}else if(g.cap){cx=g.cap.x;cy=Math.min(WALL-4,g.cap.y)}else{cx=CX;cy=(g.yl+WALL+CD)/2}
+      const a=Math.atan2(cy-m.y,cx-m.x)+(Math.random()-.5)*2;m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v;
+      if(!ins(m.x,m.y))m.dead=1}}
+  for(const m of M.g)if(m.dead&&!m.b){M.fx.push({x:m.x,y:m.y,t:M.mt,k:'c'})}
+  M.g=M.g.filter(m=>!m.dead);
+  M.holes=M.holes.filter(h=>M.mt-h[1]<2.2);M.fx=M.fx.filter(f=>M.mt-f.t<1);
+  // air dissous dans le liquide : nombre proportionnel à la teneur en air
+  const nd=Math.round(16*S.c/Math.max(.05,sat(TAMB,P)));
+  if(M.air.length<nd&&Math.random()<dt*3){const i=Math.floor(Math.random()*G.length);if(!G[i].cr&&!M.air.some(a=>a[0]===i)&&Math.hypot(G[i].x-CX,G[i].y-WALL)>240)M.air.push([i,Math.random()<.67?'n':'o'])}
+  if(M.air.length>nd+1&&Math.random()<dt*3)M.air.splice(Math.floor(Math.random()*M.air.length),1)}
+function edgePick(g,pref){ // molécule liquide au bord de la poche
+  let best=-1,bs=-1;const fast=$('oF').checked;
+  for(let i=0;i<G.length;i++){if(M.holes.some(h=>h[0]===i))continue;const p=lpos(i,g);if(!p)continue;
+    let d;if(g.cap)d=Math.abs(Math.hypot(p.x-g.cap.x,p.y-g.cap.y)-g.cap.r);else d=Math.hypot(p.x-CX,p.y-g.yl)-hw(g.yl);
+    if(d>SP*1.1)continue;let sc=Math.random()+(pref(i)?2:0);if(sc>bs){bs=sc;best=i}}
+  return best}
+function inward(g,x,y){let cx,cy;if(g.cap){cx=g.cap.x;cy=Math.min(WALL-4,g.cap.y)}else{cx=CX;cy=(g.yl+WALL+CD)/2}
+  const a=Math.atan2(cy-y,cx-x);return {x:x+Math.cos(a)*12,y:y+Math.sin(a)*12,vx:Math.cos(a+(Math.random()-.5))*150,vy:Math.sin(a+(Math.random()-.5))*150}}
+function evap(g){let x,y;
+  if(!g.cap||g.cap.r<RC*0.9){x=CX+(Math.random()-.5)*hw(g.yl);y=(g.cap?WALL:g.yl)-2}
+  else{const i=edgePick(g,i=>isFast(i));if(i<0)return;const p=lpos(i,g);x=p.x;y=p.y;M.holes.push([i,M.mt])}
+  const q=inward(g,x,y);if(!inAtt(q.x,q.y,g)){q.x=x;q.y=y+4;if(!inAtt(q.x,q.y,g))return}
+  M.g.push({x:q.x,y:q.y,vx:q.vx,vy:q.vy,k:'w',a:Math.random()*TAU,b:0});M.fx.push({x,y,t:M.mt,k:'e'})}
+function cond(g,k){let best=null,bd=1e9;
+  for(const m of M.g){if(m.b||(k==='w')!==(m.k==='w'))continue;let d;
+    if(g.cap)d=g.cap.r-Math.hypot(m.x-g.cap.x,m.y-g.cap.y);else d=m.y-g.yl;
+    d=Math.min(d,Math.random()*60);if(d<bd){bd=d;best=m}}
+  if(!best)return;best.dead=1;
+  if(k!=='w'){ // l'air se redissout : il redevient une molécule dissoute
+    const i=edgePick(g,()=>false);if(i>=0)M.air.push([i,best.k])}
+  M.g=M.g.filter(m=>!m.dead);M.fx.push({x:best.x,y:best.y,t:M.mt,k:k==='w'?'c':'d'})}
+function airIn(g){let bi=-1,bd=1e9;
+  for(let j=0;j<M.air.length;j++){const p=lpos(M.air[j][0],g);if(!p)continue;const d=Math.hypot(p.x-CX,p.y-WALL);if(d<bd){bd=d;bi=j}}
+  let x,y,k=Math.random()<.67?'n':'o';
+  if(bi>=0){const p=lpos(M.air[bi][0],g);k=M.air[bi][1];M.holes.push([M.air[bi][0],M.mt]);M.air.splice(bi,1);
+    // la molécule dissoute rejoint la poche par le bord le plus proche
+    if(g.cap){const a=Math.atan2(p.y-g.cap.y,p.x-g.cap.x);x=g.cap.x+Math.cos(a)*(g.cap.r-6);y=Math.min(WALL-6,g.cap.y+Math.sin(a)*(g.cap.r-6))}else{x=CX;y=g.yl+4}}
+  else{x=CX;y=(g.cap?WALL-4:g.yl+4)}
+  const q=inward(g,x,y);if(!inAtt(q.x,q.y,g)){q.x=x;q.y=y}
+  M.g.push({x:q.x,y:q.y,vx:q.vx,vy:q.vy,k,a:Math.random()*TAU,b:0});M.fx.push({x,y,t:M.mt,k:'a'})}
+// molécules rapides : fraction ∝ exp(−ΔvapH/RT) (Boltzmann), tirées au hasard toutes les 0,6 s
+const fastF=T=>0.05*Math.exp(-4895*(1/(T+273)-1/373));
+function hsh(i,k){let h=(i*374761393+k*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return ((h^(h>>>16))>>>0)/4294967296}
+function isFast(i){return hsh(i,Math.floor(M.ph/0.6+G[i].p1))<fastF(S.Tw)}
+// position affichée d'une molécule liquide : agitation + écartement par les bulles (transformation qui conserve l'aire)
+function mapOut(p,cx,cy,R){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1e-3,k=Math.sqrt(d*d+R*R)/d;p.x=cx+dx*k;p.y=cy+dy*k}
+function lpos(i,g){const q=G[i],ph=M.ph;
+  const p={x:q.x+4.5*Math.sin(0.8*q.f1*ph+q.p1)+1.8*Math.sin(6.5*q.f2*ph+q.p2),y:q.y+4.5*Math.sin(0.7*q.f2*ph+q.p2)+1.8*Math.sin(7.1*q.f1*ph+q.p3)};
+  if(q.cr){if(inAtt(p.x,p.y,g)||g.cap)return null;if(Math.abs(p.x-CX)>hw(p.y)-6)p.x=CX+Math.sign(p.x-CX)*(hw(p.y)-6);return p}
+  if(g.cap){const c=g.cap,ax=c.y<WALL?c.r:c.a,ay=WALL-c.y+c.r,k=Math.sqrt(2*areaUp(c)/(Math.PI*ax*ay));
+    const q={x:(p.x-CX)/(ax*k),y:(p.y-WALL)/(ay*k)};mapOut(q,0,0,1);p.x=CX+q.x*ax*k;p.y=WALL+q.y*ay*k}
+  if(M.rise)mapOut(p,M.rise.x,M.rise.y,M.rise.r);
+  if(p.y>WALL-10)p.y=WALL-10;
+  if(inAtt(p.x,p.y,g))return null;return p}
+
+/* ---------- Bulles du bécher (temps réel) ---------- */
+const surfY=()=>BBOT-hW(S.m)*10*PXMM;
+function bstep(dt){const P=pext(),Tb=tebOf(P),pe=RHOG*hW(S.m),Tw=S.Tw,sy=surfY(),boil=S.T>=Tb-0.3;
+  S.si.forEach((s,i)=>{
+    if(i===0){s.r=M.s>RC?1.8*(M.s-RC)/(SMAX-RC):0;if(s.det){s.det=0;S.vb.push({x:s.x,y:BBOT-1.8*PXMM,r:1.8})}return}
+    const dr=psat(Tw)-(P+pe+Lmax(s.rc,Tw));
+    if(dr>0){s.r+=dt*Math.min(4,0.3+dr/60);const rd=1.5+s.w;if(s.r>=rd){S.vb.push({x:s.x+(Math.random()-.5)*3,y:BBOT-rd*PXMM,r:rd});s.r=0}}
+    else s.r=Math.max(0,s.r-dt*3)});
+  for(const b of S.vb){b.y-=dt*(110+25*b.r);b.x+=Math.sin(b.y/9)*0.25;
+    if(!boil){b.r-=dt*Math.min(6,0.5*(Tb-S.T));if(b.r<0.2){b.dead=1;S.chant+=1;S.sp.push({x:b.x,y:b.y,t:0,k:1})}}
+    else b.r=Math.min(2.8,b.r+dt*0.4);
+    if(b.y-b.r*PXMM<=sy+2){b.dead=1;S.sp.push({x:b.x,y:sy,t:0,k:0});if(Math.random()<.5)puff(b.x)}}
+  S.vb=S.vb.filter(b=>!b.dead);
+  // bulles d'air sur les parois et le fond
+  const ex=S.c-sat(Tw,P);
+  if(ex>0.02&&S.ab.length<55&&Math.random()<dt*10*ex){const f=Math.random();let x,y,sd;
+    if(f<.55){x=BX0+8+Math.random()*(BX1-BX0-16);y=BBOT;sd=0}else{sd=f<.78?1:2;x=sd===1?BX0:BX1;y=sy+12+Math.random()*(BBOT-sy-20)}
+    S.ab.push({x,y,r:0.15,sd,rd:0.45+Math.random()*0.6,st:0})}
+  for(const a of S.ab){if(!a.st){if(ex>0)a.r+=dt*0.03*(1+10*ex);else a.r-=dt*0.01;if(a.r<0.1)a.dead=1;
+      if(a.r>=a.rd||(S.vb.length>12&&Math.random()<dt*0.5))a.st=1}
+    else{a.y-=dt*(40+30*a.r);if(a.sd===1)a.x=Math.min(a.x+dt*8,BX0+6);if(a.sd===2)a.x=Math.max(a.x-dt*8,BX1-6);if(a.y<=sy+2){a.dead=1;S.sp.push({x:a.x,y:sy,t:0,k:0})}}}
+  S.ab=S.ab.filter(a=>!a.dead);
+  // buée au-dessus de l'eau chaude
+  const rm=Math.pow(clamp((S.T-55)/(Tb-55),0,1),2)*1.6+Math.min(6,S.dc*3);
+  if(Math.random()<dt*rm*2)puff(BX0+20+Math.random()*(BX1-BX0-40));
+  for(const m of S.mi){m.t+=dt;m.y-=dt*m.v;m.x+=dt*m.d;m.r+=dt*7}
+  S.mi=S.mi.filter(m=>m.t<m.T&&m.y>-40);
+  for(const p of S.sp)p.t+=dt;S.sp=S.sp.filter(p=>p.t<0.45)}
+function puff(x){if(S.mi.length<70)S.mi.push({x,y:surfY()-22-Math.random()*16,r:8+Math.random()*8,v:22+Math.random()*16,d:(Math.random()-.5)*10,t:0,T:3+Math.random()*2})}
+
+/* ---------- Dessin ---------- */
+const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
+const gv=$('gr'),gx=gv.getContext('2d');
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+function resize(){const d=window.devicePixelRatio||1;let r=cv.parentNode.getBoundingClientRect();
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+  r=gv.parentNode.getBoundingClientRect();gv.width=Math.round(r.width*d);gv.height=Math.round(r.height*d)}
+function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+function lbl(s,x,y,tx,ty,o){o=o||{};ctx.strokeStyle=o.lc||'#5b6b76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
+  ctx.font=(o.s||12.5)+'px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s).width,a=o.a||'left',x0=a==='left'?x+3:a==='right'?x-w-3:x-w/2;
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x0-3,y-12,w+6,16);txt(s,x0,y,{s:o.s||12.5,c:o.c})}
+const GLASS='#7f939f';
+function drawMacro(){const P=pext(),Tb=tebOf(P),sy=surfY(),pw=S.on?+$('sP').value:0,lb=$('oLb').checked;
+  // plaque chauffante
+  ctx.fillStyle='#4a5560';ctx.beginPath();ctx.roundRect(36,BBOT+8,388,44,8);ctx.fill();
+  const u=pw/PMAX;ctx.fillStyle=pw?'rgba(230,'+Math.round(90-50*u)+',30,'+(0.35+0.6*u)+')':'#6b7680';ctx.fillRect(48,BBOT+8,364,7);
+  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.arc(392,BBOT+34,9,0,TAU);ctx.fill();ctx.fillStyle=pw?'#e5533d':'#8a99a6';ctx.beginPath();ctx.arc(70,BBOT+34,4.5,0,TAU);ctx.fill();
+  txt('plaque chauffante'+(pw?' · '+pw+' W':''),230,BBOT+39,{a:'center',c:'#e8eef2',s:13});
+  // eau
+  const t=performance.now()/1000,boil=S.vb.length>3;
+  ctx.fillStyle='#d7ebf8';ctx.beginPath();ctx.moveTo(BX0,BBOT);ctx.lineTo(BX0,sy);
+  for(let x=BX0;x<=BX1;x+=6)ctx.lineTo(x,sy+(boil?1.6*Math.sin(x/11+t*9)+1.2*Math.sin(x/5-t*13):0));ctx.lineTo(BX1,BBOT);ctx.closePath();ctx.fill();
+  // bécher
+  ctx.strokeStyle=GLASS;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(BX0-14,BTOP-10);ctx.quadraticCurveTo(BX0-3,BTOP-6,BX0-3,BTOP+6);ctx.lineTo(BX0-3,BBOT-6);
+  ctx.quadraticCurveTo(BX0-3,BBOT+3,BX0+6,BBOT+3);ctx.lineTo(BX1-6,BBOT+3);ctx.quadraticCurveTo(BX1+3,BBOT+3,BX1+3,BBOT-6);ctx.lineTo(BX1+3,BTOP-6);ctx.stroke();
+  ctx.lineWidth=1.3;ctx.strokeStyle='#8fa2ae';for(let v=100;v<=500;v+=100){const y=BBOT-v/AREA*10*PXMM;ctx.beginPath();ctx.moveTo(BX0+8,y);ctx.lineTo(BX0+(v%200?18:26),y);ctx.stroke();txt(v+' mL',BX0+30,y+4,{s:11,c:'#7d8d98'})}
+  // bulles
+  ctx.lineWidth=1.3;ctx.strokeStyle='rgba(70,110,140,.85)';ctx.fillStyle='rgba(255,255,255,.75)';
+  const bub=(x,y,r)=>{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)};
+  ctx.beginPath();for(const b of S.vb)bub(b.x,b.y,Math.max(1,b.r*PXMM));S.si.forEach(s=>{if(s.r>0.05){const r=s.r*PXMM;bub(s.x,BBOT-r*0.8,r)}});ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(110,130,140,.8)';ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();
+  for(const a of S.ab){const r=Math.max(1.2,a.r*PXMM);bub(a.sd===1&&!a.st?a.x+r:a.sd===2&&!a.st?a.x-r:a.x,a.sd===0&&!a.st?a.y-r:a.y,r)}ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(70,110,140,.7)';for(const p of S.sp){const k=p.t/0.45;ctx.globalAlpha=1-k;ctx.beginPath();ctx.ellipse(p.x,p.y,3+10*k,(p.k?3:1.5)+4*k,0,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
+  // buée
+  for(const m of S.mi){const k=m.t/m.T;ctx.fillStyle='rgba(225,232,238,'+(0.55*Math.sin(Math.PI*Math.min(1,k*1.3+0.1)))+')';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,TAU);ctx.fill()}
+  // thermomètre
+  const tx=BX1-34;ctx.fillStyle='#55636e';ctx.fillRect(tx-3,62,6,BBOT-110);ctx.beginPath();ctx.arc(tx,BBOT-48,4,0,TAU);ctx.fill();
+  ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(tx-62,22,124,40,7);ctx.fill();txt(fmt(S.T,1)+' °C',tx,50,{a:'center',b:1,s:21,c:'#ffe066'});
+  // loupe
+  const lx=S.si[0].x,ly=BBOT-8;ctx.strokeStyle='rgba(194,24,91,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx+16,ly-17);ctx.lineTo(MX0,MY0+6);ctx.moveTo(lx+20,ly+8);ctx.lineTo(MX0,MY1-4);ctx.stroke();
+  ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(lx,ly,22,0,TAU);ctx.stroke();
+  // textes
+  txt('P = '+fmtP(P)+' hPa',BX0-14,38,{s:14,b:1});txt('θ éb = '+fmt(Tb,1)+' °C',BX0-14,58,{s:14,c:'#5b6b76'});
+  if(lb){if(S.mi.length>4){let my=1e9,mx=0;for(const m of S.mi)if(m.y<my&&m.y>BTOP){my=m.y;mx=m.x}
+      if(my<1e9){lbl('buée = gouttelettes d\'eau liquide',BX0+30,BTOP+10,mx,my);lbl('vapeur d\'eau : invisible',BX0+150,sy-6-Math.min(26,(sy-BTOP)/3),BX0+150,sy-4,{s:12})}}
+    if(S.ab.length>3&&S.vb.length<6){const a=S.ab[S.ab.length-1];lbl('bulles d\'air',BX0+40,sy+40,a.x,a.y)}
+    if(S.vb.length>1){const b=S.vb[0];lbl(S.T<Tb-0.3?'bulles de vapeur qui se recondensent':'bulles de vapeur d\'eau',BX0+16,sy+(S.ab.length>3?70:40),b.x,b.y)}
+    lbl('loupe',lx-70,ly-38,lx-16,ly-15,{c:'#c2185b',lc:'#c2185b'})}}
+
+function waters(list,col){ // molécules d'eau en lot : O rouge, 2 H blancs
+  ctx.beginPath();for(const m of list){const c=Math.cos(m.a),s=Math.sin(m.a);for(const sg of[-1,1]){const b=m.a+sg*0.92;const x=m.x+9.5*Math.cos(b),y=m.y+9.5*Math.sin(b);ctx.moveTo(x+4.8,y);ctx.arc(x,y,4.8,0,TAU)}}
+  ctx.fillStyle='#f7f9fa';ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();for(const m of list){ctx.moveTo(m.x+8.3,m.y);ctx.arc(m.x,m.y,8.3,0,TAU)}ctx.fillStyle=col||'#e04a3c';ctx.fill();ctx.strokeStyle='#9c2a20';ctx.stroke()}
+function diat(list){for(const m of list){const c=Math.cos(m.a)*4.6,s=Math.sin(m.a)*4.6,col=m.k==='n'?'#3d6fd6':'#e04a3c',st=m.k==='n'?'#21448c':'#9c2a20';
+  ctx.beginPath();ctx.moveTo(m.x-c+7.6,m.y-s);ctx.arc(m.x-c,m.y-s,7.6,0,TAU);ctx.moveTo(m.x+c+7.6,m.y+s);ctx.arc(m.x+c,m.y+s,7.6,0,TAU);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=st;ctx.lineWidth=1;ctx.stroke()}}
+function drawMicro(){const pr=press(),g=pr.g,lb=$('oLb').checked;
+  ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
+  ctx.fillStyle='#e3f0fa';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);
+  const GAS='#fffdf6';
+  // poche / bulle accrochée
+  ctx.fillStyle=GAS;ctx.beginPath();const yl=g.cap?WALL:g.yl;ctx.moveTo(CX-hw(yl),yl);ctx.lineTo(CX+hw(yl),yl);ctx.lineTo(CX+RB,WALL+CD);ctx.lineTo(CX-RB,WALL+CD);ctx.closePath();ctx.fill();
+  if(g.cap){ctx.save();ctx.beginPath();ctx.rect(MX0,MY0,MX1-MX0,WALL-MY0);ctx.clip();ctx.beginPath();ctx.arc(g.cap.x,g.cap.y,g.cap.r,0,TAU);ctx.fill();ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.stroke();ctx.restore()}
+  else{ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.beginPath();const w=hw(yl);ctx.moveTo(CX-w,yl);ctx.quadraticCurveTo(CX,yl-w*0.5*(M.s-SMIN)/(SCAP-SMIN),CX+w,yl);ctx.stroke()}
+  if(M.rise){ctx.fillStyle=GAS;ctx.beginPath();ctx.arc(M.rise.x,M.rise.y,M.rise.r,0,TAU);ctx.fill();ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.stroke()}
+  // liquide
+  const L=[],FA=[],AI=[],vis=new Array(G.length);const fast=$('oF').checked;
+  const hole=new Map(M.holes);const airM=new Map(M.air);
+  for(let i=0;i<G.length;i++){const p=lpos(i,g);if(!p)continue;vis[i]=p;
+    if(hole.has(i)&&M.mt-hole.get(i)<1.6)continue;
+    if(airM.has(i)){AI.push({x:p.x,y:p.y,a:G[i].a+0.6*Math.sin(G[i].f3*M.ph+G[i].p3),k:airM.get(i)});continue}
+    const m={x:p.x,y:p.y,a:G[i].a+0.7*Math.sin(G[i].f3*M.ph*1.3+G[i].p3)};L.push(m);if(fast&&isFast(i))FA.push(m)}
+  if($('oH').checked){const fr=clamp(0.85-0.0025*S.Tw,0.45,0.85);ctx.beginPath();
+    for(const n of NB){const a=vis[n[0]],b=vis[n[1]];if(!a||!b||hole.has(n[0])||hole.has(n[1]))continue;if(0.5+0.5*Math.sin(n[3]*M.ph*2+n[2])>fr)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>SP*1.4||d<12)continue;const ux=dx/d,uy=dy/d;ctx.moveTo(a.x+ux*10,a.y+uy*10);ctx.lineTo(b.x-ux*10,b.y-uy*10)}
+    ctx.setLineDash([2.5,3]);ctx.strokeStyle='#4d7fae';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])}
+  if(FA.length){ctx.beginPath();for(const m of FA){ctx.moveTo(m.x+16,m.y);ctx.arc(m.x,m.y,16,0,TAU)}ctx.fillStyle='rgba(255,170,30,.55)';ctx.fill()}
+  waters(L);diat(AI);
+  // gaz
+  const GW=[],GA=[];ctx.strokeStyle='rgba(90,130,160,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
+  for(const m of M.g){const v=Math.hypot(m.vx,m.vy)||1;ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx/v*22,m.y-m.vy/v*22);(m.k==='w'?GW:GA).push(m)}ctx.stroke();
+  for(const m of M.g)m.a+=0.05;waters(GW);diat(GA);
+  for(const f of M.fx){const k=(M.mt-f.t)/1;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':f.k==='c'?'#1f5fd1':'#3e9c52';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
+  // paroi du bécher avec la rayure
+  const gr=ctx.createLinearGradient(0,WALL,0,MY1);gr.addColorStop(0,'#b9c6cf');gr.addColorStop(1,'#8c9ba6');ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(MX0,WALL);ctx.lineTo(CX-RC,WALL);ctx.lineTo(CX-RB,WALL+CD);ctx.lineTo(CX+RB,WALL+CD);ctx.lineTo(CX+RC,WALL);ctx.lineTo(MX1,WALL);ctx.lineTo(MX1,MY1);ctx.lineTo(MX0,MY1);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#5f707c';ctx.lineWidth=2;ctx.stroke();
+  const hot=clamp((S.Tw-S.T)/10,0,1);if(hot>0.02){ctx.fillStyle='rgba(230,80,40,'+(0.35*hot)+')';ctx.fillRect(MX0,WALL+2,MX1-MX0,6)}
+  txt('Paroi du bécher (fond) · θ = '+fmt(S.Tw,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
+  txt('gros plan schématique, ralenti (pas à l\'échelle)',MX1-14,MY1-14,{s:12.5,a:'right',c:'#2b3a44'});
+  if(lb)txt('rayure',CX+RC+8,WALL+24,{s:13,c:'#1f2d36'});
+  ctx.restore();
+  ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.stroke();
+  if($('oPr').checked)drawPress(pr);
+  if(lb)drawLegend()}
+function drawPress(pr){const x=MX0+12,y=MY0+10,w=372,bw=214,sc=bw/Math.max(pr.pout*1.25,30);
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,104,8);ctx.fill();ctx.stroke();
+  const poc=M.s<RC;
+  const bar=(yy,parts)=>{let xx=x+112;for(const p of parts){const L=Math.min(p[0]*sc,x+112+bw+8-xx);if(L>0){ctx.fillStyle=p[1];ctx.fillRect(xx,yy,L,14);xx+=L}}};
+  txt(poc?'Gaz de la poche':'Dans la bulle',x+8,y+20,{s:13,b:1});bar(y+9,[[pr.pv,'#2b7bd6'],[pr.pa,'#9aa7b0']]);txt(fmtP(pr.pin),x+w-8,y+20,{s:13,b:1,a:'right'});
+  txt('Autour',x+8,y+44,{s:13,b:1});bar(y+33,[[pr.P,'#5b6b76'],[pr.pe,'#7fbbe6'],[pr.L,'#b05fd0']]);txt(fmtP(pr.pout),x+w-8,y+44,{s:13,b:1,a:'right'});
+  ctx.font='11.5px "IBM Plex Sans",sans-serif';let lx=x+8;const key=(c,s)=>{ctx.fillStyle=c;ctx.fillRect(lx,y+56,10,10);txt(s,lx+13,y+65,{s:11.5});lx+=ctx.measureText(s).width+20};
+  key('#2b7bd6','vapeur');key('#9aa7b0','air');key('#5b6b76','atmosphère');key('#7fbbe6','eau');key('#b05fd0','tension sup.');
+  const d=pr.pin-pr.pout;txt('hPa',x+w-8,y+65,{s:11,a:'right',c:'#5b6b76'});
+  txt(Math.abs(d)<4?'= : la '+(poc?'poche':'bulle')+' garde sa taille':d>0?'> : la '+(poc?'poche':'bulle')+' grossit':'< : la '+(poc?'poche':'bulle')+' rétrécit',x+8,y+91,{s:14,b:1,c:Math.abs(d)<4?'#5b6b76':d>0?'#118a3c':'#1f5fd1'})}
+function drawLegend(){const x=MX1-176,y=MY0+10,fast=$('oF').checked,h=fast?192:170;
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,166,h,8);ctx.fill();ctx.stroke();
+  let yy=y+22;const row=s=>{txt(s,x+44,yy+5,{s:12.5});yy+=22};
+  waters([{x:x+20,y:yy,a:-1.57}]);row('H₂O liquide');
+  ctx.strokeStyle='rgba(90,130,160,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+12,yy);ctx.lineTo(x+32,yy);ctx.stroke();waters([{x:x+20,y:yy,a:-1.57}]);row('H₂O gaz (vapeur)');
+  diat([{x:x+20,y:yy,a:0,k:'n'}]);row('N₂ (air)');diat([{x:x+20,y:yy,a:0,k:'o'}]);row('O₂ (air)');
+  if(fast){ctx.fillStyle='rgba(255,170,30,.55)';ctx.beginPath();ctx.arc(x+20,yy,12,0,TAU);ctx.fill();waters([{x:x+20,y:yy,a:-1.57}]);row('molécule rapide')}
+  ctx.lineWidth=2.5;ctx.strokeStyle='#f08a00';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('évaporation');
+  ctx.strokeStyle='#1f5fd1';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('condensation');
+}
+function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);drawMacro();drawMicro()}
+function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
+  const L=52,R=w-60,T=16,B=h-24,Tb=teb(),tm=Math.max(10,Math.ceil(S.t/60/5)*5),y0=0,y1=Math.max(120,Math.ceil((Tb+10)/20)*20);
+  const X=t=>L+(R-L)*t/60/tm,Y=v=>B-(B-T)*(v-y0)/(y1-y0);
+  gx.font='12px "IBM Plex Sans",sans-serif';gx.fillStyle='#5b6b76';gx.strokeStyle='#e6ecf0';gx.lineWidth=1;gx.textAlign='right';
+  for(let v=y0;v<=y1;v+=20){gx.beginPath();gx.moveTo(L,Y(v));gx.lineTo(R,Y(v));gx.stroke();gx.fillText(v,L-6,Y(v)+4)}
+  gx.textAlign='center';const st=tm<=10?1:tm<=30?5:10;for(let m=0;m<=tm;m+=st){gx.beginPath();gx.moveTo(X(m*60),T);gx.lineTo(X(m*60),B);gx.stroke();gx.fillText(m,X(m*60),B+15)}
+  gx.textAlign='left';gx.fillText('θ (°C)',6,T-4>8?T-4:10);gx.fillText('t (min)',R+16,B+15);
+  gx.setLineDash([6,4]);gx.strokeStyle='#c2185b';gx.lineWidth=1.5;gx.beginPath();gx.moveTo(L,Y(Tb));gx.lineTo(R,Y(Tb));gx.stroke();gx.setLineDash([]);
+  gx.fillStyle='#c2185b';gx.textAlign='left';gx.fillText('θ éb = '+fmt(Tb,1)+' °C',L+6,Y(Tb)-5);
+  const hs=S.hist.concat([[S.t,S.T,S.Tw]]);
+  if($('oTw').checked){gx.strokeStyle='#e5533d';gx.lineWidth=1.6;gx.setLineDash([3,3]);gx.beginPath();hs.forEach((p,i)=>i?gx.lineTo(X(p[0]),Y(p[2])):gx.moveTo(X(p[0]),Y(p[2])));gx.stroke();gx.setLineDash([])}
+  gx.strokeStyle='#2b7bd6';gx.lineWidth=2.5;gx.beginPath();hs.forEach((p,i)=>i?gx.lineTo(X(p[0]),Y(p[1])):gx.moveTo(X(p[0]),Y(p[1])));gx.stroke();
+  gx.fillStyle='#2b7bd6';gx.beginPath();gx.arc(X(S.t),Y(S.T),4,0,TAU);gx.fill()}
+
+/* ---------- Panneau ---------- */
+const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
+const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
+function ui(){for(const b of $('pres').children)b.classList.toggle('on',b.dataset.k===PK);$('vP').textContent=$('sP').value+' W';
+  setH('pri','Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
+function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on;
+  if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec).';
+  if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à θ éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
+    :'L\'eau est plus chaude que sa température d\'ébullition à cette pression : elle bout en se refroidissant jusqu\'à '+fmt(Tb,1)+' °C.';
+  if(act&&S.T<Tb-0.3)return 'Au fond, l\'eau dépasse θ éb : des <b>bulles de vapeur</b> naissent, mais elles se <b>recondensent</b> en montant dans l\'eau plus froide (bruit de l\'eau qui « chante » avant de bouillir).';
+  if(ex>0.02&&S.ab.length)return 'Des <b>petites bulles</b> apparaissent sur le fond et les parois : c\'est l\'<b>air dissous</b>, moins soluble dans l\'eau chaude, qui se dégage. Ce n\'est pas encore l\'ébullition.';
+  if(!pw&&S.T<TAMB+2)return 'Eau à température ambiante. Allumer la plaque chauffante.';
+  if(!pw)return 'Plaque éteinte : l\'eau refroidit lentement.';
+  return 'L\'eau chauffe : les molécules s\'agitent de plus en plus et la pression de vapeur augmente.'}
+function panel(){const P=pext(),Tb=tebOf(P);
+  setH('cnt','<li>θ de l\'eau</li><b>'+fmt(S.T,1)+' °C</b><li>θ du fond (paroi)</li><b>'+fmt(S.Tw,1)+' °C</b><li>θ d\'ébullition</li><b>'+fmt(Tb,1)+' °C</b><li>Pression extérieure</li><b>'+fmtP(P)+' hPa</b><li>Durée</li><b>'+mmss(S.t)+'</b><li>Eau vaporisée</li><b>'+fmt(S.ev,1)+' g</b>');
+  setH('obs',obsText());$('eT').textContent=fmt(S.T,1)+' °C';$('eTb').textContent=fmt(Tb,1)+' °C'}
+
+function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
+  if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}
+    bstep(fs);mstep(fs/2);mstep(fs/2)}
+  else if(ELEVE&&!$('oPa').checked){M.mt+=fs;M.ph+=fs*Math.sqrt((S.Tw+273)/373);for(const m of M.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&M.rise?M.rise.vy*fs:0)}if(M.rise)M.rise.y-=M.rise.vy*fs}
+  drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
+  requestAnimationFrame(loop)}
+
+/* ---------- Événements ---------- */
+$('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p.p)+' hPa · θ éb '+fmt(tebOf(p.p),0)+' °C</small></button>').join('');
+for(const b of $('pres').children)b.onclick=()=>{PK=b.dataset.k;ui()};
+$('sP').oninput=()=>ui();
+$('hOn').onchange=()=>{S.on=$('hOn').checked;S.stop=0};
+$('breset').onclick=()=>{$('hOn').checked=false;reset()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+window.addEventListener('resize',resize);
+$('ver').textContent='Version '+VERSION;
+
+/* ---------- Vue élève (2e fenêtre pour le projecteur, même principe que le château d'eau) ---------- */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false;
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['hOn','oF','oH','oPr','oLb','oTw','oPa'];
+let elHK='',PTR=null;
+const rnd=(k,v)=>typeof v==='number'?Math.round(v*100)/100:v;
+function elState(){const st=Object.assign({},S);delete st.hist;const hk=S.hist.length+':'+S.hist[0][0];let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
+  return JSON.stringify({S:st,M,hist,ptr:PTR,sp:SPEED,pk:PK,p:$('sP').value,cb:CBX.map(id=>$(id).checked)},rnd)}
+function elApply(d){PK=d.pk;$('sP').value=d.p;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SPEED=d.sp;
+  const oh=S?S.hist:[];S=d.S;S.hist=d.hist||oh;M=d.M;ui();showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','ebullition-eleve',ft);elHK='';elUI()};
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({ebFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({ebFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI();if(!elFz)elHK=''};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({eb:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y};return}
+    r=gv.getBoundingClientRect();if(inR(r,x,y)){PTR={z:'g',a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}
+    const cs=[...document.querySelectorAll('.card')];for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='ebullition-eleve:hi'&&e.source){if(EW!==e.source)elHK='';EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.ebFS)goFs();else if(typeof e.data.eb==='string')elApply(JSON.parse(e.data.eb))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('ebullition-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
+for(const cb of document.querySelectorAll('input[type=checkbox]')){const lb=cb.parentNode,sync=()=>lb.classList.toggle('on',cb.checked);cb.addEventListener('change',sync);sync()}
+reset();resize();requestAnimationFrame(loop);
+window.__S=()=>S;window.__M=()=>M;window.__step=(n,d)=>{for(let i=0;i<n;i++)step(d||0.25)};window.__press=()=>press(); // pour les tests
+window.__mstep=(n,d)=>{for(let i=0;i<n;i++){bstep(d||0.05);mstep(d||0.05)}};
+// repères de l'écriture à la main (voir plus bas)
+const INKZ={sc:()=>({el:cv,k:'',tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:["#gr"],h:['.side'],ew:()=>EW,fz:()=>elFz};
+// ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
+// Chaque trait est ancré dans le repère du contenu sous le centre de son cadre, pas en pixels d'écran, pour rester au même
+// endroit quelle que soit la taille de la fenêtre (maître, vue élève) ; repères décrits par INKZ (propre à la simulation) :
+// s = scène (coordonnées du monde, onglet k) ; r = élément de INKZ.r (fractions largeur / hauteur, grands traits) ;
+// R = petit trait sur un élément de INKZ.r (centre en fractions, forme en 1/1000 de sa hauteur) ;
+// h = élément HTML sous INKZ.h (chemin) en unités de sa taille de police ; v = reste de la fenêtre (fractions).
+var INK=[],INKC=null,INKON=false;const INKCOL=['#d0021b','#1f5fd1','#13212b','#118a3c'],INKW=[3,7];
+const inkIn=(r,x,y)=>r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function inkFr(x,y){const s=INKZ.sc();if(s&&inkIn(s.el.getBoundingClientRect(),x,y))return {z:'s',k:s.k};
+  for(const sel of INKZ.r){const e=document.querySelector(sel);if(e&&inkIn(e.getBoundingClientRect(),x,y))return {z:'r',s:sel}}
+  for(const sel of INKZ.h){const R0=document.querySelector(sel),b=R0&&R0.getBoundingClientRect();if(!b||!inkIn(b,x,y))continue;
+    $('ink').style.pointerEvents='none';let t=document.elementFromPoint(x,y);$('ink').style.pointerEvents='';
+    if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');if(!t||!R0.contains(t))t=R0;
+    while(t!==R0&&!t.getBoundingClientRect().width)t=t.parentElement;
+    const p=[];for(let n=t;n!==R0;n=n.parentElement)p.unshift([...n.parentElement.children].indexOf(n));return {z:'h',s:sel,p}}
+  return {z:'v'}}
+// repère → transformation écran {ox,oy,sx,sy} (x écran = ox + sx·x local), null si le contenu n'est pas affiché
+function inkTf(f){
+  if(f.z==='v')return {ox:0,oy:0,sx:innerWidth,sy:innerHeight};
+  if(f.z==='s'){const s=INKZ.sc();return s&&s.k===f.k&&s.el.getBoundingClientRect().width?s.tf():null}
+  if(f.z==='r'||f.z==='R'){const e=document.querySelector(f.s),b=e&&e.getBoundingClientRect();if(!b||!b.width)return null;
+    if(f.z==='r')return {ox:b.left,oy:b.top,sx:b.width,sy:b.height};const k=b.height/1000;return {ox:b.left+f.a*b.width,oy:b.top+f.b*b.height,sx:k,sy:k}}
+  if(f.z==='h'){let n=document.querySelector(f.s);for(const i of f.p)n=n&&n.children[i];if(!n)return null;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return null;
+    const fs=parseFloat(getComputedStyle(n).fontSize)||16;return {ox:b.left,oy:b.top,sx:fs,sy:fs}}
+  return null}
+const inkK=()=>Math.max(.7,Math.min(2.5,Math.min(innerWidth/1366,innerHeight/768)));
+var inkRq=0;function inkReq(){if(!inkRq)inkRq=requestAnimationFrame(inkDraw)}
+function inkDraw(){inkRq=0;const c=$('ink'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin='round';const k=inkK();
+  for(const s of INKC?INK.concat([INKC]):INK){const t=inkTf(s.f);s.q=null;if(!t||!s.p.length)continue;const p=s.p,q=[];
+    for(let i=0;i<p.length;i+=2)q.push(t.ox+t.sx*p[i],t.oy+t.sy*p[i+1]);s.q=q;
+    g.strokeStyle=INKCOL[s.c]||INKCOL[0];g.lineWidth=INKW[s.w]*k;g.beginPath();g.moveTo(q[0],q[1]);
+    if(q.length===2)g.lineTo(q[0]+.01,q[1]);
+    for(let i=2;i<q.length-2;i+=2)g.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);
+    if(q.length>2)g.lineTo(q[q.length-2],q[q.length-1]);g.stroke()}
+  if(!ELEVE)inkUI()}
+addEventListener('resize',inkReq);document.addEventListener('scroll',inkReq,true);document.addEventListener('fullscreenchange',inkReq);
+setInterval(()=>{if(INK.length||INKC)inkReq()},250); // suit les changements de mise en page (onglet, volet, cartes)
+const inkPack=s=>({f:s.f,c:s.c,w:s.w,p:s.p});
+// vue élève : tous les traits à chaque changement (et toutes les 5 s, nouvelle fenêtre, dévoilement), le trait en cours au plus toutes les 40 ms
+let inkV=0,inkSV=-1,inkSW=null,inkST=0;
+function inkSend(cur){if(ELEVE)return;const w=INKZ.ew();if(!w||w.closed||INKZ.fz())return;
+  try{w.postMessage({inkEl:JSON.stringify(cur?{c:INKC&&inkPack(INKC)}:{a:INK.map(inkPack)})},'*');if(!cur){inkSV=inkV;inkSW=w;inkST=Date.now()}}catch(e){}}
+if(ELEVE)addEventListener('message',e=>{if(e.source!==window.opener||!e.data||typeof e.data.inkEl!=='string')return;
+  try{const v=JSON.parse(e.data.inkEl);if(v.a){INK=v.a;INKC=null}else INKC=v.c||null;inkReq()}catch(_){}});
+else setInterval(()=>{const w=INKZ.ew();if(w&&!w.closed&&(w!==inkSW||inkSV!==inkV||Date.now()-inkST>5000))inkSend()},500);
+function inkUI(){const n=INK.length;$('binkx').hidden=!n||INKON;$('bink').classList.toggle('on',INKON);$('inkb').hidden=!INKON;$('ink').classList.toggle('on',INKON);
+  $('inku').disabled=$('inkx').disabled=!n;
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.classList.toggle('sel',INKT===+b.dataset.c));
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.classList.toggle('sel',INKS===+b.dataset.w))}
+let INKT=0,INKS=0,INKP=null,INKPEN=false,INKSt=0;
+function inkSet(on){INKON=on;if(!on)INKC=INKP=null;inkUI();inkReq()}
+function inkChg(){inkV++;inkUI();inkReq();inkSend()}
+function inkErase(x,y){const r=12*inkK(),n=INK.length;INK=INK.filter(s=>{const q=s.q;if(!q)return true;
+    for(let i=0;i<q.length;i+=2)if(Math.hypot(q[i]-x,q[i+1]-y)<r+INKW[s.w]*inkK()/2)return false;
+    for(let i=2;i<q.length;i+=2){const ax=q[i-2],ay=q[i-1],bx=q[i]-ax,by=q[i+1]-ay,L=bx*bx+by*by||1,u=Math.max(0,Math.min(1,((x-ax)*bx+(y-ay)*by)/L));if(Math.hypot(ax+u*bx-x,ay+u*by-y)<r)return false}return true});
+  if(INK.length!==n)inkChg()}
+if(!ELEVE){const c=$('ink');
+  const loc=(x,y)=>{const t=INKC&&inkTf(INKC.f);return t&&[+((x-t.ox)/t.sx).toFixed(4),+((y-t.oy)/t.sy).toFixed(4)]};
+  c.addEventListener('pointerdown',e=>{if(!INKON||INKP!==null)return;if(e.pointerType==='pen')INKPEN=true;else if(e.pointerType==='touch'&&INKPEN)return; // paume ignorée quand on écrit au stylet
+    e.preventDefault();INKP=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const er=INKT<0||(e.buttons&32);if(er){INKC=null;INKP={id:e.pointerId,er:1};inkErase(e.clientX,e.clientY);return}
+    INKC={f:inkFr(e.clientX,e.clientY),c:INKT,w:INKS,p:[]};const q=loc(e.clientX,e.clientY);if(!q){INKC=null;INKP=null;return}INKC.p.push(...q);INKP={id:e.pointerId};inkReq()});
+  c.addEventListener('pointermove',e=>{if(!INKP||INKP.id!==e.pointerId)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(INKP.er){for(const v of evs.length?evs:[e])inkErase(v.clientX,v.clientY);return}
+    const p=INKC.p;for(const v of evs.length?evs:[e]){const q=loc(v.clientX,v.clientY);if(!q)continue;const t=inkTf(INKC.f),n=p.length;
+      if(Math.hypot((q[0]-p[n-2])*t.sx,(q[1]-p[n-1])*t.sy)>=1.5)p.push(...q)}
+    inkReq();const now=performance.now();if(now-INKSt>40){INKSt=now;inkSend(true)}});
+  // trait fini : ré-ancré dans le repère du contenu au centre de son cadre (ex. cercle autour d'un objet → suit l'objet)
+  const reanc=s=>{const t=inkTf(s.f);if(!t)return;const p=s.p;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const X=[],Y=[];
+    for(let i=0;i<p.length;i+=2){const x=t.ox+t.sx*p[i],y=t.oy+t.sy*p[i+1];X.push(x);Y.push(y);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    let f=inkFr((x0+x1)/2,(y0+y1)/2);
+    // petit trait sur un graphique (lettre, cercle, croix) : forme gardée ; grand trait : chaque point en fractions (suit les axes)
+    if(f.z==='r'){const g=inkTf(f);if(Math.max(x1-x0,y1-y0)<.25*Math.min(g.sx,g.sy))
+      f={z:'R',s:f.s,a:+(((x0+x1)/2-g.ox)/g.sx).toFixed(4),b:+(((y0+y1)/2-g.oy)/g.sy).toFixed(4)}}
+    const u=inkTf(f);if(!u)return;s.f=f;s.p=[];X.forEach((x,i)=>s.p.push(+((x-u.ox)/u.sx).toFixed(4),+((Y[i]-u.oy)/u.sy).toFixed(4)))};
+  const end=e=>{if(!INKP||INKP.id!==e.pointerId)return;if(INKC){reanc(INKC);INK.push(INKC);INKC=null;inkSend(true)}INKP=null;inkChg()};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
+  $('binkx').onclick=$('inkx').onclick=()=>{INK=[];inkChg()};$('inku').onclick=()=>{INK.pop();inkChg()};
+  $('inkmv').onclick=()=>$('inkb').classList.toggle('bas');
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.onclick=()=>{INKT=+b.dataset.c;inkUI()});
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.onclick=()=>{INKS=+b.dataset.w;if(INKT<0)INKT=0;inkUI()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INKON)inkSet(false)});inkUI()}
+</script>
+</body>
+</html>
