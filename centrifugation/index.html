@@ -115,7 +115,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -156,12 +156,17 @@ function sedStep(dt,v){
     F[i]=a<=b?Math.min(flux(a,v),flux(b,v)):((b<PST&&PST<a)?flux(PST,v):Math.max(flux(a,v),flux(b,v)))}
   for(let i=0;i<N;i++)p[i]+=dt/DZ*(F[i]-F[i+1]);
 }
-function advance(dtMin,G){
+function advance(dtMin,G,ramp){
   const v=VRBC*G,dmax=0.8*DZ/v,n=Math.ceil(dtMin/dmax),dt=dtMin/n;
   for(let k=0;k<n;k++)sedStep(dt,v);
   S.pf+=VPLT*G*dtMin;
-  S.tsim+=dtMin;S.runT+=dtMin;
+  if(!ramp){S.tsim+=dtMin;S.runT+=dtMin}
 }
+// pendant l'accélération et le freinage (1.0.8) : la séparation se fait aussi, avec l'accélération du moment (godet aligné sur la résultante : √(1+a²) g)
+// bascule lente (< n1) : temps simulé réel ≈ 15 s, non compté ; montée et descente de la vitesse (1,5 s chacune) : comptées dans la durée choisie
+function rampSed(dt){if(S.rpm<1)return;const a=1.118e-5*RROT*S.rpm*S.rpm,G=Math.sqrt(1+a*a),n1=nOf(Math.min(TH1,swAng(SPD)));
+  if(S.rpm<=n1+1e-6)advance(0.25/4*dt,G,true);else advance(DUR/RUN*dt,G,false)}
+const runEnd=()=>DUR-(SPD?DUR/RUN*1.5:0);   // le plateau s'arrête assez tôt pour que le freinage complète la durée choisie
 /* couches : plasma (φ < 2 %), zone trouble (globules en suspension), culot (φ > 80 % de φm) */
 function layers(){
   const p=S.phi;let i1=0;while(i1<N&&p[i1]<0.02)i1++;
@@ -186,17 +191,17 @@ function step(dt){
     const th1=Math.min(TH1,swAng(tgt)),n1=nOf(th1);
     if(S.rpm<n1-1e-6)S.rpm=nOf(Math.min(th1,swAng(S.rpm)+th1*dt/4));
     else S.rpm=Math.min(tgt,S.rpm+(tgt-n1)*dt/1.5);
-    if(S.rpm>=tgt){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
+    rampSed(dt);if(S.rpm>=tgt){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
   else if(S.ph==='run'){
-    const dm=Math.min(DUR-S.runT,DUR/RUN*dt);if(dm>0)advance(dm,rcf(tgt));
+    const dm=Math.min(runEnd()-S.runT,DUR/RUN*dt);if(dm>0)advance(dm,rcf(tgt));
     S.rpm=tgt;if(tgt)S.spun=true;
-    if(S.runT>=DUR-1e-9){if(tgt){S.ph='dec';S.pt=0}else{S.ph='idle';upd()}}
+    if(S.runT>=runEnd()-1e-9){if(tgt){S.ph='dec';S.pt=0}else{S.ph='idle';upd()}}
   }
   else if(S.ph==='dec'){  // arrêt (1.0.4) : inverse du démarrage
     const th1=Math.min(TH1,swAng(tgt)),n1=nOf(th1);
     if(S.rpm>n1+1e-6)S.rpm=Math.max(n1,S.rpm-(tgt-n1)*dt/1.5);
     else S.rpm=nOf(Math.max(0,swAng(S.rpm)-th1*dt/4));
-    if(S.rpm<0.5){S.rpm=0;S.ph='idle';upd()}}
+    rampSed(dt);if(S.rpm<0.5){S.rpm=0;S.ph='idle';const r=DUR-S.runT;if(r>0&&r<0.02*DUR){S.runT=DUR;S.tsim+=r}upd()}}
   else if(S.ph==='wob'){S.pt+=dt;S.rpm=Math.min(700,S.rpm+600*dt);S.wob=Math.min(1,S.pt/1.5);
     if(S.pt>2.2){S.ph='dec2';S.msg='unbal';upd()}}
   else if(S.ph==='dec2'){S.rpm=Math.max(0,S.rpm-500*dt);S.wob=S.rpm/700;if(S.rpm<=0){S.rpm=0;S.wob=0;S.ph='idle';upd()}}
