@@ -8,7 +8,7 @@
 | `dilution/` | utilisable, en production | 1.0.22 | `docs/dilution/` |
 | `savon/` | utilisable, en production | 1.0.11 | `docs/savon/` |
 | `chateau-eau/` | utilisable, en production | 1.0.13 | `docs/chateau-eau/` |
-| `tamisage/` | utilisable, en production (1.0.5 ; 1.0.6 sur dev) | 1.0.6 | `docs/tamisage/` |
+| `tamisage/` | utilisable, en production (1.0.5 ; 1.0.7 sur dev) | 1.0.7 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.10 | `docs/centrifugation/` |
 | `distillation/` | en développement (dev) | 1.0.1 | `docs/distillation/` |
 
