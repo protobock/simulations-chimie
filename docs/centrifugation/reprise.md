@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.5)
+## Où on en est (9 décembre 2026, version 1.0.6)
 Créée le 8.12.2026. Version 1.0.5 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.6 (Pascal) : coupe animée : 4 bras à l'azimut `S.ang` + k·90° (même angle que la vue de dessus), projection de face avec obliquité E = 0,12, raccourci des godets selon l'angle, dessin de l'arrière vers l'avant ; flèche Forces sur le tube de sang quand il est de profil. Pas encore en production.
 - 1.0.5 (Pascal) : option « Échelle en % » décochée par défaut.
 - 1.0.4 (Pascal) : bascule régulière : au démarrage, l'angle des godets croît linéairement jusqu'à 88° (`TH1`) en 4 s (vitesse `nOf(θ)`), puis la vitesse monte à la consigne en 1,5 s ; arrêt inverse (remplace les rampes de 1.0.2).
 - 1.0.3 (Pascal) : tableau « Mesure des couches » et bouton « Mesurer » supprimés (l'hématocrite reste dans l'Observation et sur l'échelle en %).
