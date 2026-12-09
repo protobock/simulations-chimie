@@ -92,7 +92,6 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
     <div class="acts">
       <button id="bgo"><span class="ic">▶</span>Lancer</button>
       <button id="bstop"><span class="ic">■</span>Arrêter</button>
-      <button id="bmeas"><span class="ic">📏</span>Mesurer les couches</button>
       <button id="bnew"><span class="ic">↺</span>Nouveau tube</button>
     </div>
   </section>
@@ -116,7 +115,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -138,14 +137,13 @@ const VRBC=2*Math.pow(2.78e-6,2)*75*9.81/(9*1.2e-3)*6e4;   // mm/min à 1 g (≈
 const VPLT=2*Math.pow(1.24e-6,2)*15*9.81/(9*1.2e-3)*6e4;   // plaquettes, mm/min à 1 g
 const PHM=0.96,NH=2.7;                     // fraction volumique des globules tassés ; coefficient de la sédimentation gênée
 const L=80,N=160,DZ=L/N;                   // colonne de sang : 80 mm, 160 tranches
-const VT=5;                                // volume de sang dans le tube (mL)
 const RUN=8;                               // durée affichée d'une centrifugation (s réelles), quelle que soit la durée simulée
 const TAU=Math.PI*2;
 let SMP=SMPS[0],SPD=3000,DUR=10;
 let S;
 function reset(){
   const phi=new Float64Array(N).fill(SMP.ht*PHM);
-  S={phi,pf:0,tsim:0,runT:0,ph:'idle',pt:0,rpm:0,ang:0,wob:0,meas:false,msg:null,G:1,spun:false,lastSpd:SPD};
+  S={phi,pf:0,tsim:0,runT:0,ph:'idle',pt:0,rpm:0,ang:0,wob:0,msg:null,G:1,spun:false,lastSpd:SPD};
   buildPanel();upd();
 }
 /* ---------- Sédimentation : modèle de Kynch (1D), flux de Godunov ----------
@@ -174,14 +172,13 @@ function layers(){
 /* ---------- Actions ---------- */
 function go(){
   if(S.ph!=='idle')return;
-  S.msg=null;S.meas=false;S.runT=0;S.pt=0;S.lastSpd=SPD;
+  S.msg=null;S.runT=0;S.pt=0;S.lastSpd=SPD;
   if(SPD===0){S.ph='run';S.G=1}
   else if(!$('bal').checked){S.ph='wob';S.G=0}
   else{S.ph='acc';S.G=0}
   upd();
 }
 function stop(){if(S.ph==='acc'||S.ph==='run'){if(SPD===0){S.ph='idle'}else{S.ph='dec';S.pt=0}upd()}}
-function measure(){if(S.ph!=='idle')return;S.meas=true;upd()}
 /* ---------- Simulation (temps réel dt en s) ---------- */
 function step(dt){
   const tgt=SPD;
@@ -233,7 +230,6 @@ function upd(){
   const busy=S.ph!=='idle';
   $('bgo').classList.toggle('dis',busy);
   $('bstop').classList.toggle('dis',!(S.ph==='acc'||S.ph==='run'));
-  $('bmeas').classList.toggle('dis',busy||S.meas);
   setOn();
 }
 function setOn(){
@@ -395,39 +391,15 @@ function drawCut(sw,wb){
     ctx.textAlign='left';ctx.fillText('axe',cx+9,CY+150);
     ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-168,CY+176)}
 }
-/* Mesure des couches (tableau dessiné : visible aussi dans la vue élève) */
-function drawMeas(){
-  const x0=760,w=225;let y=150;const Ly=layers(),Nm=names(),m=S.meas;
-  F(600,16);ctx.fillStyle='#13212b';ctx.textAlign='left';ctx.fillText('Mesure des couches',x0,y);
-  F(400,13);ctx.fillStyle='#5b6b76';ctx.fillText('tube de '+VT+' mL de sang',x0,y+18);
-  y+=30;
-  const rows=[[Nm.pl,Ly.pl,rgb(SMP.dry?C_SE:C_PL)]];
-  if(Ly.mid>0.005)rows.push(['Zone trouble',Ly.mid,rgb(C_BL)]);
-  rows.push([SMP.dry?'Caillot':'Globules rouges',Ly.sed,rgb(SMP.dry?C_CL:C_PK)]);
-  rows.forEach((r,i)=>{const yy=y+34*i+24;ctx.fillStyle=r[2];ctx.fillRect(x0,yy-15,14,18);ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;ctx.strokeRect(x0,yy-15,14,18);
-    F(600,14);ctx.fillStyle='#13212b';ctx.textAlign='left';ctx.fillText(r[0],x0+20,yy);
-    F(400,14);ctx.textAlign='right';ctx.fillStyle=m?'#13212b':'#8a99a6';
-    ctx.fillText(m?fmt(VT*r[1],1)+' mL':'— mL',x0+w-58,yy+16);ctx.fillText(m?fmt(100*r[1],0)+' %':'— %',x0+w,yy+16);
-    ctx.fillStyle='#d5dde3';ctx.fillRect(x0,yy+22,w,1)});
-  y+=34*rows.length+44;
-  if(m&&!SMP.dry){
-    F(700,16);ctx.textAlign='left';ctx.fillStyle=Ly.done?'#c2185b':'#8a99a6';
-    ctx.fillText(Ly.done?'Hématocrite : '+fmt(100*Ly.sed,0)+' %':'Hématocrite : pas lisible',x0,y);
-    F(400,13);ctx.fillStyle='#5b6b76';
-    ['Valeurs usuelles* :','hommes ≈ 40 à 54 %','femmes ≈ 37 à 47 %'].forEach((t,i)=>ctx.fillText(t,x0,y+22+18*i));
-  }else if(m&&SMP.dry){F(400,13.5);ctx.textAlign='left';ctx.fillStyle='#5b6b76';
-    ['Sérum = plasma sans les protéines','de la coagulation (fibrinogène),','restées dans le caillot.'].forEach((t,i)=>ctx.fillText(t,x0,y+18*i))}
-  else if(!ELEVE&&S.ph==='idle'&&S.tsim>0){F(400,13);ctx.textAlign='left';ctx.fillStyle='#5b6b76';ctx.fillText('(cliquez sur « Mesurer les couches »)',x0,y)}
-}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(K,0,0,K,OX,OY);
-  drawRotor();drawTube();drawMeas();
+  drawRotor();drawTube();   // tableau « Mesure des couches » supprimé (1.0.3)
 }
 let tPrev=0;
 function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE)step(dt);draw();requestAnimationFrame(loop)}
 /* ---------- Événements ---------- */
-$('bgo').onclick=go;$('bstop').onclick=stop;$('bmeas').onclick=measure;$('bnew').onclick=()=>{if(S.ph==='idle')reset()};
+$('bgo').onclick=go;$('bstop').onclick=stop;$('bnew').onclick=()=>{if(S.ph==='idle')reset()};
 $('smps').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SMP=SMPS.find(m=>m.id===b.dataset.k);reset()};
 $('spds').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SPD=+b.dataset.k;S.msg=null;upd()};
 $('durs').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;DUR=+b.dataset.k;upd()};
@@ -445,7 +417,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
 const CBX=['oLb','oSc','oFo','bal'];
 function elState(){
-  const st={};for(const k of['pf','tsim','runT','ph','rpm','ang','wob','meas','msg','spun'])st[k]=S[k];
+  const st={};for(const k of['pf','tsim','runT','ph','rpm','ang','wob','msg','spun'])st[k]=S[k];
   return JSON.stringify({smp:SMP.id,spd:SPD,dur:DUR,phi:Array.from(S.phi,v=>Math.round(v*1e4)/1e4),st,obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
 function elApply(d){
   if(d.smp!==SMP.id){SMP=SMPS.find(m=>m.id===d.smp);reset()}
