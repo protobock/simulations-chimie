@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.1)
+## Où on en est (8 décembre 2026, version 1.0.2)
 Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.2 (Pascal) : afficheur (tr/min, g, chrono) supprimé ; démarrage lent (`acc` : 0 → 150 tr/min en 3,5 s puis consigne en 1,5 s ; `dec` symétrique, 150 → 0 en 3 s) ; bascule des godets réaliste `swing(n)` : tan θ = ω²r/g ; coupe : tubes aux proportions du tube vu de côté (`TWC`, `TLC`, `AIRC`), pivots rapprochés de l'axe.
 - 1.0.1 (Pascal) : coupe de côté (`drawCut`, sous la vue de dessus réduite `SC` = 0,64) : carrosserie, couvercle, cuve, moteur, axe, bras ; godets qui basculent de la verticale à l'horizontale avec la vitesse (`sw` = rpm/300), tube de sang coloré selon le profil, tube d'eau en face ; flèche de rotation ; option Forces : flèche vers l'extérieur.
 - Échantillons (`SMPS`, boutons) : normal, anémie, polyglobulie, tube sec (caillot). Couleur du bouchon : EDTA violet, tube sec rouge.
 - Centrifugeuse : vitesses `SPDS` (repos = 1 g, 500 à 4000 tr/min), durées `DURS` (1 min à 24 h), rotor `RROT` = 10 cm, `rcf(n)`. Case « Tube d'équilibrage en face » : sans elle, le rotor vibre et s'arrête (`ph` = `wob` puis `dec2`, `S.msg='unbal'`).

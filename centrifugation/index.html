@@ -116,7 +116,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -185,13 +185,14 @@ function measure(){if(S.ph!=='idle')return;S.meas=true;upd()}
 /* ---------- Simulation (temps réel dt en s) ---------- */
 function step(dt){
   const tgt=SPD;
-  if(S.ph==='acc'){S.pt+=dt;S.rpm=tgt*Math.min(1,S.pt/1.2);if(S.pt>=1.2){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
+  if(S.ph==='acc'){S.pt+=dt;  // démarrage lent (1.0.2) : 0 → 150 tr/min en 3,5 s (les godets basculent), puis jusqu'à la consigne en 1,5 s
+    S.rpm=S.pt<3.5?150*S.pt/3.5:Math.min(tgt,150+(tgt-150)*(S.pt-3.5)/1.5);if(S.pt>=5){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
   else if(S.ph==='run'){
     const dm=Math.min(DUR-S.runT,DUR/RUN*dt);if(dm>0)advance(dm,rcf(tgt));
     S.rpm=tgt;if(tgt)S.spun=true;
     if(S.runT>=DUR-1e-9){if(tgt){S.ph='dec';S.pt=0}else{S.ph='idle';upd()}}
   }
-  else if(S.ph==='dec'){S.pt+=dt;S.rpm=Math.max(0,S.rpm-tgt*dt/1.5);if(S.rpm<=0){S.rpm=0;S.ph='idle';upd()}}
+  else if(S.ph==='dec'){S.pt+=dt;S.rpm=Math.max(0,S.rpm>150?Math.max(150,S.rpm-(tgt-150)*dt/1.5):S.rpm-150*dt/3);if(S.rpm<=0){S.rpm=0;S.ph='idle';upd()}}
   else if(S.ph==='wob'){S.pt+=dt;S.rpm=Math.min(700,S.rpm+600*dt);S.wob=Math.min(1,S.pt/1.5);
     if(S.pt>2.2){S.ph='dec2';S.msg='unbal';upd()}}
   else if(S.ph==='dec2'){S.rpm=Math.max(0,S.rpm-500*dt);S.wob=S.rpm/700;if(S.rpm<=0){S.rpm=0;S.wob=0;S.ph='idle';upd()}}
@@ -309,18 +310,11 @@ function drawTube(){
 function arrow(x0,y0,x1,y1,c){const a=Math.atan2(y1-y0,x1-x0);ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-10*Math.cos(a),y1-10*Math.sin(a));ctx.stroke();
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-16*Math.cos(a-0.45),y1-16*Math.sin(a-0.45));ctx.lineTo(x1-16*Math.cos(a+0.45),y1-16*Math.sin(a+0.45));ctx.closePath();ctx.fill()}
 /* Centrifugeuse vue de dessus : rotor à godets oscillants ; quand il tourne, les tubes se couchent, le fond vers l'extérieur */
-const RX=235,RY=250,RR=185,SC=0.64;       // vue de dessus réduite (1.0.1) pour laisser la place à la coupe
+const RX=235,RY=175,RR=185,SC=0.64;       // vue de dessus réduite (1.0.1) pour laisser la place à la coupe
+// bascule des godets (0 = vertical, 1 = horizontal) : tan θ = ω²r/g (1.0.2)
+const swing=n=>Math.atan(1.118e-5*RROT*n*n)/(Math.PI/2);
 function drawRotor(){
-  const sw=Math.max(0,Math.min(1,S.rpm/300)),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
-  // afficheur
-  ctx.fillStyle='#1d2a33';ctx.beginPath();ctx.roundRect(40,8,390,68,10);ctx.fill();
-  ctx.fillStyle='#7cf3c0';F(700,26);ctx.textAlign='left';
-  const run=S.ph!=='idle'||S.rpm>0;
-  ctx.fillText(SPD||S.ph!=='run'?Math.round(S.rpm)+' tr/min':'repos',56,40);
-  ctx.textAlign='right';ctx.fillText(ftime(S.ph==='idle'?0:S.runT),414,40);
-  F(400,14);ctx.fillStyle='#a9c4d2';ctx.textAlign='left';
-  ctx.fillText(S.rpm>0?'accélération : '+fmt(rcf(S.rpm),0)+' g':(SPD?'consigne : '+SPD+' tr/min = '+fmt(rcf(SPD),0)+' g':'tube au repos dans un portoir : 1 g'),56,64);
-  ctx.textAlign='right';ctx.fillText('durée : '+durName(DUR),414,64);
+  const sw=swing(S.rpm),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
   ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(SC,SC);
   // cuve
   ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,RR+18,0,TAU);ctx.fill();ctx.stroke();
@@ -360,44 +354,46 @@ function drawRotor(){
   if(S.msg==='unbal'||S.ph==='wob'){F(700,20);ctx.fillStyle='#c62828';ctx.fillText('⚠ Déséquilibre',RX,RY+6)}
   drawCut(sw,wb);
 }
-/* Coupe de côté (1.0.1) : schéma dans le plan des deux godets ; au repos les godets pendent, en tournant ils basculent à l'horizontale */
-const CY=450;                              // haut de la coupe
+/* Coupe de côté (1.0.1) : schéma dans le plan des deux godets ; au repos les godets pendent, en tournant ils basculent à l'horizontale.
+   1.0.2 : tubes aux proportions du tube vu de côté (longueur/largeur ≈ 7,6 ; 12,7 % d'air au-dessus du sang). */
+const CY=368;                              // haut de la coupe
+const TWC=14,TLC=Math.round(TWC*(Y1-YT)/(2*TR)),AIRC=(Y0-YT)/(Y1-YT);
 function drawCut(sw,wb){
-  const cx=RX+wb,lb=$('oLb').checked,bal=$('bal').checked,py=CY+62,ax=96,th=sw*Math.PI/2;
+  const cx=RX+wb,lb=$('oLb').checked,bal=$('bal').checked,py=CY+46,ax=50,th=sw*Math.PI/2,hw=TWC/2;
   F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse en coupe (de côté)',RX,CY-8);
   // carrosserie et couvercle
-  ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx-185,CY,370,184,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx-185,CY,370,216,10);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d3dbe1';ctx.fillRect(cx-185,CY,370,14);ctx.strokeRect(cx-185,CY,370,14);
   // cuve
-  ctx.fillStyle='#fbfcfd';ctx.beginPath();ctx.roundRect(cx-172,CY+22,344,128,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fbfcfd';ctx.beginPath();ctx.roundRect(cx-176,CY+22,352,160,8);ctx.fill();ctx.stroke();
   // moteur et axe
-  ctx.fillStyle='#7d8893';ctx.beginPath();ctx.roundRect(cx-34,CY+152,68,26,5);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#9aa5ae';ctx.fillRect(cx-5,py,10,CY+152-py);ctx.strokeRect(cx-5,py,10,CY+152-py);
+  ctx.fillStyle='#7d8893';ctx.beginPath();ctx.roundRect(cx-34,CY+186,68,24,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#9aa5ae';ctx.fillRect(cx-5,py,10,CY+186-py);ctx.strokeRect(cx-5,py,10,CY+186-py);
   // rotor : moyeu et bras jusqu'aux axes des godets
   ctx.fillStyle='#9aa5ae';ctx.fillRect(cx-ax,py-5,2*ax,10);ctx.strokeRect(cx-ax,py-5,2*ax,10);
   ctx.fillStyle='#7d8893';ctx.beginPath();ctx.roundRect(cx-20,py-12,40,22,4);ctx.fill();ctx.stroke();
   for(const sd of[1,-1]){
     ctx.save();ctx.translate(cx+sd*ax,py);ctx.rotate(Math.PI/2-sd*th);if(sd<0)ctx.scale(1,-1);
     // godet (le long de +x : de l'axe de bascule vers le fond)
-    ctx.fillStyle='#b9c3cb';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(4,-15,72,30,[3,12,12,3]);ctx.fill();ctx.stroke();
+    const gl=TLC+12;ctx.fillStyle='#b9c3cb';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(2,-hw-4,gl,TWC+8,[3,hw+4,hw+4,3]);ctx.fill();ctx.stroke();
     const tube=sd>0?'s':(bal?'w':null);
-    if(tube){const x0=8,len=64;ctx.save();ctx.beginPath();ctx.roundRect(x0,-9,len,18,[2,9,9,2]);ctx.clip();
-      if(tube==='s'){const a=x0+len*0.22,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-9,a-x0,18);
-        for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-9,(b-a)/N+0.6,18)}}
-      else{ctx.fillStyle='#dcecf7';ctx.fillRect(x0,-9,len,18);ctx.fillStyle='#a9d0ec';ctx.fillRect(x0+len*0.22,-9,len,18)}
-      ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x0,-9,len,18,[2,9,9,2]);ctx.stroke();
-      ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-3,-11,7,22)}
+    if(tube){const x0=8,len=TLC;ctx.save();ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.clip();
+      const a=x0+len*AIRC,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-hw,a-x0,TWC);
+      if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-hw,(b-a)/N+0.6,TWC)}}
+      else{ctx.fillStyle='#a9d0ec';ctx.fillRect(a,-hw,b-a,TWC)}
+      ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.stroke();
+      ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-4,-hw-2,8,TWC+4)}
     ctx.restore();
     ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(cx+sd*ax,py,4,0,TAU);ctx.fill();   // axe de bascule
   }
   // rotation autour de l'axe
-  if(S.rpm>0){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,py-24,46,9,0,0.15*Math.PI,1.85*Math.PI);ctx.stroke();
-    const a=1.85*Math.PI,x=cx+46*Math.cos(a),y=py-24+9*Math.sin(a);ctx.fillStyle='#c2185b';ctx.beginPath();ctx.moveTo(x+8,y+1);ctx.lineTo(x-4,y-6);ctx.lineTo(x-3,y+7);ctx.closePath();ctx.fill()}
-  if($('oFo').checked&&S.rpm>0&&sw>0.9)arrow(cx+ax+14,py-30,cx+ax+70,py-30,'#0e7490');
-  if(lb){F(400,12.5);ctx.fillStyle='#5b6b76';ctx.textAlign='center';
-    ctx.fillStyle='#fff';ctx.fillText('moteur',cx,CY+170);ctx.fillStyle='#5b6b76';ctx.fillText('couvercle',cx+120,CY+11);
-    ctx.textAlign='left';ctx.fillText('axe',cx+9,CY+140);
-    ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-165,CY+40)}
+  if(S.rpm>0){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,py-22,40,8,0,0.15*Math.PI,1.85*Math.PI);ctx.stroke();
+    const a=1.85*Math.PI,x=cx+40*Math.cos(a),y=py-22+8*Math.sin(a);ctx.fillStyle='#c2185b';ctx.beginPath();ctx.moveTo(x+8,y+1);ctx.lineTo(x-4,y-6);ctx.lineTo(x-3,y+7);ctx.closePath();ctx.fill()}
+  if($('oFo').checked&&S.rpm>0&&sw>0.9)arrow(cx+ax+40,py+28,cx+ax+110,py+28,'#0e7490');
+  if(lb){F(400,12.5);ctx.textAlign='center';
+    ctx.fillStyle='#fff';ctx.fillText('moteur',cx,CY+202);ctx.fillStyle='#5b6b76';ctx.fillText('couvercle',cx+120,CY+11);
+    ctx.textAlign='left';ctx.fillText('axe',cx+9,CY+150);
+    ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-168,CY+176)}
 }
 /* Mesure des couches (tableau dessiné : visible aussi dans la vue élève) */
 function drawMeas(){
