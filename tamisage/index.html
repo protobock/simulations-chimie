@@ -119,6 +119,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <div class="stagew">
   <div class="optbar">
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="o3" checked>Vue 3D</label>
     <label><input type="checkbox" id="oTv" checked>Vue de dessus</label>
     <span class="rd">Colonne : grains agrandis (schéma). Vue de dessus : à l'échelle.</span>
   </div>
@@ -129,7 +130,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -214,7 +215,7 @@ function layout(t){
     for(let c=a;c<=b;c++){const dx=c-best.x;if(Math.abs(dx)>g.r)continue;const v=best.h+Math.sqrt(g.r*g.r-dx*dx)*0.85;if(v>hm[c])hm[c]=v}
     g.h=best.h;g.tx=CX0+best.x;g.ty=t.y1-best.h-(t.m?3:6);
   }
-  t.hm=hm;
+  t.hm=hm;layout3(t);
 }
 function layoutAll(){S.trays.forEach(layout)}
 
@@ -394,6 +395,7 @@ function draw(){
   ctx.setTransform(K,0,0,K,OX,OY);
   const lb=$('oLb').checked,tv=$('oTv').checked;
   const dx=S.shake?Math.sin(S.ph)*5*Math.min(1,S.shake/20,(SHAKE-S.shake)/20+0.05):0;
+  if($('o3').checked)draw3D(dx,lb,tv);else{
   ctx.save();ctx.translate(dx,0);
   const x0=CX0-RIM,x1=CX0+TW,T0=S.trays[0],lid=S.poured&&!S.pour;
   // intérieur des cadres (paroi du fond, vue en coupe)
@@ -442,12 +444,13 @@ function draw(){
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',CX0+TW/2,S.trays[0].y0-14)}
   if(S.pour&&S.pour<90)drawBeaker();
   if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',CX0+TW/2,S.trays[0].y0-14)}
+  }
   if(tv)drawTop();
   drawPe();
 }
-function drawBeaker(){ // bécher en verre qui bascule, avec bec verseur et graduations
+function drawBeaker(bx,by){ // bécher en verre qui bascule, avec bec verseur et graduations
   const t=Math.min(1,S.pour/18),lv=Math.max(0,1-S.pour/75);
-  ctx.save();ctx.translate(CX0+TW/2+60,S.trays[0].y0-62);ctx.rotate(-1.9*t);
+  ctx.save();if(bx===undefined){bx=CX0+TW/2+60;by=S.trays[0].y0-62}ctx.translate(bx,by);ctx.rotate(-1.9*t);
   // contenu
   if(lv>0){ctx.save();ctx.beginPath();ctx.rect(-24,-32,48,60);ctx.clip();
     ctx.rotate(1.9*t);const yy=28-60*lv*0.75;ctx.fillStyle=MIX.comp[0].col;ctx.fillRect(-80,yy-20,160,120);
@@ -458,6 +461,104 @@ function drawBeaker(){ // bécher en verre qui bascule, avec bec verseur et grad
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(18,-26);ctx.lineTo(18,20);ctx.stroke();
   ctx.restore();
 }
+
+/* ---------- Vue 3D orientable (1.0.6) ----------
+   Dessin 3D fait à la main dans le canevas 2D (pas de bibliothèque) : projection en perspective, tri des objets par profondeur.
+   La simulation reste celle de la coupe (passage des mailles, pesée) ; chaque tamis a en plus un tas 3D (carte des hauteurs
+   sur une grille, `layout3`) ; les grains qui tombent suivent la hauteur de la coupe, rapportée aux tamis 3D. */
+const R3=118,RS=1.5,G3=4,N3=Math.ceil(2*R3/G3)+1;   // rayon des tamis, agrandissement des grains, pas de la grille
+const V3={a:-0.55,b:0.42,z:1.12,cx:272,cy:310};          // lacet, inclinaison, zoom, centre à l'écran
+function layout3(t){
+  const hm=new Float32Array(N3*N3),R=R3-4;
+  for(const g of t.g){const r=g.r*RS,rho0=Math.min(1,Math.abs(g.px-TW/2)/(TW/2)*1.15);let best=null;
+    const fr=x=>x-Math.floor(x),spread=0.4+0.6*rho0;
+    for(const [s,q] of [[g.s1,g.s2],[g.s2,g.s3],[g.s3,g.s1],[fr(g.s1+g.s2),g.s3],[fr(g.s2+g.s3),g.s1],[fr(g.s1+g.s3),g.s2]]){
+      const rho=(R-r)*Math.sqrt(q)*spread,th=TAU*s,u=rho*Math.cos(th),v=rho*Math.sin(th);
+      let h=r;const i0=Math.max(0,Math.floor((u-r+R3)/G3)),i1=Math.min(N3-1,Math.ceil((u+r+R3)/G3)),j0=Math.max(0,Math.floor((v-r+R3)/G3)),j1=Math.min(N3-1,Math.ceil((v+r+R3)/G3));
+      for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const du=i*G3-R3-u,dv=j*G3-R3-v,d2=du*du+dv*dv;if(d2<r*r){const z=hm[i*N3+j]+Math.sqrt(r*r-d2);if(z>h)h=z}}
+      if(!best||h<best.h-0.5)best={u,v,h,i0,i1,j0,j1};}
+    const r2=r*r;for(let i=best.i0;i<=best.i1;i++)for(let j=best.j0;j<=best.j1;j++){const du=i*G3-R3-best.u,dv=j*G3-R3-best.v,d2=du*du+dv*dv;if(d2<r2){const z=best.h+Math.sqrt(r2-d2)*0.85;if(z>hm[i*N3+j])hm[i*N3+j]=z}}
+    g.u=best.u;g.v=best.v;g.h3=best.h;}
+}
+function H3(){return Math.min(78,330/S.trays.length)}             // hauteur d'un tamis 3D
+function base3(i){return (S.trays.length-1-i)*H3()}               // bas du tamis i (0 = haut de la colonne)
+// hauteur 3D d'un grain : tas 3D s'il est posé, sinon sa hauteur dans la coupe rapportée aux tamis 3D
+function Y3(g){const T=S.trays,i=g.tray|0,t=T[i];
+  if(Math.abs(g.y-g.ty)<1.5&&t)return base3(i)+5+g.h3;
+  const y=g.y;for(let j=0;j<T.length;j++){const q=T[j];if(y>=q.y0&&y<=q.y1)return base3(j)+5+(q.y1-y)/(q.y1-q.y0)*H3()}
+  const T0=T[0];return base3(0)+H3()+(T0.y0-y)*H3()/(T0.y1-T0.y0)}
+let PR={ca:1,sa:0,cb:1,sb:0,ym:0,dx:0};
+function prj(X,Y,Z){const x1=X*PR.ca-Z*PR.sa,z1=X*PR.sa+Z*PR.ca,Yc=Y-PR.ym;
+  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=900/(900-z2)*V3.z;
+  return{x:V3.cx+PR.dx+x1*f,y:V3.cy-y2*f,d:z2,f}}
+function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
+function ring(R,Y,n){const P=[];for(let k=0;k<n;k++){const a=TAU*k/n;P.push(prj(R*Math.cos(a),Y,R*Math.sin(a)))}return P}
+// côté du cylindre entre les angles a0 et a1 (paroi), teinte selon l'orientation
+function wall(R,y0,y1,a0,a1,inner,col){const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.13));
+  for(let k=0;k<n;k++){const u=a0+(a1-a0)*k/n,w=a0+(a1-a0)*(k+1)/n,m=(u+w)/2;
+    const P=[prj(R*Math.cos(u),y0,R*Math.sin(u)),prj(R*Math.cos(w),y0,R*Math.sin(w)),prj(R*Math.cos(w),y1,R*Math.sin(w)),prj(R*Math.cos(u),y1,R*Math.sin(u))];
+    const l=Math.cos(m+V3.a-0.9); // éclairage venant de la gauche
+    const c=inner?Math.round(200+30*l):Math.round(185+55*l);
+    poly(P);ctx.fillStyle='rgb('+c+','+(c+6)+','+(c+10)+')';ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=0.6;ctx.stroke()}
+  if(col){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();for(let k=0;k<=n;k++){const u=a0+(a1-a0)*k/n,p=prj((R+0.5)*Math.cos(u),(y0+y1)/2,(R+0.5)*Math.sin(u));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}}
+function drawMesh3(t,Y){
+  const P=ring(R3,Y,64);
+  if(!t.m){poly(P);const g=ctx.createLinearGradient(P[32].x,0,P[0].x,0);g.addColorStop(0,'#c3cbd2');g.addColorStop(1,'#e9edf0');ctx.fillStyle=g;ctx.fill();return}
+  poly(P);ctx.fillStyle='rgba(120,132,144,.14)';ctx.fill();
+  const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),p=hole+wire;
+  ctx.save();poly(P);ctx.clip();ctx.strokeStyle='rgba(70,80,90,.38)';ctx.lineWidth=Math.max(0.5,wire*0.3*PR.f0);ctx.beginPath();
+  for(let q=-R3+(R3%p);q<R3;q+=p){const L=Math.sqrt(Math.max(0,R3*R3-q*q));
+    let a=prj(q,Y,-L),b=prj(q,Y,L);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);a=prj(-L,Y,q);b=prj(L,Y,q);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
+  ctx.stroke();ctx.restore();}
+function box3(x0,x1,y0,y1,z0,z1,top,side){ // pavé : faces tournées vers l'observateur
+  const C=(x,y,z)=>prj(x,y,z),F=[
+    [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],top],
+    [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],side],[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1],side],
+    [[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0],side],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],side]];
+  for(const f of F){const n=f[4],nz=(n[0]*PR.sa+n[2]*PR.ca)*PR.cb+n[1]*PR.sb;if(nz<=0.01)continue;
+    poly(f.slice(0,4).map(q=>C(q[0],q[1],q[2])));const l=0.75+0.25*nz;ctx.fillStyle=f[5](l);ctx.fill()}}
+function draw3D(dx,lb,tv){
+  const T=S.trays,n=T.length,h=H3(),top=n*h;
+  for(const g of S.grains){const u=g.u||0,v=g.v||0;if(g.U===undefined||!g.on){g.U=u;g.V=v}else{g.U+=(u-g.U)*0.15;g.V+=(v-g.V)*0.15}} // glissement doux quand un grain change de tamis
+  PR={ca:Math.cos(V3.a),sa:Math.sin(V3.a),cb:Math.cos(V3.b),sb:Math.sin(V3.b),ym:top/2-20,dx:dx*1.2};PR.f0=V3.z;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,TVX-50,H);ctx.clip();
+  // socle de la tamiseuse et plateau
+  const sh=v=>l=>'rgb('+Math.round(v[0]*l)+','+Math.round(v[1]*l)+','+Math.round(v[2]*l)+')';
+  const pdx=PR.dx;PR.dx=0;box3(-R3-24,R3+24,-44,-8,-R3-24,R3+24,sh([120,130,140]),sh([84,93,102]));PR.dx=pdx;
+  box3(-R3-14,R3+14,-8,0,-R3-14,R3+14,sh([215,222,228]),sh([160,170,178]));
+  // ouverture (coupe) tournée vers l'observateur : 130°
+  const fr=Math.PI/2-V3.a,c0=fr-0.9,c1=fr+0.9;
+  for(let i=n-1;i>=0;i--){const t=T[i],y0=base3(i),y1=y0+h,col=SCOL[t.m],sel=i===S.sel&&tv;
+    // paroi intérieure du fond (moitié arrière)
+    wall(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,true,null);
+    if(sel){ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle=col;wallFill(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,col);ctx.restore()}
+    drawMesh3(t,y0+4);
+    // grains du tamis, du plus loin au plus proche
+    const L=[];for(const g of S.grains){if(!g.on)continue;const tr=g.tray|0;if(tr!==i||g.y<T[0].y0)continue;const p=prj(g.U,Y3(g),g.V);L.push([p,g])}
+    L.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of L)drawGrain(p.x,p.y,g.r*RS*p.f,g);
+    // paroi extérieure avant, de part et d'autre de la coupe, avec le repère de couleur
+    wall(R3,y0,y1,fr-Math.PI/2,c0,false,col);wall(R3,y0,y1,c1,fr+Math.PI/2,false,col);
+    // tranches de la paroi à la coupe et rebord supérieur
+    for(const a of [c0,c1]){const A=prj(R3*Math.cos(a),y0,R3*Math.sin(a)),B=prj(R3*Math.cos(a),y1,R3*Math.sin(a));ctx.strokeStyle='#6f7a85';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}
+    ctx.strokeStyle='#8a96a1';ctx.lineWidth=2.5;ctx.beginPath();
+    {const m=40;for(let k=0;k<=m;k++){const a=c1+(TAU-(c1-c0))*k/m,p=prj(R3*Math.cos(a),y1,R3*Math.sin(a));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}}ctx.stroke();
+    if(lb){const a=-V3.a,p=prj(R3*Math.cos(a),y0+h/2,R3*Math.sin(a));ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
+      const tx=(t.m?fmm(t.m)+' mm':'Fond')+(sel?'  ➜':''),tw=ctx.measureText(tx).width;
+      ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(p.x+14,p.y-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,p.x+21,p.y+5)}
+  }
+  // grains qui tombent au-dessus de la colonne (versement)
+  const up=[];for(const g of S.grains)if(g.on&&g.y<T[0].y0){const p=prj(g.U,Y3(g),g.V);up.push([p,g])}
+  up.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of up)drawGrain(p.x,p.y,g.r*RS*p.f,g);
+  const pt=prj(0,top,0);
+  if(S.pour&&S.pour<90)drawBeaker(pt.x+70,pt.y-70);
+  if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',pt.x,pt.y-60)}
+  if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',pt.x,pt.y-60)}
+  if(!ELEVE){ctx.fillStyle='#8a99a6';ctx.font='13px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText('Glisser : tourner · molette : zoom · clic : choisir un tamis',12,H-10)}
+  ctx.restore();
+}
+// intérieur teinté du tamis choisi : on repasse sur la paroi arrière avec sa couleur
+function wallFill(R,y0,y1,a0,a1,col){const n=Math.ceil(Math.abs(a1-a0)/0.13);
+  for(let k=0;k<n;k++){const u=a0+(a1-a0)*k/n,w=a0+(a1-a0)*(k+1)/n;poly([prj(R*Math.cos(u),y0,R*Math.sin(u)),prj(R*Math.cos(w),y0,R*Math.sin(w)),prj(R*Math.cos(w),y1,R*Math.sin(w)),prj(R*Math.cos(u),y1,R*Math.sin(u))]);ctx.fill()}}
 /* Vue de dessus du tamis choisi, à l'échelle réelle : toile (fils + trous carrés) et quelques grains */
 const TVX=585,TVY=62,TVS=300,TVK=25;
 // toile métallique tissée (1.0.4) : fils ombrés, dessus / dessous en alternance aux croisements
@@ -520,8 +621,22 @@ $('mixes').onclick=e=>{const b=e.target.closest('button');if(!b)return;MIX=MIXES
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 window.addEventListener('resize',resize);
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
-cv.addEventListener('pointerdown',e=>{const p=wpt(e);if(p.x<CX0-RIM-10||p.x>CX0+TW+RIM+70)return;
-  const i=S.trays.findIndex(t=>p.y>=t.y0&&p.y<=t.y1);if(i>=0){S.sel=i;S.tv=null}});
+// coupe : clic sur un tamis ; 3D : glisser pour tourner, molette ou pincement pour zoomer, clic pour choisir un tamis
+const PTS=new Map();let DR=null;
+function pick3(p){let bi=-1,bd=1e9;S.trays.forEach((t,i)=>{const q=prj(0,base3(i)+H3()/2,0),d=Math.abs(q.y-p.y);if(d<bd){bd=d;bi=i}});return bd<H3()*V3.z?bi:-1}
+cv.addEventListener('pointerdown',e=>{const p=wpt(e);
+  if(!$('o3').checked){if(p.x<CX0-RIM-10||p.x>CX0+TW+RIM+70)return;const i=S.trays.findIndex(t=>p.y>=t.y0&&p.y<=t.y1);if(i>=0){S.sel=i;S.tv=null}return}
+  if(p.x>TVX-50)return;PTS.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  DR={p,a:V3.a,b:V3.b,z:V3.z,mv:0,d0:PTS.size===2?dist2():0}});
+function dist2(){const q=[...PTS.values()];return Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y)}
+cv.addEventListener('pointermove',e=>{if(!DR||!PTS.has(e.pointerId))return;const p=wpt(e);PTS.set(e.pointerId,p);
+  if(PTS.size===2){if(!DR.d0)DR.d0=dist2();V3.z=Math.max(0.6,Math.min(2.2,DR.z*dist2()/DR.d0));DR.mv=99;return}
+  const dx=p.x-DR.p.x,dy=p.y-DR.p.y;DR.mv=Math.max(DR.mv,Math.hypot(dx,dy));
+  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.05,Math.min(1.35,DR.b+dy*0.006))});
+const up3=e=>{if(!PTS.has(e.pointerId))return;PTS.delete(e.pointerId);
+  if(DR&&DR.mv<5&&PTS.size===0){const i=pick3(DR.p);if(i>=0){S.sel=i;S.tv=null}}if(PTS.size===0)DR=null};
+cv.addEventListener('pointerup',up3);cv.addEventListener('pointercancel',up3);
+cv.addEventListener('wheel',e=>{if(!$('o3').checked)return;const p=wpt(e);if(p.x>TVX-50)return;e.preventDefault();V3.z=Math.max(0.6,Math.min(2.2,V3.z*Math.exp(-e.deltaY*0.0012)))},{passive:false});
 
 /* ---------- Vue élève ----------
    #eleve : commandes masquées ; la fenêtre maître envoie son état 25 fois par seconde (postMessage, marche aussi en file://).
@@ -532,18 +647,19 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oLb','oTv'];
+const CBX=['oLb','oTv','o3'];
 function elState(){
-  const P=[];for(const g of S.grains)P.push(Math.round(g.x*10)/10,Math.round(g.y*10)/10,g.on?1:0);
+  const P=[];for(const g of S.grains)P.push(Math.round(g.x*10)/10,Math.round(g.y*10)/10,g.on?1:0,Math.round(g.px*10)/10,Math.round(g.ty*10)/10,g.tray|0);
   return JSON.stringify({mix:MIX.id,sel:SIEVES.filter(m=>SEL[m]),P,T:S.trays.map(t=>t.g.map(g=>g.id)),
-    st:{poured:S.poured,pour:S.pour,shake:S.shake,ph:S.ph,weighed:S.weighed,sel:S.sel},obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
+    st:{poured:S.poured,pour:S.pour,shake:S.shake,ph:S.ph,weighed:S.weighed,sel:S.sel},obs:$('obs').innerHTML,ptr:PTR,v3:[V3.a,V3.b,V3.z],cb:CBX.map(id=>$(id).checked)})}
 function elApply(d){
   const sel=SIEVES.filter(m=>SEL[m]);
   if(d.mix!==MIX.id||d.sel.join()!==sel.join()){MIX=MIXES.find(m=>m.id===d.mix);SIEVES.forEach(m=>SEL[m]=d.sel.indexOf(m)>=0);reset();
     $('mixes').innerHTML=MIXES.map(m=>'<button'+(m===MIX?' class="on"':'')+'>'+m.name+'</button>').join('');SIEVES.forEach(m=>$('s'+m).checked=SEL[m])}
-  for(let i=0;i<S.grains.length;i++){const g=S.grains[i];g.x=d.P[3*i];g.y=d.P[3*i+1];g.on=!!d.P[3*i+2]}
+  for(let i=0;i<S.grains.length;i++){const g=S.grains[i],k=6*i;g.x=d.P[k];g.y=d.P[k+1];g.on=!!d.P[k+2];g.px=d.P[k+3];g.ty=d.P[k+4];g.tray=d.P[k+5]}
   d.T.forEach((ids,i)=>{const t=S.trays[i];if(t)t.g=ids.map(id=>S.grains[id])});
-  Object.assign(S,d.st);
+  Object.assign(S,d.st);if(d.v3){V3.a=d.v3[0];V3.b=d.v3[1];V3.z=d.v3[2]}
+  if($('o3').checked)S.trays.forEach(layout3);
   if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;
   CBX.forEach((id,i)=>$(id).checked=d.cb[i]);showPtr(d.ptr)}
 if(!ELEVE){
