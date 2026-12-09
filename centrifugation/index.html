@@ -53,7 +53,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .cvw{flex:1;min-height:0;position:relative}
 canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .top button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{background:#0e7490;border-color:#0e7490;color:#fff}
-/* vue élève : 2e fenêtre pour le projecteur, sans commandes, synchro 25 fois par seconde, pointeur du maître */
+/* vue élève : 2e fenêtre pour le projecteur, sans commandes, synchro à chaque image (1.0.7), pointeur du maître */
 .eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve #ver,.eleve #balw{display:none!important}
 .eleve .side,.eleve .stagew{pointer-events:none}
 #eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
@@ -115,7 +115,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -319,38 +319,51 @@ const swAng=n=>Math.atan(1.118e-5*RROT*n*n),swing=n=>swAng(n)/(Math.PI/2);
 const nOf=th=>Math.sqrt(Math.tan(th)/(1.118e-5*RROT)),TH1=88*Math.PI/180;   // vitesse pour un angle donné ; angle atteint à vitesse lente
 function drawRotor(){
   const sw=swing(S.rpm),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
-  ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(SC,SC);
-  // cuve
-  ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,RR+18,0,TAU);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#cfd8df';ctx.beginPath();ctx.arc(0,0,RR+6,0,TAU);ctx.fill();
-  if(S.rpm>400){ctx.strokeStyle='rgba(93,104,115,'+Math.min(0.5,S.rpm/6000)+')';ctx.lineWidth=46;ctx.beginPath();ctx.arc(0,0,RR-55,0,TAU);ctx.stroke()}
-  ctx.rotate(S.ang);
-  // croisillon
-  ctx.fillStyle='#9aa5ae';for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*TAU/4);ctx.fillRect(0,-9,62,18);ctx.restore()}
-  ctx.beginPath();ctx.arc(0,0,26,0,TAU);ctx.fillStyle='#7d8893';ctx.fill();
-  const bal=$('bal').checked;
-  for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*TAU/4);
-    // godet
-    const r0=48;ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.fillStyle='#b9c3cb';
-    ctx.beginPath();ctx.roundRect(r0,-24,30+sw*98,48,10);ctx.fill();ctx.stroke();
-    const tube=k===0?'s':(k===2&&bal?'w':null);
-    if(tube){
-      const len=18+sw*96;
-      if(sw<0.05){ctx.beginPath();ctx.arc(r0+15,0,15,0,TAU);ctx.fillStyle=tube==='s'?SMP.cap:'#8fb8d8';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.stroke()}
-      else{
-        // tube couché : bouchon vers le centre, fond vers l'extérieur ; contenu selon le profil
-        const x0=r0+6;ctx.save();ctx.beginPath();ctx.roundRect(x0,-12,len,24,[3,12,12,3]);ctx.clip();
-        if(tube==='s'){const a=x0+len*0.22,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-12,a-x0,24);
-          for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-12,(b-a)/N+0.6,24)}}
-        else{ctx.fillStyle='#dcecf7';ctx.fillRect(x0,-12,len,24);ctx.fillStyle='#a9d0ec';ctx.fillRect(x0+len*0.22,-12,len,24)}
-        ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x0,-12,len,24,[3,12,12,3]);ctx.stroke();
-        ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-4,-14,8,28);
-      }
-    }
-    ctx.restore()}
+  // vue de dessus (1.0.7) : mêmes dimensions que la coupe (godets, tubes), réduites de QV ; cuve en inox, rotor à godets oscillants
+  const QV=0.62,th=sw*Math.PI/2,sn=Math.sin(th),cs=Math.cos(th),hw=TWC/2,bw=hw+4,ax=50,gl=TLC+12,bal=$('bal').checked;
+  ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(QV,QV);
+  // carrosserie et cuve
+  let g=ctx.createLinearGradient(-212,-212,212,212);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#c9d1d8');
+  ctx.fillStyle=g;ctx.strokeStyle='#5d6873';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,212,0,TAU);ctx.fill();ctx.stroke();
+  g=ctx.createRadialGradient(-40,-50,20,0,0,198);g.addColorStop(0,'#dfe5ea');g.addColorStop(0.75,'#aab4bc');g.addColorStop(1,'#7f8a94');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,198,0,TAU);ctx.fill();ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;for(const r of[150,175])if(r<198){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke()}
+  // rotor (avec traînée floue quand il tourne vite)
+  const one=(a,al)=>{ctx.save();ctx.globalAlpha=al;ctx.rotate(a);
+    for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*TAU/4);
+      // bras et fourche qui porte les deux axes du godet
+      ctx.fillStyle='#8f9aa4';ctx.strokeStyle='#4c5661';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.rect(0,-8,ax-bw-4,16);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.rect(ax-bw-8,-bw-7,8,2*bw+14);ctx.rect(ax-bw-8,-bw-7,bw+14,6);ctx.rect(ax-bw-8,bw+1,bw+14,6);ctx.fill();ctx.stroke();
+      // godet : ouverture (ellipse) à l'axe, corps couché vers l'extérieur
+      const L=gl*sn;g=ctx.createLinearGradient(0,-bw,0,bw);g.addColorStop(0,'#8d98a2');g.addColorStop(0.35,'#e4e9ed');g.addColorStop(1,'#7a858f');
+      ctx.fillStyle=g;ctx.strokeStyle='#4c5661';ctx.beginPath();ctx.moveTo(ax,-bw);ctx.lineTo(ax+L,-bw);ctx.arc(ax+L,0,bw,-Math.PI/2,Math.PI/2);ctx.lineTo(ax,bw);ctx.ellipse(ax,0,Math.max(1,bw*cs),bw,0,Math.PI/2,1.5*Math.PI);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#3e4851';ctx.beginPath();ctx.ellipse(ax,0,Math.max(0.5,(bw-2)*cs),bw-2,0,0,TAU);ctx.fill();   // intérieur du godet
+      const tube=k===0?'s':(k===2&&bal?'w':null);
+      if(tube){const x0=ax+8*sn,len=TLC*sn;
+        if(len>2){ctx.save();ctx.beginPath();ctx.rect(x0,-hw,len,TWC);ctx.arc(x0+len,0,hw,-Math.PI/2,Math.PI/2);ctx.clip();
+          const a2=x0+len*AIRC,b2=x0+len+hw;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-hw,a2-x0,TWC);
+          if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a2+(b2-a2)*i/N,-hw,(b2-a2)/N+0.6,TWC)}}
+          else{ctx.fillStyle='#a9d0ec';ctx.fillRect(a2,-hw,b2-a2,TWC)}
+          const gg=ctx.createLinearGradient(0,-hw,0,hw);gg.addColorStop(0,'rgba(0,0,0,.18)');gg.addColorStop(0.3,'rgba(255,255,255,.4)');gg.addColorStop(0.5,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(0,0,0,.2)');
+          ctx.fillStyle=gg;ctx.fillRect(x0,-hw,len+hw,TWC);ctx.restore()}
+        // bouchon vu du dessus (cercle quand le tube est vertical)
+        ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.ellipse(ax+6*sn,0,Math.max(3*sn,(hw+1)*cs),hw+1,0,0,TAU);ctx.fill();ctx.stroke()}
+      // axes de bascule
+      ctx.fillStyle='#2c353d';ctx.beginPath();ctx.arc(ax,-bw-4,3.5,0,TAU);ctx.arc(ax,bw+4,3.5,0,TAU);ctx.fill();
+      ctx.restore()}
+    // moyeu et écrou
+    g=ctx.createRadialGradient(-6,-6,2,0,0,26);g.addColorStop(0,'#e6ebef');g.addColorStop(1,'#6f7a85');
+    ctx.fillStyle=g;ctx.strokeStyle='#4c5661';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,26,0,TAU);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#9aa5ae';ctx.beginPath();for(let k=0;k<6;k++){const a=k*TAU/6;ctx.lineTo(11*Math.cos(a),11*Math.sin(a))}ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.restore()};
+  const w=Math.min(S.rpm/60,1.6)*TAU;               // vitesse de rotation affichée (rad/s)
+  if(w>3)for(let j=6;j>=1;j--)one(S.ang-j*w/200,0.1);
+  one(S.ang,1);
   ctx.restore();
   // forces : vers l'extérieur sur le tube de sang (repère du tube)
-  if($('oFo').checked&&S.rpm>0){const a=S.ang;const c=Math.cos(a),s=Math.sin(a);arrow(RX+c*(RR-10)*SC,RY+s*(RR-10)*SC,RX+c*((RR+18)*SC+50),RY+s*((RR+18)*SC+50),'#0e7490')}
+  if($('oFo').checked&&S.rpm>0){const a=S.ang;const c=Math.cos(a),s=Math.sin(a);const r1=(50+(TLC+12)*sw+8)*0.62;arrow(RX+c*r1,RY+s*r1,RX+c*(r1+60),RY+s*(r1+60),'#0e7490')}
   const lb=$('oLb').checked;
   F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse vue de dessus',RX,RY-(RR+18)*SC-12);
   if(lb&&S.rpm===0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText(bal?'Tube de sang (bouchon coloré) et tube d\'eau en face':'Un seul tube : rotor déséquilibré !',RX,RY+(RR+18)*SC+24)}
@@ -411,7 +424,8 @@ function draw(){
   drawRotor();drawTube();   // tableau « Mesure des couches » supprimé (1.0.3)
 }
 let tPrev=0;
-function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE)step(dt);draw();requestAnimationFrame(loop)}
+function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE){step(dt);elSend()}draw();requestAnimationFrame(loop)}
+function elSend(){if(EW&&!EW.closed&&!elFz)try{EW.postMessage({centri:elState()},'*')}catch(e){}}
 /* ---------- Événements ---------- */
 $('bgo').onclick=go;$('bstop').onclick=stop;$('bnew').onclick=()=>{if(S.ph==='idle')reset()};
 $('smps').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SMP=SMPS.find(m=>m.id===b.dataset.k);reset()};
@@ -422,7 +436,7 @@ $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen()
 window.addEventListener('resize',resize);
 function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
 /* ---------- Vue élève ----------
-   #eleve : commandes masquées ; la fenêtre maître envoie son état 25 fois par seconde (postMessage, marche aussi en file://). */
+   #eleve : commandes masquées ; la fenêtre maître envoie son état à chaque image (postMessage, marche aussi en file://). */
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,PTR=null;
 if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
@@ -450,7 +464,7 @@ if(!ELEVE){
   // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
   $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({centriFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({centriFS:1},'*')}catch(e2){}}};
   $('belf').onclick=()=>{elFz=!elFz;elUI()};
-  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({centri:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  // synchro à chaque image (1.0.7, demande de Pascal : pleine vitesse) : voir loop()
   // pointeur : position de la souris / du stylet sur la scène (coordonnées du monde) ou sur une carte (fractions)
   const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();

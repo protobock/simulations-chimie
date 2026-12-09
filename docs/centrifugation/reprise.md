@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.6)
+## Où on en est (9 décembre 2026, version 1.0.7)
 Créée le 8.12.2026. Version 1.0.5 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.7 (Pascal) : vue élève synchronisée **à chaque image** (`elSend()` dans `loop`, demande de Pascal : pleine vitesse, au lieu de 25 images/s). Vue de dessus plus réaliste, aux mêmes dimensions que la coupe (`QV` = 0,62) : carrosserie, cuve en inox (dégradé), bras avec fourche et axes de bascule, godets dont l'ouverture (ellipse) et le corps couché suivent l'angle θ, tubes avec reflet, bouchon vu de dessus, moyeu et écrou, traînée floue (6 copies) quand le rotor tourne vite.
 - 1.0.6 (Pascal) : coupe animée : 4 bras à l'azimut `S.ang` + k·90° (même angle que la vue de dessus), projection de face avec obliquité E = 0,12, raccourci des godets selon l'angle, dessin de l'arrière vers l'avant ; flèche Forces sur le tube de sang quand il est de profil. Pas encore en production.
 - 1.0.5 (Pascal) : option « Échelle en % » décochée par défaut.
 - 1.0.4 (Pascal) : bascule régulière : au démarrage, l'angle des godets croît linéairement jusqu'à 88° (`TH1`) en 4 s (vitesse `nOf(θ)`), puis la vitesse monte à la consigne en 1,5 s ; arrêt inverse (remplace les rampes de 1.0.2).
@@ -18,7 +19,7 @@ Créée le 8.12.2026. Version 1.0.5 en production le 9 décembre 2026 (https://s
 - Sédimentation : `S.phi` (160 tranches, fraction volumique des globules), `sedStep` (Godunov, flux unimodal, maximum `PST`), `advance(min, G)` avec sous-pas CFL. Plaquettes : profondeur clarifiée `S.pf`.
 - Couches (`layers`) : plasma φ < 0,02, zone trouble, culot φ > 0,8 φm ; séparation terminée si < 2 % des globules en suspension.
 - Dessin : afficheur (tr/min, g, chrono), rotor vu de dessus (godets qui se couchent, tube coloré selon le profil, tube d'eau en face), tube vu de côté (échelle 0–100 %, couche leucocytaire, voile de plaquettes, légendes), tableau « Mesure des couches » (bouton Mesurer : mL, %, hématocrite et valeurs usuelles ; sérum expliqué pour le tube sec). Option Forces : flèche vers l'extérieur / vers le fond du tube.
-- Vue élève (`#eleve`, synchro 40 ms, pointeur `PTR`) copiée du tamisage.
+- Vue élève (`#eleve`, synchro à chaque image depuis 1.0.7, pointeur `PTR`) copiée du tamisage.
 - Tests : `window.__S()` (état), `window.__T(n, g)` (n minutes à g).
 
 ### Contrôles de référence (`__T`)
