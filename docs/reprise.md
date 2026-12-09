@@ -7,7 +7,7 @@
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.22 | `docs/dilution/` |
 | `savon/` | utilisable, en production | 1.0.11 | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production | 1.0.13 | `docs/chateau-eau/` |
+| `chateau-eau/` | utilisable, en production (1.0.12) | 1.0.13 (dev) | `docs/chateau-eau/` |
 | `tamisage/` | utilisable, en production | 1.0.7 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.13 | `docs/centrifugation/` |
 | `ebullition/` | utilisable, en production | 1.0.5 | `docs/ebullition/` |
