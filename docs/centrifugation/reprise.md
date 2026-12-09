@@ -1,0 +1,28 @@
+# La centrifugation du sang — reprise
+
+Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
+
+## Où on en est (8 décembre 2026, version 1.0.5)
+Créée le 8.12.2026. Version 1.0.5 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
+
+### Fonctions
+- 1.0.5 (Pascal) : option « Échelle en % » décochée par défaut.
+- 1.0.4 (Pascal) : bascule régulière : au démarrage, l'angle des godets croît linéairement jusqu'à 88° (`TH1`) en 4 s (vitesse `nOf(θ)`), puis la vitesse monte à la consigne en 1,5 s ; arrêt inverse (remplace les rampes de 1.0.2).
+- 1.0.3 (Pascal) : tableau « Mesure des couches » et bouton « Mesurer » supprimés (l'hématocrite reste dans l'Observation et sur l'échelle en %).
+- 1.0.2 (Pascal) : afficheur (tr/min, g, chrono) supprimé ; démarrage lent (`acc` : 0 → 150 tr/min en 3,5 s puis consigne en 1,5 s ; `dec` symétrique, 150 → 0 en 3 s) ; bascule des godets réaliste `swing(n)` : tan θ = ω²r/g ; coupe : tubes aux proportions du tube vu de côté (`TWC`, `TLC`, `AIRC`), pivots rapprochés de l'axe.
+- 1.0.1 (Pascal) : coupe de côté (`drawCut`, sous la vue de dessus réduite `SC` = 0,64) : carrosserie, couvercle, cuve, moteur, axe, bras ; godets qui basculent de la verticale à l'horizontale avec la vitesse (`sw` = rpm/300), tube de sang coloré selon le profil, tube d'eau en face ; flèche de rotation ; option Forces : flèche vers l'extérieur.
+- Échantillons (`SMPS`, boutons) : normal, anémie, polyglobulie, tube sec (caillot). Couleur du bouchon : EDTA violet, tube sec rouge.
+- Centrifugeuse : vitesses `SPDS` (repos = 1 g, 500 à 4000 tr/min), durées `DURS` (1 min à 24 h), rotor `RROT` = 10 cm, `rcf(n)`. Case « Tube d'équilibrage en face » : sans elle, le rotor vibre et s'arrête (`ph` = `wob` puis `dec2`, `S.msg='unbal'`).
+- Phases `S.ph` : `idle`, `acc` (1,2 s), `run` (durée simulée parcourue en `RUN` = 8 s), `dec` (1,5 s). Les centrifugations s'ajoutent (`S.tsim`) jusqu'à « Nouveau tube ».
+- Sédimentation : `S.phi` (160 tranches, fraction volumique des globules), `sedStep` (Godunov, flux unimodal, maximum `PST`), `advance(min, G)` avec sous-pas CFL. Plaquettes : profondeur clarifiée `S.pf`.
+- Couches (`layers`) : plasma φ < 0,02, zone trouble, culot φ > 0,8 φm ; séparation terminée si < 2 % des globules en suspension.
+- Dessin : afficheur (tr/min, g, chrono), rotor vu de dessus (godets qui se couchent, tube coloré selon le profil, tube d'eau en face), tube vu de côté (échelle 0–100 %, couche leucocytaire, voile de plaquettes, légendes), tableau « Mesure des couches » (bouton Mesurer : mL, %, hématocrite et valeurs usuelles ; sérum expliqué pour le tube sec). Option Forces : flèche vers l'extérieur / vers le fond du tube.
+- Vue élève (`#eleve`, synchro 40 ms, pointeur `PTR`) copiée du tamisage.
+- Tests : `window.__S()` (état), `window.__T(n, g)` (n minutes à g).
+
+### Contrôles de référence (`__T`)
+3000 tr/min (1006 g), 10 min : séparé, Ht 45 / 30 / 60 %. 2000 tr/min 10 min : normal presque, anémie séparée, polyglobulie non. 1000 tr/min 10 min : incomplet. Repos 24 h : ≈ 16 mm de plasma, incomplet.
+
+## Idées / à faire
+- Retours de Pascal sur la 1.0.0.
+- Loupe sur les cellules ; centrifugation douce → plasma riche en plaquettes puis forte → plasma pauvre.

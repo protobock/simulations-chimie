@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La centrifugation du sang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}button.dis{opacity:.4;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(290px,24vw,330px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 auto 0 0}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-mx{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.grid2,.grid3{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid3{grid-template-columns:1fr 1fr 1fr}
+.grid2 button,.grid3 button{min-height:34px;font-size:14px;padding:0 6px;line-height:1.1}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sub{font-size:12.5px;color:var(--mute);margin:6px 0 3px}
+.desc{margin:6px 0 0;font-size:13.5px;line-height:1.3;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:6px;font-size:14.5px;margin-top:7px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.acts button{min-height:42px;font-weight:600;box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3;text-align:left;display:flex;align-items:center;gap:6px;font-size:14.5px;line-height:1.15}
+.acts button:active{box-shadow:none;transform:translateY(2px)}
+.acts button.dis{box-shadow:none}
+.acts .ic{flex:none;width:22px;text-align:center;font-size:17px}
+#obs{margin:0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .rd{margin-left:auto;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{background:#0e7490;border-color:#0e7490;color:#fff}
+/* vue élève : 2e fenêtre pour le projecteur, sans commandes, synchro 25 fois par seconde, pointeur du maître */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve #ver,.eleve #balw{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:75vh}}
+</style>
+</head>
+<body>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
+<main class="app">
+<div class="top">
+  <h1>La centrifugation du sang<span class="ver" id="ver"></span></h1>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans commandes et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card c-mx">
+    <h2>Échantillon de sang</h2>
+    <div class="grid2" id="smps"></div>
+    <p class="desc" id="sdesc"></p>
+  </section>
+  <section class="card c-mx">
+    <h2>Centrifugeuse</h2>
+    <div class="sub">Vitesse de rotation (rotor de rayon 10 cm)</div>
+    <div class="grid3" id="spds"></div>
+    <div class="sub">Durée</div>
+    <div class="grid3" id="durs"></div>
+    <label class="chk" id="balw"><input type="checkbox" id="bal" checked>Tube d'équilibrage en face</label>
+  </section>
+  <section class="card c-ac">
+    <h2>Actions</h2>
+    <div class="acts">
+      <button id="bgo"><span class="ic">▶</span>Lancer</button>
+      <button id="bstop"><span class="ic">■</span>Arrêter</button>
+      <button id="bnew"><span class="ic">↺</span>Nouveau tube</button>
+    </div>
+  </section>
+  <section class="card c-ob">
+    <h2>Observation</h2>
+    <p id="obs"></p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label><input type="checkbox" id="oLb" checked>Légendes</label>
+    <label><input type="checkbox" id="oSc">Échelle en %</label>
+    <label><input type="checkbox" id="oFo">Forces</label>
+    <span class="rd">Temps accéléré. Rotor vu de dessus, tube vu de côté.</span>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+</div>
+</main>
+
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
+
+/* ---------- Données (aucune valeur des tables : toutes marquées * dans les docs) ----------
+   Masses volumiques : plasma 1,025 g/mL*, globule rouge 1,10 g/mL*, plaquette 1,04 g/mL*. Viscosité du plasma 1,2 mPa·s*.
+   Globule rouge : volume 90 fL* → rayon de la sphère de même volume 2,78 µm ; plaquette : 8 fL* → 1,24 µm.
+   Vitesse de Stokes d'un globule seul à 1 g : v = 2r²(ρp−ρf)g/(9η) ≈ 1,05 µm/s ≈ 3,8 mm/h. */
+const SMPS=[
+  {id:'n',name:'Sang normal',ht:0.45,cap:'#7b4fc0',dry:false,d:'Tube avec anticoagulant (EDTA, bouchon violet). Hématocrite d\'un adulte en bonne santé.'},
+  {id:'a',name:'Anémie',ht:0.30,cap:'#7b4fc0',dry:false,d:'Tube avec anticoagulant. Pas assez de globules rouges (manque de fer, hémorragie…).'},
+  {id:'p',name:'Polyglobulie',ht:0.60,cap:'#7b4fc0',dry:false,d:'Tube avec anticoagulant. Trop de globules rouges (séjour en altitude, dopage à l\'EPO, maladie…).'},
+  {id:'s',name:'Tube sec (caillot)',ht:0.45,cap:'#c62828',dry:true,d:'Tube sans anticoagulant (bouchon rouge), laissé 30 min : le sang a coagulé. On obtient du sérum, pas du plasma.'}
+];
+const SPDS=[0,500,1000,2000,3000,4000];   // tr/min (0 = tube laissé au repos)
+const DURS=[1,5,10,60,1440];               // min
+const RROT=10;                             // rayon du rotor (cm), au fond du tube
+const rcf=n=>n?1.118e-5*RROT*n*n:1;         // accélération relative (× g) = ω²r/g
+const VRBC=2*Math.pow(2.78e-6,2)*75*9.81/(9*1.2e-3)*6e4;   // mm/min à 1 g (≈ 0,063)
+const VPLT=2*Math.pow(1.24e-6,2)*15*9.81/(9*1.2e-3)*6e4;   // plaquettes, mm/min à 1 g
+const PHM=0.96,NH=2.7;                     // fraction volumique des globules tassés ; coefficient de la sédimentation gênée
+const L=80,N=160,DZ=L/N;                   // colonne de sang : 80 mm, 160 tranches
+const RUN=8;                               // durée affichée d'une centrifugation (s réelles), quelle que soit la durée simulée
+const TAU=Math.PI*2;
+let SMP=SMPS[0],SPD=3000,DUR=10;
+let S;
+function reset(){
+  const phi=new Float64Array(N).fill(SMP.ht*PHM);
+  S={phi,pf:0,tsim:0,runT:0,ph:'idle',pt:0,rpm:0,ang:0,wob:0,msg:null,G:1,spun:false,lastSpd:SPD};
+  buildPanel();upd();
+}
+/* ---------- Sédimentation : modèle de Kynch (1D), flux de Godunov ----------
+   flux vers le bas f(φ) = v·φ·(1−φ/φm)·exp(−kφ) (k = 2,7 : vitesse du front ≈ 17 % de celle d'un globule seul pour φ = 0,43) (sédimentation gênée : les globules se gênent quand ils sont serrés). */
+function flux(p,v){return p>=PHM?0:v*p*(1-p/PHM)*Math.exp(-NH*p)}
+let PST=0;for(let q=0,b=0;q<PHM;q+=1e-4){const f=flux(q,1);if(f>b){b=f;PST=q}}   // maximum de f
+function sedStep(dt,v){
+  const p=S.phi,F=new Float64Array(N+1);
+  for(let i=1;i<N;i++){const a=p[i-1],b=p[i];
+    F[i]=a<=b?Math.min(flux(a,v),flux(b,v)):((b<PST&&PST<a)?flux(PST,v):Math.max(flux(a,v),flux(b,v)))}
+  for(let i=0;i<N;i++)p[i]+=dt/DZ*(F[i]-F[i+1]);
+}
+function advance(dtMin,G){
+  const v=VRBC*G,dmax=0.8*DZ/v,n=Math.ceil(dtMin/dmax),dt=dtMin/n;
+  for(let k=0;k<n;k++)sedStep(dt,v);
+  S.pf+=VPLT*G*dtMin;
+  S.tsim+=dtMin;S.runT+=dtMin;
+}
+/* couches : plasma (φ < 2 %), zone trouble (globules en suspension), culot (φ > 80 % de φm) */
+function layers(){
+  const p=S.phi;let i1=0;while(i1<N&&p[i1]<0.02)i1++;
+  let i2=i1;while(i2<N&&p[i2]<0.8*PHM)i2++;
+  const tot=p.reduce((a,b)=>a+b,0);let sus=0;for(let i=i1;i<i2;i++)sus+=p[i];
+  return{pl:i1/N,mid:(i2-i1)/N,sed:(N-i2)/N,susf:sus/tot,top:i1,st:i2,done:sus/tot<0.02};
+}
+/* ---------- Actions ---------- */
+function go(){
+  if(S.ph!=='idle')return;
+  S.msg=null;S.runT=0;S.pt=0;S.lastSpd=SPD;
+  if(SPD===0){S.ph='run';S.G=1}
+  else if(!$('bal').checked){S.ph='wob';S.G=0}
+  else{S.ph='acc';S.G=0}
+  upd();
+}
+function stop(){if(S.ph==='acc'||S.ph==='run'){if(SPD===0){S.ph='idle'}else{S.ph='dec';S.pt=0}upd()}}
+/* ---------- Simulation (temps réel dt en s) ---------- */
+function step(dt){
+  const tgt=SPD;
+  if(S.ph==='acc'){  // démarrage (1.0.4) : l'angle des godets augmente régulièrement jusqu'à 88° en 4 s, puis la vitesse monte jusqu'à la consigne en 1,5 s
+    const th1=Math.min(TH1,swAng(tgt)),n1=nOf(th1);
+    if(S.rpm<n1-1e-6)S.rpm=nOf(Math.min(th1,swAng(S.rpm)+th1*dt/4));
+    else S.rpm=Math.min(tgt,S.rpm+(tgt-n1)*dt/1.5);
+    if(S.rpm>=tgt){S.ph='run';S.pt=0;S.G=rcf(tgt)}}
+  else if(S.ph==='run'){
+    const dm=Math.min(DUR-S.runT,DUR/RUN*dt);if(dm>0)advance(dm,rcf(tgt));
+    S.rpm=tgt;if(tgt)S.spun=true;
+    if(S.runT>=DUR-1e-9){if(tgt){S.ph='dec';S.pt=0}else{S.ph='idle';upd()}}
+  }
+  else if(S.ph==='dec'){  // arrêt (1.0.4) : inverse du démarrage
+    const th1=Math.min(TH1,swAng(tgt)),n1=nOf(th1);
+    if(S.rpm>n1+1e-6)S.rpm=Math.max(n1,S.rpm-(tgt-n1)*dt/1.5);
+    else S.rpm=nOf(Math.max(0,swAng(S.rpm)-th1*dt/4));
+    if(S.rpm<0.5){S.rpm=0;S.ph='idle';upd()}}
+  else if(S.ph==='wob'){S.pt+=dt;S.rpm=Math.min(700,S.rpm+600*dt);S.wob=Math.min(1,S.pt/1.5);
+    if(S.pt>2.2){S.ph='dec2';S.msg='unbal';upd()}}
+  else if(S.ph==='dec2'){S.rpm=Math.max(0,S.rpm-500*dt);S.wob=S.rpm/700;if(S.rpm<=0){S.rpm=0;S.wob=0;S.ph='idle';upd()}}
+  S.ang+=Math.min(S.rpm/60,1.6)*TAU*dt;
+  if(S.ph==='run'&&Math.floor(S.runT*RUN/DUR*4)!==S._q){S._q=Math.floor(S.runT*RUN/DUR*4);upd()}
+}
+/* ---------- Textes ---------- */
+function ftime(m){if(m<60){const s=Math.round(m*60);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+  const h=Math.floor(m/60),mm=Math.round(m-60*h);return h+' h '+String(mm).padStart(2,'0')}
+const spdName=n=>n?n+' tr/min':'Repos';
+const durName=m=>m<60?m+' min':(m/60)+' h';
+function names(){return SMP.dry?{pl:'Sérum',pls:'du sérum',sed:'Caillot',seds:'le caillot (globules + fibrine)'}:{pl:'Plasma',pls:'du plasma',sed:'Globules rouges',seds:'les globules rouges'}}
+function obsText(){
+  const Nm=names(),Ly=layers();
+  if(S.msg==='unbal')return'<b>Déséquilibre !</b> Un tube seul déséquilibre le rotor : la centrifugeuse vibre et s\'arrête. Placez toujours un tube de même masse <b>en face</b>.';
+  if(S.ph==='wob')return'<b>Le rotor vibre…</b>';
+  if(S.ph==='acc')return'La centrifugeuse accélère jusqu\'à '+SPD+' tr/min.';
+  if(S.ph==='run'||S.ph==='dec'){
+    if(SPD===0)return'Le tube est laissé au repos : seule la pesanteur (1 g) agit. Les globules rouges, un peu plus denses que le plasma, descendent <b>très lentement</b>.';
+    return'<b>Centrifugation à '+fmt(rcf(SPD),0)+' g.</b> Dans le tube qui tourne, tout se passe comme si la pesanteur était '+fmt(rcf(SPD),0)+' fois plus forte : les globules rouges, plus denses (1,10 g/mL) que le plasma (1,025 g/mL), sont poussés vers le fond.';
+  }
+  if(S.tsim===0)return'Choisissez l\'échantillon, la vitesse et la durée, puis <b>lancez</b> la centrifugeuse.<br>Dans un tube au repos, le sang paraît homogène : les cellules sont en suspension dans le plasma.';
+  let s='Après '+ftime(S.tsim)+' en tout : ';
+  if(Ly.done){
+    s+='<b>séparation terminée</b>. En haut, '+Nm.pls+(SMP.dry?' (liquide jaune, sans fibrinogène)':' (liquide jaune)')+(SMP.dry?'':', au milieu une fine couche blanchâtre (<b>globules blancs et plaquettes</b>)')+', au fond '+Nm.seds+', les plus denses.';
+    if(!SMP.dry)s+='<br>Hématocrite (part du volume occupée par les globules rouges) : <b>'+fmt(100*Ly.sed,0)+' %</b>.';
+    if(!SMP.dry&&S.pf<Ly.pl*L*0.95)s+='<br>Le plasma est encore un peu trouble : il contient des <b>plaquettes</b>, plus petites, qui descendent plus lentement.';
+  }else if(Ly.pl<0.01)s+='<b>rien de visible</b> : les globules n\'ont presque pas bougé. Il faut tourner plus vite ou plus longtemps.';
+  else s+='<b>séparation incomplète</b> : '+fmt(Ly.pl*L,0)+' mm de '+Nm.pl.toLowerCase()+' en haut, mais il reste une zone où les globules sont encore en suspension. '+(S.lastSpd?'Centrifugez plus vite ou plus longtemps.':'Au repos, il faudrait attendre très longtemps : centrifugez.');
+  if(S.tsim>=59&&!S.spun&&!Ly.done)s+='<br>Sans centrifugeuse, la séparation prendrait des jours : la centrifugeuse multiplie la « pesanteur » par plusieurs centaines.';
+  return s;
+}
+let lastObs='';
+function upd(){
+  if(ELEVE)return;
+  const o=obsText();
+  if(o!==lastObs){$('obs').innerHTML=o;lastObs=o}
+  const busy=S.ph!=='idle';
+  $('bgo').classList.toggle('dis',busy);
+  $('bstop').classList.toggle('dis',!(S.ph==='acc'||S.ph==='run'));
+  setOn();
+}
+function setOn(){
+  for(const b of $('smps').children)b.classList.toggle('on',b.dataset.k===SMP.id);
+  for(const b of $('spds').children)b.classList.toggle('on',+b.dataset.k===SPD);
+  for(const b of $('durs').children)b.classList.toggle('on',+b.dataset.k===DUR);
+  $('sdesc').textContent=SMP.d;
+}
+function buildPanel(){
+  if(!$('smps').children.length){
+    $('smps').innerHTML=SMPS.map(m=>'<button data-k="'+m.id+'">'+m.name+'</button>').join('');
+    $('spds').innerHTML=SPDS.map(n=>'<button data-k="'+n+'">'+(n?n+'<small> tr/min</small>':'Repos (1 g)')+'</button>').join('');
+    $('durs').innerHTML=DURS.map(m=>'<button data-k="'+m+'">'+durName(m)+'</button>').join('');
+  }
+  setOn();
+}
+/* ---------- Dessin ---------- */
+const W=1000,H=640;
+const cv=$('sc'),ctx=cv.getContext('2d');
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+let K=1,OX=0,OY=0;
+function resize(){
+  const r=cv.parentNode.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
+}
+const F=(w,s)=>ctx.font=(w?w+' ':'')+s+'px "IBM Plex Sans",sans-serif';
+function mix(a,b,t){return[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t))}
+const C_PL=[240,206,96],C_SE=[236,200,110],C_BL=[176,22,40],C_PK=[118,10,22],C_CL=[92,10,18];
+/* couleur d'une tranche : le sang paraît rouge opaque dès qu'il contient un peu de globules ; le culot fonce en se tassant */
+function sliceCol(p){
+  const pl=SMP.dry?C_SE:C_PL,r=p/PHM;
+  if(r<0.3){const t=Math.pow(Math.min(1,r/0.25),0.7);return mix(pl,C_BL,t)}
+  return mix(C_BL,SMP.dry?C_CL:C_PK,Math.max(0,Math.min(1,(r-0.45)/0.55)));
+}
+const rgb=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
+/* Tube vu de côté */
+const TX=600,TR=30,Y0=170,PX=5,Y1=Y0+L*PX,YT=112;   // colonne de 80 mm de Y0 à Y1 (5 px/mm)
+function tubePath(){ctx.beginPath();ctx.moveTo(TX-TR,YT);ctx.lineTo(TX-TR,Y1-TR);ctx.arc(TX,Y1-TR,TR,Math.PI,0,true);ctx.lineTo(TX+TR,YT)}
+function drawTube(){
+  const lb=$('oLb').checked,sc=$('oSc').checked,Ly=layers(),Nm=names();
+  ctx.save();tubePath();ctx.closePath();ctx.clip();
+  ctx.fillStyle='#f7fafc';ctx.fillRect(TX-TR,YT,2*TR,Y0-YT);
+  for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(TX-TR,Y0+i*DZ*PX,2*TR,DZ*PX+0.6)}
+  // plaquettes encore en suspension dans le plasma : voile blanchâtre sous le front des plaquettes
+  if(!SMP.dry&&Ly.top>0){const yf=Y0+Math.min(S.pf,Ly.top*DZ)*PX,yb=Y0+Ly.top*DZ*PX;if(yb>yf){ctx.fillStyle='rgba(255,250,235,.45)';ctx.fillRect(TX-TR,yf,2*TR,yb-yf)}}
+  // couche leucocytaire (≈ 1 % du volume) au-dessus du culot, visible quand la séparation avance
+  if(!SMP.dry&&Ly.st<N&&Ly.top>2){const a=Math.max(0,1-Ly.susf*4),ys=Y0+Ly.st*DZ*PX;if(a>0){ctx.fillStyle='rgba(246,242,232,'+a+')';ctx.fillRect(TX-TR,ys-4,2*TR,4)}}
+  // reflet du verre
+  const gr=ctx.createLinearGradient(TX-TR,0,TX+TR,0);gr.addColorStop(0,'rgba(255,255,255,.0)');gr.addColorStop(0.22,'rgba(255,255,255,.35)');gr.addColorStop(0.35,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.12)');
+  ctx.fillStyle=gr;ctx.fillRect(TX-TR,YT,2*TR,Y1-YT);
+  ctx.restore();
+  tubePath();ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.stroke();
+  // bouchon
+  ctx.fillStyle=SMP.cap;ctx.beginPath();ctx.roundRect(TX-TR-5,YT-30,2*TR+10,34,6);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Tube (vu de côté)',TX,YT-42);
+  // échelle de l'hématocrite : 0 % au fond, 100 % en haut de la colonne
+  if(sc){const x=TX-TR-10;ctx.strokeStyle='#13212b';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,Y0);ctx.lineTo(x,Y1);
+    for(let k=0;k<=100;k+=5){const y=Y1-k/100*(Y1-Y0),w=k%10?4:8;ctx.moveTo(x-w,y);ctx.lineTo(x,y)}ctx.stroke();
+    F(400,12.5);ctx.fillStyle='#13212b';ctx.textAlign='right';for(let k=0;k<=100;k+=10)ctx.fillText(k+(k===100?' %':''),x-11,Y1-k/100*(Y1-Y0)+4);
+    if(Ly.done&&!SMP.dry&&S.tsim>0){const y=Y0+Ly.st*DZ*PX;ctx.strokeStyle='#c2185b';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x-40,y);ctx.lineTo(TX+TR,y);ctx.stroke();ctx.setLineDash([])}}
+  // force (référentiel du tube)
+  if($('oFo').checked&&S.rpm>0){const g=rcf(S.rpm);arrow(TX,Y0+14,TX,Y0+96,'#0e7490');F(700,15);ctx.fillStyle='#0e7490';ctx.textAlign='center';ctx.fillText(fmt(g,0)+' g',TX,Y0+116)}
+  // légendes
+  if(lb&&S.tsim>0){
+    const xl=TX+TR+16;const lab=(y,t,c)=>{ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(TX+TR-6,y);ctx.lineTo(xl,y);ctx.stroke();F(600,14.5);ctx.fillStyle=c||'#13212b';ctx.textAlign='left';ctx.fillText(t,xl+5,y+5)};
+    const yp=Y0+Ly.top*DZ*PX,ys=Y0+Ly.st*DZ*PX;
+    if(Ly.top>=4)lab((Y0+yp)/2,Nm.pl);
+    if(Ly.st-Ly.top>=6)lab((yp+ys)/2,'Sang (globules en suspension)');
+    if(!SMP.dry&&Ly.top>2&&Ly.susf<0.05&&Ly.st<N)lab(ys-2,'Globules blancs + plaquettes','#5b6b76');
+    if(N-Ly.st>=4)lab((ys+Y1)/2+(N-Ly.st>12?0:-4),Nm.sed);
+  }
+}
+function arrow(x0,y0,x1,y1,c){const a=Math.atan2(y1-y0,x1-x0);ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-10*Math.cos(a),y1-10*Math.sin(a));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-16*Math.cos(a-0.45),y1-16*Math.sin(a-0.45));ctx.lineTo(x1-16*Math.cos(a+0.45),y1-16*Math.sin(a+0.45));ctx.closePath();ctx.fill()}
+/* Centrifugeuse vue de dessus : rotor à godets oscillants ; quand il tourne, les tubes se couchent, le fond vers l'extérieur */
+const RX=235,RY=175,RR=185,SC=0.64;       // vue de dessus réduite (1.0.1) pour laisser la place à la coupe
+// bascule des godets (0 = vertical, 1 = horizontal) : tan θ = ω²r/g (1.0.2)
+const swAng=n=>Math.atan(1.118e-5*RROT*n*n),swing=n=>swAng(n)/(Math.PI/2);
+const nOf=th=>Math.sqrt(Math.tan(th)/(1.118e-5*RROT)),TH1=88*Math.PI/180;   // vitesse pour un angle donné ; angle atteint à vitesse lente
+function drawRotor(){
+  const sw=swing(S.rpm),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
+  ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(SC,SC);
+  // cuve
+  ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,RR+18,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#cfd8df';ctx.beginPath();ctx.arc(0,0,RR+6,0,TAU);ctx.fill();
+  if(S.rpm>400){ctx.strokeStyle='rgba(93,104,115,'+Math.min(0.5,S.rpm/6000)+')';ctx.lineWidth=46;ctx.beginPath();ctx.arc(0,0,RR-55,0,TAU);ctx.stroke()}
+  ctx.rotate(S.ang);
+  // croisillon
+  ctx.fillStyle='#9aa5ae';for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*TAU/4);ctx.fillRect(0,-9,62,18);ctx.restore()}
+  ctx.beginPath();ctx.arc(0,0,26,0,TAU);ctx.fillStyle='#7d8893';ctx.fill();
+  const bal=$('bal').checked;
+  for(let k=0;k<4;k++){ctx.save();ctx.rotate(k*TAU/4);
+    // godet
+    const r0=48;ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.fillStyle='#b9c3cb';
+    ctx.beginPath();ctx.roundRect(r0,-24,30+sw*98,48,10);ctx.fill();ctx.stroke();
+    const tube=k===0?'s':(k===2&&bal?'w':null);
+    if(tube){
+      const len=18+sw*96;
+      if(sw<0.05){ctx.beginPath();ctx.arc(r0+15,0,15,0,TAU);ctx.fillStyle=tube==='s'?SMP.cap:'#8fb8d8';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.stroke()}
+      else{
+        // tube couché : bouchon vers le centre, fond vers l'extérieur ; contenu selon le profil
+        const x0=r0+6;ctx.save();ctx.beginPath();ctx.roundRect(x0,-12,len,24,[3,12,12,3]);ctx.clip();
+        if(tube==='s'){const a=x0+len*0.22,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-12,a-x0,24);
+          for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-12,(b-a)/N+0.6,24)}}
+        else{ctx.fillStyle='#dcecf7';ctx.fillRect(x0,-12,len,24);ctx.fillStyle='#a9d0ec';ctx.fillRect(x0+len*0.22,-12,len,24)}
+        ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x0,-12,len,24,[3,12,12,3]);ctx.stroke();
+        ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-4,-14,8,28);
+      }
+    }
+    ctx.restore()}
+  ctx.restore();
+  // forces : vers l'extérieur sur le tube de sang (repère du tube)
+  if($('oFo').checked&&S.rpm>0){const a=S.ang;const c=Math.cos(a),s=Math.sin(a);arrow(RX+c*(RR-10)*SC,RY+s*(RR-10)*SC,RX+c*((RR+18)*SC+50),RY+s*((RR+18)*SC+50),'#0e7490')}
+  const lb=$('oLb').checked;
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse vue de dessus',RX,RY-(RR+18)*SC-12);
+  if(lb&&S.rpm===0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText(bal?'Tube de sang (bouchon coloré) et tube d\'eau en face':'Un seul tube : rotor déséquilibré !',RX,RY+(RR+18)*SC+24)}
+  if(lb&&S.rpm>0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText('En tournant, les tubes se couchent : le fond vers l\'extérieur.',RX,RY+(RR+18)*SC+24)}
+  if(S.msg==='unbal'||S.ph==='wob'){F(700,20);ctx.fillStyle='#c62828';ctx.fillText('⚠ Déséquilibre',RX,RY+6)}
+  drawCut(sw,wb);
+}
+/* Coupe de côté (1.0.1) : schéma dans le plan des deux godets ; au repos les godets pendent, en tournant ils basculent à l'horizontale.
+   1.0.2 : tubes aux proportions du tube vu de côté (longueur/largeur ≈ 7,6 ; 12,7 % d'air au-dessus du sang). */
+const CY=368;                              // haut de la coupe
+const TWC=14,TLC=Math.round(TWC*(Y1-YT)/(2*TR)),AIRC=(Y0-YT)/(Y1-YT);
+function drawCut(sw,wb){
+  const cx=RX+wb,lb=$('oLb').checked,bal=$('bal').checked,py=CY+46,ax=50,th=sw*Math.PI/2,hw=TWC/2;
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse en coupe (de côté)',RX,CY-8);
+  // carrosserie et couvercle
+  ctx.fillStyle='#e8edf1';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(cx-185,CY,370,216,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d3dbe1';ctx.fillRect(cx-185,CY,370,14);ctx.strokeRect(cx-185,CY,370,14);
+  // cuve
+  ctx.fillStyle='#fbfcfd';ctx.beginPath();ctx.roundRect(cx-176,CY+22,352,160,8);ctx.fill();ctx.stroke();
+  // moteur et axe
+  ctx.fillStyle='#7d8893';ctx.beginPath();ctx.roundRect(cx-34,CY+186,68,24,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#9aa5ae';ctx.fillRect(cx-5,py,10,CY+186-py);ctx.strokeRect(cx-5,py,10,CY+186-py);
+  // rotor : moyeu et bras jusqu'aux axes des godets
+  ctx.fillStyle='#9aa5ae';ctx.fillRect(cx-ax,py-5,2*ax,10);ctx.strokeRect(cx-ax,py-5,2*ax,10);
+  ctx.fillStyle='#7d8893';ctx.beginPath();ctx.roundRect(cx-20,py-12,40,22,4);ctx.fill();ctx.stroke();
+  for(const sd of[1,-1]){
+    ctx.save();ctx.translate(cx+sd*ax,py);ctx.rotate(Math.PI/2-sd*th);if(sd<0)ctx.scale(1,-1);
+    // godet (le long de +x : de l'axe de bascule vers le fond)
+    const gl=TLC+12;ctx.fillStyle='#b9c3cb';ctx.strokeStyle='#5d6873';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(2,-hw-4,gl,TWC+8,[3,hw+4,hw+4,3]);ctx.fill();ctx.stroke();
+    const tube=sd>0?'s':(bal?'w':null);
+    if(tube){const x0=8,len=TLC;ctx.save();ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.clip();
+      const a=x0+len*AIRC,b=x0+len;ctx.fillStyle='#f7fafc';ctx.fillRect(x0,-hw,a-x0,TWC);
+      if(tube==='s'){for(let i=0;i<N;i++){ctx.fillStyle=rgb(sliceCol(S.phi[i]));ctx.fillRect(a+(b-a)*i/N,-hw,(b-a)/N+0.6,TWC)}}
+      else{ctx.fillStyle='#a9d0ec';ctx.fillRect(a,-hw,b-a,TWC)}
+      ctx.restore();ctx.strokeStyle='#5d6873';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x0,-hw,len,TWC,[1,hw,hw,1]);ctx.stroke();
+      ctx.fillStyle=tube==='s'?SMP.cap:'#5d8fb8';ctx.fillRect(x0-4,-hw-2,8,TWC+4)}
+    ctx.restore();
+    ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(cx+sd*ax,py,4,0,TAU);ctx.fill();   // axe de bascule
+  }
+  // rotation autour de l'axe
+  if(S.rpm>0){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,py-22,40,8,0,0.15*Math.PI,1.85*Math.PI);ctx.stroke();
+    const a=1.85*Math.PI,x=cx+40*Math.cos(a),y=py-22+8*Math.sin(a);ctx.fillStyle='#c2185b';ctx.beginPath();ctx.moveTo(x+8,y+1);ctx.lineTo(x-4,y-6);ctx.lineTo(x-3,y+7);ctx.closePath();ctx.fill()}
+  if($('oFo').checked&&S.rpm>0&&sw>0.9)arrow(cx+ax+40,py+28,cx+ax+110,py+28,'#0e7490');
+  if(lb){F(400,12.5);ctx.textAlign='center';
+    ctx.fillStyle='#fff';ctx.fillText('moteur',cx,CY+202);ctx.fillStyle='#5b6b76';ctx.fillText('couvercle',cx+120,CY+11);
+    ctx.textAlign='left';ctx.fillText('axe',cx+9,CY+150);
+    ctx.fillText(sw<0.05?'godets verticaux':(sw>0.95?'godets basculés':'les godets basculent…'),cx-168,CY+176)}
+}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(K,0,0,K,OX,OY);
+  drawRotor();drawTube();   // tableau « Mesure des couches » supprimé (1.0.3)
+}
+let tPrev=0;
+function loop(t){const dt=tPrev?Math.min(0.05,(t-tPrev)/1000):0;tPrev=t;if(!ELEVE)step(dt);draw();requestAnimationFrame(loop)}
+/* ---------- Événements ---------- */
+$('bgo').onclick=go;$('bstop').onclick=stop;$('bnew').onclick=()=>{if(S.ph==='idle')reset()};
+$('smps').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SMP=SMPS.find(m=>m.id===b.dataset.k);reset()};
+$('spds').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;SPD=+b.dataset.k;S.msg=null;upd()};
+$('durs').onclick=e=>{const b=e.target.closest('button');if(!b||S.ph!=='idle')return;DUR=+b.dataset.k;upd()};
+$('bal').onchange=()=>{S.msg=null;upd()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+window.addEventListener('resize',resize);
+function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}}
+/* ---------- Vue élève ----------
+   #eleve : commandes masquées ; la fenêtre maître envoie son état 25 fois par seconde (postMessage, marche aussi en file://). */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,PTR=null;
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['oLb','oSc','oFo','bal'];
+function elState(){
+  const st={};for(const k of['pf','tsim','runT','ph','rpm','ang','wob','msg','spun'])st[k]=S[k];
+  return JSON.stringify({smp:SMP.id,spd:SPD,dur:DUR,phi:Array.from(S.phi,v=>Math.round(v*1e4)/1e4),st,obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
+function elApply(d){
+  if(d.smp!==SMP.id){SMP=SMPS.find(m=>m.id===d.smp);reset()}
+  SPD=d.spd;DUR=d.dur;setOn();
+  for(let i=0;i<N;i++)S.phi[i]=d.phi[i];
+  Object.assign(S,d.st);
+  if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;
+  CBX.forEach((id,i)=>$(id).checked=d.cb[i]);showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  // ouvre la fenêtre élève sur l'autre écran si Edge / Chrome le permet
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','centri-eleve',ft);elUI()};
+  // la fenêtre élève ne peut passer en plein écran qu'après un geste : on lui délègue celui-ci (Chrome / Edge ≥ 104)
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({centriFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({centriFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  setInterval(()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({centri:elState()},'*')}catch(e){}},40);   // 25 fois par seconde
+  // pointeur : position de la souris / du stylet sur la scène (coordonnées du monde) ou sur une carte (fractions)
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;let r=cv.getBoundingClientRect();
+    if(inR(r,x,y)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y};return}
+    const cs=[...document.querySelectorAll('.card')];for(let i=0;i<cs.length;i++){r=cs[i].getBoundingClientRect();if(inR(r,x,y)){PTR={z:'c',i,a:(x-r.left)/r.width,b:(y-r.top)/r.height};return}}
+    PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='centri-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.centriFS)goFs();else if(typeof e.data.centri==='string')elApply(JSON.parse(e.data.centri))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('centri-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;resize()});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
+$('ver').textContent='v'+VERSION;
+reset();resize();requestAnimationFrame(loop);
+window.__S=()=>S; // pour les tests
+window.__T=(n,g)=>{for(let i=0;i<n;i++)advance(1,g)}; // tests : n minutes à g
+</script>
+</body>
+</html>
