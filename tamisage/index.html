@@ -129,7 +129,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -397,7 +397,8 @@ function draw(){
   ctx.save();ctx.translate(dx,0);
   const x0=CX0-RIM,x1=CX0+TW,T0=S.trays[0],lid=S.poured&&!S.pour;
   // intérieur des cadres (paroi du fond, vue en coupe)
-  for(const t of S.trays){const gr=ctx.createLinearGradient(0,t.y0,0,t.y1);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(1,'#e2e7eb');ctx.fillStyle=gr;ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0)}
+  S.trays.forEach((t,i)=>{const gr=ctx.createLinearGradient(0,t.y0,0,t.y1);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(1,'#e2e7eb');ctx.fillStyle=gr;ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0);
+    if(i===S.sel&&tv){ctx.globalAlpha=0.16;ctx.fillStyle=SCOL[t.m];ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0);ctx.globalAlpha=1}}); // tamis montré en vue de dessus : intérieur teinté
   // grains (derrière les parois)
   for(const g of S.grains)if(g.on)drawGrain(g.x,g.y,g.r,g);
   // tamis
@@ -409,17 +410,15 @@ function draw(){
       ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(xa,t.y0+5,RIM,h-13);ctx.strokeRect(o>0?xa+3:xa,t.y1-8,RIM-3,8);ctx.strokeRect(o>0?xa-3:xa,t.y0,RIM+3,6);
       ctx.fillStyle=col;ctx.fillRect(xa+2.5,t.y0+12,RIM-5,Math.max(6,h-30)); // repère de couleur
     }
-    if(t.m){ // toile tissée vue en coupe : fils de chaîne (ronds) et fil de trame ondulé, à l'échelle des grains de la colonne
-      const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),pitch=hole+wire,yw=t.y1-4;
+    if(t.m){ // toile : fils (traits) et trous à l'échelle des grains de la colonne, comme avant la 1.0.4
+      const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),pitch=hole+wire;
       ctx.fillStyle='#4c5661';
-      for(let x=CX0+wire/2;x<x1;x+=pitch){ctx.beginPath();ctx.arc(x,yw,wire/2,0,TAU);ctx.fill()}
-      ctx.strokeStyle='#7d8893';ctx.lineWidth=Math.max(1,wire*0.45);ctx.beginPath();
-      for(let x=CX0;x<=x1;x+=1){const yy=yw+Math.sin((x-CX0-wire/2)/pitch*Math.PI+Math.PI/2)*wire*0.55;x===CX0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
+      for(let x=CX0;x<x1;x+=pitch)ctx.fillRect(x,t.y1-3,Math.min(wire,x1-x),3);
+      ctx.fillStyle='#6f7a85';ctx.fillRect(x0,t.y1-1,TW+2*RIM,1);
     }else{ // fond : cuvette pleine
       const gr=ctx.createLinearGradient(0,t.y1-7,0,t.y1);gr.addColorStop(0,'#dfe5ea');gr.addColorStop(1,'#8b96a0');ctx.fillStyle=gr;
       ctx.beginPath();ctx.roundRect(x0+3,t.y1-7,TW+2*RIM-6,7,[0,0,4,4]);ctx.fill();ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.stroke()}
-    if(i===S.sel&&tv){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.strokeRect(x0-7,t.y0-1,TW+2*RIM+14,h+1)}
-    if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=t.m?fmm(t.m)+' mm':'Fond',tw=ctx.measureText(tx).width,ty=t.y1-h/2;
+    if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=(t.m?fmm(t.m)+' mm':'Fond')+(i===S.sel&&tv?'  ➜':''),tw=ctx.measureText(tx).width,ty=t.y1-h/2;
       ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x1+RIM+20,ty-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,x1+RIM+27,ty+5)}
   });
   // tiges de serrage, et couvercle + barre de serrage une fois le mélange versé

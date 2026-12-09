@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.4)
+## Où on en est (9 décembre 2026, version 1.0.5)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.5 (Pascal) : plus de cadre autour du tamis sélectionné ; il est mis en évidence par son intérieur teinté de sa couleur et une flèche ➜ dans son étiquette. Toile de la colonne de nouveau en traits (style 1.0.3).
 - 1.0.4 (Pascal : schémas plus réalistes) : tamis en inox vus en coupe (paroi intérieure, rebord en haut, jupe qui s'emboîte, repère de couleur), toile tissée en coupe (fils ronds + fil ondulé), fond en cuvette ; tiges, couvercle et barre de serrage une fois le mélange versé ; plateau vibrant et socle « Tamiseuse » (minuterie, voyant vert pendant l'agitation). Grains par forme (`k` du constituant : `peb` galet lissé, `ang` anguleux, `cub` cristal de sel, `sli` copeau de fer, `pow` poudre), éclairés en haut à gauche, contour foncé de leur couleur (`dk`). Vue de dessus : toile tissée ombrée (`weave`, dessus/dessous alterné), grains avec ombre portée. Bécher en verre qui bascule (bec, graduations, contenu qui baisse). Colonne : `CX0` = 60, `TW` = 380, `YBOT` = 574.
 - 1.0.2 (Pascal) : une couleur par tamis (`SCOL` : 4 rouge, 2 orange, 1 vert, 0,5 bleu, 0,25 violet, fond gris) sur les parois, l'étiquette, le cadre de sélection, le titre et le cadre de la vue de dessus, les cases et la pesée. Vue élève : bouton « Vue élève ↗ » (`#bel`) → fenêtre `#eleve` (`ELEVE`, classe `.eleve` : actions, options et boutons masqués, rien de cliquable), synchro 25 fois par seconde (40 ms, `elState` / `elApply`) : la fenêtre élève recrée les mêmes grains (même mélange, mêmes tamis, graine fixe) et ne reçoit que positions, répartition par tamis, état et texte Observation ; pointeur du maître (`PTR`, point rouge `#eptr`) sur la scène ou les cartes ; « ⛶ Plein écran élève » (`#belp`), « ❄ Figer » (`#belf`).
 - 1.0.1 (Pascal) : vue de dessus à échelle fixe.
