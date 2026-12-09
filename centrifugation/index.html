@@ -119,6 +119,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <div class="optbar">
     <label><input type="checkbox" id="oLb" checked>Légendes</label>
     <label><input type="checkbox" id="oSc">Échelle en %</label>
+    <label><input type="checkbox" id="o3" checked>Vue 3D</label>
     <label><input type="checkbox" id="oFo">Forces</label>
     <span class="rd">Temps accéléré. Rotor vu de dessus, tube vu de côté.</span>
   </div>
@@ -129,7 +130,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -351,6 +352,7 @@ const swAng=n=>Math.atan(1.118e-5*RROT*n*n),swing=n=>swAng(n)/(Math.PI/2);
 const nOf=th=>Math.sqrt(Math.tan(th)/(1.118e-5*RROT)),TH1=88*Math.PI/180;   // vitesse pour un angle donné ; angle atteint à vitesse lente
 function drawRotor(){
   const sw=swing(S.rpm),wb=S.wob?S.wob*7*Math.sin(S.ang*3):0;
+  if($('o3').checked){draw3D(sw,wb);return}
   // vue de dessus (1.0.7) : mêmes dimensions que la coupe (godets, tubes), réduites de QV ; cuve en inox, rotor à godets oscillants
   const QV=0.62,th=sw*Math.PI/2,sn=Math.sin(th),cs=Math.cos(th),hw=TWC/2,bw=hw+4,ax=50,gl=TLC+12;
   ctx.save();ctx.translate(RX+wb,RY+wb*0.6);ctx.scale(QV,QV);
@@ -454,7 +456,7 @@ function drawCut(sw,wb){
 /* ---------- Portoir, glisser-déposer et petite animation (1.0.9) ---------- */
 const RKX=i=>868+i*29,RKY=270,RS=1.25;      // RS : échelle des tubes du portoir              // centre du tube i dans le portoir ; haut des tubes (bouchon)
 const QB=0.62,BAX=50;                       // échelle de la vue de dessus, rayon des axes des godets (unités de la coupe)
-const bp=k=>{const a=S.ang+k*TAU/4;return[RX+BAX*QB*Math.cos(a),RY+BAX*QB*Math.sin(a)]};
+const bp=k=>{if($('o3').checked){const q=tubeMid3(k);return[q.x,q.y]}const a=S.ang+k*TAU/4;return[RX+BAX*QB*Math.cos(a),RY+BAX*QB*Math.sin(a)]};
 const rackC=T=>[RKX(T.home),RKY+RS*(TLC+7)/2];
 const canMove=()=>S.ph==='idle'&&S.rpm===0;
 function drawUp(T,cx,cy,sc,lf){   // tube debout centré en (cx, cy), échelle sc, longueur visible lf (0 à 1)
@@ -492,7 +494,7 @@ function drawMoving(){
 function flyTo(T,to,from){
   const p0=from||(T.loc<0?rackC(T):bp(T.loc)),p1=to<0?rackC(T):bp(to);
   FLY=FLY.filter(f=>f.T!==T);
-  FLY.push({T,x0:p0[0],y0:p0[1],x1:p1[0],y1:p1[1],u:0,dur:Math.min(0.9,0.35+Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/1200),s0:T.loc<0&&!from?RS:(from?0.9:QB),s1:to<0?RS:QB,into:to>=0});
+  FLY.push({T,x0:p0[0],y0:p0[1],x1:p1[0],y1:p1[1],u:0,dur:Math.min(0.9,0.35+Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/1200),s0:T.loc<0&&!from?RS:(from?0.9:QB),s1:to<0?RS:($('o3').checked?tubeMid3(to).f:QB),into:to>=0&&!$('o3').checked});
   T.fly=true;T.loc=to;S.msg=null;
   if(T.kind==='b'&&to>=0)select(T);
   upd();
@@ -503,8 +505,101 @@ function hitTube(p){
     if(T.loc<0){const c=rackC(T);if(Math.abs(p.x-c[0])<15&&Math.abs(p.y-c[1])<RS*(TLC+7)/2+6)return T}
     else if(S.rpm===0){const c=bp(T.loc);if(Math.hypot(p.x-c[0],p.y-c[1])<16)return T}}
   return null}
-const inCuve=p=>Math.hypot(p.x-RX,p.y-RY)<135,inRack=p=>p.x>RKX(0)-30&&p.y>RKY-40&&p.y<RKY+RS*(TLC+7)+30;
+const inCuve=p=>$('o3').checked?(p.x<IN3X&&p.y>20):Math.hypot(p.x-RX,p.y-RY)<135,inRack=p=>p.x>RKX(0)-30&&p.y>RKY-40&&p.y<RKY+RS*(TLC+7)+30;
 function freeBucket(p){let best=-1,bd=1e9;for(let k=0;k<4;k++){if(occ(k))continue;const c=bp(k),d=Math.hypot(p.x-c[0],p.y-c[1]);if(d<bd){bd=d;best=k}}return best}
+/* ---------- Vue 3D orientable (1.0.11) : comme le tamisage 1.0.6, projection en perspective dans le canevas 2D (ni WebGL ni bibliothèque).
+   Monde : Y vers le haut, axe du rotor = axe Y ; mêmes dimensions que la coupe (axes des godets à 50, godets de longueur TLC + 14).
+   Carrosserie cylindrique ouverte devant (coupe tournée vers l'observateur), sans couvercle. */
+const V3={a:-0.45,b:0.62,z:1.05,cx:235,cy:318},IN3X=470;
+const RO3=205,RI3=190,YT3=30,YF3=-150,YB3=-200;   // carrosserie : rayon extérieur, cuve, haut, fond de cuve, bas
+let PR={ca:1,sa:0,cb:1,sb:0,ym:-60,dx:0};
+function setPR(dx){PR={ca:Math.cos(V3.a),sa:Math.sin(V3.a),cb:Math.cos(V3.b),sb:Math.sin(V3.b),ym:-60,dx:dx||0}}
+function prj(X,Y,Z){const x1=X*PR.ca-Z*PR.sa,z1=X*PR.sa+Z*PR.ca,Yc=Y-PR.ym;
+  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=900/(900-z2)*V3.z;
+  return{x:V3.cx+PR.dx+x1*f,y:V3.cy-y2*f,d:z2,f}}
+function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
+function ring(R,Y,n,a0=0,a1=TAU){const P=[];for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;P.push(prj(R*Math.cos(a),Y,R*Math.sin(a)))}return P}
+function wall(R,y0,y1,a0,a1,inner){const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.12));
+  for(let k=0;k<n;k++){const u=a0+(a1-a0)*k/n,w=a0+(a1-a0)*(k+1)/n,m=(u+w)/2;
+    const P=[prj(R*Math.cos(u),y0,R*Math.sin(u)),prj(R*Math.cos(w),y0,R*Math.sin(w)),prj(R*Math.cos(w),y1,R*Math.sin(w)),prj(R*Math.cos(u),y1,R*Math.sin(u))];
+    const l=Math.cos(m+V3.a-0.9),c=inner?Math.round(170+30*l):Math.round(200+45*l);
+    poly(P);ctx.fillStyle='rgb('+c+','+(c+5)+','+(c+9)+')';ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=0.7;ctx.stroke()}}
+function band(R0,R1,Y,a0,a1,col){const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.12));const P=ring(R1,Y,n,a0,a1).concat(ring(R0,Y,n,a0,a1).reverse());poly(P);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#7d8893';ctx.lineWidth=1;ctx.stroke()}
+// cylindre d'axe A → B (rayon r) : corps ombré, fond arrondi en B ; renvoie les points projetés
+function cyl3(A,B,r,c0,c1){const a=prj(A[0],A[1],A[2]),b=prj(B[0],B[1],B[2]);let vx=b.x-a.x,vy=b.y-a.y;const Ls=Math.hypot(vx,vy)||1e-6;vx/=Ls;vy/=Ls;const nx=-vy,ny=vx,wa=r*a.f,wb=r*b.f;
+  const g=ctx.createLinearGradient(a.x+nx*wa,a.y+ny*wa,a.x-nx*wa,a.y-ny*wa);g.addColorStop(0,c0);g.addColorStop(0.35,c1);g.addColorStop(1,c0);
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(a.x+nx*wa,a.y+ny*wa);ctx.lineTo(b.x+nx*wb,b.y+ny*wb);ctx.arc(b.x,b.y,wb,Math.atan2(ny,nx),Math.atan2(ny,nx)+Math.PI*(vx*ny-vy*nx<0?1:-1),vx*ny-vy*nx>0);
+  ctx.lineTo(a.x-nx*wa,a.y-ny*wa);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(40,50,60,.55)';ctx.lineWidth=1;ctx.stroke();
+  const L3=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),ratio=Math.min(1,Ls/(L3*(a.f+b.f)/2));
+  return{a,b,vx,vy,nx,ny,wa,wb,ratio}}
+function ell(c,P,w,col,st){ctx.beginPath();ctx.ellipse(P.x,P.y,Math.max(0.5,w*Math.sqrt(1-c.ratio*c.ratio)),w,Math.atan2(c.vy,c.vx),0,TAU);ctx.fillStyle=col;ctx.fill();if(st){ctx.strokeStyle=st;ctx.lineWidth=1;ctx.stroke()}}
+// géométrie d'un godet k : axe de bascule (pivot) et direction de l'axe du tube (vers le fond)
+function geo3(k,ang){const f=(ang===undefined?S.ang:ang)+k*TAU/4,c=Math.cos(f),s=Math.sin(f),th=swing(S.rpm)*Math.PI/2,sn=Math.sin(th),cs=Math.cos(th);
+  return{P:[BAX*c,0,BAX*s],D:[c*sn,-cs,s*sn],c,s}}
+const at3=(g,u)=>[g.P[0]+g.D[0]*u,g.P[1]+g.D[1]*u,g.P[2]+g.D[2]*u];
+function tubeMid3(k){setPR(0);const g=geo3(k);const m=at3(g,8+TLC/2);return prj(m[0],m[1],m[2])}
+function drawItem3(k,ang){
+  const g=geo3(k,ang),T=tubeAt(k),hw=TWC/2,bw=hw+4,gl=TLC+12;
+  // bras (du moyeu à l'axe du godet) et fourche
+  const h0=prj(0,0,0),pv=prj(g.P[0],0,g.P[2]);ctx.strokeStyle='#5d6873';ctx.lineWidth=11*pv.f;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h0.x,h0.y);ctx.lineTo(pv.x,pv.y);ctx.stroke();
+  ctx.strokeStyle='#a3adb6';ctx.lineWidth=8*pv.f;ctx.stroke();ctx.lineCap='butt';
+  // godet
+  const cb=cyl3(at3(g,2),at3(g,2+gl),bw,'#7f8a94','#e4e9ed');ell(cb,cb.a,cb.wa,'#3e4851','#2c353d');
+  if(T){const A=at3(g,8),B=at3(g,8+TLC),M=24,pa=prj(A[0],A[1],A[2]),pb=prj(B[0],B[1],B[2]);
+    const ct=cyl3(A,B,hw,'rgba(120,130,140,.9)','#f4f7f9');
+    // contenu : air puis tranches du profil
+    const sl=(u0,u1,col)=>{const p0=at3(g,8+TLC*u0),p1=at3(g,8+TLC*u1),q0=prj(p0[0],p0[1],p0[2]),q1=prj(p1[0],p1[1],p1[2]),w0=hw*q0.f*0.9,w1=hw*q1.f*0.9;
+      ctx.beginPath();ctx.moveTo(q0.x+ct.nx*w0,q0.y+ct.ny*w0);ctx.lineTo(q1.x+ct.nx*w1,q1.y+ct.ny*w1);ctx.lineTo(q1.x-ct.nx*w1,q1.y-ct.ny*w1);ctx.lineTo(q0.x-ct.nx*w0,q0.y-ct.ny*w0);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
+    for(let i=0;i<M;i++){const u0=AIRC+(1-AIRC)*i/M,u1=AIRC+(1-AIRC)*(i+1)/M+0.002;sl(u0,u1,T.kind==='b'?rgb(sliceCol(T.phi[Math.min(N-1,Math.floor(i*N/M))],T.smp.dry)):'#a9d0ec')}
+    ctx.beginPath();ctx.arc(pb.x,pb.y,hw*pb.f*0.9,0,TAU);ctx.fillStyle=T.kind==='b'?rgb(sliceCol(T.phi[N-1],T.smp.dry)):'#a9d0ec';ctx.fill();
+    // reflet
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6*pa.f;ctx.beginPath();ctx.moveTo(pa.x+ct.nx*hw*pa.f*0.45,pa.y+ct.ny*hw*pa.f*0.45);ctx.lineTo(pb.x+ct.nx*hw*pb.f*0.45,pb.y+ct.ny*hw*pb.f*0.45);ctx.stroke();
+    // bouchon
+    ell(ct,pa,hw*pa.f*1.15,T.kind==='b'?T.smp.cap:'#5d8fb8',T===PICK?'#c2185b':'rgba(0,0,0,.5)');
+    if(T===PICK){ctx.strokeStyle='#c2185b';ctx.lineWidth=3;ctx.beginPath();ctx.arc((pa.x+pb.x)/2,(pa.y+pb.y)/2,Math.hypot(pb.x-pa.x,pb.y-pa.y)/2+10,0,TAU);ctx.stroke()}
+    // force vers l'extérieur sur le tube choisi
+    if(T===SEL&&$('oFo').checked&&S.rpm>0&&swing(S.rpm)>0.9&&ang===S.ang){const e0=at3(g,TLC+22),e1=at3(g,TLC+82),q0=prj(e0[0],e0[1],e0[2]),q1=prj(e1[0],e1[1],e1[2]);if(Math.hypot(q1.x-q0.x,q1.y-q0.y)>12)arrow(q0.x,q0.y,q1.x,q1.y,'#0e7490')}
+  }
+  // axes de bascule
+  const s0=prj(g.P[0]-g.s*(bw+3),0,g.P[2]+g.c*(bw+3)),s1=prj(g.P[0]+g.s*(bw+3),0,g.P[2]-g.c*(bw+3));ctx.fillStyle='#2c353d';ctx.beginPath();ctx.arc(s0.x,s0.y,3*s0.f,0,TAU);ctx.arc(s1.x,s1.y,3*s1.f,0,TAU);ctx.fill();
+}
+function drawRotor3(ang,al){
+  ctx.save();ctx.globalAlpha=al;
+  const its=[0,1,2,3].map(k=>{const g=geo3(k,ang);return{k,d:prj(g.P[0],0,g.P[2]).d}}).sort((a,b)=>a.d-b.d),hd=prj(0,0,0).d;
+  for(const it of its)if(it.d<hd)drawItem3(it.k,ang);
+  // moyeu
+  const top=ring(24,10,28),bot=ring(24,-12,28);ctx.fillStyle='#6f7a85';poly(bot);ctx.fill();
+  for(let i=0;i<28;i++){const P=[bot[i],bot[i+1],top[i+1],top[i]];poly(P);ctx.fillStyle='#7d8893';ctx.fill()}
+  const g=ctx.createRadialGradient(top[0].x,top[0].y,2,prj(0,10,0).x,prj(0,10,0).y,26*V3.z);g.addColorStop(0,'#e6ebef');g.addColorStop(1,'#8f9aa4');poly(top);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#4c5661';ctx.lineWidth=1;ctx.stroke();
+  for(const it of its)if(it.d>=hd)drawItem3(it.k,ang);
+  ctx.restore()}
+function draw3D(sw,wb){
+  setPR(wb);const lb=$('oLb').checked;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,IN3X,H);ctx.clip();
+  const fr=Math.PI/2-V3.a,c0=fr-0.95,c1=fr+0.95;
+  // cuve : paroi intérieure arrière, fond, rebord arrière
+  wall(RI3,YF3,YT3,fr+Math.PI/2,fr+3*Math.PI/2,true);
+  {const P=ring(RI3,YF3,64);poly(P);const g=ctx.createLinearGradient(P[16].x,P[16].y,P[48].x,P[48].y);g.addColorStop(0,'#c6ced5');g.addColorStop(1,'#99a4ad');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#7d8893';ctx.lineWidth=1;ctx.stroke()}
+  band(RI3,RO3,YT3,fr+Math.PI/2,fr+3*Math.PI/2,'#eef2f5');
+  // axe du moteur
+  {const a=prj(0,YF3,0),b=prj(0,-10,0);ctx.strokeStyle='#5d6873';ctx.lineWidth=12*a.f;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  // rotor (traînée floue quand il tourne vite)
+  const w=Math.min(S.rpm/60,1.6)*TAU;if(w>3)for(let j=5;j>=1;j--)drawRotor3(S.ang-j*w/160,0.12);
+  drawRotor3(S.ang,1);
+  // carrosserie avant de part et d'autre de la coupe, tranches, rebord avant, jupe sous le fond
+  wall(RO3,YB3,YF3,c0,c1,false);
+  wall(RO3,YB3,YT3,fr-Math.PI/2,c0,false);wall(RO3,YB3,YT3,c1,fr+Math.PI/2,false);
+  for(const a of[c0,c1]){poly([prj(RI3*Math.cos(a),YF3,RI3*Math.sin(a)),prj(RO3*Math.cos(a),YF3,RO3*Math.sin(a)),prj(RO3*Math.cos(a),YT3,RO3*Math.sin(a)),prj(RI3*Math.cos(a),YT3,RI3*Math.sin(a))]);ctx.fillStyle='#b8c2ca';ctx.fill();ctx.strokeStyle='#7d8893';ctx.stroke()}
+  band(RI3,RO3,YT3,fr-Math.PI/2,c0,'#eef2f5');band(RI3,RO3,YT3,c1,fr+Math.PI/2,'#eef2f5');
+  {const P=ring(RO3,YF3,30,c0,c1).concat(ring(RI3,YF3,30,c0,c1).reverse());poly(P);ctx.fillStyle='#b8c2ca';ctx.fill();ctx.strokeStyle='#7d8893';ctx.stroke()}
+  ctx.restore();
+  F(600,15);ctx.fillStyle='#13212b';ctx.textAlign='center';ctx.fillText('Centrifugeuse (vue 3D)',V3.cx,40);
+  if(S.msg==='unbal'||S.ph==='wob'){F(700,20);ctx.fillStyle='#c62828';ctx.fillText('⚠ Déséquilibre',V3.cx,70)}
+  if(lb&&S.rpm===0){F(400,13.5);const no=!TUBES.some(t=>t.loc>=0),ok=balanced();ctx.fillStyle=no||ok?'#5b6b76':'#c62828';
+    ctx.fillText(no?'Glissez des tubes du portoir dans les godets.':(ok?'Chaque tube a un tube en face : rotor équilibré.':'Il manque un tube en face : rotor déséquilibré !'),V3.cx,H-34)}
+  if(lb&&S.rpm>0){F(400,13.5);ctx.fillStyle='#5b6b76';ctx.fillText('En tournant, les godets basculent : le fond des tubes vers l\'extérieur.',V3.cx,H-34)}
+  if(!ELEVE){F(400,13);ctx.fillStyle='#8a99a6';ctx.fillText('Glisser : tourner · molette ou pincement : zoom',V3.cx,H-12)}
+}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   ctx.setTransform(K,0,0,K,OX,OY);
@@ -524,7 +619,17 @@ function wpt(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
 cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wpt(e),T=hitTube(p);
   if(T){if(canMove()){DRAG={T,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(err){}}else{if(T.kind==='b'){select(T);upd()}}return}
   if(PICK&&canMove()){if(inCuve(p)){const k=freeBucket(p);if(k>=0)flyTo(PICK,k)}else if(inRack(p)&&PICK.loc>=0)flyTo(PICK,-1)}
-  PICK=null});
+  PICK=null;
+  // vue 3D : glisser pour tourner, deux doigts pour zoomer (1.0.11)
+  if($('o3').checked&&p.x<IN3X){PTS.set(e.pointerId,p);try{cv.setPointerCapture(e.pointerId)}catch(err){}DR={p,a:V3.a,b:V3.b,z:V3.z,d0:PTS.size===2?dist2():0}}});
+const PTS=new Map();let DR=null;
+function dist2(){const q=[...PTS.values()];return Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y)}
+cv.addEventListener('pointermove',e=>{if(!DR||!PTS.has(e.pointerId))return;const p=wpt(e);PTS.set(e.pointerId,p);
+  if(PTS.size===2){if(!DR.d0)DR.d0=dist2();V3.z=Math.max(0.6,Math.min(2,DR.z*dist2()/DR.d0));return}
+  V3.a=DR.a+(p.x-DR.p.x)*0.008;V3.b=Math.max(0.05,Math.min(1.45,DR.b+(p.y-DR.p.y)*0.006))});
+const up3=e=>{if(!PTS.has(e.pointerId))return;PTS.delete(e.pointerId);if(PTS.size===0)DR=null};
+cv.addEventListener('pointerup',up3);cv.addEventListener('pointercancel',up3);
+cv.addEventListener('wheel',e=>{if(!$('o3').checked)return;const p=wpt(e);if(p.x>IN3X)return;e.preventDefault();V3.z=Math.max(0.6,Math.min(2,V3.z*Math.exp(-e.deltaY*0.0012)))},{passive:false});
 cv.addEventListener('pointermove',e=>{if(!DRAG)return;const p=wpt(e);DRAG.x=p.x;DRAG.y=p.y;if(!DRAG.moved&&Math.hypot(p.x-DRAG.sx,p.y-DRAG.sy)>6){DRAG.moved=true;DRAG.T.drag=true;PICK=null}});
 cv.addEventListener('pointerup',e=>{if(!DRAG)return;const T=DRAG.T,p=wpt(e),from=[DRAG.x,DRAG.y];
   if(DRAG.moved){T.drag=false;let to=T.loc;if(inCuve(p)){const k=freeBucket(p);if(k>=0)to=k}else if(inRack(p))to=-1;flyTo(T,to,from)}
@@ -538,12 +643,12 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oLb','oSc','oFo'];
+const CBX=['oLb','oSc','oFo','o3'];
 function elState(){
   const st={};for(const k of['runT','ph','rpm','ang','wob','msg'])st[k]=S[k];
   const tb=TUBES.map(t=>({l:t.loc,f:t.fly?1:0,d:t.drag?1:0,pf:t.pf,t:t.t,s:t.spun,phi:t.kind==='b'?Array.from(t.phi,v=>Math.round(v*1e4)/1e4):0}));
   return JSON.stringify({spd:SPD,dur:DUR,tb,sel:SEL.id,pick:PICK?PICK.id:-1,drag:DRAG&&DRAG.moved?[DRAG.T.id,DRAG.x,DRAG.y]:0,
-    fly:FLY.map(f=>[f.T.id,f.x0,f.y0,f.x1,f.y1,f.u,f.s0,f.s1,f.into?1:0]),st,obs:$('obs').innerHTML,ptr:PTR,cb:CBX.map(id=>$(id).checked)})}
+    fly:FLY.map(f=>[f.T.id,f.x0,f.y0,f.x1,f.y1,f.u,f.s0,f.s1,f.into?1:0]),st,obs:$('obs').innerHTML,ptr:PTR,v3:[V3.a,V3.b,V3.z],cb:CBX.map(id=>$(id).checked)})}
 function elApply(d){
   SPD=d.spd;DUR=d.dur;
   d.tb.forEach((x,i)=>{const t=TUBES[i];t.loc=x.l;t.fly=!!x.f;t.drag=!!x.d;if(t.kind==='b'){t.pf=x.pf;t.t=x.t;t.spun=x.s;for(let k=0;k<N;k++)t.phi[k]=x.phi[k]}});
@@ -553,6 +658,7 @@ function elApply(d){
   FLY=d.fly.map(f=>({T:TUBES[f[0]],x0:f[1],y0:f[2],x1:f[3],y1:f[4],u:f[5],s0:f[6],s1:f[7],into:!!f[8]}));
   Object.assign(S,d.st);setOn();
   if($('obs').innerHTML!==d.obs)$('obs').innerHTML=d.obs;
+  if(d.v3){V3.a=d.v3[0];V3.b=d.v3[1];V3.z=d.v3[2]}
   CBX.forEach((id,i)=>$(id).checked=d.cb[i]);showPtr(d.ptr)}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
