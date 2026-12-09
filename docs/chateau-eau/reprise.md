@@ -2,12 +2,13 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (8 décembre 2026, version 1.0.12)
+## Où on en est (9 décembre 2026, version 1.0.13)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
-Version 1.0.12 de `chateau-eau/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
+Version 1.0.13 de `chateau-eau/index.html` sur `dev` ; 1.0.12 en production (8 décembre 2026).
 
 ### Fonctions
+- 1.0.13 (Pascal : en journée type, les tirets vers les consommateurs changeaient de sens et de vitesse) : la phase des tirets n'est plus `S.ph × facteur(débit)` (qui reculait quand le débit baissait) mais une phase cumulée par flux (`FPH`, clés 'in', 'out', 'ovf', 't0'–'t2'), avancée de débit × 1,6 px/s à chaque image ; vitesse apparente proportionnelle au débit, toujours dans le sens de l'écoulement.
 - 1.0.12 (Pascal) : vue élève synchronisée 25 fois par seconde (40 ms ; l'historique du graphique n'est renvoyé que s'il change, clé `elHK`) ; carte « Débits » en grand (pompe en vert, demande en orange, `.elv`, seulement chez l'élève) ; pointeur du maître (`PTR`) : scène en coordonnées du monde, graphique et cartes en fractions de leur boîte, point rouge lumineux `#eptr` chez l'élève (`showPtr`).
 - 1.0.11 (Pascal) : retour aux cases à cocher habituelles (comme les autres simulations ; tant pis pour la lenteur dans OpenBoard). Vue élève comme le titrage : bouton « Vue élève ↗ » (`#bel`) → fenêtre `#eleve` (`ELEVE`, classe `.eleve` sur `<html>` : carte Réglages, barre d'options et boutons masqués, rien de cliquable), ouverte en plein écran sur l'autre écran si Chrome / Edge le permet ; « ⛶ Plein écran élève » (`#belp`, délégation du geste) ; « ❄ Figer » (`#belf`). Le maître envoie tout son état toutes les 100 ms (`elState` : onglet, `S` avec l'historique, mode, curseurs, cases, manomètre) ; l'élève ne calcule rien (`elApply`), seule l'animation tourne. Dans la fenêtre élève, un clic passe en plein écran (`#belfs`).
 - 1.0.10 : la 1.0.9 n'a pas suffi (Pascal). Cases à cocher : vraie case cachée, aspect donné par `<i class="ck">` et la classe `.on` posée sur le `label` en JS à l'événement `change` (plus de style `:checked`). À confirmer dans OpenBoard.
