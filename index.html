@@ -31,7 +31,12 @@ p{color:var(--mute);margin:0 0 28px;max-width:60ch}
 .card a.dl:hover,.card a.dl:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
 .card a.dl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .aide{max-width:1180px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
-.aide h2{font-size:24px;margin:0 0 12px}
+.aide summary{font-size:24px;font-weight:700;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px}
+.aide summary::-webkit-details-marker{display:none}
+.aide summary::before{content:"▸";font-size:18px;color:var(--mute);transition:transform .15s}
+.aide[open] summary::before{transform:rotate(90deg)}
+.aide summary:hover,.aide summary:focus-visible{color:var(--acc);outline:none}
+.aide[open] summary{margin-bottom:12px}
 .aide dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;margin:0;font-size:15.5px}
 .aide dt{font-weight:600}
 .aide dd{margin:0;color:var(--mute);max-width:85ch}
@@ -91,8 +96,8 @@ p{color:var(--mute);margin:0 0 28px;max-width:60ch}
 </details>
 </div>
 </div>
-<section class="aide">
-<h2>Mode d'emploi</h2>
+<details class="aide">
+<summary>Mode d'emploi</summary>
 <dl>
 <dt>Ouvrir</dt>
 <dd>Cliquer sur une carte : la simulation s'ouvre dans un nouvel onglet. « Détails » donne son contenu. Navigateur conseillé : Chrome ou Edge, sur ordinateur, tablette ou tableau interactif. Le numéro de version est affiché dans chaque simulation.</dd>
@@ -102,11 +107,13 @@ p{color:var(--mute);margin:0 0 28px;max-width:60ch}
 <dd>Ouvre une deuxième fenêtre destinée au projecteur (écran étendu). Les élèves y voient la simulation sans les réglages ni les boutons. Elle suit en direct ce que vous faites, avec un point rouge à l'endroit de votre souris ou de votre stylet. « ⛶ Plein écran élève » met cette fenêtre en plein écran sur le projecteur. « ❄ Figer » fige l'image des élèves pendant que vous préparez la suite sans la montrer, et « ▶ Dévoiler » la remet à jour. Pas de vue élève dans la dilution.</dd>
 <dt>✎ Écrire</dt>
 <dd>Annoter à la main par-dessus la simulation (stylet, doigt ou souris), avec 4 couleurs, deux épaisseurs, une gomme et l'annulation. « ✓ Terminer » ou Échap pour revenir à la simulation ; les traits restent affichés et apparaissent aussi dans la vue élève. Limites : les traits ne sont pas enregistrés (un rechargement les efface), ils sont masqués quand on change d'onglet ou de vue (ils reviennent au retour), et ils peuvent se décaler un peu si l'affichage change beaucoup (taille de la fenêtre, zoom).</dd>
+<dt>Stylet et deux écrans</dt>
+<dd>On écrit seulement sur l'écran de l'enseignant ; la fenêtre élève ne fait que recopier. Chaque trait est recopié par rapport au graphique, au dessin ou au texte sur lequel il a été tracé : si les deux écrans n'ont pas la même taille ou la même forme, un trait peut tomber un peu à côté chez les élèves, surtout dans les marges ou entre deux éléments. Un trait tracé sur une partie absente de la vue élève (réglages, boutons) n'y apparaît pas. Quand la vue est figée, les traits ne sont pas envoyés ; ils arrivent au dévoilement.</dd>
 <dt>Plein écran</dt>
 <dd>Le bouton « ⛶ Plein écran » de chaque simulation donne plus de place, notamment au projecteur.</dd>
 <dt>Données</dt>
 <dd>Les valeurs viennent des <i>Tables pour examen de chimie</i> (version 2022) ; les rares valeurs hors tables sont marquées d'un astérisque.</dd>
 </dl>
-</section>
+</details>
 </body>
 </html>
