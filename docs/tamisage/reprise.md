@@ -3,6 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.2)
+Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
@@ -19,6 +20,8 @@ Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://s
 
 ### Contrôles de référence
 Gravier + sable, tamis 4 mm, une agitation : 120 g / 80 g, « séparés ». Fer + soufre, tamis 0,25, deux agitations : « presque séparés ». Sel + sable : « pas séparés ».
+
+Depuis 1.0.3 (9.12.2026, en production le 9.12) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
 
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.

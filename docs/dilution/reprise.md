@@ -3,6 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (6 décembre 2026, version 1.0.21)
+Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
 Version 1.0.21 de `dilution/index.html` en production (6 décembre 2026 ; première mise en production le 5 décembre 2026) (https://simulations.truan.ch/dilution/).
 - Aperçu claude.ai (artefact privé de Pascal, à republier après chaque changement) : https://claude.ai/artifact/8g6T7ZWh9SLXUsJcXF3Pop (slug `3e255622-f80b-457e-bf9c-dba718d8fce3`).
@@ -49,6 +50,8 @@ CSS → HTML (énoncé, actions, scène SVG, bilan, mode opératoire, tiroir de 
 ## Procédures propres
 - Lien figé : `https://raw.githack.com/protobock/simulations-chimie/<sha complet>/dilution/index.html`.
 - Contrôle de référence : CuSO₄ 0,500 → 100 mL à 0,0500 mol/L : pipette 10 mL au trait, ballon 100 mL au trait, homogénéisée → c = 0,0500 mol/L, écart 0,0 %.
+
+Depuis 1.0.22 (9.12.2026, en production le 9.12) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main).
 
 ## Idées / à faire
 - Pipettes graduées (volumes non standard), burette.

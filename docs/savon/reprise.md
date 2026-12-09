@@ -3,6 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.9)
+Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 
 Version 1.0.9 de `savon/index.html` en production (8 décembre 2026) (https://simulations.truan.ch/savon/).
 
@@ -29,6 +30,8 @@ Version 1.0.9 de `savon/index.html` en production (8 décembre 2026) (https://si
 - Panneau : Observation (texte selon l'état, `obsText`, compteurs surface / huile / micelles / isolées) et carte de la molécule (stéarate de sodium, queue hydrophobe / tête hydrophile).
 - Options : Ions Na⁺, Charges des têtes, Légendes, Pause.
 - Test : `window.__S()` renvoie l'état.
+
+Depuis 1.0.11 (9.12.2026, en production le 9.12) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
 
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.
