@@ -3,7 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (8 décembre 2026, version 1.0.5)
-Créée le 8.12.2026 sur `dev`, pas encore en production. Aperçu : lien raw.githack figé du commit.
+Créée le 8.12.2026. Version 1.0.5 en production le 9 décembre 2026 (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
 - 1.0.5 (Pascal) : option « Échelle en % » décochée par défaut.

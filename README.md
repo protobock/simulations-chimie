@@ -13,7 +13,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`savon/`](savon/) | Le savon : action lavante (surface, huile, micelles, émulsion, rinçage), eau dure (précipitation avec Ca²⁺/Mg²⁺), bulle de savon (double couche) | utilisable |
 | [`chateau-eau/`](chateau-eau/) | Château d'eau : station de traitement et pompe à débit constant, demande réglable (constante ou journée type), niveau du réservoir, pression p = ρ·g·h aux robinets et au manomètre ; onglet réservoir en altitude (exemple de Nyon) | utilisable |
 | [`tamisage/`](tamisage/) | Le tamisage : séparation d'un mélange de solides par la taille des grains, colonne de tamis, agitation, vue de dessus à l'échelle, pesée des fractions (gravier + sable, sel + sable, fer + soufre, terre) | utilisable |
-| [`centrifugation/`](centrifugation/) | La centrifugation du sang : séparation par la masse volumique, plasma / couche leucocytaire / globules rouges, hématocrite, vitesse et durée, équilibrage du rotor, sérum et caillot | en développement |
+| [`centrifugation/`](centrifugation/) | La centrifugation du sang : séparation par la masse volumique, plasma / couche leucocytaire / globules rouges, hématocrite, vitesse et durée, équilibrage du rotor, sérum et caillot | utilisable |
 | [`distillation/`](distillation/) | La distillation : distillation simple et colonne de Vigreux (deux onglets), courbe θ en tête = f(volume distillé), fractions ; sulfate de cuivre (aq), vin, eau + éthanol, cyclohexane + toluène | en développement |
 
 ## Utilisation en classe
