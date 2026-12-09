@@ -23,6 +23,8 @@ Créée le 8.12.2026 (demande de Pascal : « distillation simple et distillation
 - CuSO₄ : θ en tête 100,0 °C, distillat sans cuivre, ballon jusqu'à ≈ 104 °C en fin (concentration).
 - Cyclohexane + toluène 40 % vol : simple 96 → 109 °C ; Vigreux ≈ 86 °C au début (≈ 90 % vol).
 
+Depuis 1.0.1 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0 (lecture de la demande, choix des mélanges, vitesse).
 - Possibles : diagramme isobare (courbes d'ébullition et de rosée) avec les étapes de la colonne ; densité / test à l'allumette des fractions.

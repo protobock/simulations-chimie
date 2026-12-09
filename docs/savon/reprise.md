@@ -30,5 +30,7 @@ Version 1.0.9 de `savon/index.html` en production (8 décembre 2026) (https://si
 - Options : Ions Na⁺, Charges des têtes, Légendes, Pause.
 - Test : `window.__S()` renvoie l'état.
 
+Depuis 1.0.11 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.

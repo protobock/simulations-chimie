@@ -26,6 +26,8 @@ Créée le 8.12.2026. Version 1.0.8 en production le 9 décembre 2026 (1.0.5 le 
 ### Contrôles de référence (`__T`)
 3000 tr/min (1006 g), 10 min : séparé, Ht 45 / 30 / 60 %. 2000 tr/min 10 min : normal presque, anémie séparée, polyglobulie non. 1000 tr/min 10 min : incomplet. Repos 24 h : ≈ 16 mm de plasma, incomplet.
 
+Depuis 1.0.9 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.
 - Loupe sur les cellules ; centrifugation douce → plasma riche en plaquettes puis forte → plasma pauvre.

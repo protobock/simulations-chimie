@@ -5,12 +5,12 @@
 | Dossier | État | Version | Docs |
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
-| `dilution/` | utilisable, en production | 1.0.21 | `docs/dilution/` |
-| `savon/` | utilisable, en production (1.0.9) | 1.0.10 (dev) | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production | 1.0.12 | `docs/chateau-eau/` |
-| `tamisage/` | utilisable, en production | 1.0.2 | `docs/tamisage/` |
-| `centrifugation/` | utilisable, en production | 1.0.8 | `docs/centrifugation/` |
-| `distillation/` | en développement (dev) | 1.0.0 | `docs/distillation/` |
+| `dilution/` | utilisable, en production (1.0.21) | 1.0.22 (dev) | `docs/dilution/` |
+| `savon/` | utilisable, en production (1.0.9) | 1.0.11 (dev) | `docs/savon/` |
+| `chateau-eau/` | utilisable, en production (1.0.12) | 1.0.13 (dev) | `docs/chateau-eau/` |
+| `tamisage/` | utilisable, en production (1.0.2) | 1.0.3 (dev) | `docs/tamisage/` |
+| `centrifugation/` | utilisable, en production (1.0.8) | 1.0.9 (dev) | `docs/centrifugation/` |
+| `distillation/` | en développement (dev) | 1.0.1 | `docs/distillation/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, puis `<details class="more">` fermé par défaut : « Détails » montre la description et le bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Site : https://simulations.truan.ch/
 
@@ -37,10 +37,16 @@ CNAME, .nojekyll              GitHub Pages (ne pas supprimer)
 2. Créer `<dossier>/index.html` autonome : `<html lang="fr">`, `color-scheme:light`, police IBM Plex Sans (Google Fonts, comme le titrage), constante `VERSION='1.0.0'` affichée, cadre d'erreur JS visible (`#jserr`, voir le titrage).
 3. Créer `docs/<dossier>/reprise.md` et `docs/<dossier>/contexte.md` ; scripts éventuels dans `outils/<dossier>/`.
 4. Ajouter une carte dans `index.html` (copier une carte existante : icône SVG, lien, bouton Télécharger), une ligne dans `README.md` et dans le tableau ci-dessus.
-5. Réutiliser le style et les conventions du titrage (couleurs de groupes, cases à cocher, panneaux de choix) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
+5. Ajouter l'écriture à la main (voir plus bas) : copier le bloc d'une simulation à canevas et adapter `INKZ`.
+6. Réutiliser le style et les conventions du titrage (couleurs de groupes, cases à cocher, panneaux de choix) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
 
 ## Vue élève (règle de Pascal, 8.12.2026)
 Chaque fois qu'une simulation a une vue élève (2e fenêtre pour le projecteur) : synchronisation à **25 images/s** et **pointeur** de l'enseignant visible chez les élèves (voir le château d'eau).
+
+## Écriture à la main (toutes les simulations, 9.12.2026)
+Bouton « ✎ Écrire » (`#bink`, barre du haut) dans toutes les simulations : même calque, même barre et mêmes gestes que le titrage 2.0.0 (voir `docs/titrage-acide-base/reprise.md`) : 4 couleurs, fin / épais, gomme (traits touchés, ou bouton gomme du stylet), ↶, ✕ Tout, ⇅, ✓ Terminer / Échap ; paume ignorée dès qu'un stylet a servi ; traits gardés hors mode écriture (« ✕ Effacer l'écriture »), pas mémorisés au rechargement.
+Hors titrage, un seul bloc de code identique (copié, règle du fichier unique), placé à la fin du script, configuré par `INKZ` juste avant : `sc()` = scène {el, k (onglet `TAB` ou ''), tf() → {ox,oy,sx,sy}} (canevas : coordonnées du monde via `K`, `OX`, `OY` ; dilution : SVG via `getScreenCTM`), `r` = graphiques (`#gr` : fractions, petit trait `R` à forme gardée), `h` = `.side` (chemin de l'élément + taille de police), sinon `v` (fenêtre). Trait sur un onglet ou une carte non affichés : masqué. Redessin à chaque `resize`/`scroll`/`fullscreenchange` et toutes les 250 ms s'il y a des traits.
+Vue élève : message `{inkEl}` (tous les traits à chaque changement, à une nouvelle fenêtre, au dévoilement et toutes les 5 s ; le trait en cours toutes les 40 ms), reçu par un écouteur propre au bloc ; rien n'est envoyé quand la vue est figée.
 
 ## Compatibilité (OpenBoard / QtWebEngine)
 Le navigateur intégré d'OpenBoard (TBI des classes) est un Chromium plus ancien. Donc, dans toutes les simulations :

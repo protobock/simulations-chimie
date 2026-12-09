@@ -50,6 +50,8 @@ CSS → HTML (énoncé, actions, scène SVG, bilan, mode opératoire, tiroir de 
 - Lien figé : `https://raw.githack.com/protobock/simulations-chimie/<sha complet>/dilution/index.html`.
 - Contrôle de référence : CuSO₄ 0,500 → 100 mL à 0,0500 mol/L : pipette 10 mL au trait, ballon 100 mL au trait, homogénéisée → c = 0,0500 mol/L, écart 0,0 %.
 
+Depuis 1.0.22 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main).
+
 ## Idées / à faire
 - Pipettes graduées (volumes non standard), burette.
 - Vue « particules » (même n dans la pipette et dans le ballon).

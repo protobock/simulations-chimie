@@ -29,5 +29,7 @@ Version 1.0.12 de `chateau-eau/index.html` en production (8 décembre 2026) (htt
 - Vitesse : 1 s = 5 min, 30 min (défaut) ou 2 h ; options Ligne du niveau, Pressions aux robinets, Légendes, Pause.
 - Test : `window.__S()` renvoie l'état.
 
+Depuis 1.0.13 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.

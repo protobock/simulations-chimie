@@ -20,6 +20,8 @@ Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://s
 ### Contrôles de référence
 Gravier + sable, tamis 4 mm, une agitation : 120 g / 80 g, « séparés ». Fer + soufre, tamis 0,25, deux agitations : « presque séparés ». Sel + sable : « pas séparés ».
 
+Depuis 1.0.3 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme le titrage (bloc commun et `INKZ` : voir `docs/reprise.md`, Écriture à la main), aussi dans la vue élève.
+
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.
 
