@@ -14,6 +14,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`chateau-eau/`](chateau-eau/) | Château d'eau : station de traitement et pompe à débit constant, demande réglable (constante ou journée type), niveau du réservoir, pression p = ρ·g·h aux robinets et au manomètre ; onglet réservoir en altitude (exemple de Nyon) | utilisable |
 | [`tamisage/`](tamisage/) | Le tamisage : séparation d'un mélange de solides par la taille des grains, colonne de tamis, agitation, vue de dessus à l'échelle, pesée des fractions (gravier + sable, sel + sable, fer + soufre, terre) | utilisable |
 | [`centrifugation/`](centrifugation/) | La centrifugation du sang : séparation par la masse volumique, plasma / couche leucocytaire / globules rouges, hématocrite, vitesse et durée, équilibrage du rotor, sérum et caillot | utilisable |
+| [`ebullition/`](ebullition/) | L'ébullition de l'eau : formation d'une bulle, du bécher aux molécules (évaporation, condensation, pression de vapeur, rayures du fond), air dissous, palier de température, pression extérieure | utilisable |
 
 ## Utilisation en classe
 
