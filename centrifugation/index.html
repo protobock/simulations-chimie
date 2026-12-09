@@ -130,7 +130,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 
@@ -540,9 +540,11 @@ const at3=(g,u)=>[g.P[0]+g.D[0]*u,g.P[1]+g.D[1]*u,g.P[2]+g.D[2]*u];
 function tubeMid3(k){setPR(0);const g=geo3(k);const m=at3(g,8+TLC/2);return prj(m[0],m[1],m[2])}
 function drawItem3(k,ang){
   const g=geo3(k,ang),T=tubeAt(k),hw=TWC/2,bw=hw+4,gl=TLC+12;
-  // bras (du moyeu à l'axe du godet) et fourche
-  const h0=prj(0,0,0),pv=prj(g.P[0],0,g.P[2]);ctx.strokeStyle='#5d6873';ctx.lineWidth=11*pv.f;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h0.x,h0.y);ctx.lineTo(pv.x,pv.y);ctx.stroke();
-  ctx.strokeStyle='#a3adb6';ctx.lineWidth=8*pv.f;ctx.stroke();ctx.lineCap='butt';
+  // bras (1.0.12) : du bord du moyeu jusqu'à une fourche dont les deux branches portent les axes de bascule, de part et d'autre du godet
+  const tg=[-g.s,0,g.c],rb=BAX-bw-7,pin=bw+3,P3=(r,t)=>prj(g.c*r+tg[0]*t,0,g.s*r+tg[2]*t);
+  const beam=(A,B,w)=>{ctx.lineCap='round';ctx.strokeStyle='#4c5661';ctx.lineWidth=(w+2)*A.f;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+    ctx.strokeStyle='#a3adb6';ctx.lineWidth=w*A.f;ctx.stroke();ctx.lineCap='butt'};
+  beam(P3(12,0),P3(rb,0),9);beam(P3(rb,-pin),P3(rb,pin),7);beam(P3(rb,-pin),P3(BAX,-pin),6);beam(P3(rb,pin),P3(BAX,pin),6);
   // godet
   const cb=cyl3(at3(g,2),at3(g,2+gl),bw,'#7f8a94','#e4e9ed');ell(cb,cb.a,cb.wa,'#3e4851','#2c353d');
   if(T){const A=at3(g,8),B=at3(g,8+TLC),M=24,pa=prj(A[0],A[1],A[2]),pb=prj(B[0],B[1],B[2]);
@@ -561,16 +563,16 @@ function drawItem3(k,ang){
     if(T===SEL&&$('oFo').checked&&S.rpm>0&&swing(S.rpm)>0.9&&ang===S.ang){const e0=at3(g,TLC+22),e1=at3(g,TLC+82),q0=prj(e0[0],e0[1],e0[2]),q1=prj(e1[0],e1[1],e1[2]);if(Math.hypot(q1.x-q0.x,q1.y-q0.y)>12)arrow(q0.x,q0.y,q1.x,q1.y,'#0e7490')}
   }
   // axes de bascule
-  const s0=prj(g.P[0]-g.s*(bw+3),0,g.P[2]+g.c*(bw+3)),s1=prj(g.P[0]+g.s*(bw+3),0,g.P[2]-g.c*(bw+3));ctx.fillStyle='#2c353d';ctx.beginPath();ctx.arc(s0.x,s0.y,3*s0.f,0,TAU);ctx.arc(s1.x,s1.y,3*s1.f,0,TAU);ctx.fill();
+  const s0=prj(g.P[0]-g.s*(bw+3),0,g.P[2]+g.c*(bw+3)),s1=prj(g.P[0]+g.s*(bw+3),0,g.P[2]-g.c*(bw+3));   // = extrémités de la fourchectx.fillStyle='#2c353d';ctx.beginPath();ctx.arc(s0.x,s0.y,3*s0.f,0,TAU);ctx.arc(s1.x,s1.y,3*s1.f,0,TAU);ctx.fill();
 }
 function drawRotor3(ang,al){
   ctx.save();ctx.globalAlpha=al;
   const its=[0,1,2,3].map(k=>{const g=geo3(k,ang);return{k,d:prj(g.P[0],0,g.P[2]).d}}).sort((a,b)=>a.d-b.d),hd=prj(0,0,0).d;
   for(const it of its)if(it.d<hd)drawItem3(it.k,ang);
   // moyeu
-  const top=ring(24,10,28),bot=ring(24,-12,28);ctx.fillStyle='#6f7a85';poly(bot);ctx.fill();
+  const top=ring(15,10,28),bot=ring(15,-12,28);ctx.fillStyle='#6f7a85';poly(bot);ctx.fill();
   for(let i=0;i<28;i++){const P=[bot[i],bot[i+1],top[i+1],top[i]];poly(P);ctx.fillStyle='#7d8893';ctx.fill()}
-  const g=ctx.createRadialGradient(top[0].x,top[0].y,2,prj(0,10,0).x,prj(0,10,0).y,26*V3.z);g.addColorStop(0,'#e6ebef');g.addColorStop(1,'#8f9aa4');poly(top);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#4c5661';ctx.lineWidth=1;ctx.stroke();
+  const g=ctx.createRadialGradient(top[0].x,top[0].y,2,prj(0,10,0).x,prj(0,10,0).y,17*V3.z);g.addColorStop(0,'#e6ebef');g.addColorStop(1,'#8f9aa4');poly(top);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#4c5661';ctx.lineWidth=1;ctx.stroke();
   for(const it of its)if(it.d>=hd)drawItem3(it.k,ang);
   ctx.restore()}
 function draw3D(sw,wb){

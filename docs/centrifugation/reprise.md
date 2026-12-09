@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.11)
+## Où on en est (9 décembre 2026, version 1.0.12)
 Production du 9 décembre 2026 : toutes les simulations sauf la distillation (copie des fichiers sur main, puis main fusionné dans dev).
 Créée le 8.12.2026. Version 1.0.8 en production le 9 décembre 2026 (1.0.5 le matin même) (https://simulations.truan.ch/centrifugation/), seule (la distillation restait sur dev : main a reçu une copie des fichiers, puis main a été fusionné dans dev). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.12 (Pascal) : 3D, bras bien reliés : bras du bord du moyeu (rayon 15) à une traverse, deux branches jusqu'aux axes de bascule de part et d'autre du godet (`beam`, `P3`).
 - 1.0.11 (Pascal) : **vue 3D orientable** (case « Vue 3D », cochée par défaut ; décochée = vue de dessus + coupe d'avant), comme le tamisage 1.0.6 : `prj` (perspective, `V3.a` lacet, `V3.b` inclinaison, `V3.z` zoom), carrosserie cylindrique (`RO3`, cuve `RI3`, fond `YF3`) ouverte devant (`wall`, `band`, tranches), axe du moteur, rotor (`drawRotor3` : bras, godets `cyl3` qui basculent selon `swing`, tubes avec profil en 24 tranches, bouchons, axes de bascule ; tri par profondeur autour du moyeu), traînée floue. Glisser hors d'un tube = tourner la vue, molette ou pincement = zoom. Les tubes se déposent aussi dans la vue 3D (`tubeMid3`, `bp` en 3D). Vue élève : angle et zoom (`v3`) et case 3D transmis.
 - 1.0.10 : numéro de version distinct après la fusion de deux 1.0.9 (✎ Écrire, autre fil ; portoir, ce fil). Écriture vérifiée : un trait sur le portoir ne déplace pas les tubes.
 - 1.0.9 (Pascal) : on place soi-même les tubes. Portoir à droite (`drawRack`, `RKX`, `RS` = 1,25) : 4 tubes de sang (un par échantillon, n° 1 à 4) et 4 tubes d'eau (5 à 8). Glisser un tube (`DRAG`) dans la vue de dessus → godet libre le plus proche, ou cliquer le tube (`PICK`) puis le godet ; retour au portoir de la même façon. Petite animation (`FLY`, `flyTo` : arc, changement d'échelle, le tube « descend » dans le godet). Chaque tube de sang a son profil (`TUBES[i].phi`, `pf`, `t`) ; seuls les tubes dans les godets sont centrifugés (au repos : tous). Le tube de sang choisi (`SEL`, clic) est montré de côté. Équilibre : `balanced()` (godets opposés tous deux occupés ou vides) ; sinon vibration. Boutons d'échantillon et case « Tube d'équilibrage » supprimés ; « Nouveau tube » → « Tubes neufs ». Scène élargie (W = 1100). Vue élève : tubes, glisser et animations transmis.
