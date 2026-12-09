@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.2)
+## Où on en est (9 décembre 2026, version 1.0.3)
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). Pas encore en production. Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.3 (Pascal) : vue élève synchronisée à chaque image (`elSend` dans `loop`, demande de Pascal, exception à la règle des 25 images/s comme la centrifugation) ; la bulle qui sort par le haut cesse progressivement d'écarter le liquide ; au détachement, plus de molécules liquides qui apparaissent d'un coup sous la bulle : écartement interpolé en 0,8 s entre la bulle accrochée (`M.rise.c0`, `attMap`) et la bulle qui monte.
 - 1.0.2 (Pascal) : option « Eau en bleu » (`oBg`, décochée : fond blanc dans le gros plan) ; « Molécules rapides » décochée par défaut ; sans « Rayure et air », pas non plus de bulles d'air dans le bécher ; agitation du liquide nettement croissante avec θ (`AGV` vitesse 0,4 → 1,2 entre 20 et 100 °C, `AGA` amplitude).
 - 1.0.1 (retours de Pascal) : vue élève sans le volet de gauche (scène seule) ; option « Rayure et air » (`oRy`, `CRV()`, décochée par défaut : fond lisse, ni rayure ni air dans le gros plan, pression de l'air nulle) ; option « Contour des bulles » (`oCt`, décochée par défaut) ; vapeur plus rapide (260 px/s à 100 °C, air 200) ; molécules d'eau plus petites (O 7 px, H 4 px, grille `SP` = 27) ; plus de graphique θ = f(t) (`.cvg` masqué, historique gardé).
 - Scène unique (monde 1200 × 640) : à gauche le bécher (400 mL d'eau, 600 mL, Ø 8,5 cm, `PXMM`) sur une plaque chauffante, thermomètre, loupe sur le site 0 ; à droite le gros plan moléculaire au fond (`MX0`…`MY1`, paroi `WALL`, rayure `CX`, `RC`, `CD`). Graphique θ = f(t) en bas (θ éb en pointillé, θ du fond en option).
@@ -15,7 +16,7 @@ Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau
 - Bulles de vapeur du bécher (`bstep`, temps réel) : 11 sites (rayures de rayon `rc` 6–46 µm, site 0 = 10 µm sous la loupe) ; un site est actif si psat(θ fond) > P + ρgh + 2σ/rc. Bulles qui montent : recondensées (implosent) si l'eau est sous θ éb (« chant »), sinon grossissent et éclatent à la surface. Buée au-dessus de l'eau chaude (légende : gouttelettes liquides, la vapeur est invisible).
 - Gros plan (`mstep`, temps réel « ralenti ») : poche de gaz de taille `M.s` dans la rayure → calotte → bulle (`capGeo`), détachement à `SMAX` puis bulle qui monte (`M.rise`, se recondense si l'eau est sous θ éb). ds/dt ∝ P dedans − P autour, avec P dedans = psat(θ fond) + air (`M.nA`·(RC/s)³) et P autour = P ext + eau + tension superficielle (2σ/r, r = rayon de courbure ramené à `rc`). Barres « Pressions » (`drawPress`).
 - Molécules : eau liquide sur grille déterministe `G` (même dans la vue élève), agitation (`M.ph` ∝ √T), écartées autour des bulles par une transformation qui conserve l'aire (`mapOut`, anisotrope pour la bulle accrochée). Gaz : H₂O, N₂, O₂ (`M.g`) en nombre ∝ pression partielle × aire (densité ≈ 10 fois exagérée), évaporation (anneau orange, molécule rapide de préférence) / condensation (bleu), échanges permanents à l'équilibre. Air dissous dessiné (N₂, O₂) parmi l'eau (`M.air`). Option « Molécules rapides » (halo orange, fraction 0,05·exp(−ΔvapH/R·(1/T − 1/373))), « Liaisons H » (pointillés, moins nombreuses à chaud).
-- Vue élève (copie de la distillation) : `#eleve`, synchro 25 fois par seconde (`elState` / `elApply`, S et M entiers, historique seulement s'il change), la fenêtre élève prolonge le mouvement des molécules entre deux messages ; pointeur rouge, plein écran, figer.
+- Vue élève (copie de la distillation) : `#eleve`, synchro à chaque image depuis 1.0.3 (`elState` / `elApply`, S et M entiers, historique seulement s'il change), la fenêtre élève prolonge le mouvement des molécules entre deux messages ; pointeur rouge, plein écran, figer.
 - Écriture à la main « ✎ Écrire » (bloc commun, `INKZ` : scène `cv`, graphique `#gr`, volet `.side`).
 - Test : `window.__S()`, `__M()`, `__press()`, `__step(n,dt)` (bilan thermique), `__mstep(n,dt)` (bulles et gros plan).
 
