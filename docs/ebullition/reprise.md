@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.0)
+## Où on en est (9 décembre 2026, version 1.0.1)
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). Pas encore en production. Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.1 (retours de Pascal) : vue élève sans le volet de gauche (scène seule) ; option « Rayure et air » (`oRy`, `CRV()`, décochée par défaut : fond lisse, ni rayure ni air dans le gros plan, pression de l'air nulle) ; option « Contour des bulles » (`oCt`, décochée par défaut) ; vapeur plus rapide (260 px/s à 100 °C, air 200) ; molécules d'eau plus petites (O 7 px, H 4 px, grille `SP` = 27) ; plus de graphique θ = f(t) (`.cvg` masqué, historique gardé).
 - Scène unique (monde 1200 × 640) : à gauche le bécher (400 mL d'eau, 600 mL, Ø 8,5 cm, `PXMM`) sur une plaque chauffante, thermomètre, loupe sur le site 0 ; à droite le gros plan moléculaire au fond (`MX0`…`MY1`, paroi `WALL`, rayure `CX`, `RC`, `CD`). Graphique θ = f(t) en bas (θ éb en pointillé, θ du fond en option).
 - Bilan thermique (`step`, temps simulé accéléré par `SPEED` : 1 s = 1 s / 10 s / 30 s / 1 min) : m·c·dθ/dt = P − 1,2 W/K·(θ − 20) ; au-delà de θ éb, l'énergie en trop vaporise l'eau (LV = 2257 J/g) ; si θ > θ éb + 0,5 (pression baissée), retour à θ éb en ≈ 8 s (ébullition brusque). Arrêt à moins de 60 g d'eau. θ du fond `Tw` = θ + 14·(P/1000 W)^0,7, limité à θ éb + 3 + 6·P/1000 W pendant l'ébullition.
 - Pression extérieure (panneau de boutons `PRES`) : pompe à vide 100 hPa, Everest 314, Jungfraujoch 662, Nyon 966, niveau de la mer 1013 (défaut), autocuiseur 1813 ; modifiable à tout moment. θ éb = inverse de `psat` (Antoine, bisection).
