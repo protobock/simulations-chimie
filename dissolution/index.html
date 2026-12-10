@@ -87,6 +87,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .grid5 button.no{opacity:.35;cursor:not-allowed}
 #salt{margin:6px 0 2px;font-size:14px;line-height:1.35}
 #salt b{font-size:16px}
+.big{display:flex;gap:6px;margin-top:8px}.big button{flex:1;min-height:46px;font-size:16.5px;font-weight:700;border-width:2px;border-radius:10px}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#bstir{background:#fff;border-color:#2b4f73;color:#2b4f73}#bstir.on{background:#2b4f73;color:#fff}
 .btns{display:flex;gap:6px;margin-top:6px}.btns button{flex:1;font-size:14px}
 #bag.on{background:#dbe6f1;border-color:#2b4f73}
 .optbar button.mini{min-height:28px;padding:0 8px;font-size:13px}
@@ -125,8 +128,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="grid5" id="ga"></div>
     <p id="salt"></p>
     <hr>
+    <div class="big"><button id="bplay" title="Démarrer ou mettre en pause l'animation">▶ Démarrer</button><button id="bstir" title="Touiller l'eau (le cristal reste en place)">🥄 Touiller</button></div>
     <div class="btns"><button id="badd">+ Ajouter un cristal</button></div>
-    <label class="row"><input type="checkbox" id="oSt">Touiller (le cristal reste en place)</label>
+    <input type="checkbox" id="oSt" hidden><input type="checkbox" id="oPa" checked hidden>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -148,7 +152,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
-    <label><input type="checkbox" id="oPa">Pause</label>
     <button id="bstep" class="mini" title="Avancer d'un petit pas (en pause)">▶|</button>
     <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
   </div>
@@ -158,7 +161,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -504,6 +507,9 @@ $('ga').innerHTML=ANI.map(a=>'<button>'+a.f+chg(a.q,-1)+'</button>').join('');
 $('gc').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{CI=i;if(SOLT[CAT[CI].k][AI]===null)AI=1;ui();reset()});
 $('ga').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(SOLT[CAT[CI].k][i]===null)return;AI=i;ui();reset()});
 $('breset').onclick=()=>reset();
+function bigUI(){const p=$('oPa').checked,t=$('oSt').checked;$('bplay').textContent=p?'▶ Démarrer':'⏸ Pause';$('bplay').classList.toggle('on',!p);
+  $('bstir').textContent=t?'🥄 Touiller : en cours':'🥄 Touiller';$('bstir').classList.toggle('on',t)}
+$('bplay').onclick=()=>{$('oPa').checked=!$('oPa').checked;bigUI()};$('bstir').onclick=()=>{$('oSt').checked=!$('oSt').checked;bigUI()};bigUI();
 $('badd').onclick=()=>{const m=cur();if(m.cr.length<3)addCrystal(m);$('badd').disabled=m.cr.length>=3};
 $('bstep').onclick=()=>{STEP=12};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
