@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.4 (sur `dev`, pas en production).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.5 (sur `dev`, pas en production).
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
@@ -17,6 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.4 (sur `dev`, 
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.5 (10.12.2026, demandes de Pascal) : « Touiller » (`oSt`, remplace « Agiter ») : écoulement `flow` (fonction de courant à 3 modes qui varient lentement, nulle sur les parois, A = 130) qui transporte directement l'eau libre et les ions hydratés (ajouté à la position, pas à la vitesse : sinon effet centrifuge qui vide le centre) ; le cristal reste en place, départ des ions ×1,6. Défauts : liaisons ion-dipôle et eau libre estompée cochées.
 - 1.0.4 (10.12.2026, demandes de Pascal) : monde 1000×712 (tout plus petit à l'écran, plus d'eau) ; ions hydratés poussés plus vite hors du cristal (110 + 70 au départ) ; loupe : molécule d'eau dessinée d'un bloc (H derrière, O, puis H devant en fondu selon la profondeur) pour supprimer les sauts des H en tournant ; température et effet thermique supprimés (eau à 20 °C, `DH` retiré).
 - 1.0.3 (10.12.2026, demandes de Pascal) : l'eau libre passe « derrière » les ions hydratés (pas de répulsion avec eux ni avec leur eau liée, dessinée avant eux ; ponts H seulement entre molécules libres) ; option « Eau libre » supprimée ; loupe en modèle compact (`LA` = 1, plus de bâtonnets), liaisons ion-dipôle triées en profondeur avec les atomes, vue centrée et cadrée sur l'ensemble des atomes.
 - 1.0.2 (10.12.2026, demandes de Pascal) : vue élève synchro à chaque image (exception à la règle des 25 images/s) ; eau libre attirée vers le cristal (à moins de 160 unités de sa surface, force 70) ; option « Eau libre estompée » (`oWf`, opacité 0,22 sauf eau liée ou au contact du cristal) ; loupe : petite zone visée `LP` (rayon `LR` = 36, à glisser ou cliquer ailleurs) + grand encart 3D 330×330 (`LI`, côté opposé, traits de rappel) sans animation, orienté en glissant dedans (`LYAW`, `LPIT`, envoyés à la vue élève).

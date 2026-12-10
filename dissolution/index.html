@@ -125,7 +125,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="grid5" id="ga"></div>
     <p id="salt"></p>
     <hr>
-    <div class="btns"><button id="badd">+ Ajouter un cristal</button><button id="bag">≋ Agiter</button></div>
+    <div class="btns"><button id="badd">+ Ajouter un cristal</button></div>
+    <label class="row"><input type="checkbox" id="oSt">Touiller (le cristal reste en place)</label>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -141,10 +142,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="stagew">
   <div class="optbar">
     <label><input type="checkbox" id="oH">Ponts H</label>
-    <label><input type="checkbox" id="oID">Liaisons ion-dipôle</label>
+    <label><input type="checkbox" id="oID" checked>Liaisons ion-dipôle</label>
     <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
     <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
-    <label><input type="checkbox" id="oWf">Eau libre estompée</label>
+    <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
     <label><input type="checkbox" id="oPa">Pause</label>
@@ -157,7 +158,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -231,6 +232,11 @@ function shO(io,k){const t=shA(io,k);return io.s?t+Math.PI+(k%2?HA:-HA):t}      
 function newW(x,y){return {x,y,vx:0,vy:0,a:Math.random()*TAU,om:0,b:-1,k:0,lk:0,ph:Math.random()*TAU}}
 function latt(){const s=salt(),n=s.nc+s.na,minC=s.nc<=s.na,pmin=Math.min(s.nc,s.na),set=[];for(let i=0;i<pmin;i++)set.push(Math.floor(i*n/pmin));
   return {n,isC:(i,j,k)=>{const r=(((i+j+(k||0))%n)+n)%n,inS=set.includes(r);return minC?inS:!inS}}}
+// touiller : écoulement tourbillonnaire qui change lentement (fonction de courant nulle sur les parois), le cristal ne bouge pas
+function flow(x,y,t){const Lx=B2.x1-B2.x0,Ly=B2.y1-B2.y0,X=Math.PI*(x-B2.x0)/Lx,Y=Math.PI*(y-B2.y0)/Ly,A=90,a=0.8*Math.cos(0.3*t),b=0.6*Math.sin(0.21*t);
+  // ψ = sinX·sinY + a·sin2X·sinY + b·sinX·sin2Y (×A·Lx/π) ; v = (∂ψ/∂y, −∂ψ/∂x)
+  const k=Lx/Ly,vx=A*k*(Math.sin(X)*Math.cos(Y)+a*Math.sin(2*X)*Math.cos(Y)+2*b*Math.sin(X)*Math.cos(2*Y)),
+    vy=-A*(Math.cos(X)*Math.sin(Y)+2*a*Math.cos(2*X)*Math.sin(Y)+b*Math.cos(X)*Math.sin(2*Y));return [vx,vy]}
 function newModel(){const m={ions:[],w:[],cr:[],t:0,ag:0};const sp=OO*1.02;
   for(let y=B2.y0+18;y<B2.y1-12;y+=sp*0.87)for(let x=B2.x0+16+((y/sp|0)%2)*sp/2;x<B2.x1-12;x+=sp)m.w.push(newW(x+(Math.random()-.5)*6,y+(Math.random()-.5)*6));
   addCrystal(m,true);for(let i=0;i<60;i++)step(m,1/60,true);return m}
@@ -278,11 +284,12 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
       for(const o of ci){const d=Math.hypot(w.x-o.x,w.y-o.y)-o.r-RO-GI;if(d<bd){bd=d;bo=o}}
       if(bd>3&&bd<160){const dx=bo.x-w.x,dy=bo.y-w.y,d=Math.hypot(dx,dy),f=70*Math.min(1,bd/20);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d}}}
   // eau libre : Langevin
-  const g=6,vT=34*Math.sqrt(Tk)*(m.ag>0?1.8:1),gr=6,wT=1.6*Math.sqrt(Tk),sq=Math.sqrt(dt),nz=Math.sqrt(2*g)*sq;
+  const ST=$('oSt').checked,g=6,vT=34*Math.sqrt(Tk),gr=6,wT=1.6*Math.sqrt(Tk),sq=Math.sqrt(dt),nz=Math.sqrt(2*g)*sq;
   for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0)continue;
+    let ux=0,uy=0;if(ST)[ux,uy]=flow(w.x,w.y,m.t);
     w.vx+=(F[i*2]-g*w.vx)*dt+vT*nz*gauss();w.vy+=(F[i*2+1]-g*w.vy)*dt+vT*nz*gauss();
     const vm=Math.hypot(w.vx,w.vy);if(vm>400){w.vx*=400/vm;w.vy*=400/vm}
-    w.x+=w.vx*dt;w.y+=w.vy*dt;wall(w,RO);
+    w.x+=(w.vx+ux)*dt;w.y+=(w.vy+uy)*dt;wall(w,RO);   // l'écoulement transporte directement (pas d'effet centrifuge)
     w.om+=(Tq[i]-gr*w.om)*dt+wT*nz*gauss();w.om=clamp(w.om,-25,25);w.a+=w.om*dt}
   // ions libres : agitation lente ; l'ion hydraté qui vient de partir s'éloigne du cristal
   for(let i=0;i<ions.length;i++){const a=ions[i];if(a.st!==1)continue;let fx=0,fy=0;const da=dSh(a)+RO;
@@ -292,10 +299,11 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     if(cd.c&&cd.d<110){  // l'ion hydraté s'éloigne vite du cristal
      const cr=m.cr[cd.c.cr],cx=cr.ox+(cr.n[0]-1)*cr.a/2,cy=cr.oy+(cr.n[1]-1)*cr.a/2;let ex=a.x-cx,ey=a.y-cy;const l=Math.hypot(ex,ey)||1;
       const v=110*(1-cd.d/110)+(a.age<1.5?70:0);bx=ex/l*v;by=ey/l*v}
+    let ux=0,uy=0;if(ST)[ux,uy]=flow(a.x,a.y,m.t);
     a.vx+=(fx*0.4+gi*(bx-a.vx))*dt+vi*Math.sqrt(2*gi)*sq*gauss();a.vy+=(fy*0.4+gi*(by-a.vy))*dt+vi*Math.sqrt(2*gi)*sq*gauss();
-    a.x+=a.vx*dt;a.y+=a.vy*dt;wall(a,da);
+    a.x+=(a.vx+ux)*dt;a.y+=(a.vy+uy)*dt;wall(a,da);
     a.av+=(-2*a.av)*dt+0.7*sq*gauss();a.a+=a.av*dt}
-  m.t+=dt;if(m.ag>0)m.ag-=dt;
+  m.t+=dt;
   // eau liée : suit sa place dans la couche (rigide, petite vibration), orientation imposée
   for(const w of ws){if(w.b<0)continue;const io=ions[w.b],[tx,ty]=shT(io,w.k),ta=shO(io,w.k);
     const lib=0.05*Math.sin(m.t*3.1+w.ph),rad=0.6*Math.sin(m.t*4.3+w.ph*1.7);
@@ -311,7 +319,7 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
       if(bi>=0){const w=ws[bi];w.b=ii;w.k=k;w.lk=0;io.sl[k]=bi;break}}});
   // départ des ions du cristal : coins et arêtes d'abord, plus vite à chaud et en agitant, il faut de l'eau autour
   const s=salt();let qf=0,nfc=0,nfa=0;for(const io of ions)if(io.st===1){qf+=io.q;if(io.s)nfa++;else nfc++}
-  const tf=Math.exp((T-20)/35)*(m.ag>0?2:1)*(s.sol?1:0.5),R2=[1.5,1.5,0.14,0.015,0];
+  const tf=Math.exp((T-20)/35)*(ST?1.6:1)*(s.sol?1:0.5),R2=[1.5,1.5,0.14,0.015,0];
   for(const io of ions){if(io.st!==0)continue;const nb=nbCount(m,io);if(nb.c>=4)continue;
     let k=R2[nb.c]*tf;k*=io.s===0?(qf>0?0.12:qf<0?3:1):(qf<0?0.12:qf>0?3:1);   // électroneutralité de la solution (en moyenne)
     if(!s.sol&&(io.s===0?nfc>=s.nc:nfa>=s.na))k=0;                         // sel peu soluble : solution vite saturée
@@ -495,7 +503,6 @@ $('gc').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{CI=i;if(SOLT[CA
 $('ga').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(SOLT[CAT[CI].k][i]===null)return;AI=i;ui();reset()});
 $('breset').onclick=()=>reset();
 $('badd').onclick=()=>{const m=cur();if(m.cr.length<3)addCrystal(m);$('badd').disabled=m.cr.length>=3};
-$('bag').onclick=()=>{cur().ag=2.5};
 $('bstep').onclick=()=>{STEP=12};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
@@ -521,7 +528,7 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
+const CBX=['oSt','oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;
