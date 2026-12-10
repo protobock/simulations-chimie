@@ -146,7 +146,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oID">Liaisons ion-dipôle</label>
     <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
     <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
-    <label><input type="checkbox" id="oW" checked>Eau libre</label>
     <label><input type="checkbox" id="oWf">Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
@@ -161,7 +160,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -269,15 +268,15 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
   // eau libre : répulsion, ponts H (l'H se tourne vers l'O voisin, attraction faible)
   for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0)continue;const h=hp(w);let best=[-1,-1],bd=[OO-LOH+8,OO-LOH+8];
     Gd.near(w.x,w.y,40,j=>{if(j===i)return;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
-      if(d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
-      for(let k=0;k<2;k++){const hd=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(hd<bd[k]&&((h[k][0]-w.x)*dx+(h[k][1]-w.y)*dy)/(LOH*d)>0.35){bd[k]=hd;best[k]=j}}});
+      if(o.b<0&&d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
+      if(o.b<0)for(let k=0;k<2;k++){const hd=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(hd<bd[k]&&((h[k][0]-w.x)*dx+(h[k][1]-w.y)*dy)/(LOH*d)>0.35){bd[k]=hd;best[k]=j}}});
     for(let k=0;k<2;k++){const j=best[k];if(j<0)continue;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
       Tq[i]+=KHT*Math.sin(adiff(w.a+(k?-HA:HA),Math.atan2(dy,dx)));
       if(d>OO){const f=KHB*Math.min(8,d-OO)/d;F[i*2]+=f*dx;F[i*2+1]+=f*dy}}}
-  // ions : le cristal oriente l'eau qui le touche (O vers un cation, un H vers un anion) ; un ion hydraté repousse l'eau libre hors de sa couche
+  // ions : le cristal oriente l'eau qui le touche (O vers un cation, un H vers un anion)
   ions.forEach(io=>{const ds=dSh(io),R=io.st?ds+2*RO:ds+16;
     Gd.near(io.x,io.y,R,i=>{const w=ws[i];if(w.b>=0)return;const dx=w.x-io.x,dy=w.y-io.y,d=Math.hypot(dx,dy)||0.01;if(d>R)return;
-      if(io.st===1){const dm=ds+2*RO-3;if(d<dm){const f=KR*(dm-d)/d;F[i*2]+=f*dx;F[i*2+1]+=f*dy}return}
+      if(io.st===1)return;   // l'eau libre passe « derrière » les ions hydratés (autre plan)
       const dm=io.r+RO+GI;let f=0;if(d<dm)f=KR*(dm-d);else f=-20*Math.min(1,(d-dm)/8);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d;
       const e=Math.atan2(dy,dx);if(io.s===0)Tq[i]+=KT*Math.sin(adiff(w.a,e));
       else{const t1=w.a+HA,t2=w.a-HA,k=Math.abs(adiff(t1,e+Math.PI))<Math.abs(adiff(t2,e+Math.PI))?HA:-HA;Tq[i]+=KT*Math.sin(adiff(w.a+k,e+Math.PI))}})});
@@ -357,7 +356,7 @@ function ionTxt(io,x,y,r){const s=Math.max(6,r*(io.r<9?1.3:0.95));txt(ionLbl(io)
 function seg(a,b,ra,rb,lw,al){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ka=ra/d,kb=rb/d;if(ka+kb>=1)return;
   ctx.strokeStyle='rgba(0,0,0,'+al+')';ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(a[0]+dx*ka,a[1]+dy*ka);ctx.lineTo(b[0]-dx*kb,b[1]-dy*kb);ctx.stroke()}
 // eau visible, liaisons ion-dipôle (eau liée à son ion ; eau libre au contact de l'ion du cristal le plus proche)
-function analyse(m){const ions=m.ions,ws=m.w,amp=0.9*Math.sqrt((S.T+273)/293),showFree=$('oW').checked;
+function analyse(m){const ions=m.ions,ws=m.w,amp=0.9*Math.sqrt((S.T+273)/293);
   const ip=ions.map(io=>io.st===0?[io.x+amp*Math.sin(m.t*9+io.ph),io.y+amp*Math.cos(m.t*11+io.ph*1.3)]:[io.x,io.y]);
   const vis=new Uint8Array(ws.length),nr=new Uint8Array(ws.length),id=[];
   ws.forEach((w,i)=>{if(w.b>=0){vis[i]=nr[i]=1;const io=ions[w.b];if(w.lk>0.8)id.push([w.b,i]);return}
@@ -365,10 +364,10 @@ function analyse(m){const ions=m.ions,ws=m.w,amp=0.9*Math.sqrt((S.T+273)/293),sh
     if(bj>=0&&bd<5){const io=ions[bj],e=Math.atan2(w.y-io.y,w.x-io.x);
       const ok=io.s===0?Math.cos(adiff(w.a,e))>0.75:Math.max(Math.cos(adiff(w.a+HA,e+Math.PI)),Math.cos(adiff(w.a-HA,e+Math.PI)))>0.8;
       if(ok){id.push([bj,i]);vis[i]=nr[i]=1}}
-    if(showFree)vis[i]=1});
+    vis[i]=1});
   return {ip,vis,nr,id}}
 function hbonds(m,A){const ws=m.w,out=[],Gd=grid(m);
-  ws.forEach((w,i)=>{if(!A.vis[i])return;const h=hp(w);Gd.near(w.x,w.y,40,j=>{if(j===i||!A.vis[j])return;const o=ws[j];
+  ws.forEach((w,i)=>{if(!A.vis[i]||w.b>=0)return;const h=hp(w);Gd.near(w.x,w.y,40,j=>{if(j===i||!A.vis[j]||ws[j].b>=0)return;const o=ws[j];
     for(let k=0;k<2;k++){const d=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(d>OO-LOH+7)continue;
       if(Math.cos(adiff(w.a+(k?-HA:HA),Math.atan2(o.y-w.y,o.x-w.x)))>0.85)out.push([h[k],[o.x,o.y]])}})});
   return out}
@@ -377,14 +376,16 @@ function drawWorld(m,FR){const ws=m.w,A=FR.A,dl=$('oD').checked,hy=$('oHy').chec
   if(hy)m.ions.forEach((io,i)=>{if(io.st!==1)return;ctx.fillStyle='rgba(66,165,245,.14)';ctx.beginPath();ctx.arc(A.ip[i][0],A.ip[i][1],dSh(io)+RO+2,0,TAU);ctx.fill()});
   const H2=ws.map(hp);
   const fd=$('oWf').checked,ga=i=>{ctx.globalAlpha=fd&&!A.nr[i]?0.22:1};
-  ws.forEach((w,i)=>{if(A.vis[i]){ga(i);for(const h of H2[i])ball(WH,h[0],h[1],RH)}});
-  ws.forEach((w,i)=>{if(!A.vis[i])return;ga(i);ball(WO,w.x,w.y,RO);ctx.globalAlpha=1;if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
-  ctx.globalAlpha=1;
-  if(dl)ws.forEach((w,i)=>{if(!A.vis[i]||fd&&!A.nr[i])return;txt('δ−',w.x-Math.cos(w.a)*2,w.y-Math.sin(w.a)*2+3,{s:8.5,b:1,a:'center',c:'#fff'});
-    for(const k of [HA,-HA])txt('δ+',w.x+Math.cos(w.a+k)*(LOH+RH*0.5),w.y+Math.sin(w.a+k)*(LOH+RH*0.5)+2.5,{s:6.5,b:1,a:'center',c:'#13212b'})});
-  m.ions.forEach((io,i)=>{const p=A.ip[i];ball(ionCol(io),p[0],p[1],io.r);if(io.r*PXS>7)ionTxt(io,p[0],p[1],io.r)});
+  // ordre : eau libre (derrière), ponts H, cristal, puis ions hydratés avec leur eau liée, liaisons ion-dipôle
+  const wat=fr=>{ws.forEach((w,i)=>{if((w.b<0)!==fr)return;ga(i);for(const h of H2[i])ball(WH,h[0],h[1],RH)});
+    ws.forEach((w,i)=>{if((w.b<0)!==fr)return;ga(i);ball(WO,w.x,w.y,RO);ctx.globalAlpha=1;if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
+    ctx.globalAlpha=1;
+    if(dl)ws.forEach((w,i)=>{if((w.b<0)!==fr||fd&&!A.nr[i])return;txt('δ−',w.x-Math.cos(w.a)*2,w.y-Math.sin(w.a)*2+3,{s:8.5,b:1,a:'center',c:'#fff'});
+      for(const k of [HA,-HA])txt('δ+',w.x+Math.cos(w.a+k)*(LOH+RH*0.5),w.y+Math.sin(w.a+k)*(LOH+RH*0.5)+2.5,{s:6.5,b:1,a:'center',c:'#13212b'})})};
+  const ions=st=>m.ions.forEach((io,i)=>{if(io.st!==st)return;const p=A.ip[i];ball(ionCol(io),p[0],p[1],io.r);if(io.r*PXS>7)ionTxt(io,p[0],p[1],io.r)});
   ctx.lineCap='round';
-  if($('oH').checked)for(const l of FR.hb)seg(l[0],l[1],RH,RO,2,0.42);
+  wat(true);if($('oH').checked)for(const l of FR.hb)seg(l[0],l[1],RH,RO,2,0.42);
+  ions(0);wat(false);ions(1);
   if($('oID').checked)for(const [j,i] of A.id){const io=m.ions[j],w=ws[i],p=A.ip[j];
     if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hp(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RH,2.4,0.5)}}
   scaleBar(B2.x0+14,B2.y1-12,500,1)}
@@ -393,7 +394,7 @@ function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)
   txt(pm+' pm = '+fmt(pm/1000,1)+' nm',x,y-10,{s:12,c:'#13212b'})}
 
 /* ---------- Loupe : vue 3D de la zone visée ---------- */
-let LP={x:520,y:380},LR=36;const LA=0.55; // loupe : atomes réduits à 55 % (distances à l'échelle) pour voir l'intérieur
+let LP={x:520,y:380},LR=36;const LA=1; // loupe : modèle compact (demande de Pascal)
 const POLY={4:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],6:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]};
 POLY[8]=[0,1,2,3,4,5,6,7].map(k=>{const t=k*Math.PI/2+(k>3?Math.PI/4:0),z=k>3?-0.62:0.62;return [Math.cos(t),Math.sin(t),z]});
 function perp(e){const p=Math.abs(e[2])<0.9?[0,0,1]:[1,0,0];return nrm(cross(e,p))}
@@ -411,7 +412,7 @@ function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,i
   const io=m.ions[ti],o=io.s?s.a:s.c,l=io.s?s.la:s.lc,side=io.s?'un H (δ+) tourné vers l\'anion':'l\'O (δ−) tourné vers le cation';
   const add=(q,p)=>{at.push({p,r:q.r,col:ionCol(q),io:q})};
   if(io.st===1){add(io,[0,0,0]);const ds=dSh(io),D=POLY[o.hy]||POLY[6];D.forEach((d,k)=>{const e=nrm(d);const w=w3(io,e,ds,k%2);wl.push(w);ln.push([[0,0,0],io.s?w.H[0]:w.O,io.r,io.s?RH:RO])});
-    return {at,wl,ln,R:ds+LOH+RH,t:l+' hydraté (vue 3D, atomes réduits) : '+o.hy+' molécules d\'eau dans la 1re couche, '+side+'.'}}
+    return {at,wl,ln,R:ds+LOH+RH,t:l+' hydraté (vue 3D) : '+o.hy+' molécules d\'eau dans la 1re couche, '+side+'.'}}
   // ion du cristal : morceau de cristal autour de lui, l'eau sur ses faces libres
   const cr=m.cr[io.cr],a=cr.a,L=latt(),nb=nbCount(m,io),ex=Math.sign(nb.o[0]),ey=Math.sign(nb.o[1]),[i0,j0]=io.l;
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-1;k<=0;k++){if(Math.abs(i)+Math.abs(j)>2)continue;if(ex&&i*ex>0||ey&&j*ey>0)continue;
@@ -422,15 +423,19 @@ function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,i
     for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]]){if(at.some(u=>Math.round(u.p[0]/a)===i+d[0]&&Math.round(u.p[1]/a)===j+d[1]&&Math.round(u.p[2]/a)===k+d[2]))continue;
       if(d[1]===1&&j0+j>=cr.n[1]-1)continue;const w=w3(q,d,dSh(q),(i+j+k)&1);const sh=x=>x.map((v,n)=>v+P[n]);
       const W3={O:sh(w.O),H:w.H.map(sh)};wl.push(W3);ln.push([P,q.s?W3.H[0]:W3.O,q.r,q.s?RH:RO])}}
-  return {at,wl,ln,R:1.4*a+dSh(io)+RH,t:l+' à la surface du cristal (vue 3D, atomes réduits) : les molécules d\'eau l\'attirent, '+side+'.'}}
+  return {at,wl,ln,R:1.4*a+dSh(io)+RH,t:l+' à la surface du cristal (vue 3D) : les molécules d\'eau l\'attirent, '+side+'.'}}
 // encart : grand cadre placé du côté opposé à la zone visée ; orientable en glissant dedans (souris, stylet, doigt, pavé)
 let LYAW=0.5,LPIT=0.35,LI={x:0,y:0,w:0,h:0};
 function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),sy=Math.sin(LYAW),cp=Math.cos(LPIT),sp=Math.sin(LPIT);
   const IW=330,IH=330,ix=LP.x>W/2?B2.x0+8:B2.x1-8-IW,iy=B2.y0+8,cx=ix+IW/2,cyy=iy+IH/2;LI={x:ix,y:iy,w:IW,h:IH};
-  const kS=Math.min(4.5,(IW/2-16)/(B.R*0.85)),F=700;
-  const P=p=>{const X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [cx+X*kS*f,cyy+Y*kS*f,Z,kS*f]};
+  // centrage et cadrage sur l'ensemble des atomes
+  const pts=B.at.map(t=>[t.p,t.r]).concat(...B.wl.map(w=>[[w.O,RO],[w.H[0],RH],[w.H[1],RH]]));let C=[0,0,0];for(const [p] of pts)for(let n=0;n<3;n++)C[n]+=p[n]/pts.length;
+  let Rm=0;for(const [p,r] of pts)Rm=Math.max(Rm,Math.hypot(p[0]-C[0],p[1]-C[1],p[2]-C[2])+r);
+  const kS=Math.min(4.5,(IW/2-14)/Rm),F=1400;
+  const P=q=>{const p=[q[0]-C[0],q[1]-C[1],q[2]-C[2]],X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [cx+X*kS*f,cyy+Y*kS*f,Z,kS*f]};
   const it=[];for(const t of B.at){const q=P(t.p);it.push({z:q[2],q,r:t.r,col:t.col,io:t.io,hl:t.hl})}
-  for(const w of B.wl){const q=P(w.O);it.push({z:q[2],q,r:RO,col:WO,O:1});for(const h of w.H){const p=P(h);it.push({z:p[2],q:p,r:RH,col:WH,Hh:1});it.push({z:(p[2]+q[2])/2,st:[q,p]})}}
+  for(const w of B.wl){const q=P(w.O);it.push({z:q[2],q,r:RO,col:WO,O:1});for(const h of w.H){const p=P(h);it.push({z:p[2],q:p,r:RH,col:WH,Hh:1})}}
+  if($('oID').checked)for(const l of B.ln){const a=P(l[0]),b=P(l[1]);it.push({z:(a[2]+b[2])/2-0.01,ln:[a,b,l[2],l[3]]})}  // liaisons triées en profondeur
   it.sort((a,b)=>b.z-a.z);
   // zone visée dans la scène + traits vers l'encart
   const LT=LR;ctx.strokeStyle='#2b4f73';ctx.lineWidth=1.3;ctx.setLineDash([5,4]);ctx.beginPath();
@@ -441,13 +446,12 @@ function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),s
   const LH=lines.length*17+8;
   ctx.fillStyle='#fff';ctx.strokeStyle='#2b4f73';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(ix,iy,IW,IH+LH,10);ctx.fill();ctx.stroke();
   ctx.save();ctx.beginPath();ctx.rect(ix+2,iy+2,IW-4,IH-4);ctx.clip();const ps=PXS;
-  for(const t of it){if(t.st){ctx.strokeStyle='#8a99a6';ctx.lineWidth=3.2*t.st[0][3];ctx.lineCap='round';ctx.beginPath();ctx.moveTo(t.st[0][0],t.st[0][1]);ctx.lineTo(t.st[1][0],t.st[1][1]);ctx.stroke();continue}
+  for(const t of it){if(t.ln){const [a,b,ra,rb]=t.ln;ctx.lineCap='round';seg(a,b,ra*a[3]*LA,rb*b[3]*LA,3.2,0.55);continue}
     PXS=ps*t.q[3];const r=t.r*t.q[3]*LA;ball(t.col,t.q[0],t.q[1],r);
     if(t.io&&r*ps>6)ionTxt(t.io,t.q[0],t.q[1],r);
     if(t.hl){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(t.q[0],t.q[1],r+2.5,0,TAU);ctx.stroke()}
-    if(t.O)txt('δ−',t.q[0],t.q[1]+r*0.32,{s:Math.max(7,r*0.8),b:1,a:'center',c:'#fff'});if(t.Hh)txt('δ+',t.q[0],t.q[1]+r*0.32,{s:Math.max(6,r*0.75),b:1,a:'center',c:'#13212b'})}
+    if(t.O)txt('δ−',t.q[0],t.q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#fff'});if(t.Hh)txt('δ+',t.q[0],t.q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#13212b'})}
   PXS=ps;ctx.lineCap='round';
-  if($('oID').checked)for(const l of B.ln){const a=P(l[0]),b=P(l[1]);seg(a,b,l[2]*a[3]*LA,l[3]*b[3]*LA,3,0.5)}
   ctx.restore();scaleBar(ix+12,iy+IH-10,200,kS);
   if(!ELEVE)txt('↻ glisser pour tourner',ix+IW-10,iy+IH-10,{s:12,a:'right',c:'#8a99a6'});
   ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ix+6,iy+IH);ctx.lineTo(ix+IW-6,iy+IH);ctx.stroke();
@@ -523,7 +527,7 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oH','oID','oD','oHy','oW','oWf','oL','oEq','oTh','oPa'];
+const CBX=['oH','oID','oD','oHy','oWf','oL','oEq','oTh','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;

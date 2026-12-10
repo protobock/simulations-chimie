@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.2 (sur `dev`, pas en production).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.3 (sur `dev`, pas en production).
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4), `DH` (ΔH°diss, tables p. 3) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
@@ -17,6 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.2 (sur `dev`, 
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.3 (10.12.2026, demandes de Pascal) : l'eau libre passe « derrière » les ions hydratés (pas de répulsion avec eux ni avec leur eau liée, dessinée avant eux ; ponts H seulement entre molécules libres) ; option « Eau libre » supprimée ; loupe en modèle compact (`LA` = 1, plus de bâtonnets), liaisons ion-dipôle triées en profondeur avec les atomes, vue centrée et cadrée sur l'ensemble des atomes.
 - 1.0.2 (10.12.2026, demandes de Pascal) : vue élève synchro à chaque image (exception à la règle des 25 images/s) ; eau libre attirée vers le cristal (à moins de 160 unités de sa surface, force 70) ; option « Eau libre estompée » (`oWf`, opacité 0,22 sauf eau liée ou au contact du cristal) ; loupe : petite zone visée `LP` (rayon `LR` = 36, à glisser ou cliquer ailleurs) + grand encart 3D 330×330 (`LI`, côté opposé, traits de rappel) sans animation, orienté en glissant dedans (`LYAW`, `LPIT`, envoyés à la vue élève).
 - 1.0.1 (10.12.2026, demandes de Pascal) : onglet 3D supprimé ; loupe = vue 3D de la zone visée ; couche d'hydratation rigide et orientée ; ion-dipôle seulement entre voisins ; tailles à l'échelle et barre d'échelle ; ions hydratés qui s'éloignent plus vite du cristal.
 - 1.0.0 (10.12.2026) : première version (2D et 3D).
