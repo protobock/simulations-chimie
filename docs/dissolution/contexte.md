@@ -2,7 +2,7 @@
 
 ## Demande de Pascal (10.12.2026)
 Dissolution d'un sel dans l'eau : choix des deux ions, vue 2D et vue 3D, options pour montrer les ponts H et les liaisons ion-dipôle, loupe.
-Fonctions proposées puis acceptées : grilles de cations / anions, formule et nom automatiques, tailles des ions réelles, sels peu solubles, vue 2D (coupe) et 3D orientable faite main, options (ponts H, ion-dipôle, δ+ / δ−, couche d'hydratation, eau libre), loupe déplaçable, température, ajout de cristaux, agitation, pause / pas à pas / vitesse, équation de dissolution, compteurs, effet thermique, vue élève, ✎ Écrire.
+Fonctions proposées puis acceptées : grilles de cations / anions, formule et nom automatiques, tailles des ions réelles, sels peu solubles, vue 2D (coupe) et 3D orientable faite main (3D abandonnée en 1.0.1), options (ponts H, ion-dipôle, δ+ / δ−, couche d'hydratation, eau libre), loupe déplaçable, température, ajout de cristaux, agitation, pause / pas à pas / vitesse, équation de dissolution, compteurs, effet thermique, vue élève, ✎ Écrire.
 Précision de Pascal : ponts H et liaisons ion-dipôle en **traits pleins noirs avec transparence** (pas de pointillés).
 
 ## Choix
@@ -13,8 +13,13 @@ Précision de Pascal : ponts H et liaisons ion-dipôle en **traits pleins noirs 
 | Électroneutralité moyenne de la solution (l'ion de charge opposée part plus volontiers) | Évite une solution chargée. |
 | Sel peu soluble : au plus une « unité formule » d'ions en solution | Saturation vite atteinte, le cristal reste. |
 | Cristal : réseau carré / cubique ; pour un sel p:q, l'ion minoritaire occupe les sites (i+j+k) mod (p+q) répartis ; pas = contact entre voisins | « Empilement simplifié qui garde les proportions » (vraie structure type NaCl pour 1:1). Pour des ions de tailles très différentes (ex. Aℓ₂(SO₄)₃) le petit ion paraît flotter entre les gros. |
-| En 2D, nombre de molécules d'eau liées = min(nombre réel, place autour de l'ion) ; la loupe donne le nombre réel | Un petit ion ne peut pas avoir 6 voisins dans un plan. |
-| 3D : eau libre pâle et dessinée derrière tout | Sinon le cristal est invisible. |
+| Dans la coupe 2D, nombre de molécules d'eau liées = min(nombre réel, place autour de l'ion) ; la loupe 3D montre le nombre réel | Un petit ion ne peut pas avoir 6 voisins dans un plan. |
+| Plus d'onglet 3D (Pascal, 1.0.1) : la scène est une coupe 2D, la loupe ouvre une vue 3D de la zone visée | Demande de Pascal. |
+| Tailles à l'échelle (1.0.1) : rayons des ions (Marcus), O de l'eau 140 pm, H 110 pm (*van der Waals), O–H 96 pm, angle 104,5° ; barre d'échelle 500 pm (scène) et 200 pm (loupe) | Question de Pascal. Seules les distances entre particules sont agrandies : ion–eau liée + ≈ 75 pm, O–O d'un pont H ≈ 420 pm au lieu de 280 pm, pour voir les liaisons. |
+| Couche d'hydratation rigide (1.0.1) : places réparties autour de l'ion, orientation imposée (cation : O vers l'ion ; anion : un H vers l'ion), petite vibration ; une place qui tombe dans le cristal reste vide jusqu'au départ de l'ion | Pascal : les molécules d'hydratation doivent beaucoup moins bouger par rapport à l'ion et être clairement orientées. |
+| Liaisons ion-dipôle seulement entre voisins (1.0.1) : eau liée ↔ son ion, eau libre ↔ l'ion du cristal qu'elle touche | Demande de Pascal. |
+| Ion hydraté poussé loin du cristal (à moins de 110 unités du cristal, vitesse jusqu'à 60 + 40 au départ) | Pascal : les ions hydratés doivent s'éloigner plus vite. |
+| Loupe 3D : ion hydraté (eau sur un tétraèdre, un octaèdre ou un antiprisme carré selon le nombre d'hydratation), ion du cristal (morceau de réseau, eau sur ses faces libres et celles de ses voisins) ou eau seule (4 voisines par ponts H) ; rotation lente avec le temps de la simulation ; atomes réduits à 55 % (distances à l'échelle) | Montrer la vraie géométrie 3D qu'une coupe 2D ne peut pas montrer. |
 | Effet thermique : ΔT = −ΔH°diss · n / (m · c) pour 0,05 mol de sel dans 100 g d'eau, proportionnel à la part dissoute | Ordre de grandeur réaliste (NH₄NO₃ ≈ −3 °C, CaCℓ₂ ≈ +9 °C). |
 
 ## Données

@@ -1,19 +1,21 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.0 (sur `dev`, pas en production).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.1 (sur `dev`, pas en production).
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4), `DH` (ΔH°diss, tables p. 3) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
-- Monde : `W`×`H` = 800×570 ; boîte 2D `B2` ; demi-boîte 3D `B3` (y vers le bas) projetée par `proj` (caméra `YAW`, `PIT`, `C3`). Échelle `PM` (O = 140 pm = rayon 11).
-- Modèle par onglet (`MOD['2d']`, `MOD['3d']`, `cur()`), même code en 2D et 3D (`m.D`) : `newModel`, `fillWater`, `addCrystal` (réseau `DIMS`, motif (i+j+k) mod n), `step` (Langevin ; eau : u = axe O → milieu des H, v = axe des H ; ions libres ; recrutement de la couche d'hydratation `sh2` / `dSh` ; départ des ions : taux `R2` / `R3` selon le nombre de voisins `nbCount`, `wNear`, électroneutralité, cap des sels peu solubles).
-- Dessin : `scene` (positions écran, eau proche des ions), `bonds` (ponts H : H···O < 33 et alignement > 0,82 ; ion-dipôle), `drawModel` (sprites ombrés en cache `spr`, tri en profondeur en 3D, eau libre pâle derrière en 3D, traits noirs transparents), `drawLoupe` (même dessin agrandi ×`LZ`, découpé, δ affichés, légende `loupeInfo`), `header` (formule, nom, équation, θ).
-- Vue élève : copie du château d'eau / ébullition, envoi toutes les 40 ms (`lastE`), état compact (positions arrondies) ; pointeur `PTR` (scène seulement).
-- Écriture à la main : bloc commun en fin de script, `INKZ.sc().k = TAB` (traits propres à chaque vue).
+- Géométrie à l'échelle : `PM` (unités par pm, O = 140 pm = 11), `RO`, `RH`, `LOH`, `HA` ; écarts agrandis `GI` (ion–eau liée), `OO` (pont H). Monde `W`×`H` = 800×570, boîte `B2`.
+- Modèle 2D `M` : `newModel`, `addCrystal` (réseau `DIMS`, motif `latt()` : (i+j+k) mod n ; un ajout déplace l'eau gênante au lieu de la supprimer, pour garder les indices), `step` (eau libre : Langevin, angle `a` = direction O → milieu des H, ponts H ; le cristal oriente l'eau qui le touche ; ion libre : Langevin lent + poussée hors du cristal ; eau liée : place `k` de la couche `io.sl`, position `shT`, orientation `shO`, mise en place `lk` en 0,4 s puis rigide ; recrutement place par place ; départ des ions : taux `R2` selon `nbCount`, `wNear`, électroneutralité, cap des sels peu solubles).
+- Dessin : `analyse` (eau visible, liaisons ion-dipôle entre voisins), `hbonds`, `drawWorld` (H puis O puis ions, traits noirs transparents, `scaleBar`), `header`.
+- Loupe 3D : `lTarget` (ion le plus proche du centre, sinon eau), `build3` (atomes `at`, molécules `wl`, liaisons `ln`), `drawLoupe` (projection perspective, rotation `m.t·0,35`, atomes ×`LA`, bâtonnets O–H, repère pointillé de la zone visée, légende, barre 200 pm).
+- Vue élève : envoi toutes les 40 ms (`lastE`), état compact (ions, eau, cristaux complets pour la loupe) ; pointeur `PTR`.
+- Écriture à la main : bloc commun en fin de script (`INKZ.sc().k = ''`).
 
 ## Contrôles de référence (Playwright, 1280×800)
-- Pas d'erreur JS ; NaCℓ 2D dissous aux trois quarts en ~2 min à ×1, 3D en ~1 min ; AgCℓ : 1 Ag⁺ + 1 Cℓ⁻ en solution, le cristal reste.
-- Loupe sur un Cℓ⁻ hydraté : un H de chaque molécule tourné vers l'ion ; sur un Na⁺ : O tourné vers l'ion.
-- Tests : `__M()` modèle courant, `__step(n)` pas de 1/120 s.
+- Pas d'erreur JS ; NaCℓ : ~9 ions partis en 40 s à ×1, chaque ion libre a ses 6 places occupées ; AgCℓ : 1 Ag⁺ + 1 Cℓ⁻ en solution.
+- Loupe sur Na⁺ hydraté : octaèdre, O vers l'ion ; sur Cℓ⁻ : un H vers l'ion.
+- Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
-- 1.0.0 (10.12.2026) : première version.
+- 1.0.1 (10.12.2026, demandes de Pascal) : onglet 3D supprimé ; loupe = vue 3D de la zone visée ; couche d'hydratation rigide et orientée ; ion-dipôle seulement entre voisins ; tailles à l'échelle et barre d'échelle ; ions hydratés qui s'éloignent plus vite du cristal.
+- 1.0.0 (10.12.2026) : première version (2D et 3D).
