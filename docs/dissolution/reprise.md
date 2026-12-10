@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.5, en production depuis le 10.12.2026.
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.8, en production depuis le 10.12.2026.
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
@@ -17,6 +17,9 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.5, en producti
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.8 (10.12.2026, demande de Pascal) : « ↺ Recommencer » (remet en pause) et « ▶| 1 image » (0,1 s, met en pause) dans la zone des grands boutons, sous Démarrer / Touiller.
+- 1.0.7 (10.12.2026, demandes de Pascal) : s'ouvre en pause ; grands boutons « ▶ Démarrer / ⏸ Pause » (`bplay`) et « 🥄 Touiller » (`bstir`, foncé quand actif) dans la carte Sel, qui pilotent les cases cachées `oPa` et `oSt` (synchro élève inchangée).
+- 1.0.6 (10.12.2026, demande de Pascal) : les ions hydratés passent « derrière » le cristal (plus de répulsion avec les ions du cristal ; dessin : eau libre, ions hydratés et leur eau, cristal, liaisons ion-dipôle du cristal).
 - 1.0.5 (10.12.2026, demandes de Pascal) : « Touiller » (`oSt`, remplace « Agiter ») : écoulement `flow` (fonction de courant à 3 modes qui varient lentement, nulle sur les parois, A = 130) qui transporte directement l'eau libre et les ions hydratés (ajouté à la position, pas à la vitesse : sinon effet centrifuge qui vide le centre) ; le cristal reste en place, départ des ions ×1,6. Défauts : liaisons ion-dipôle et eau libre estompée cochées.
 - 1.0.4 (10.12.2026, demandes de Pascal) : monde 1000×712 (tout plus petit à l'écran, plus d'eau) ; ions hydratés poussés plus vite hors du cristal (110 + 70 au départ) ; loupe : molécule d'eau dessinée d'un bloc (H derrière, O, puis H devant en fondu selon la profondeur) pour supprimer les sauts des H en tournant ; température et effet thermique supprimés (eau à 20 °C, `DH` retiré).
 - 1.0.3 (10.12.2026, demandes de Pascal) : l'eau libre passe « derrière » les ions hydratés (pas de répulsion avec eux ni avec leur eau liée, dessinée avant eux ; ponts H seulement entre molécules libres) ; option « Eau libre » supprimée ; loupe en modèle compact (`LA` = 1, plus de bâtonnets), liaisons ion-dipôle triées en profondeur avec les atomes, vue centrée et cadrée sur l'ensemble des atomes.

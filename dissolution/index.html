@@ -87,6 +87,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .grid5 button.no{opacity:.35;cursor:not-allowed}
 #salt{margin:6px 0 2px;font-size:14px;line-height:1.35}
 #salt b{font-size:16px}
+.big{display:flex;gap:6px;margin-top:8px}.big button{flex:1;min-height:46px;font-size:16.5px;font-weight:700;border-width:2px;border-radius:10px}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#bstir{background:#fff;}.big.b2 button{min-height:40px;font-size:15px;border-width:1.5px;background:#fff;color:#13212b;border-color:#8a99a6}
+#bstir{background:#fff;border-color:#2b4f73;color:#2b4f73}#bstir.on{background:#2b4f73;color:#fff}
 .btns{display:flex;gap:6px;margin-top:6px}.btns button{flex:1;font-size:14px}
 #bag.on{background:#dbe6f1;border-color:#2b4f73}
 .optbar button.mini{min-height:28px;padding:0 8px;font-size:13px}
@@ -107,7 +111,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="top">
   <h1>Dissolution d'un sel<span class="ver" id="ver"></span></h1>
   <span style="margin-right:auto"></span>
-  <button id="breset">Recommencer</button>
   <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
   <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
   <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
@@ -125,8 +128,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="grid5" id="ga"></div>
     <p id="salt"></p>
     <hr>
+    <div class="big"><button id="bplay" title="Démarrer ou mettre en pause l'animation">▶ Démarrer</button><button id="bstir" title="Touiller l'eau (le cristal reste en place)">🥄 Touiller</button></div>
+    <div class="big b2"><button id="breset" title="Remettre le cristal entier dans l'eau (en pause)">↺ Recommencer</button><button id="bstep" title="Avancer d'une image (0,1 s), en pause">▶| 1 image</button></div>
     <div class="btns"><button id="badd">+ Ajouter un cristal</button></div>
-    <label class="row"><input type="checkbox" id="oSt">Touiller (le cristal reste en place)</label>
+    <input type="checkbox" id="oSt" hidden><input type="checkbox" id="oPa" checked hidden>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -148,8 +153,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
-    <label><input type="checkbox" id="oPa">Pause</label>
-    <button id="bstep" class="mini" title="Avancer d'un petit pas (en pause)">▶|</button>
     <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
@@ -158,7 +161,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -293,7 +296,8 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     w.om+=(Tq[i]-gr*w.om)*dt+wT*nz*gauss();w.om=clamp(w.om,-25,25);w.a+=w.om*dt}
   // ions libres : agitation lente ; l'ion hydraté qui vient de partir s'éloigne du cristal
   for(let i=0;i<ions.length;i++){const a=ions[i];if(a.st!==1)continue;let fx=0,fy=0;const da=dSh(a)+RO;
-    for(let j=0;j<ions.length;j++){if(j===i)continue;const b=ions[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||0.01;
+    for(let j=0;j<ions.length;j++){if(j===i||ions[j].st===0)continue;const b=ions[j],   // un ion hydraté peut passer derrière le cristal
+     dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||0.01;
       const dm=b.st===1?da+dSh(b)+RO:a.r+b.r+2;if(d<dm){const f=KR*(dm-d)/d;fx+=f*dx;fy+=f*dy}}
     a.age+=dt;const cd=crystalDist(m,a),vi=vT*0.35,gi=5;let bx=0,by=0;
     if(cd.c&&cd.d<110){  // l'ion hydraté s'éloigne vite du cristal
@@ -386,9 +390,10 @@ function drawWorld(m,FR){const ws=m.w,A=FR.A,dl=$('oD').checked,hy=$('oHy').chec
   const ions=st=>m.ions.forEach((io,i)=>{if(io.st!==st)return;const p=A.ip[i];ball(ionCol(io),p[0],p[1],io.r);if(io.r*PXS>7)ionTxt(io,p[0],p[1],io.r)});
   ctx.lineCap='round';
   wat(true);if($('oH').checked)for(const l of FR.hb)seg(l[0],l[1],RH,RO,2,0.42);
-  ions(0);wat(false);ions(1);
-  if($('oID').checked)for(const [j,i] of A.id){const io=m.ions[j],w=ws[i],p=A.ip[j];
-    if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hp(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RH,2.4,0.5)}}
+  // ions hydratés avec leur eau liée, puis le cristal devant eux (ils peuvent passer derrière)
+  const idl=cr=>{if($('oID').checked)for(const [j,i] of A.id){if((m.ions[j].st===0)!==cr)continue;const io=m.ions[j],w=ws[i],p=A.ip[j];
+    if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hp(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RH,2.4,0.5)}}};
+  wat(false);ions(1);idl(false);ions(0);idl(true);
   scaleBar(B2.x0+16,B2.y1-14,500,1)}
 function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-6,y-28,Math.max(L,118)+12,36);
   ctx.strokeStyle='#13212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y);ctx.lineTo(x+L,y);ctx.lineTo(x+L,y-5);ctx.stroke();
@@ -501,9 +506,12 @@ $('gc').innerHTML=CAT.map(c=>'<button title="'+c.n+'">'+c.f+chg(c.q,1)+'</button
 $('ga').innerHTML=ANI.map(a=>'<button>'+a.f+chg(a.q,-1)+'</button>').join('');
 $('gc').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{CI=i;if(SOLT[CAT[CI].k][AI]===null)AI=1;ui();reset()});
 $('ga').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(SOLT[CAT[CI].k][i]===null)return;AI=i;ui();reset()});
-$('breset').onclick=()=>reset();
+$('breset').onclick=()=>{reset();$('oPa').checked=true;bigUI()};
+function bigUI(){const p=$('oPa').checked,t=$('oSt').checked;$('bplay').textContent=p?'▶ Démarrer':'⏸ Pause';$('bplay').classList.toggle('on',!p);
+  $('bstir').textContent=t?'🥄 Touiller : en cours':'🥄 Touiller';$('bstir').classList.toggle('on',t)}
+$('bplay').onclick=()=>{$('oPa').checked=!$('oPa').checked;bigUI()};$('bstir').onclick=()=>{$('oSt').checked=!$('oSt').checked;bigUI()};bigUI();
 $('badd').onclick=()=>{const m=cur();if(m.cr.length<3)addCrystal(m);$('badd').disabled=m.cr.length>=3};
-$('bstep').onclick=()=>{STEP=12};
+$('bstep').onclick=()=>{STEP=12;if(!$('oPa').checked){$('oPa').checked=true;bigUI()}};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 window.addEventListener('resize',resize);
