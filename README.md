@@ -16,7 +16,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`centrifugation/`](centrifugation/) | La centrifugation du sang : séparation par la masse volumique, plasma / couche leucocytaire / globules rouges, hématocrite, vitesse et durée, équilibrage du rotor, sérum et caillot | utilisable |
 | [`distillation/`](distillation/) | La distillation : distillation simple et colonne de Vigreux (deux onglets), courbe θ en tête = f(volume distillé), fractions ; sulfate de cuivre (aq), vin, eau + éthanol, cyclohexane + toluène | en développement |
 | [`ebullition/`](ebullition/) | L'ébullition de l'eau : formation d'une bulle, du bécher aux molécules (évaporation, condensation, pression de vapeur, rayures du fond), air dissous, palier de température, pression extérieure | utilisable |
-| [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | en développement |
+| [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | utilisable |
 
 ## Utilisation en classe
 
