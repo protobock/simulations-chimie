@@ -147,6 +147,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
     <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
     <label><input type="checkbox" id="oW" checked>Eau libre</label>
+    <label><input type="checkbox" id="oWf">Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
     <label><input type="checkbox" id="oTh">Effet thermique</label>
@@ -160,7 +161,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -280,6 +281,11 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
       const dm=io.r+RO+GI;let f=0;if(d<dm)f=KR*(dm-d);else f=-20*Math.min(1,(d-dm)/8);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d;
       const e=Math.atan2(dy,dx);if(io.s===0)Tq[i]+=KT*Math.sin(adiff(w.a,e));
       else{const t1=w.a+HA,t2=w.a-HA,k=Math.abs(adiff(t1,e+Math.PI))<Math.abs(adiff(t2,e+Math.PI))?HA:-HA;Tq[i]+=KT*Math.sin(adiff(w.a+k,e+Math.PI))}})});
+  // l'eau libre proche d'un cristal est attirée vers sa surface (le cristal reste entouré d'eau)
+  const ci=ions.filter(o=>o.st===0);if(ci.length){let x0=1e9,x1=-1e9,y0=1e9;for(const o of ci){x0=Math.min(x0,o.x);x1=Math.max(x1,o.x);y0=Math.min(y0,o.y)}
+    for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0||w.x<x0-170||w.x>x1+170||w.y<y0-170)continue;let bd=1e9,bo=null;
+      for(const o of ci){const d=Math.hypot(w.x-o.x,w.y-o.y)-o.r-RO-GI;if(d<bd){bd=d;bo=o}}
+      if(bd>3&&bd<160){const dx=bo.x-w.x,dy=bo.y-w.y,d=Math.hypot(dx,dy),f=70*Math.min(1,bd/20);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d}}}
   // eau libre : Langevin
   const g=6,vT=34*Math.sqrt(Tk)*(m.ag>0?1.8:1),gr=6,wT=1.6*Math.sqrt(Tk),sq=Math.sqrt(dt),nz=Math.sqrt(2*g)*sq;
   for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0)continue;
@@ -353,14 +359,14 @@ function seg(a,b,ra,rb,lw,al){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy
 // eau visible, liaisons ion-dipôle (eau liée à son ion ; eau libre au contact de l'ion du cristal le plus proche)
 function analyse(m){const ions=m.ions,ws=m.w,amp=0.9*Math.sqrt((S.T+273)/293),showFree=$('oW').checked;
   const ip=ions.map(io=>io.st===0?[io.x+amp*Math.sin(m.t*9+io.ph),io.y+amp*Math.cos(m.t*11+io.ph*1.3)]:[io.x,io.y]);
-  const vis=new Uint8Array(ws.length),id=[];
-  ws.forEach((w,i)=>{if(w.b>=0){vis[i]=1;const io=ions[w.b];if(w.lk>0.8)id.push([w.b,i]);return}
+  const vis=new Uint8Array(ws.length),nr=new Uint8Array(ws.length),id=[];
+  ws.forEach((w,i)=>{if(w.b>=0){vis[i]=nr[i]=1;const io=ions[w.b];if(w.lk>0.8)id.push([w.b,i]);return}
     let bj=-1,bd=1e9;for(let j=0;j<ions.length;j++){const io=ions[j];if(io.st)continue;const d=Math.hypot(w.x-io.x,w.y-io.y)-dSh(io);if(d<bd){bd=d;bj=j}}
     if(bj>=0&&bd<5){const io=ions[bj],e=Math.atan2(w.y-io.y,w.x-io.x);
       const ok=io.s===0?Math.cos(adiff(w.a,e))>0.75:Math.max(Math.cos(adiff(w.a+HA,e+Math.PI)),Math.cos(adiff(w.a-HA,e+Math.PI)))>0.8;
-      if(ok){id.push([bj,i]);vis[i]=1}}
+      if(ok){id.push([bj,i]);vis[i]=nr[i]=1}}
     if(showFree)vis[i]=1});
-  return {ip,vis,id}}
+  return {ip,vis,nr,id}}
 function hbonds(m,A){const ws=m.w,out=[],Gd=grid(m);
   ws.forEach((w,i)=>{if(!A.vis[i])return;const h=hp(w);Gd.near(w.x,w.y,40,j=>{if(j===i||!A.vis[j])return;const o=ws[j];
     for(let k=0;k<2;k++){const d=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(d>OO-LOH+7)continue;
@@ -370,9 +376,11 @@ function drawWorld(m,FR){const ws=m.w,A=FR.A,dl=$('oD').checked,hy=$('oHy').chec
   ctx.fillStyle='#eef6fc';ctx.beginPath();ctx.roundRect(B2.x0,B2.y0,B2.x1-B2.x0,B2.y1-B2.y0,10);ctx.fill();ctx.strokeStyle='#8fa3b0';ctx.lineWidth=2;ctx.stroke();
   if(hy)m.ions.forEach((io,i)=>{if(io.st!==1)return;ctx.fillStyle='rgba(66,165,245,.14)';ctx.beginPath();ctx.arc(A.ip[i][0],A.ip[i][1],dSh(io)+RO+2,0,TAU);ctx.fill()});
   const H2=ws.map(hp);
-  ws.forEach((w,i)=>{if(A.vis[i])for(const h of H2[i])ball(WH,h[0],h[1],RH)});
-  ws.forEach((w,i)=>{if(!A.vis[i])return;ball(WO,w.x,w.y,RO);if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
-  if(dl)ws.forEach((w,i)=>{if(!A.vis[i])return;txt('δ−',w.x-Math.cos(w.a)*2,w.y-Math.sin(w.a)*2+3,{s:8.5,b:1,a:'center',c:'#fff'});
+  const fd=$('oWf').checked,ga=i=>{ctx.globalAlpha=fd&&!A.nr[i]?0.22:1};
+  ws.forEach((w,i)=>{if(A.vis[i]){ga(i);for(const h of H2[i])ball(WH,h[0],h[1],RH)}});
+  ws.forEach((w,i)=>{if(!A.vis[i])return;ga(i);ball(WO,w.x,w.y,RO);ctx.globalAlpha=1;if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
+  ctx.globalAlpha=1;
+  if(dl)ws.forEach((w,i)=>{if(!A.vis[i]||fd&&!A.nr[i])return;txt('δ−',w.x-Math.cos(w.a)*2,w.y-Math.sin(w.a)*2+3,{s:8.5,b:1,a:'center',c:'#fff'});
     for(const k of [HA,-HA])txt('δ+',w.x+Math.cos(w.a+k)*(LOH+RH*0.5),w.y+Math.sin(w.a+k)*(LOH+RH*0.5)+2.5,{s:6.5,b:1,a:'center',c:'#13212b'})});
   m.ions.forEach((io,i)=>{const p=A.ip[i];ball(ionCol(io),p[0],p[1],io.r);if(io.r*PXS>7)ionTxt(io,p[0],p[1],io.r)});
   ctx.lineCap='round';
@@ -385,7 +393,7 @@ function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)
   txt(pm+' pm = '+fmt(pm/1000,1)+' nm',x,y-10,{s:12,c:'#13212b'})}
 
 /* ---------- Loupe : vue 3D de la zone visée ---------- */
-let LP={x:520,y:380},LR=110;const LA=0.55; // loupe : atomes réduits à 55 % (distances à l'échelle) pour voir l'intérieur
+let LP={x:520,y:380},LR=36;const LA=0.55; // loupe : atomes réduits à 55 % (distances à l'échelle) pour voir l'intérieur
 const POLY={4:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],6:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]};
 POLY[8]=[0,1,2,3,4,5,6,7].map(k=>{const t=k*Math.PI/2+(k>3?Math.PI/4:0),z=k>3?-0.62:0.62;return [Math.cos(t),Math.sin(t),z]});
 function perp(e){const p=Math.abs(e[2])<0.9?[0,0,1]:[1,0,0];return nrm(cross(e,p))}
@@ -393,7 +401,7 @@ function perp(e){const p=Math.abs(e[2])<0.9?[0,0,1]:[1,0,0];return nrm(cross(e,p
 function w3(io,e,d,flip){const O=[e[0]*d,e[1]*d,e[2]*d];let u,v;
   if(!io||io.s===0){u=e;v=perp(e)}else{const a=[-e[0],-e[1],-e[2]],p=perp(e).map(x=>x*(flip?-1:1)),c=Math.cos(HA),s=Math.sin(HA);u=a.map((x,i)=>c*x-s*p[i]);v=a.map((x,i)=>s*x+c*p[i])}
   const c=Math.cos(HA)*LOH,s=Math.sin(HA)*LOH;return {O,H:[O.map((x,i)=>x+c*u[i]+s*v[i]),O.map((x,i)=>x+c*u[i]-s*v[i])]}}
-function lTarget(m,A){let bi=-1,bd=1e9;m.ions.forEach((io,i)=>{const d=Math.hypot(A.ip[i][0]-LP.x,A.ip[i][1]-LP.y);if(d<bd){bd=d;bi=i}});return bd<LR*0.75?bi:-1}
+function lTarget(m,A){let bi=-1,bd=1e9;m.ions.forEach((io,i)=>{const d=Math.hypot(A.ip[i][0]-LP.x,A.ip[i][1]-LP.y);if(d<bd){bd=d;bi=i}});return bd<LR+6?bi:-1}
 function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,io} ; wl : molécules d'eau ; ln : liaisons ion-dipôle [ion,point]
   if(ti<0){ // eau : une molécule et ses 4 voisines (2 reçoivent ses H, 2 lui donnent un H)
     const me={O:[0,0,0],H:[[Math.cos(HA)*LOH,Math.sin(HA)*LOH,0],[Math.cos(HA)*LOH,-Math.sin(HA)*LOH,0]]};wl.push(me);
@@ -415,13 +423,24 @@ function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,i
       if(d[1]===1&&j0+j>=cr.n[1]-1)continue;const w=w3(q,d,dSh(q),(i+j+k)&1);const sh=x=>x.map((v,n)=>v+P[n]);
       const W3={O:sh(w.O),H:w.H.map(sh)};wl.push(W3);ln.push([P,q.s?W3.H[0]:W3.O,q.r,q.s?RH:RO])}}
   return {at,wl,ln,R:1.4*a+dSh(io)+RH,t:l+' à la surface du cristal (vue 3D, atomes réduits) : les molécules d\'eau l\'attirent, '+side+'.'}}
-function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),yaw=m.t*0.35+0.5,pit=0.35,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
-  const kS=Math.min(3.2,(LR-10)/(B.R*0.8)),F=600;
-  const P=p=>{const X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [LP.x+X*kS*f,LP.y+Y*kS*f,Z,kS*f]};
+// encart : grand cadre placé du côté opposé à la zone visée ; orientable en glissant dedans (souris, stylet, doigt, pavé)
+let LYAW=0.5,LPIT=0.35,LI={x:0,y:0,w:0,h:0};
+function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),sy=Math.sin(LYAW),cp=Math.cos(LPIT),sp=Math.sin(LPIT);
+  const IW=330,IH=330,ix=LP.x>W/2?B2.x0+8:B2.x1-8-IW,iy=B2.y0+8,cx=ix+IW/2,cyy=iy+IH/2;LI={x:ix,y:iy,w:IW,h:IH};
+  const kS=Math.min(4.5,(IW/2-16)/(B.R*0.85)),F=700;
+  const P=p=>{const X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [cx+X*kS*f,cyy+Y*kS*f,Z,kS*f]};
   const it=[];for(const t of B.at){const q=P(t.p);it.push({z:q[2],q,r:t.r,col:t.col,io:t.io,hl:t.hl})}
   for(const w of B.wl){const q=P(w.O);it.push({z:q[2],q,r:RO,col:WO,O:1});for(const h of w.H){const p=P(h);it.push({z:p[2],q:p,r:RH,col:WH,Hh:1});it.push({z:(p[2]+q[2])/2,st:[q,p]})}}
   it.sort((a,b)=>b.z-a.z);
-  ctx.save();ctx.beginPath();ctx.arc(LP.x,LP.y,LR,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.clip();const ps=PXS;
+  // zone visée dans la scène + traits vers l'encart
+  const LT=LR;ctx.strokeStyle='#2b4f73';ctx.lineWidth=1.3;ctx.setLineDash([5,4]);ctx.beginPath();
+  const ex=LP.x>W/2?ix+IW:ix;ctx.moveTo(LP.x,LP.y-LT);ctx.lineTo(ex,iy);ctx.moveTo(LP.x,LP.y+LT);ctx.lineTo(ex,iy+IH);ctx.stroke();ctx.setLineDash([]);
+  ctx.lineWidth=3;ctx.beginPath();ctx.arc(LP.x,LP.y,LT,0,TAU);ctx.stroke();
+  // encart
+  const lines=[];ctx.font='13px "IBM Plex Sans",system-ui,sans-serif';let l='';for(const w of B.t.split(' ')){const n=l?l+' '+w:w;if(ctx.measureText(n).width>IW-16&&l){lines.push(l);l=w}else l=n}lines.push(l);
+  const LH=lines.length*17+8;
+  ctx.fillStyle='#fff';ctx.strokeStyle='#2b4f73';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(ix,iy,IW,IH+LH,10);ctx.fill();ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.rect(ix+2,iy+2,IW-4,IH-4);ctx.clip();const ps=PXS;
   for(const t of it){if(t.st){ctx.strokeStyle='#8a99a6';ctx.lineWidth=3.2*t.st[0][3];ctx.lineCap='round';ctx.beginPath();ctx.moveTo(t.st[0][0],t.st[0][1]);ctx.lineTo(t.st[1][0],t.st[1][1]);ctx.stroke();continue}
     PXS=ps*t.q[3];const r=t.r*t.q[3]*LA;ball(t.col,t.q[0],t.q[1],r);
     if(t.io&&r*ps>6)ionTxt(t.io,t.q[0],t.q[1],r);
@@ -429,16 +448,10 @@ function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),yaw=m.t*0.35+0.5,pi
     if(t.O)txt('δ−',t.q[0],t.q[1]+r*0.32,{s:Math.max(7,r*0.8),b:1,a:'center',c:'#fff'});if(t.Hh)txt('δ+',t.q[0],t.q[1]+r*0.32,{s:Math.max(6,r*0.75),b:1,a:'center',c:'#13212b'})}
   PXS=ps;ctx.lineCap='round';
   if($('oID').checked)for(const l of B.ln){const a=P(l[0]),b=P(l[1]);seg(a,b,l[2]*a[3]*LA,l[3]*b[3]*LA,3,0.5)}
-  scaleBar(LP.x-38,LP.y+LR-14,200,kS);ctx.restore();
-  ctx.strokeStyle='#2b4f73';ctx.lineWidth=5;ctx.beginPath();ctx.arc(LP.x,LP.y,LR,0,TAU);ctx.stroke();
-  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(LP.x,LP.y,LR-3.5,0,TAU);ctx.stroke();
-  // repère de la zone visée dans la scène
-  if(ti>=0){const p=A.ip[ti],io=m.ions[ti],R=(io.st?dSh(io)+RO:io.r+4);ctx.setLineDash([5,4]);ctx.strokeStyle='#2b4f73';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],R,0,TAU);ctx.stroke();ctx.setLineDash([])}
-  ctx.font='13px "IBM Plex Sans",system-ui,sans-serif';const words=B.t.split(' '),lines=[];let l='';
-  for(const w of words){const n=l?l+' '+w:w;if(ctx.measureText(n).width>250&&l){lines.push(l);l=w}else l=n}lines.push(l);
-  const bh=lines.length*17+8,below=LP.y+LR+8+bh<H-4,y0=below?LP.y+LR+8:LP.y-LR-8-bh,x0=clamp(LP.x-133,4,W-270);
-  ctx.fillStyle='rgba(255,255,255,.93)';ctx.strokeStyle='#2b4f73';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x0,y0,266,bh,8);ctx.fill();ctx.stroke();
-  lines.forEach((s,i)=>txt(s,x0+8,y0+17+i*17,{s:13,c:'#13212b'}))}
+  ctx.restore();scaleBar(ix+12,iy+IH-10,200,kS);
+  if(!ELEVE)txt('↻ glisser pour tourner',ix+IW-10,iy+IH-10,{s:12,a:'right',c:'#8a99a6'});
+  ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ix+6,iy+IH);ctx.lineTo(ix+IW-6,iy+IH);ctx.stroke();
+  lines.forEach((s,i)=>txt(s,ix+8,iy+IH+17+i*17,{s:13,c:'#13212b'}))}
 function header(m){const s=salt();txt(s.f,18,34,{s:24,b:1,c:'#13212b'});ctx.font='600 24px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s.f).width;
   txt(s.name+(s.sol?'':' (peu soluble)'),26+w,33,{s:15,c:'#5b6b76'});let x=W-16;
   if($('oTh').checked){const th=theta(m);txt('θ = '+fmt(th,1)+' °C',x,34,{s:18,b:1,a:'right',c:th<S.T-0.05?'#1f5fd1':th>S.T+0.05?'#d0021b':'#13212b'});x-=150}
@@ -472,7 +485,8 @@ function loop(now){now=now||performance.now();const fs=Math.min(0.05,(now-last)/
     let n=0;if(!$('oPa').checked)n=Math.max(1,Math.round(SPEED*fs*120));if(STEP){n=STEP;STEP=0}
     let dt=1/120;if(n>4){dt=Math.min(1/50,n/120/4);n=Math.round(n/120/dt)}
     for(let i=0;i<n;i++)step(m,dt)}
-  drawScene();if(now-lastE>=40){lastE=now;elSend()}if(now-lastP>200){lastP=now;if(!ELEVE)panel()}
+  drawScene();elSend();  // vue élève synchro à chaque image (demande de Pascal, 10.12.2026)
+  if(now-lastP>200){lastP=now;if(!ELEVE)panel()}
   requestAnimationFrame(loop)}
 
 /* ---------- Événements ---------- */
@@ -493,13 +507,15 @@ $('ver').textContent='Version '+VERSION;
 const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
 let DRG=null;
 cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wpt(e);
-  if($('oL').checked&&Math.hypot(p.x-LP.x,p.y-LP.y)<LR+8)DRG={k:'l',dx:LP.x-p.x,dy:LP.y-p.y};
-  else return;
+  if(!$('oL').checked)return;
+  if(p.x>=LI.x&&p.x<=LI.x+LI.w&&p.y>=LI.y&&p.y<=LI.y+LI.h)DRG={k:'r',x:p.x,y:p.y,a:LYAW,b:LPIT};
+  else if(Math.hypot(p.x-LP.x,p.y-LP.y)<LR+14)DRG={k:'l',dx:LP.x-p.x,dy:LP.y-p.y};
+  else{LP.x=p.x;LP.y=p.y;DRG={k:'l',dx:0,dy:0}}  // clic ailleurs : la zone visée y saute
   try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(!DRG)return;if(DRG.k==='l'){const p=wpt(e);LP.x=clamp(p.x+DRG.dx,0,W);LP.y=clamp(p.y+DRG.dy,0,H)}
-});
+cv.addEventListener('pointermove',e=>{if(!DRG)return;const p=wpt(e);if(DRG.k==='l'){LP.x=clamp(p.x+DRG.dx,B2.x0,B2.x1);LP.y=clamp(p.y+DRG.dy,B2.y0,B2.y1)}
+  else{LYAW=DRG.a+(p.x-DRG.x)*0.012;LPIT=clamp(DRG.b-(p.y-DRG.y)*0.012,-1.5,1.5)}});
 const dEnd=()=>{DRG=null};cv.addEventListener('pointerup',dEnd);cv.addEventListener('pointercancel',dEnd);
-$('oL').addEventListener('change',()=>{if($('oL').checked){const m=cur(),io=m.ions.find(i=>i.st===0);if(io){LP.x=clamp(io.x+30,LR,W-LR);LP.y=clamp(io.y-40,LR+50,H-LR)}}});
+$('oL').addEventListener('change',()=>{if($('oL').checked){const m=cur(),io=m.ions.find(i=>i.st===0);if(io){LP.x=io.x;LP.y=io.y}}});
 
 /* ---------- Vue élève (2e fenêtre pour le projecteur ; synchro 25 images/s et pointeur, règle commune) ---------- */
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,elSend=()=>{};
@@ -507,14 +523,14 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oH','oID','oD','oHy','oW','oL','oEq','oTh','oPa'];
+const CBX=['oH','oID','oD','oHy','oW','oWf','oL','oEq','oTh','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;
-  return JSON.stringify({ci:CI,ai:AI,T:S.T,cb:CBX.map(id=>$(id).checked),lp:LP,ptr:PTR,
+  return JSON.stringify({ci:CI,ai:AI,T:S.T,cb:CBX.map(id=>$(id).checked),lp:LP,cam:[LYAW,LPIT],ptr:PTR,
     m:{t:r3(m.t),cr:m.cr,i:m.ions.map(io=>[r1(io.x),r1(io.y),io.s,io.st,r3(io.ph),io.r,io.q,io.cr,io.l[0],io.l[1],r3(io.a),io.sl.length]),
       w:m.w.map(w=>[r1(w.x),r1(w.y),r3(w.a),w.b,w.k,w.lk<1?r3(w.lk):1])}})}
-function elApply(d){CI=d.ci;AI=d.ai;$('sT').value=d.T;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);LP=d.lp;S.T=d.T;
+function elApply(d){CI=d.ci;AI=d.ai;$('sT').value=d.T;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);LP=d.lp;LYAW=d.cam[0];LPIT=d.cam[1];S.T=d.T;
   const q=d.m;M={t:q.t,cr:q.cr,ag:0,ions:q.i.map(a=>({x:a[0],y:a[1],s:a[2],st:a[3],ph:a[4],r:a[5],q:a[6],cr:a[7],l:[a[8],a[9]],a:a[10],sl:new Array(a[11]).fill(0),vx:0,vy:0})),
     w:q.w.map(a=>({x:a[0],y:a[1],a:a[2],b:a[3],k:a[4],lk:a[5]}))};showPtr(d.ptr)}
 if(!ELEVE){

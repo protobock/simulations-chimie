@@ -1,14 +1,14 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.1 (sur `dev`, pas en production).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.2 (sur `dev`, pas en production).
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4), `DH` (ΔH°diss, tables p. 3) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
 - Géométrie à l'échelle : `PM` (unités par pm, O = 140 pm = 11), `RO`, `RH`, `LOH`, `HA` ; écarts agrandis `GI` (ion–eau liée), `OO` (pont H). Monde `W`×`H` = 800×570, boîte `B2`.
 - Modèle 2D `M` : `newModel`, `addCrystal` (réseau `DIMS`, motif `latt()` : (i+j+k) mod n ; un ajout déplace l'eau gênante au lieu de la supprimer, pour garder les indices), `step` (eau libre : Langevin, angle `a` = direction O → milieu des H, ponts H ; le cristal oriente l'eau qui le touche ; ion libre : Langevin lent + poussée hors du cristal ; eau liée : place `k` de la couche `io.sl`, position `shT`, orientation `shO`, mise en place `lk` en 0,4 s puis rigide ; recrutement place par place ; départ des ions : taux `R2` selon `nbCount`, `wNear`, électroneutralité, cap des sels peu solubles).
 - Dessin : `analyse` (eau visible, liaisons ion-dipôle entre voisins), `hbonds`, `drawWorld` (H puis O puis ions, traits noirs transparents, `scaleBar`), `header`.
-- Loupe 3D : `lTarget` (ion le plus proche du centre, sinon eau), `build3` (atomes `at`, molécules `wl`, liaisons `ln`), `drawLoupe` (projection perspective, rotation `m.t·0,35`, atomes ×`LA`, bâtonnets O–H, repère pointillé de la zone visée, légende, barre 200 pm).
-- Vue élève : envoi toutes les 40 ms (`lastE`), état compact (ions, eau, cristaux complets pour la loupe) ; pointeur `PTR`.
+- Loupe 3D : `lTarget` (ion le plus proche du centre, sinon eau), `build3` (atomes `at`, molécules `wl`, liaisons `ln`), `drawLoupe` (projection perspective, orientation `LYAW`/`LPIT` à la souris dans l'encart `LI`, atomes ×`LA`, bâtonnets O–H, repère pointillé de la zone visée, légende, barre 200 pm).
+- Vue élève : envoi à chaque image (demande de Pascal), état compact (ions, eau, cristaux complets pour la loupe) ; pointeur `PTR`.
 - Écriture à la main : bloc commun en fin de script (`INKZ.sc().k = ''`).
 
 ## Contrôles de référence (Playwright, 1280×800)
@@ -17,5 +17,6 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.1 (sur `dev`, 
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.2 (10.12.2026, demandes de Pascal) : vue élève synchro à chaque image (exception à la règle des 25 images/s) ; eau libre attirée vers le cristal (à moins de 160 unités de sa surface, force 70) ; option « Eau libre estompée » (`oWf`, opacité 0,22 sauf eau liée ou au contact du cristal) ; loupe : petite zone visée `LP` (rayon `LR` = 36, à glisser ou cliquer ailleurs) + grand encart 3D 330×330 (`LI`, côté opposé, traits de rappel) sans animation, orienté en glissant dedans (`LYAW`, `LPIT`, envoyés à la vue élève).
 - 1.0.1 (10.12.2026, demandes de Pascal) : onglet 3D supprimé ; loupe = vue 3D de la zone visée ; couche d'hydratation rigide et orientée ; ion-dipôle seulement entre voisins ; tailles à l'échelle et barre d'échelle ; ions hydratés qui s'éloignent plus vite du cristal.
 - 1.0.0 (10.12.2026) : première version (2D et 3D).
