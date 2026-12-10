@@ -21,12 +21,10 @@ Précision de Pascal : ponts H et liaisons ion-dipôle en **traits pleins noirs 
 | Liaisons ion-dipôle seulement entre voisins (1.0.1) : eau liée ↔ son ion, eau libre ↔ l'ion du cristal qu'elle touche | Demande de Pascal. |
 | Ion hydraté poussé loin du cristal (à moins de 110 unités du cristal, vitesse jusqu'à 60 + 40 au départ) | Pascal : les ions hydratés doivent s'éloigner plus vite. |
 | Loupe 3D : ion hydraté (eau sur un tétraèdre, un octaèdre ou un antiprisme carré selon le nombre d'hydratation), ion du cristal (morceau de réseau, eau sur ses faces libres et celles de ses voisins) ou eau seule (4 voisines par ponts H) ; rotation lente avec le temps de la simulation ; modèle compact (Pascal, 1.0.3), liaisons ion-dipôle dans le bon plan (tri en profondeur) | Montrer la vraie géométrie 3D qu'une coupe 2D ne peut pas montrer. |
-| Effet thermique : ΔT = −ΔH°diss · n / (m · c) pour 0,05 mol de sel dans 100 g d'eau, proportionnel à la part dissoute | Ordre de grandeur réaliste (NH₄NO₃ ≈ −3 °C, CaCℓ₂ ≈ +9 °C). |
+| Température et effet thermique supprimés (Pascal, 1.0.4) : eau à 20 °C | Demande de Pascal. |
 
 ## Données
 - Solubilité (> ou < 1 g/L) : tables de l'école p. 4 ; case vide = sel non proposé (NH₄OH, CuI₂, Aℓ₂(CO₃)₃).
-- ΔH°diss : tables de l'école p. 3 (sels anhydres).
-- c de l'eau 4,18 J/(g·°C) : tables.
 - *Ligne Li⁺ (hors tables) : CRC Handbook of Chemistry and Physics (LiF 1,3 g/L ; Li₂CO₃ 13 g/L ; Li₃PO₄ 0,3 g/L ; les autres très solubles).
 - *Rayons des ions en solution : Y. Marcus, Chem. Rev. 88 (1988) 1475 (pm) : Li⁺ 69, Na⁺ 102, K⁺ 138, NH₄⁺ 148, Ag⁺ 115, Mg²⁺ 72, Ca²⁺ 100, Ba²⁺ 136, Cu²⁺ 73, Aℓ³⁺ 53 ; F⁻ 133, Cℓ⁻ 181, Br⁻ 196, I⁻ 220, OH⁻ 133, NO₃⁻ 179, SO₄²⁻ 230, CO₃²⁻ 178, PO₄³⁻ 238. Échelle : O de l'eau = 140 pm.
 - *Nombres d'hydratation (1re couche, valeurs typiques arrondies) : H. Ohtaki, T. Radnai, Chem. Rev. 93 (1993) 1157 ; 4 pour Li⁺, NH₄⁺, Ag⁺, OH⁻ ; 8 pour Ba²⁺, SO₄²⁻, PO₄³⁻ ; 6 pour les autres.

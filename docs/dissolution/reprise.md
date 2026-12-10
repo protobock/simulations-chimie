@@ -1,10 +1,10 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.3 (sur `dev`, pas en production).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.4 (sur `dev`, pas en production).
 
 ## Organisation du code
-- Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4), `DH` (ΔH°diss, tables p. 3) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
-- Géométrie à l'échelle : `PM` (unités par pm, O = 140 pm = 11), `RO`, `RH`, `LOH`, `HA` ; écarts agrandis `GI` (ion–eau liée), `OO` (pont H). Monde `W`×`H` = 800×570, boîte `B2`.
+- Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
+- Géométrie à l'échelle : `PM` (unités par pm, O = 140 pm = 11), `RO`, `RH`, `LOH`, `HA` ; écarts agrandis `GI` (ion–eau liée), `OO` (pont H). Monde `W`×`H` = 1000×712, boîte `B2`.
 - Modèle 2D `M` : `newModel`, `addCrystal` (réseau `DIMS`, motif `latt()` : (i+j+k) mod n ; un ajout déplace l'eau gênante au lieu de la supprimer, pour garder les indices), `step` (eau libre : Langevin, angle `a` = direction O → milieu des H, ponts H ; le cristal oriente l'eau qui le touche ; ion libre : Langevin lent + poussée hors du cristal ; eau liée : place `k` de la couche `io.sl`, position `shT`, orientation `shO`, mise en place `lk` en 0,4 s puis rigide ; recrutement place par place ; départ des ions : taux `R2` selon `nbCount`, `wNear`, électroneutralité, cap des sels peu solubles).
 - Dessin : `analyse` (eau visible, liaisons ion-dipôle entre voisins), `hbonds`, `drawWorld` (H puis O puis ions, traits noirs transparents, `scaleBar`), `header`.
 - Loupe 3D : `lTarget` (ion le plus proche du centre, sinon eau), `build3` (atomes `at`, molécules `wl`, liaisons `ln`), `drawLoupe` (projection perspective, orientation `LYAW`/`LPIT` à la souris dans l'encart `LI`, atomes ×`LA`, bâtonnets O–H, repère pointillé de la zone visée, légende, barre 200 pm).
@@ -17,6 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.3 (sur `dev`, 
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.4 (10.12.2026, demandes de Pascal) : monde 1000×712 (tout plus petit à l'écran, plus d'eau) ; ions hydratés poussés plus vite hors du cristal (110 + 70 au départ) ; loupe : molécule d'eau dessinée d'un bloc (H derrière, O, puis H devant en fondu selon la profondeur) pour supprimer les sauts des H en tournant ; température et effet thermique supprimés (eau à 20 °C, `DH` retiré).
 - 1.0.3 (10.12.2026, demandes de Pascal) : l'eau libre passe « derrière » les ions hydratés (pas de répulsion avec eux ni avec leur eau liée, dessinée avant eux ; ponts H seulement entre molécules libres) ; option « Eau libre » supprimée ; loupe en modèle compact (`LA` = 1, plus de bâtonnets), liaisons ion-dipôle triées en profondeur avec les atomes, vue centrée et cadrée sur l'ensemble des atomes.
 - 1.0.2 (10.12.2026, demandes de Pascal) : vue élève synchro à chaque image (exception à la règle des 25 images/s) ; eau libre attirée vers le cristal (à moins de 160 unités de sa surface, force 70) ; option « Eau libre estompée » (`oWf`, opacité 0,22 sauf eau liée ou au contact du cristal) ; loupe : petite zone visée `LP` (rayon `LR` = 36, à glisser ou cliquer ailleurs) + grand encart 3D 330×330 (`LI`, côté opposé, traits de rappel) sans animation, orienté en glissant dedans (`LYAW`, `LPIT`, envoyés à la vue élève).
 - 1.0.1 (10.12.2026, demandes de Pascal) : onglet 3D supprimé ; loupe = vue 3D de la zone visée ; couche d'hydratation rigide et orientée ; ion-dipôle seulement entre voisins ; tailles à l'échelle et barre d'échelle ; ions hydratés qui s'éloignent plus vite du cristal.

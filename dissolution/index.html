@@ -125,8 +125,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="grid5" id="ga"></div>
     <p id="salt"></p>
     <hr>
-    <div class="sl"><span>Température de l'eau</span><b id="vT"></b></div>
-    <input type="range" id="sT" min="0" max="100" step="5" value="20" aria-label="Température de l'eau">
     <div class="btns"><button id="badd">+ Ajouter un cristal</button><button id="bag">≋ Agiter</button></div>
   </section>
   <section class="card c-ob">
@@ -149,7 +147,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oWf">Eau libre estompée</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
-    <label><input type="checkbox" id="oTh">Effet thermique</label>
     <label><input type="checkbox" id="oPa">Pause</label>
     <button id="bstep" class="mini" title="Avancer d'un petit pas (en pause)">▶|</button>
     <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
@@ -160,7 +157,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -195,11 +192,6 @@ const SOLT={ //      F Cℓ Br I OH NO3 SO4 CO3 PO4
  Li:[1,1,1,1,1,1,1,1,0], Na:[1,1,1,1,1,1,1,1,1], K:[1,1,1,1,1,1,1,1,1], NH4:[1,1,1,1,null,1,1,1,1],
  Ag:[1,0,0,0,0,1,1,0,0], Mg:[0,1,1,1,0,1,1,1,0], Ca:[0,1,1,1,1,1,1,0,0], Ba:[1,1,1,1,1,1,0,0,0],
  Cu:[1,1,1,null,0,1,1,0,0], Al:[1,1,1,1,0,1,1,null,0]};
-// ΔH°diss (kJ/mol, tables de l'école p. 3, sels anhydres)
-const DH={'Ag-NO3':23,'NH4-Br':17,'NH4-Cl':15,'NH4-NO3':26,'NH4-I':14,'Ba-Cl':-9,'Ba-OH':-49,'Ba-NO3':40,'Ca-Cl':-75,'Ca-OH':-12,'Ca-SO4':-19,
- 'Cu-Cl':-46,'Cu-SO4':-68,'K-Br':20,'K-Cl':17,'K-F':-18,'K-OH':-58,'K-I':20,'K-NO3':35,'Li-Br':-49,'Li-Cl':-37,'Li-F':5,'Li-OH':-24,'Li-I':-63,
- 'Mg-Cl':-150,'Na-Br':-1,'Na-Cl':4,'Na-F':1,'Na-OH':-45,'Na-I':-8,'Na-NO3':21};
-const NDH=0.05,MW=100; // effet thermique : 0,05 mol de sel dans 100 g d'eau (c = 4,18 J/(g·°C), tables)
 const SUB='₀₁₂₃₄₅₆₇₈₉',sub=n=>n>1?String(n).split('').map(d=>SUB[d]).join(''):'';
 const chg=(q,s)=>(q>1?'⁰¹²³'[q]:'')+(s>0?'⁺':'⁻');
 const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -207,7 +199,7 @@ let CI=1,AI=1; // Na⁺, Cℓ⁻
 function salt(){const c=CAT[CI],a=ANI[AI],g=gcd(c.q,a.q),nc=a.q/g,na=c.q/g;
   const part=(o,n)=>n>1?(o.p?'('+o.f+')'+sub(n):o.f+sub(n)):o.f;
   const sol=SOLT[c.k][AI];
-  return {c,a,nc,na,f:part(c,nc)+part(a,na),name:a.n+(c.el?' d\'':' de ')+c.n,sol,ok:sol!==null,dh:DH[c.k+'-'+a.k],
+  return {c,a,nc,na,f:part(c,nc)+part(a,na),name:a.n+(c.el?' d\'':' de ')+c.n,sol,ok:sol!==null,
     lc:c.f+chg(c.q,1),la:a.f+chg(a.q,-1),star:c.k==='Li'}}
 
 /* ---------- Géométrie : tailles à l'échelle (rayon de O de l'eau = 140 pm = 11 unités) ---------- */
@@ -215,8 +207,8 @@ const PM=11/140;                     // unités du monde par pm
 const RO=140*PM,RH=110*PM,LOH=96*PM,HA=52.25*Math.PI/180; // eau : rayons de O et de H (*van der Waals de H), liaison O–H 96 pm, angle 104,5°
 const GI=6;                          // espace ajouté entre un ion et l'eau liée (≈ 75 pm) pour voir la liaison ion-dipôle
 const OO=33;                         // distance O–O d'un pont H affichée (agrandie, réelle ≈ 280 pm)
-const W=800,H=570;
-const B2={x0:14,x1:786,y0:50,y1:560};
+const W=1000,H=712;   // monde plus grand = molécules plus petites à l'écran (plus d'eau)
+const B2={x0:16,x1:984,y0:62,y1:700};
 const DIMS={2:[6,5],3:[6,5],4:[8,4],5:[5,6]};
 
 /* ---------- Petits outils ---------- */
@@ -244,7 +236,7 @@ function newModel(){const m={ions:[],w:[],cr:[],t:0,ag:0};const sp=OO*1.02;
   addCrystal(m,true);for(let i=0;i<60;i++)step(m,1/60,true);return m}
 function addCrystal(m,first){const s=salt();if(!s.ok)return false;const L=latt(),n=L.n,[nx,ny]=DIMS[n],rc=s.c.r*PM,ra=s.a.r*PM;
   let a=rc+ra;for(let i=0;i<n;i++)for(const d of [[1,0],[0,1]]){const c1=L.isC(i,0),c2=L.isC(i+d[0],d[1]);if(c1===c2)a=Math.max(a,c1?2*rc:2*ra)}
-  a*=1.02;const id=m.cr.length,cx=[400,175,625][id%3],ox=cx-(nx-1)*a/2,oy=B2.y1-ra-2-(ny-1)*a;
+  a*=1.02;const id=m.cr.length,cx=[500,220,780][id%3],ox=cx-(nx-1)*a/2,oy=B2.y1-ra-2-(ny-1)*a;
   const cr={id,a,n:[nx,ny],g:{},ox,oy};m.cr.push(cr);const pad=Math.max(rc,ra)+RO+2,inC=(x,y)=>x>ox-pad&&x<ox+(nx-1)*a+pad&&y>oy-pad;
   if(first)m.w=m.w.filter(w=>!inC(w.x,w.y));
   else for(const w of m.w)if(inC(w.x,w.y)){if(w.b>=0){const io=m.ions[w.b];io.sl[w.k]=-1;w.b=-1}  // eau déplacée ailleurs (les indices restent valables)
@@ -297,8 +289,9 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     for(let j=0;j<ions.length;j++){if(j===i)continue;const b=ions[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||0.01;
       const dm=b.st===1?da+dSh(b)+RO:a.r+b.r+2;if(d<dm){const f=KR*(dm-d)/d;fx+=f*dx;fy+=f*dy}}
     a.age+=dt;const cd=crystalDist(m,a),vi=vT*0.35,gi=5;let bx=0,by=0;
-    if(cd.c&&cd.d<110){const cr=m.cr[cd.c.cr],cx=cr.ox+(cr.n[0]-1)*cr.a/2,cy=cr.oy+(cr.n[1]-1)*cr.a/2;let ex=a.x-cx,ey=a.y-cy;const l=Math.hypot(ex,ey)||1;
-      const v=60*(1-cd.d/110)+(a.age<1.5?40:0);bx=ex/l*v;by=ey/l*v}
+    if(cd.c&&cd.d<110){  // l'ion hydraté s'éloigne vite du cristal
+     const cr=m.cr[cd.c.cr],cx=cr.ox+(cr.n[0]-1)*cr.a/2,cy=cr.oy+(cr.n[1]-1)*cr.a/2;let ex=a.x-cx,ey=a.y-cy;const l=Math.hypot(ex,ey)||1;
+      const v=110*(1-cd.d/110)+(a.age<1.5?70:0);bx=ex/l*v;by=ey/l*v}
     a.vx+=(fx*0.4+gi*(bx-a.vx))*dt+vi*Math.sqrt(2*gi)*sq*gauss();a.vy+=(fy*0.4+gi*(by-a.vy))*dt+vi*Math.sqrt(2*gi)*sq*gauss();
     a.x+=a.vx*dt;a.y+=a.vy*dt;wall(a,da);
     a.av+=(-2*a.av)*dt+0.7*sq*gauss();a.a+=a.av*dt}
@@ -329,10 +322,10 @@ function wall(p,r){const e=0.5;if(p.x<B2.x0+r){p.x=B2.x0+r;p.vx=Math.abs(p.vx)*e
   if(p.y<B2.y0+r){p.y=B2.y0+r;p.vy=Math.abs(p.vy)*e}if(p.y>B2.y1-r){p.y=B2.y1-r;p.vy=-Math.abs(p.vy)*e}}
 
 /* ---------- État ---------- */
-function reset(){S={T:+$('sT').value};M=newModel();$('badd').disabled=false}
+function reset(){S={T:20};   // eau à 20 °C (réglage de température supprimé, Pascal)
+  M=newModel();$('badd').disabled=false}
 const cur=()=>M;
 function counts(m){const r={cc:0,ca:0,fc:0,fa:0};for(const io of m.ions){if(io.st===0){if(io.s)r.ca++;else r.cc++}else{if(io.s)r.fa++;else r.fc++}}return r}
-function theta(m){const s=salt();if(!$('oTh').checked||s.dh===undefined)return S.T;const c=counts(m),tot=c.cc+c.fc||1;return S.T-s.dh*1000*NDH/(MW*4.18)*(c.fc/tot)}
 
 /* ---------- Dessin ---------- */
 const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0,PXS=1;
@@ -388,10 +381,10 @@ function drawWorld(m,FR){const ws=m.w,A=FR.A,dl=$('oD').checked,hy=$('oHy').chec
   ions(0);wat(false);ions(1);
   if($('oID').checked)for(const [j,i] of A.id){const io=m.ions[j],w=ws[i],p=A.ip[j];
     if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hp(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RH,2.4,0.5)}}
-  scaleBar(B2.x0+14,B2.y1-12,500,1)}
-function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-5,y-24,Math.max(L,92)+10,30);
+  scaleBar(B2.x0+16,B2.y1-14,500,1)}
+function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-6,y-28,Math.max(L,118)+12,36);
   ctx.strokeStyle='#13212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y);ctx.lineTo(x+L,y);ctx.lineTo(x+L,y-5);ctx.stroke();
-  txt(pm+' pm = '+fmt(pm/1000,1)+' nm',x,y-10,{s:12,c:'#13212b'})}
+  txt(pm+' pm = '+fmt(pm/1000,1)+' nm',x,y-11,{s:15,c:'#13212b'})}
 
 /* ---------- Loupe : vue 3D de la zone visée ---------- */
 let LP={x:520,y:380},LR=36;const LA=1; // loupe : modèle compact (demande de Pascal)
@@ -427,14 +420,14 @@ function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,i
 // encart : grand cadre placé du côté opposé à la zone visée ; orientable en glissant dedans (souris, stylet, doigt, pavé)
 let LYAW=0.5,LPIT=0.35,LI={x:0,y:0,w:0,h:0};
 function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),sy=Math.sin(LYAW),cp=Math.cos(LPIT),sp=Math.sin(LPIT);
-  const IW=330,IH=330,ix=LP.x>W/2?B2.x0+8:B2.x1-8-IW,iy=B2.y0+8,cx=ix+IW/2,cyy=iy+IH/2;LI={x:ix,y:iy,w:IW,h:IH};
+  const IW=400,IH=400,ix=LP.x>W/2?B2.x0+8:B2.x1-8-IW,iy=B2.y0+8,cx=ix+IW/2,cyy=iy+IH/2;LI={x:ix,y:iy,w:IW,h:IH};
   // centrage et cadrage sur l'ensemble des atomes
   const pts=B.at.map(t=>[t.p,t.r]).concat(...B.wl.map(w=>[[w.O,RO],[w.H[0],RH],[w.H[1],RH]]));let C=[0,0,0];for(const [p] of pts)for(let n=0;n<3;n++)C[n]+=p[n]/pts.length;
   let Rm=0;for(const [p,r] of pts)Rm=Math.max(Rm,Math.hypot(p[0]-C[0],p[1]-C[1],p[2]-C[2])+r);
   const kS=Math.min(4.5,(IW/2-14)/Rm),F=1400;
   const P=q=>{const p=[q[0]-C[0],q[1]-C[1],q[2]-C[2]],X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [cx+X*kS*f,cyy+Y*kS*f,Z,kS*f]};
   const it=[];for(const t of B.at){const q=P(t.p);it.push({z:q[2],q,r:t.r,col:t.col,io:t.io,hl:t.hl})}
-  for(const w of B.wl){const q=P(w.O);it.push({z:q[2],q,r:RO,col:WO,O:1});for(const h of w.H){const p=P(h);it.push({z:p[2],q:p,r:RH,col:WH,Hh:1})}}
+  for(const w of B.wl){const q=P(w.O);it.push({z:q[2],q,r:RO,wm:w.H.map(P)})}
   if($('oID').checked)for(const l of B.ln){const a=P(l[0]),b=P(l[1]);it.push({z:(a[2]+b[2])/2-0.01,ln:[a,b,l[2],l[3]]})}  // liaisons triées en profondeur
   it.sort((a,b)=>b.z-a.z);
   // zone visée dans la scène + traits vers l'encart
@@ -442,24 +435,29 @@ function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),s
   const ex=LP.x>W/2?ix+IW:ix;ctx.moveTo(LP.x,LP.y-LT);ctx.lineTo(ex,iy);ctx.moveTo(LP.x,LP.y+LT);ctx.lineTo(ex,iy+IH);ctx.stroke();ctx.setLineDash([]);
   ctx.lineWidth=3;ctx.beginPath();ctx.arc(LP.x,LP.y,LT,0,TAU);ctx.stroke();
   // encart
-  const lines=[];ctx.font='13px "IBM Plex Sans",system-ui,sans-serif';let l='';for(const w of B.t.split(' ')){const n=l?l+' '+w:w;if(ctx.measureText(n).width>IW-16&&l){lines.push(l);l=w}else l=n}lines.push(l);
-  const LH=lines.length*17+8;
+  const lines=[];ctx.font='16px "IBM Plex Sans",system-ui,sans-serif';let l='';for(const w of B.t.split(' ')){const n=l?l+' '+w:w;if(ctx.measureText(n).width>IW-16&&l){lines.push(l);l=w}else l=n}lines.push(l);
+  const LH=lines.length*21+10;
   ctx.fillStyle='#fff';ctx.strokeStyle='#2b4f73';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(ix,iy,IW,IH+LH,10);ctx.fill();ctx.stroke();
   ctx.save();ctx.beginPath();ctx.rect(ix+2,iy+2,IW-4,IH-4);ctx.clip();const ps=PXS;
   for(const t of it){if(t.ln){const [a,b,ra,rb]=t.ln;ctx.lineCap='round';seg(a,b,ra*a[3]*LA,rb*b[3]*LA,3.2,0.55);continue}
+    if(t.wm){const q=t.q,lb=(p,r)=>txt('δ+',p[0],p[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#13212b'});
+      for(const p of t.wm){PXS=ps*p[3];ball(WH,p[0],p[1],RH*p[3]*LA)}
+      PXS=ps*q[3];const r=RO*q[3]*LA;ball(WO,q[0],q[1],r);
+      for(const p of t.wm){const a=clamp(0.5+(q[2]-p[2])/(0.5*LOH),0,1);if(a>0){ctx.globalAlpha=a;PXS=ps*p[3];ball(WH,p[0],p[1],RH*p[3]*LA);ctx.globalAlpha=1}}
+      if(t.q[2]<=Math.min(t.wm[0][2],t.wm[1][2])+LOH)txt('δ−',q[0],q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#fff'});
+      for(const p of t.wm)if(p[2]<q[2]+LOH*0.3)lb(p,RH*p[3]);continue}
     PXS=ps*t.q[3];const r=t.r*t.q[3]*LA;ball(t.col,t.q[0],t.q[1],r);
     if(t.io&&r*ps>6)ionTxt(t.io,t.q[0],t.q[1],r);
     if(t.hl){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(t.q[0],t.q[1],r+2.5,0,TAU);ctx.stroke()}
     if(t.O)txt('δ−',t.q[0],t.q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#fff'});if(t.Hh)txt('δ+',t.q[0],t.q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#13212b'})}
   PXS=ps;ctx.lineCap='round';
-  ctx.restore();scaleBar(ix+12,iy+IH-10,200,kS);
-  if(!ELEVE)txt('↻ glisser pour tourner',ix+IW-10,iy+IH-10,{s:12,a:'right',c:'#8a99a6'});
+  ctx.restore();scaleBar(ix+14,iy+IH-12,200,kS);
+  if(!ELEVE)txt('↻ glisser pour tourner',ix+IW-10,iy+IH-12,{s:15,a:'right',c:'#8a99a6'});
   ctx.strokeStyle='#d9e1e6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ix+6,iy+IH);ctx.lineTo(ix+IW-6,iy+IH);ctx.stroke();
-  lines.forEach((s,i)=>txt(s,ix+8,iy+IH+17+i*17,{s:13,c:'#13212b'}))}
-function header(m){const s=salt();txt(s.f,18,34,{s:24,b:1,c:'#13212b'});ctx.font='600 24px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s.f).width;
-  txt(s.name+(s.sol?'':' (peu soluble)'),26+w,33,{s:15,c:'#5b6b76'});let x=W-16;
-  if($('oTh').checked){const th=theta(m);txt('θ = '+fmt(th,1)+' °C',x,34,{s:18,b:1,a:'right',c:th<S.T-0.05?'#1f5fd1':th>S.T+0.05?'#d0021b':'#13212b'});x-=150}
-  if($('oEq').checked)txt(eqTxt(),x,34,{s:17,b:1,a:'right',c:'#13212b'})}
+  lines.forEach((s,i)=>txt(s,ix+10,iy+IH+21+i*21,{s:16,c:'#13212b'}))}
+function header(m){const s=salt();txt(s.f,20,42,{s:30,b:1,c:'#13212b'});ctx.font='600 30px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s.f).width;
+  txt(s.name+(s.sol?'':' (peu soluble)'),30+w,41,{s:19,c:'#5b6b76'});let x=W-20;
+  if($('oEq').checked)txt(eqTxt(),x,42,{s:21,b:1,a:'right',c:'#13212b'})}
 function eqTxt(){const s=salt();return s.f+'(s)  →  '+(s.nc>1?s.nc+' ':'')+s.lc+'(aq) + '+(s.na>1?s.na+' ':'')+s.la+'(aq)'}
 function drawScene(){const m=M;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);PXS=K;
   const A=analyse(m),FR={A,hb:$('oH').checked?hbonds(m,A):[]};drawWorld(m,FR);header(m);if($('oL').checked)drawLoupe(m,A)}
@@ -468,9 +466,7 @@ const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
 function ui(){const s=salt();
   $('gc').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===CI));
   $('ga').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===AI);const ok=SOLT[CAT[CI].k][i]!==null;b.classList.toggle('no',!ok);b.title=ok?ANI[i].n:'Ce sel n\'existe pas (case vide dans les tables)'});
-  setH('salt','<b>'+s.f+'</b> : '+s.name+'<br>'+(s.sol?'soluble dans l\'eau (plus de 1 g/L)':'<b style="font-size:14px;color:#a0302a">peu soluble</b> dans l\'eau (moins de 1 g/L)')+(s.star?' *':'')+
-    '<br><span class="hint">ΔH°diss '+(s.dh===undefined?'pas dans les tables':'= '+(s.dh>0?'+':'')+fmt(s.dh,0)+' kJ/mol'+(s.dh>0?' (endothermique)':' (exothermique)'))+'</span>');
-  $('vT').textContent=$('sT').value+' °C';
+  setH('salt','<b>'+s.f+'</b> : '+s.name+'<br>'+(s.sol?'soluble dans l\'eau (plus de 1 g/L)':'<b style="font-size:14px;color:#a0302a">peu soluble</b> dans l\'eau (moins de 1 g/L)')+(s.star?' *':''));
   setH('pri','L\'eau est <b>polaire</b> : O porte une charge partielle δ−, les H une charge δ+. Au contact du cristal, les molécules d\'eau se tournent : <b>O vers les cations</b>, <b>H vers les anions</b> (liaisons <b>ion-dipôle</b>). Quand ces attractions l\'emportent sur l\'attraction entre les ions du cristal, un ion se détache, entouré d\'une <b>couche d\'hydratation</b> : c\'est un ion hydraté, noté (aq). Les ions des coins et des arêtes, moins retenus, partent en premier.'+(s.sol?'':' Pour un sel <b>peu soluble</b>, l\'attraction entre les ions du cristal l\'emporte : très peu d\'ions passent en solution.'))}
 function obsText(m,c){const s=salt(),tot=c.cc+c.ca+c.fc+c.fa;
   if(c.cc+c.ca===0)return 'Tout le sel est <b>dissous</b> : les ions hydratés sont dispersés dans l\'eau.';
@@ -478,14 +474,13 @@ function obsText(m,c){const s=salt(),tot=c.cc+c.ca+c.fc+c.fa;
   if(c.fc+c.fa===0)return 'Le cristal vient d\'être mis dans l\'eau. Les molécules d\'eau entourent les ions de sa surface.';
   return 'Dissolution en cours : '+Math.round(100*(c.fc+c.fa)/tot)+' % des ions sont en solution.'}
 function panel(){const m=cur(),c=counts(m),s=salt();
-  setH('cnt','<li>Dans le cristal</li><b>'+c.cc+' '+s.lc+' · '+c.ca+' '+s.la+'</b><li>En solution (aq)</li><b>'+c.fc+' '+s.lc+' · '+c.fa+' '+s.la+'</b>'+
-    ($('oTh').checked?'<li>Température de l\'eau</li><b>'+fmt(theta(m),1)+' °C</b>':''));
-  setH('obs',obsText(m,c)+($('oTh').checked?(s.dh===undefined?' <br><span class="hint">Effet thermique : pas de ΔH°diss dans les tables pour ce sel.</span>':' <br><span class="hint">Effet thermique calculé pour '+fmt(NDH,2)+' mol de sel dans 100 mL d\'eau (ΔH°diss des tables).</span>'):''))}
+  setH('cnt','<li>Dans le cristal</li><b>'+c.cc+' '+s.lc+' · '+c.ca+' '+s.la+'</b><li>En solution (aq)</li><b>'+c.fc+' '+s.lc+' · '+c.fa+' '+s.la+'</b>');
+  setH('obs',obsText(m,c))}
 
 /* ---------- Boucle ---------- */
 let SPEED=1,last=performance.now(),lastP=0,lastE=0,STEP=0;
 function loop(now){now=now||performance.now();const fs=Math.min(0.05,(now-last)/1000);last=now;const m=cur();
-  if(!ELEVE){S.T=+$('sT').value;
+  if(!ELEVE){
     let n=0;if(!$('oPa').checked)n=Math.max(1,Math.round(SPEED*fs*120));if(STEP){n=STEP;STEP=0}
     let dt=1/120;if(n>4){dt=Math.min(1/50,n/120/4);n=Math.round(n/120/dt)}
     for(let i=0;i<n;i++)step(m,dt)}
@@ -498,7 +493,6 @@ $('gc').innerHTML=CAT.map(c=>'<button title="'+c.n+'">'+c.f+chg(c.q,1)+'</button
 $('ga').innerHTML=ANI.map(a=>'<button>'+a.f+chg(a.q,-1)+'</button>').join('');
 $('gc').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{CI=i;if(SOLT[CAT[CI].k][AI]===null)AI=1;ui();reset()});
 $('ga').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(SOLT[CAT[CI].k][i]===null)return;AI=i;ui();reset()});
-$('sT').oninput=()=>ui();
 $('breset').onclick=()=>reset();
 $('badd').onclick=()=>{const m=cur();if(m.cr.length<3)addCrystal(m);$('badd').disabled=m.cr.length>=3};
 $('bag').onclick=()=>{cur().ag=2.5};
@@ -527,14 +521,14 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oH','oID','oD','oHy','oWf','oL','oEq','oTh','oPa'];
+const CBX=['oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;
   return JSON.stringify({ci:CI,ai:AI,T:S.T,cb:CBX.map(id=>$(id).checked),lp:LP,cam:[LYAW,LPIT],ptr:PTR,
     m:{t:r3(m.t),cr:m.cr,i:m.ions.map(io=>[r1(io.x),r1(io.y),io.s,io.st,r3(io.ph),io.r,io.q,io.cr,io.l[0],io.l[1],r3(io.a),io.sl.length]),
       w:m.w.map(w=>[r1(w.x),r1(w.y),r3(w.a),w.b,w.k,w.lk<1?r3(w.lk):1])}})}
-function elApply(d){CI=d.ci;AI=d.ai;$('sT').value=d.T;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);LP=d.lp;LYAW=d.cam[0];LPIT=d.cam[1];S.T=d.T;
+function elApply(d){CI=d.ci;AI=d.ai;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);LP=d.lp;LYAW=d.cam[0];LPIT=d.cam[1];S.T=d.T;
   const q=d.m;M={t:q.t,cr:q.cr,ag:0,ions:q.i.map(a=>({x:a[0],y:a[1],s:a[2],st:a[3],ph:a[4],r:a[5],q:a[6],cr:a[7],l:[a[8],a[9]],a:a[10],sl:new Array(a[11]).fill(0),vx:0,vy:0})),
     w:q.w.map(a=>({x:a[0],y:a[1],a:a[2],b:a[3],k:a[4],lk:a[5]}))};showPtr(d.ptr)}
 if(!ELEVE){
