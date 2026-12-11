@@ -151,6 +151,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
     <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
     <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
+    <label title="L'eau libre doit contourner les ions hydratés au lieu de passer derrière"><input type="checkbox" id="oBl">Eau bloquée par les ions hydratés</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
     <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
@@ -161,7 +162,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -267,12 +268,13 @@ function grid(m){const G=new Map();m.w.forEach((w,i)=>{const k=(Math.floor(w.x/C
 function wNear(m,io){const R=dSh(io)+16;let n=0;for(const w of m.w)if(Math.abs(w.x-io.x)<R&&Math.abs(w.y-io.y)<R&&Math.hypot(w.x-io.x,w.y-io.y)<R)n++;return n}
 function crystalDist(m,io){let d=1e9,c=null;for(const o of m.ions)if(o.st===0){const e=Math.hypot(o.x-io.x,o.y-io.y)-o.r;if(e<d){d=e;c=o}}return {d,c}}
 
-function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=grid(m),nw=ws.length;
+function step(m,dt,eq){const BL=$('oBl').checked;  // option : l'eau libre ne passe pas derrière les ions hydratés
+  const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=grid(m),nw=ws.length;
   const F=new Float64Array(nw*2),Tq=new Float64Array(nw);const KR=900,KT=26,KHB=4,KHT=10;
   // eau libre : répulsion, ponts H (l'H se tourne vers l'O voisin, attraction faible)
   for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0)continue;const h=hp(w);let best=[-1,-1],bd=[OO-LOH+8,OO-LOH+8];
     Gd.near(w.x,w.y,40,j=>{if(j===i)return;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
-      if(o.b<0&&d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
+      if((o.b<0||BL)&&d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
       if(o.b<0)for(let k=0;k<2;k++){const hd=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(hd<bd[k]&&((h[k][0]-w.x)*dx+(h[k][1]-w.y)*dy)/(LOH*d)>0.35){bd[k]=hd;best[k]=j}}});
     for(let k=0;k<2;k++){const j=best[k];if(j<0)continue;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
       Tq[i]+=KHT*Math.sin(adiff(w.a+(k?-HA:HA),Math.atan2(dy,dx)));
@@ -280,7 +282,7 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
   // ions : le cristal oriente l'eau qui le touche (O vers un cation, un H vers un anion)
   ions.forEach(io=>{const ds=dSh(io),R=io.st?ds+2*RO:ds+16;
     Gd.near(io.x,io.y,R,i=>{const w=ws[i];if(w.b>=0)return;const dx=w.x-io.x,dy=w.y-io.y,d=Math.hypot(dx,dy)||0.01;if(d>R)return;
-      if(io.st===1)return;   // l'eau libre passe « derrière » les ions hydratés (autre plan)
+      if(io.st===1){if(BL){const dm=ds+2*RO-3;if(d<dm){const f=KR*(dm-d)/d;F[i*2]+=f*dx;F[i*2+1]+=f*dy}}return}   // sinon l'eau libre passe « derrière » les ions hydratés (autre plan)
       const dm=io.r+RO+GI;let f=0;if(d<dm)f=KR*(dm-d);else f=-20*Math.min(1,(d-dm)/8);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d;
       const e=Math.atan2(dy,dx);if(io.s===0)Tq[i]+=KT*Math.sin(adiff(w.a,e));
       else{const t1=w.a+HA,t2=w.a-HA,k=Math.abs(adiff(t1,e+Math.PI))<Math.abs(adiff(t2,e+Math.PI))?HA:-HA;Tq[i]+=KT*Math.sin(adiff(w.a+k,e+Math.PI))}})});
@@ -550,7 +552,7 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oSt','oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
+const CBX=['oBl','oSt','oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;
