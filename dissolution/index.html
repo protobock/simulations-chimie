@@ -151,6 +151,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
     <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
     <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
+    <label title="L'eau libre doit contourner les ions hydratés au lieu de passer derrière"><input type="checkbox" id="oBl">Eau bloquée par les ions hydratés</label>
     <label><input type="checkbox" id="oL">Loupe</label>
     <label><input type="checkbox" id="oEq" checked>Équation</label>
     <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
@@ -161,7 +162,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -222,6 +223,9 @@ let gs=null;function gauss(){if(gs!==null){const g=gs;gs=null;return g}let u,v,s
 const adiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 // positions des deux H d'une molécule d'eau (angle a = direction O → milieu des H)
 const hp=w=>[[w.x+LOH*Math.cos(w.a+HA),w.y+LOH*Math.sin(w.a+HA)],[w.x+LOH*Math.cos(w.a-HA),w.y+LOH*Math.sin(w.a-HA)]];
+// dessin : H en petites boules complètes, posées sur l'O, sans changer l'encombrement de la molécule (bord extérieur des H au même endroit)
+const RHD=5.6,LOHD=LOH+RH-RHD;
+const hpd=w=>[[w.x+LOHD*Math.cos(w.a+HA),w.y+LOHD*Math.sin(w.a+HA)],[w.x+LOHD*Math.cos(w.a-HA),w.y+LOHD*Math.sin(w.a-HA)]];
 
 /* ---------- Modèle (2D) ---------- */
 // ion : {x,y,vx,vy,s:0 cation / 1 anion,r,q,st:0 cristal / 1 libre,cr,l:[i,j],age,a (orientation de la couche),av,sl:[eau par place],ph}
@@ -248,7 +252,7 @@ function addCrystal(m,first){const s=salt();if(!s.ok)return false;const L=latt()
   a*=1.02;const id=m.cr.length,cx=[500,220,780][id%3],ox=cx-(nx-1)*a/2,oy=B2.y1-ra-2-(ny-1)*a;
   const cr={id,a,n:[nx,ny],g:{},ox,oy};m.cr.push(cr);const pad=Math.max(rc,ra)+RO+2,inC=(x,y)=>x>ox-pad&&x<ox+(nx-1)*a+pad&&y>oy-pad;
   if(first)m.w=m.w.filter(w=>!inC(w.x,w.y));
-  else for(const w of m.w)if(inC(w.x,w.y)){if(w.b>=0){const io=m.ions[w.b];io.sl[w.k]=-1;w.b=-1}  // eau déplacée ailleurs (les indices restent valables)
+  else for(const w of m.w)if(inC(w.x,w.y)){if(w.b>=0){const io=m.ions[w.b];if(io.st===1)io.sl[w.k]=-1;w.b=-1}  // eau déplacée ailleurs (les indices restent valables)
     for(let t=0;t<30;t++){w.x=B2.x0+20+Math.random()*(B2.x1-B2.x0-40);w.y=B2.y0+20+Math.random()*(B2.y1-B2.y0-40);if(!inC(w.x,w.y))break}}
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const c=L.isC(i,j);
     const io={x:ox+i*a,y:oy+j*a,vx:0,vy:0,s:c?0:1,r:c?rc:ra,q:c?s.c.q:-s.a.q,st:0,cr:id,l:[i,j],age:0,a:0,av:0,sl:[],ph:Math.random()*TAU};
@@ -261,15 +265,16 @@ function nbCount(m,io){const cr=m.cr[io.cr],[i,j]=io.l;let c=0,ox=0,oy=0;
 const CELL=46;
 function grid(m){const G=new Map();m.w.forEach((w,i)=>{const k=(Math.floor(w.x/CELL)+50)*1000+Math.floor(w.y/CELL)+50;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(i)});
   return {G,near(x,y,R,f){const cx=Math.floor(x/CELL)+50,cy=Math.floor(y/CELL)+50,n=Math.ceil(R/CELL);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const l=G.get((cx+a)*1000+cy+b);if(l)for(const i of l)f(i)}}}}
-function wNear(m,io){const R=dSh(io)+16;let n=0;for(const w of m.w)if(w.b<0&&Math.abs(w.x-io.x)<R&&Math.abs(w.y-io.y)<R&&Math.hypot(w.x-io.x,w.y-io.y)<R)n++;return n}
+function wNear(m,io){const R=dSh(io)+16;let n=0;for(const w of m.w)if(Math.abs(w.x-io.x)<R&&Math.abs(w.y-io.y)<R&&Math.hypot(w.x-io.x,w.y-io.y)<R)n++;return n}
 function crystalDist(m,io){let d=1e9,c=null;for(const o of m.ions)if(o.st===0){const e=Math.hypot(o.x-io.x,o.y-io.y)-o.r;if(e<d){d=e;c=o}}return {d,c}}
 
-function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=grid(m),nw=ws.length;
+function step(m,dt,eq){const BL=$('oBl').checked;  // option : l'eau libre ne passe pas derrière les ions hydratés
+  const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=grid(m),nw=ws.length;
   const F=new Float64Array(nw*2),Tq=new Float64Array(nw);const KR=900,KT=26,KHB=4,KHT=10;
   // eau libre : répulsion, ponts H (l'H se tourne vers l'O voisin, attraction faible)
   for(let i=0;i<nw;i++){const w=ws[i];if(w.b>=0)continue;const h=hp(w);let best=[-1,-1],bd=[OO-LOH+8,OO-LOH+8];
     Gd.near(w.x,w.y,40,j=>{if(j===i)return;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
-      if(o.b<0&&d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
+      if((o.b<0||BL)&&d<2*RO+4&&d>0.01){const f=KR*(2*RO+4-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy}
       if(o.b<0)for(let k=0;k<2;k++){const hd=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(hd<bd[k]&&((h[k][0]-w.x)*dx+(h[k][1]-w.y)*dy)/(LOH*d)>0.35){bd[k]=hd;best[k]=j}}});
     for(let k=0;k<2;k++){const j=best[k];if(j<0)continue;const o=ws[j],dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy);
       Tq[i]+=KHT*Math.sin(adiff(w.a+(k?-HA:HA),Math.atan2(dy,dx)));
@@ -277,7 +282,7 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
   // ions : le cristal oriente l'eau qui le touche (O vers un cation, un H vers un anion)
   ions.forEach(io=>{const ds=dSh(io),R=io.st?ds+2*RO:ds+16;
     Gd.near(io.x,io.y,R,i=>{const w=ws[i];if(w.b>=0)return;const dx=w.x-io.x,dy=w.y-io.y,d=Math.hypot(dx,dy)||0.01;if(d>R)return;
-      if(io.st===1)return;   // l'eau libre passe « derrière » les ions hydratés (autre plan)
+      if(io.st===1){if(BL){const dm=ds+2*RO-3;if(d<dm){const f=KR*(dm-d)/d;F[i*2]+=f*dx;F[i*2+1]+=f*dy}}return}   // sinon l'eau libre passe « derrière » les ions hydratés (autre plan)
       const dm=io.r+RO+GI;let f=0;if(d<dm)f=KR*(dm-d);else f=-20*Math.min(1,(d-dm)/8);F[i*2]+=f*dx/d;F[i*2+1]+=f*dy/d;
       const e=Math.atan2(dy,dx);if(io.s===0)Tq[i]+=KT*Math.sin(adiff(w.a,e));
       else{const t1=w.a+HA,t2=w.a-HA,k=Math.abs(adiff(t1,e+Math.PI))<Math.abs(adiff(t2,e+Math.PI))?HA:-HA;Tq[i]+=KT*Math.sin(adiff(w.a+k,e+Math.PI))}})});
@@ -309,12 +314,20 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     a.av+=(-2*a.av)*dt+0.7*sq*gauss();a.a+=a.av*dt}
   m.t+=dt;
   // eau liée : suit sa place dans la couche (rigide, petite vibration), orientation imposée
-  for(const w of ws){if(w.b<0)continue;const io=ions[w.b],[tx,ty]=shT(io,w.k),ta=shO(io,w.k);
+  for(const w of ws){if(w.b<0)continue;const io=ions[w.b];let tx,ty,ta;
+    if(io.st===0){const d=dSh(io);tx=io.x+d*Math.cos(w.cd);ty=io.y+d*Math.sin(w.cd);ta=io.s?w.cd+Math.PI+(w.ph>Math.PI?HA:-HA):w.cd}  // eau fixée sur une face libre d'un ion du cristal
+    else{[tx,ty]=shT(io,w.k);ta=shO(io,w.k)}
     const lib=0.05*Math.sin(m.t*3.1+w.ph),rad=0.6*Math.sin(m.t*4.3+w.ph*1.7);
     if(w.lk<1){w.lk=Math.min(1,w.lk+dt*2.5);const u=Math.min(1,dt*9);w.x+=(tx-w.x)*u;w.y+=(ty-w.y)*u;w.a+=adiff(w.a,ta)*u}
     else{const e=Math.atan2(ty-io.y,tx-io.x);w.x=tx+rad*Math.cos(e);w.y=ty+rad*Math.sin(e);w.a=ta+lib}
     w.vx=io.vx;w.vy=io.vy}
   if(eq)return;
+  // eau qui arrive sur une face libre d'un ion du cristal : elle s'y lie et ne s'en détache plus (Pascal)
+  ions.forEach((io,ii)=>{if(io.st!==0)return;const cr=m.cr[io.cr],[i,j]=io.l,d=dSh(io);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,-1],[0,1]]){if(dy===1&&j===cr.n[1]-1)continue;const q=cr.g[(i+dx)+','+(j+dy)];if(q!==undefined&&ions[q].st===0)continue;
+      const cd=Math.atan2(dy,dx);if(ws.some(w=>w.b===ii&&Math.abs(adiff(w.cd,cd))<0.3))continue;const tx=io.x+d*dx,ty=io.y+d*dy;
+      let bi=-1,bd=RO*1.2;Gd.near(tx,ty,30,k=>{const w=ws[k];if(w.b>=0)return;const e=Math.hypot(w.x-tx,w.y-ty);if(e<bd){bd=e;bi=k}});
+      if(bi>=0){const w=ws[bi];w.b=ii;w.cd=cd;w.k=-1;w.lk=0}}});
   // recrutement : chaque place libre de la couche, si elle n'est pas dans le cristal, prend la molécule d'eau libre la plus proche
   ions.forEach((io,ii)=>{if(io.st!==1)return;if(!io.sl.length)io.sl=new Array(nSh(io)).fill(-1);
     for(let k=0;k<io.sl.length;k++){if(io.sl[k]>=0)continue;const [tx,ty]=shT(io,k);
@@ -329,6 +342,10 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     if(!s.sol&&(io.s===0?nfc>=s.nc:nfa>=s.na))k=0;                         // sel peu soluble : solution vite saturée
     if(k>0&&wNear(m,io)<2)k*=0.05;
     if(Math.random()<k*dt){io.st=1;io.age=0;const l=Math.hypot(nb.o[0],nb.o[1])||1;io.vx=nb.o[0]/l*50;io.vy=nb.o[1]/l*50;io.a=Math.random()*TAU;io.sl=[];
+      // l'eau déjà liée à l'ion dans le cristal part avec lui : elle prend les places les plus proches de sa couche
+      const own=ws.map((w,k)=>w.b===ions.indexOf(io)?k:-1).filter(k=>k>=0);if(own.length){io.sl=new Array(nSh(io)).fill(-1);io.a=ws[own[0]].cd;
+        for(const k of own){const w=ws[k];let bs=-1,bd=9;for(let n=0;n<io.sl.length;n++){if(io.sl[n]>=0)continue;const e=Math.abs(adiff(shA(io,n),w.cd));if(e<bd){bd=e;bs=n}}
+          if(bs>=0){io.sl[bs]=k;w.k=bs;w.lk=Math.min(w.lk,0.6)}else{w.b=-1}}}
       if(io.s)nfa++;else nfc++;qf+=io.q}}}
 function wall(p,r){const e=0.5;if(p.x<B2.x0+r){p.x=B2.x0+r;p.vx=Math.abs(p.vx)*e}if(p.x>B2.x1-r){p.x=B2.x1-r;p.vx=-Math.abs(p.vx)*e}
   if(p.y<B2.y0+r){p.y=B2.y0+r;p.vy=Math.abs(p.vy)*e}if(p.y>B2.y1-r){p.y=B2.y1-r;p.vy=-Math.abs(p.vy)*e}}
@@ -372,27 +389,26 @@ function analyse(m){const ions=m.ions,ws=m.w,amp=0.9*Math.sqrt((S.T+273)/293);
     vis[i]=1});
   return {ip,vis,nr,id}}
 function hbonds(m,A){const ws=m.w,out=[],Gd=grid(m);
-  ws.forEach((w,i)=>{if(!A.vis[i]||w.b>=0)return;const h=hp(w);Gd.near(w.x,w.y,40,j=>{if(j===i||!A.vis[j]||ws[j].b>=0)return;const o=ws[j];
-    for(let k=0;k<2;k++){const d=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(d>OO-LOH+7)continue;
+  ws.forEach((w,i)=>{if(!A.vis[i]||w.b>=0)return;const h=hpd(w);Gd.near(w.x,w.y,40,j=>{if(j===i||!A.vis[j]||ws[j].b>=0)return;const o=ws[j];
+    for(let k=0;k<2;k++){const d=Math.hypot(o.x-h[k][0],o.y-h[k][1]);if(d>OO-LOHD+7)continue;
       if(Math.cos(adiff(w.a+(k?-HA:HA),Math.atan2(o.y-w.y,o.x-w.x)))>0.85)out.push([h[k],[o.x,o.y]])}})});
   return out}
 function drawWorld(m,FR){const ws=m.w,A=FR.A,dl=$('oD').checked,hy=$('oHy').checked;
   ctx.fillStyle='#eef6fc';ctx.beginPath();ctx.roundRect(B2.x0,B2.y0,B2.x1-B2.x0,B2.y1-B2.y0,10);ctx.fill();ctx.strokeStyle='#8fa3b0';ctx.lineWidth=2;ctx.stroke();
   if(hy)m.ions.forEach((io,i)=>{if(io.st!==1)return;ctx.fillStyle='rgba(66,165,245,.14)';ctx.beginPath();ctx.arc(A.ip[i][0],A.ip[i][1],dSh(io)+RO+2,0,TAU);ctx.fill()});
-  const H2=ws.map(hp);
+  const H2=ws.map(hpd);
   const fd=$('oWf').checked,ga=i=>{ctx.globalAlpha=fd&&!A.nr[i]?0.22:1};
   // ordre : eau libre (derrière), ponts H, cristal, puis ions hydratés avec leur eau liée, liaisons ion-dipôle
-  const wat=fr=>{ws.forEach((w,i)=>{if((w.b<0)!==fr)return;ga(i);for(const h of H2[i])ball(WH,h[0],h[1],RH)});
-    ws.forEach((w,i)=>{if((w.b<0)!==fr)return;ga(i);ball(WO,w.x,w.y,RO);ctx.globalAlpha=1;if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
+  const wat=fr=>{ws.forEach((w,i)=>{if((w.b<0)!==fr)return;ga(i);ball(WO,w.x,w.y,RO);for(const h of H2[i])ball(WH,h[0],h[1],RHD);ctx.globalAlpha=1;if(hy&&w.b>=0){ctx.strokeStyle='rgba(30,110,190,.8)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,RO+1.5,0,TAU);ctx.stroke()}});
     ctx.globalAlpha=1;
     if(dl)ws.forEach((w,i)=>{if((w.b<0)!==fr||fd&&!A.nr[i])return;txt('δ−',w.x-Math.cos(w.a)*2,w.y-Math.sin(w.a)*2+3,{s:8.5,b:1,a:'center',c:'#fff'});
-      for(const k of [HA,-HA])txt('δ+',w.x+Math.cos(w.a+k)*(LOH+RH*0.5),w.y+Math.sin(w.a+k)*(LOH+RH*0.5)+2.5,{s:6.5,b:1,a:'center',c:'#13212b'})})};
+      for(const k of [HA,-HA])txt('δ+',w.x+Math.cos(w.a+k)*LOHD,w.y+Math.sin(w.a+k)*LOHD+2.5,{s:6.5,b:1,a:'center',c:'#13212b'})})};
   const ions=st=>m.ions.forEach((io,i)=>{if(io.st!==st)return;const p=A.ip[i];ball(ionCol(io),p[0],p[1],io.r);if(io.r*PXS>7)ionTxt(io,p[0],p[1],io.r)});
   ctx.lineCap='round';
-  wat(true);if($('oH').checked)for(const l of FR.hb)seg(l[0],l[1],RH,RO,2,0.42);
+  wat(true);if($('oH').checked)for(const l of FR.hb)seg(l[0],l[1],RHD,RO,2,0.42);
   // ions hydratés avec leur eau liée, puis le cristal devant eux (ils peuvent passer derrière)
   const idl=cr=>{if($('oID').checked)for(const [j,i] of A.id){if((m.ions[j].st===0)!==cr)continue;const io=m.ions[j],w=ws[i],p=A.ip[j];
-    if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hp(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RH,2.4,0.5)}}};
+    if(io.s===0)seg(p,[w.x,w.y],io.r,RO,2.4,0.5);else{const h=hpd(w),k=Math.hypot(h[0][0]-io.x,h[0][1]-io.y)<Math.hypot(h[1][0]-io.x,h[1][1]-io.y)?0:1;seg(p,h[k],io.r,RHD,2.4,0.5)}}};
   wat(false);ions(1);idl(false);ions(0);idl(true);
   scaleBar(B2.x0+16,B2.y1-14,500,1)}
 function scaleBar(x,y,pm,k){const L=pm*PM*k;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-6,y-28,Math.max(L,118)+12,36);
@@ -407,18 +423,18 @@ function perp(e){const p=Math.abs(e[2])<0.9?[0,0,1]:[1,0,0];return nrm(cross(e,p
 // molécule d'eau 3D orientée : cation → O vers l'ion ; anion → un H vers l'ion
 function w3(io,e,d,flip){const O=[e[0]*d,e[1]*d,e[2]*d];let u,v;
   if(!io||io.s===0){u=e;v=perp(e)}else{const a=[-e[0],-e[1],-e[2]],p=perp(e).map(x=>x*(flip?-1:1)),c=Math.cos(HA),s=Math.sin(HA);u=a.map((x,i)=>c*x-s*p[i]);v=a.map((x,i)=>s*x+c*p[i])}
-  const c=Math.cos(HA)*LOH,s=Math.sin(HA)*LOH;return {O,H:[O.map((x,i)=>x+c*u[i]+s*v[i]),O.map((x,i)=>x+c*u[i]-s*v[i])]}}
+  const c=Math.cos(HA)*LOHD,s=Math.sin(HA)*LOHD;return {O,H:[O.map((x,i)=>x+c*u[i]+s*v[i]),O.map((x,i)=>x+c*u[i]-s*v[i])]}}
 function lTarget(m,A){let bi=-1,bd=1e9;m.ions.forEach((io,i)=>{const d=Math.hypot(A.ip[i][0]-LP.x,A.ip[i][1]-LP.y);if(d<bd){bd=d;bi=i}});return bd<LR+6?bi:-1}
 function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,io} ; wl : molécules d'eau ; ln : liaisons ion-dipôle [ion,point]
   if(ti<0){ // eau : une molécule et ses 4 voisines (2 reçoivent ses H, 2 lui donnent un H)
-    const me={O:[0,0,0],H:[[Math.cos(HA)*LOH,Math.sin(HA)*LOH,0],[Math.cos(HA)*LOH,-Math.sin(HA)*LOH,0]]};wl.push(me);
+    const me={O:[0,0,0],H:[[Math.cos(HA)*LOHD,Math.sin(HA)*LOHD,0],[Math.cos(HA)*LOHD,-Math.sin(HA)*LOHD,0]]};wl.push(me);
     for(const h of me.H)wl.push(w3(null,nrm(h),OO+4));
     for(const e0 of [[-0.55,0,0.83],[-0.55,0,-0.83]]){const e=nrm(e0),fake={s:1};wl.push(w3(fake,e,OO+4))}
-    return {at,wl,ln,R:OO+LOH+RH+4,t:'Eau : chaque molécule (O δ−, H δ+) forme jusqu\'à 4 ponts H avec ses voisines.'}}
+    return {at,wl,ln,R:OO+LOHD+RHD+4,t:'Eau : chaque molécule (O δ−, H δ+) forme jusqu\'à 4 ponts H avec ses voisines.'}}
   const io=m.ions[ti],o=io.s?s.a:s.c,l=io.s?s.la:s.lc,side=io.s?'un H (δ+) tourné vers l\'anion':'l\'O (δ−) tourné vers le cation';
   const add=(q,p)=>{at.push({p,r:q.r,col:ionCol(q),io:q})};
-  if(io.st===1){add(io,[0,0,0]);const ds=dSh(io),D=POLY[o.hy]||POLY[6];D.forEach((d,k)=>{const e=nrm(d);const w=w3(io,e,ds,k%2);wl.push(w);ln.push([[0,0,0],io.s?w.H[0]:w.O,io.r,io.s?RH:RO])});
-    return {at,wl,ln,R:ds+LOH+RH,t:l+' hydraté (vue 3D) : '+o.hy+' molécules d\'eau dans la 1re couche, '+side+'.'}}
+  if(io.st===1){add(io,[0,0,0]);const ds=dSh(io),D=POLY[o.hy]||POLY[6];D.forEach((d,k)=>{const e=nrm(d);const w=w3(io,e,ds,k%2);wl.push(w);ln.push([[0,0,0],io.s?w.H[0]:w.O,io.r,io.s?RHD:RO])});
+    return {at,wl,ln,R:ds+LOHD+RHD,t:l+' hydraté (vue 3D) : '+o.hy+' molécules d\'eau dans la 1re couche, '+side+'.'}}
   // ion du cristal : morceau de cristal autour de lui, l'eau sur ses faces libres
   const cr=m.cr[io.cr],a=cr.a,L=latt(),nb=nbCount(m,io),ex=Math.sign(nb.o[0]),ey=Math.sign(nb.o[1]),[i0,j0]=io.l;
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-1;k<=0;k++){if(Math.abs(i)+Math.abs(j)>2)continue;if(ex&&i*ex>0||ey&&j*ey>0)continue;
@@ -428,14 +444,14 @@ function build3(m,ti){const s=salt(),at=[],wl=[],ln=[];   // at : {p,r,col,lbl,i
   for(const t of at){const q=t.io,P=t.p,[i,j,k]=P.map(x=>Math.round(x/a));if(Math.abs(i)+Math.abs(j)+Math.abs(k)>1)continue;
     for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1]]){if(at.some(u=>Math.round(u.p[0]/a)===i+d[0]&&Math.round(u.p[1]/a)===j+d[1]&&Math.round(u.p[2]/a)===k+d[2]))continue;
       if(d[1]===1&&j0+j>=cr.n[1]-1)continue;const w=w3(q,d,dSh(q),(i+j+k)&1);const sh=x=>x.map((v,n)=>v+P[n]);
-      const W3={O:sh(w.O),H:w.H.map(sh)};wl.push(W3);ln.push([P,q.s?W3.H[0]:W3.O,q.r,q.s?RH:RO])}}
-  return {at,wl,ln,R:1.4*a+dSh(io)+RH,t:l+' à la surface du cristal (vue 3D) : les molécules d\'eau l\'attirent, '+side+'.'}}
+      const W3={O:sh(w.O),H:w.H.map(sh)};wl.push(W3);ln.push([P,q.s?W3.H[0]:W3.O,q.r,q.s?RHD:RO])}}
+  return {at,wl,ln,R:1.4*a+dSh(io)+RHD,t:l+' à la surface du cristal (vue 3D) : les molécules d\'eau l\'attirent, '+side+'.'}}
 // encart : grand cadre placé du côté opposé à la zone visée ; orientable en glissant dedans (souris, stylet, doigt, pavé)
 let LYAW=0.5,LPIT=0.35,LI={x:0,y:0,w:0,h:0};
 function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),sy=Math.sin(LYAW),cp=Math.cos(LPIT),sp=Math.sin(LPIT);
   const IW=400,IH=400,ix=LP.x>W/2?B2.x0+8:B2.x1-8-IW,iy=B2.y0+8,cx=ix+IW/2,cyy=iy+IH/2;LI={x:ix,y:iy,w:IW,h:IH};
   // centrage et cadrage sur l'ensemble des atomes
-  const pts=B.at.map(t=>[t.p,t.r]).concat(...B.wl.map(w=>[[w.O,RO],[w.H[0],RH],[w.H[1],RH]]));let C=[0,0,0];for(const [p] of pts)for(let n=0;n<3;n++)C[n]+=p[n]/pts.length;
+  const pts=B.at.map(t=>[t.p,t.r]).concat(...B.wl.map(w=>[[w.O,RO],[w.H[0],RHD],[w.H[1],RHD]]));let C=[0,0,0];for(const [p] of pts)for(let n=0;n<3;n++)C[n]+=p[n]/pts.length;
   let Rm=0;for(const [p,r] of pts)Rm=Math.max(Rm,Math.hypot(p[0]-C[0],p[1]-C[1],p[2]-C[2])+r);
   const kS=Math.min(4.5,(IW/2-14)/Rm),F=1400;
   const P=q=>{const p=[q[0]-C[0],q[1]-C[1],q[2]-C[2]],X=p[0]*cy-p[2]*sy,Z1=p[0]*sy+p[2]*cy,Y=p[1]*cp-Z1*sp,Z=p[1]*sp+Z1*cp,f=F/(F+Z*kS);return [cx+X*kS*f,cyy+Y*kS*f,Z,kS*f]};
@@ -454,11 +470,11 @@ function drawLoupe(m,A){const ti=lTarget(m,A),B=build3(m,ti),cy=Math.cos(LYAW),s
   ctx.save();ctx.beginPath();ctx.rect(ix+2,iy+2,IW-4,IH-4);ctx.clip();const ps=PXS;
   for(const t of it){if(t.ln){const [a,b,ra,rb]=t.ln;ctx.lineCap='round';seg(a,b,ra*a[3]*LA,rb*b[3]*LA,3.2,0.55);continue}
     if(t.wm){const q=t.q,lb=(p,r)=>txt('δ+',p[0],p[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#13212b'});
-      for(const p of t.wm){PXS=ps*p[3];ball(WH,p[0],p[1],RH*p[3]*LA)}
+      for(const p of t.wm){PXS=ps*p[3];ball(WH,p[0],p[1],RHD*p[3]*LA)}
       PXS=ps*q[3];const r=RO*q[3]*LA;ball(WO,q[0],q[1],r);
-      for(const p of t.wm){const a=clamp(0.5+(q[2]-p[2])/(0.5*LOH),0,1);if(a>0){ctx.globalAlpha=a;PXS=ps*p[3];ball(WH,p[0],p[1],RH*p[3]*LA);ctx.globalAlpha=1}}
-      if(t.q[2]<=Math.min(t.wm[0][2],t.wm[1][2])+LOH)txt('δ−',q[0],q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#fff'});
-      for(const p of t.wm)if(p[2]<q[2]+LOH*0.3)lb(p,RH*p[3]);continue}
+      for(const p of t.wm){const a=clamp(0.5+(q[2]-p[2])/(0.5*LOHD),0,1);if(a>0){ctx.globalAlpha=a;PXS=ps*p[3];ball(WH,p[0],p[1],RHD*p[3]*LA);ctx.globalAlpha=1}}
+      if(t.q[2]<=Math.min(t.wm[0][2],t.wm[1][2])+LOHD)txt('δ−',q[0],q[1]+4,{s:clamp(r*0.45,7,13),b:1,a:'center',c:'#fff'});
+      for(const p of t.wm)if(p[2]<q[2]+LOHD*0.3)lb(p,RHD*p[3]);continue}
     PXS=ps*t.q[3];const r=t.r*t.q[3]*LA;ball(t.col,t.q[0],t.q[1],r);
     if(t.io&&r*ps>6)ionTxt(t.io,t.q[0],t.q[1],r);
     if(t.hl){ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(t.q[0],t.q[1],r+2.5,0,TAU);ctx.stroke()}
@@ -536,7 +552,7 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oSt','oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
+const CBX=['oBl','oSt','oH','oID','oD','oHy','oWf','oL','oEq','oPa'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
 function elState(){const m=M;
