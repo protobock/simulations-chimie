@@ -161,7 +161,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -248,7 +248,7 @@ function addCrystal(m,first){const s=salt();if(!s.ok)return false;const L=latt()
   a*=1.02;const id=m.cr.length,cx=[500,220,780][id%3],ox=cx-(nx-1)*a/2,oy=B2.y1-ra-2-(ny-1)*a;
   const cr={id,a,n:[nx,ny],g:{},ox,oy};m.cr.push(cr);const pad=Math.max(rc,ra)+RO+2,inC=(x,y)=>x>ox-pad&&x<ox+(nx-1)*a+pad&&y>oy-pad;
   if(first)m.w=m.w.filter(w=>!inC(w.x,w.y));
-  else for(const w of m.w)if(inC(w.x,w.y)){if(w.b>=0){const io=m.ions[w.b];io.sl[w.k]=-1;w.b=-1}  // eau déplacée ailleurs (les indices restent valables)
+  else for(const w of m.w)if(inC(w.x,w.y)){if(w.b>=0){const io=m.ions[w.b];if(io.st===1)io.sl[w.k]=-1;w.b=-1}  // eau déplacée ailleurs (les indices restent valables)
     for(let t=0;t<30;t++){w.x=B2.x0+20+Math.random()*(B2.x1-B2.x0-40);w.y=B2.y0+20+Math.random()*(B2.y1-B2.y0-40);if(!inC(w.x,w.y))break}}
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const c=L.isC(i,j);
     const io={x:ox+i*a,y:oy+j*a,vx:0,vy:0,s:c?0:1,r:c?rc:ra,q:c?s.c.q:-s.a.q,st:0,cr:id,l:[i,j],age:0,a:0,av:0,sl:[],ph:Math.random()*TAU};
@@ -261,7 +261,7 @@ function nbCount(m,io){const cr=m.cr[io.cr],[i,j]=io.l;let c=0,ox=0,oy=0;
 const CELL=46;
 function grid(m){const G=new Map();m.w.forEach((w,i)=>{const k=(Math.floor(w.x/CELL)+50)*1000+Math.floor(w.y/CELL)+50;let a=G.get(k);if(!a)G.set(k,a=[]);a.push(i)});
   return {G,near(x,y,R,f){const cx=Math.floor(x/CELL)+50,cy=Math.floor(y/CELL)+50,n=Math.ceil(R/CELL);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const l=G.get((cx+a)*1000+cy+b);if(l)for(const i of l)f(i)}}}}
-function wNear(m,io){const R=dSh(io)+16;let n=0;for(const w of m.w)if(w.b<0&&Math.abs(w.x-io.x)<R&&Math.abs(w.y-io.y)<R&&Math.hypot(w.x-io.x,w.y-io.y)<R)n++;return n}
+function wNear(m,io){const R=dSh(io)+16;let n=0;for(const w of m.w)if(Math.abs(w.x-io.x)<R&&Math.abs(w.y-io.y)<R&&Math.hypot(w.x-io.x,w.y-io.y)<R)n++;return n}
 function crystalDist(m,io){let d=1e9,c=null;for(const o of m.ions)if(o.st===0){const e=Math.hypot(o.x-io.x,o.y-io.y)-o.r;if(e<d){d=e;c=o}}return {d,c}}
 
 function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=grid(m),nw=ws.length;
@@ -309,12 +309,20 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     a.av+=(-2*a.av)*dt+0.7*sq*gauss();a.a+=a.av*dt}
   m.t+=dt;
   // eau liée : suit sa place dans la couche (rigide, petite vibration), orientation imposée
-  for(const w of ws){if(w.b<0)continue;const io=ions[w.b],[tx,ty]=shT(io,w.k),ta=shO(io,w.k);
+  for(const w of ws){if(w.b<0)continue;const io=ions[w.b];let tx,ty,ta;
+    if(io.st===0){const d=dSh(io);tx=io.x+d*Math.cos(w.cd);ty=io.y+d*Math.sin(w.cd);ta=io.s?w.cd+Math.PI+(w.ph>Math.PI?HA:-HA):w.cd}  // eau fixée sur une face libre d'un ion du cristal
+    else{[tx,ty]=shT(io,w.k);ta=shO(io,w.k)}
     const lib=0.05*Math.sin(m.t*3.1+w.ph),rad=0.6*Math.sin(m.t*4.3+w.ph*1.7);
     if(w.lk<1){w.lk=Math.min(1,w.lk+dt*2.5);const u=Math.min(1,dt*9);w.x+=(tx-w.x)*u;w.y+=(ty-w.y)*u;w.a+=adiff(w.a,ta)*u}
     else{const e=Math.atan2(ty-io.y,tx-io.x);w.x=tx+rad*Math.cos(e);w.y=ty+rad*Math.sin(e);w.a=ta+lib}
     w.vx=io.vx;w.vy=io.vy}
   if(eq)return;
+  // eau qui arrive sur une face libre d'un ion du cristal : elle s'y lie et ne s'en détache plus (Pascal)
+  ions.forEach((io,ii)=>{if(io.st!==0)return;const cr=m.cr[io.cr],[i,j]=io.l,d=dSh(io);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,-1],[0,1]]){if(dy===1&&j===cr.n[1]-1)continue;const q=cr.g[(i+dx)+','+(j+dy)];if(q!==undefined&&ions[q].st===0)continue;
+      const cd=Math.atan2(dy,dx);if(ws.some(w=>w.b===ii&&Math.abs(adiff(w.cd,cd))<0.3))continue;const tx=io.x+d*dx,ty=io.y+d*dy;
+      let bi=-1,bd=RO*1.2;Gd.near(tx,ty,30,k=>{const w=ws[k];if(w.b>=0)return;const e=Math.hypot(w.x-tx,w.y-ty);if(e<bd){bd=e;bi=k}});
+      if(bi>=0){const w=ws[bi];w.b=ii;w.cd=cd;w.k=-1;w.lk=0}}});
   // recrutement : chaque place libre de la couche, si elle n'est pas dans le cristal, prend la molécule d'eau libre la plus proche
   ions.forEach((io,ii)=>{if(io.st!==1)return;if(!io.sl.length)io.sl=new Array(nSh(io)).fill(-1);
     for(let k=0;k<io.sl.length;k++){if(io.sl[k]>=0)continue;const [tx,ty]=shT(io,k);
@@ -329,6 +337,10 @@ function step(m,dt,eq){const T=S?S.T:20,Tk=(T+273)/293,ws=m.w,ions=m.ions,Gd=gri
     if(!s.sol&&(io.s===0?nfc>=s.nc:nfa>=s.na))k=0;                         // sel peu soluble : solution vite saturée
     if(k>0&&wNear(m,io)<2)k*=0.05;
     if(Math.random()<k*dt){io.st=1;io.age=0;const l=Math.hypot(nb.o[0],nb.o[1])||1;io.vx=nb.o[0]/l*50;io.vy=nb.o[1]/l*50;io.a=Math.random()*TAU;io.sl=[];
+      // l'eau déjà liée à l'ion dans le cristal part avec lui : elle prend les places les plus proches de sa couche
+      const own=ws.map((w,k)=>w.b===ions.indexOf(io)?k:-1).filter(k=>k>=0);if(own.length){io.sl=new Array(nSh(io)).fill(-1);io.a=ws[own[0]].cd;
+        for(const k of own){const w=ws[k];let bs=-1,bd=9;for(let n=0;n<io.sl.length;n++){if(io.sl[n]>=0)continue;const e=Math.abs(adiff(shA(io,n),w.cd));if(e<bd){bd=e;bs=n}}
+          if(bs>=0){io.sl[bs]=k;w.k=bs;w.lk=Math.min(w.lk,0.6)}else{w.b=-1}}}
       if(io.s)nfa++;else nfc++;qf+=io.q}}}
 function wall(p,r){const e=0.5;if(p.x<B2.x0+r){p.x=B2.x0+r;p.vx=Math.abs(p.vx)*e}if(p.x>B2.x1-r){p.x=B2.x1-r;p.vx=-Math.abs(p.vx)*e}
   if(p.y<B2.y0+r){p.y=B2.y0+r;p.vy=Math.abs(p.vy)*e}if(p.y>B2.y1-r){p.y=B2.y1-r;p.vy=-Math.abs(p.vy)*e}}
