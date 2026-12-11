@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.11 sur `dev` (1.0.8 en production depuis le 10.12.2026).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.11, en production depuis le 11.12.2026.
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
