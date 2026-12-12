@@ -97,7 +97,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <main class="app" id="app">
 <div class="top">
   <h1>Ébullition de l'eau<span class="ver" id="ver"></span></h1>
-  <span style="margin-right:auto"></span>
+  <div class="tabs"><button id="vF" class="on" title="La naissance d'une bulle au fond du bécher">Gros plan : fond</button><button id="vS" title="L'éclatement d'une bulle qui arrive à la surface">Gros plan : surface</button></div>
   <button id="breset">Recommencer</button>
   <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
   <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
@@ -153,7 +153,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -201,7 +201,7 @@ function reset(){const P=pext();
   // sites de nucléation (rayures) : rayon de la rayure (µm) ; le site 0 est sous la loupe
   const r=rng(3),xs=[230,112,350,170,290,140,320,200,260,95,370];
   xs.forEach((x,i)=>S.si.push({x,rc:i===0?10:6+r()*40,r:0,w:r()*0.6}));
-  M={s:0.62*RC,nA:0,ph:0,mt:0,g:[],rise:null,holes:[],air:[],fx:[]};
+  M={s:0.62*RC,nA:0,ph:0,mt:0,g:[],rise:null,holes:[],air:[],fx:[]};MS=newMS();
   M.nA=Math.max(30,(P+RHOG*hW(S.m)-psat(TAMB))*Math.pow(M.s/RC,3));
   ui();lastH=0}
 const pext=()=>PRES.find(p=>p.k===PK).p;
@@ -361,6 +361,92 @@ function bstep(dt){const P=pext(),Tb=tebOf(P),pe=RHOG*hW(S.m),Tw=S.Tw,sy=surfY()
   for(const p of S.sp)p.t+=dt;S.sp=S.sp.filter(p=>p.t<0.45)}
 function puff(x){if(S.mi.length<70)S.mi.push({x,y:surfY()-22-Math.random()*16,r:8+Math.random()*8,v:22+Math.random()*16,d:(Math.random()-.5)*10,t:0,T:3+Math.random()*2})}
 
+/* ---------- Gros plan à la surface : éclatement d'une bulle de vapeur (1.0.8) ---------- */
+const SURF=290;let VIEW='fond',MS=null;
+const GS=[],NBS=[];
+(function(){const r=rng(11),dy=SP*0.87;let row=0;
+  for(let y=SURF+13;y<MY1+12;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
+    GS.push({x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
+  for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}})();
+const newMS=()=>({g:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
+const AGVs=()=>0.2+Math.max(0,S.T)/100,AGAs=()=>Math.max(0,S.T)/100;
+const isFastS=i=>hsh(i+5000,Math.floor(MS.ph/0.6+GS[i].p1))<fastF(S.T);
+const easeO=u=>1-Math.pow(1-clamp(u,0,1),3);
+function cavR(b){return b.ph==='rise'?b.r:b.r*(1-easeO((MS.mt-b.t0)/0.8))}
+function lposS(i){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b;
+  const p={x:q.x+A1*Math.sin(0.8*q.f1*ph+q.p1)+A2*Math.sin(6.5*q.f2*ph+q.p2),y:q.y+A1*Math.sin(0.7*q.f2*ph+q.p2)+A2*Math.sin(7.1*q.f1*ph+q.p3)};
+  if(p.y<SURF+9)p.y=SURF+9+(p.y-SURF-9)*0.3;                       // la couche du haut reste à la surface
+  if(b){const R=cavR(b);if(R>0.5)mapOut(p,b.x,b.y,R);
+    if(b.ph==='rise'){if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}
+    else{const e=easeO((MS.mt-b.t0)/0.3);                          // pellicule rompue : elle se retire vers le bord du trou et retombe
+      if(p.y<SURF+9){p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
+      if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}}
+  return p}
+function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
+function sstep(dt){MS.mt+=dt;MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
+  // une bulle de vapeur arrive par le bas quand l'eau bout
+  MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0){const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
+    const n=Math.round(Math.PI*r*r*2.1e-4*(P/1013)*(373/Tk));
+    for(let i=0;i<n;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(r-14);MS.g.push({x:b.x+Math.cos(a)*d,y:b.y+Math.sin(a)*d,vx:Math.cos(a*3),vy:Math.sin(a*3),k:'w',a:Math.random()*TAU,b:1})}}
+  const b=MS.b;
+  if(b){if(b.ph==='rise'){const h=b.y-SURF;b.vy=h>b.r?130:Math.max(14,130*Math.pow(h/b.r,1.5));b.y-=b.vy*dt;
+      if(b.y-SURF<14){b.ph='open';b.t0=MS.mt;b.vy=0;M.fx;MS.fx.push({x:b.x,y:SURF-b.r*0.2,t:MS.mt,k:'p'});
+        for(const m of MS.g)if(m.b){m.b=0;m.vy-=1.2*Math.hypot(m.vx,m.vy)}}}             // la pellicule éclate : la vapeur s'échappe vers le haut
+    else if(MS.mt-b.t0>=0.8){MS.b=null;MS.nx=0.8+Math.random()*1.6}}
+  // vapeur (et air) au-dessus de la surface
+  const area=(SURF-MY0)*(MX1-MX0),dn=area*1.0e-4*(373/Tk)/1013,nw=dn*Math.min(psat(S.T),P),na=CRV()?dn*Math.max(0,P-psat(S.T)):0;
+  const fr=MS.g.filter(m=>!m.b),cw=fr.filter(m=>m.k==='w').length,ca=fr.length-cw;
+  MS.cool-=dt;
+  if(MS.cool<=0){
+    if(cw<nw-0.4){evapS();MS.cool=0.12}
+    else if(cw>nw+0.7){const hi=fr.filter(m=>m.k==='w').sort((a,c)=>a.y-c.y)[0];if(hi&&hi.y<MY0+70){hi.dead=1}else condS('w');MS.cool=0.1}  // en trop : part vers le haut ou se recondense
+    else if(ca<na-0.4){const x=MX0+20+Math.random()*(MX1-MX0-40);MS.g.push({x,y:MY0+10,vx:0,vy:1,k:Math.random()<.78?'n':'o',a:Math.random()*TAU,b:0});MS.cool=0.15}
+    else if(ca>na+0.7){const hi=fr.filter(m=>m.k!=='w').sort((a,c)=>a.y-c.y)[0];if(hi)hi.dead=1;MS.cool=0.15}
+    else if(cw>0&&Math.random()<dt*0.35*cw){evapS();condS('w');MS.cool=0.3}}
+  for(const m of MS.g){const v=(m.k==='w'?260:200)*Math.sqrt(Tk/373),sp=Math.hypot(m.vx,m.vy)||1;if(!m.b||sp>0){m.vx*=v/sp;m.vy*=v/sp}
+    const ox=m.x,oy=m.y;m.x+=m.vx*dt;m.y+=m.vy*dt;
+    if(m.b&&MS.b){m.y-=MS.b.vy*dt;const B=MS.b;if(Math.hypot(m.x-B.x,m.y-B.y)>B.r-9){m.x=ox;m.y=oy-B.vy*dt;const a=Math.atan2(B.y-m.y,B.x-m.x)+(Math.random()-.5)*2;m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v}continue}
+    if(m.x<MX0+8||m.x>MX1-8){m.vx=-m.vx;m.x=ox}
+    if(m.y<MY0+8){m.vy=Math.abs(m.vy);m.y=oy}
+    const B=MS.b,inCav=B&&B.ph==='open'&&Math.hypot(m.x-B.x,m.y-B.y)<cavR(B)-8;
+    if(m.y>SURF-8&&!inCav){m.vy=-Math.abs(m.vy);m.y=Math.min(oy,SURF-8)}
+    if(inDome(m.x,m.y)){m.x=ox;m.y=oy;const a=Math.atan2(m.y-B.y,m.x-B.x)+(Math.random()-.5);m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v}}
+  MS.g=MS.g.filter(m=>!m.dead);MS.holes=MS.holes.filter(h=>MS.mt-h[1]<2.2);MS.fx=MS.fx.filter(f=>MS.mt-f.t<1)}
+function evapS(){const fast=$('oF').checked;let best=-1,bs=-1;
+  for(let i=0;i<GS.length;i++){if(GS[i].y>SURF+SP*1.2||MS.holes.some(h=>h[0]===i))continue;const p=lposS(i);if(!p||inDome(p.x,p.y-12))continue;
+    const sc=Math.random()+(isFastS(i)?2:0);if(sc>bs){bs=sc;best=i}}
+  if(best<0)return;const p=lposS(best);MS.holes.push([best,MS.mt]);
+  MS.g.push({x:p.x,y:SURF-12,vx:(Math.random()-.5),vy:-1,k:'w',a:Math.random()*TAU,b:0});MS.fx.push({x:p.x,y:p.y,t:MS.mt,k:'e'})}
+function condS(k){let best=null;for(const m of MS.g){if(m.b||(k==='w')!==(m.k==='w')||inDome(m.x,m.y+14))continue;if(!best||m.y+Math.random()*60>best.y)best=m}
+  if(!best)return;best.dead=1;MS.g=MS.g.filter(m=>!m.dead);MS.fx.push({x:best.x,y:SURF+4,t:MS.mt,k:'c'})}
+function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
+  ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
+  ctx.fillStyle='#fff';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);ctx.fillStyle=BG;ctx.fillRect(MX0,SURF,MX1-MX0,MY1-SURF);
+  if(b){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,cavR(b),0,TAU);ctx.fill();
+    if(ct){ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.beginPath();if(b.ph==='rise')ctx.arc(b.x,b.y,b.r,0,TAU);else ctx.arc(b.x,b.y,cavR(b),0,Math.PI);ctx.stroke()}}
+  const L=[],FA=[],vis=new Array(GS.length),fast=$('oF').checked,hole=new Map(MS.holes),u=AGAs();
+  for(let i=0;i<GS.length;i++){const p=lposS(i);if(!p)continue;vis[i]=p;if(hole.has(i)&&MS.mt-hole.get(i)<1.6)continue;
+    const m={x:p.x,y:p.y,a:GS[i].a+(0.3+0.7*u)*Math.sin(GS[i].f3*MS.ph*1.3+GS[i].p3)};L.push(m);if(fast&&isFastS(i))FA.push(m)}
+  if($('oH').checked){const fr=clamp(0.85-0.0025*S.T,0.45,0.85);ctx.beginPath();
+    for(const n of NBS){const a=vis[n[0]],c=vis[n[1]];if(!a||!c||hole.has(n[0])||hole.has(n[1]))continue;if(0.5+0.5*Math.sin(n[3]*MS.ph*2+n[2])>fr)continue;
+      const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>SP*1.4||d<12)continue;const ux=dx/d,uy=dy/d;ctx.moveTo(a.x+ux*10,a.y+uy*10);ctx.lineTo(c.x-ux*10,c.y-uy*10)}
+    ctx.setLineDash([2.5,3]);ctx.strokeStyle='#4d7fae';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])}
+  if(FA.length){ctx.beginPath();for(const m of FA){ctx.moveTo(m.x+14,m.y);ctx.arc(m.x,m.y,14,0,TAU)}ctx.fillStyle='rgba(255,170,30,.55)';ctx.fill()}
+  waters(L);
+  const GW=[],GA=[];ctx.strokeStyle='rgba(90,130,160,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
+  for(const m of MS.g){const v=Math.hypot(m.vx,m.vy)||1;ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx/v*22,m.y-m.vy/v*22);(m.k==='w'?GW:GA).push(m)}ctx.stroke();ctx.lineCap='butt';
+  for(const m of MS.g)m.a+=0.05;waters(GW);diat(GA);
+  for(const f of MS.fx){const k=MS.mt-f.t;if(f.k==='p'){ctx.globalAlpha=1-k;ctx.strokeStyle='#5b6b76';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,30+120*k,8+30*k,0,0,TAU);ctx.stroke();continue}
+    if(!$('oEv').checked)continue;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':'#1f5fd1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(MX0,MY1-34,MX1-MX0,34);
+  txt('Surface de l\'eau · θ = '+fmt(S.T,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
+  txt('gros plan schématique, ralenti (pas à l\'échelle)',MX1-14,MY1-14,{s:12.5,a:'right',c:'#2b3a44'});
+  if(lb){const tag=(t,y)=>{ctx.font='600 13px "IBM Plex Sans",sans-serif';const w=ctx.measureText(t).width;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(MX0+8,y-14,w+12,19);txt(t,MX0+14,y,{s:13,b:1,c:'#4a5a66'})};
+    tag(CRV()?'air et vapeur d\'eau':'vapeur d\'eau',SURF-30);tag('eau liquide',SURF+50)}
+  ctx.restore();ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.stroke();
+  if(lb)drawLegend()}
+function setView(v){VIEW=v;$('vF').classList.toggle('on',v==='fond');$('vS').classList.toggle('on',v==='surf');ui()}
+
 /* ---------- Dessin ---------- */
 const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
 const gv=$('gr'),gx=gv.getContext('2d');
@@ -406,7 +492,7 @@ function drawMacro(){const P=pext(),Tb=tebOf(P),sy=surfY(),pw=S.on?+$('sP').valu
   const tx=BX1-34;ctx.fillStyle='#55636e';ctx.fillRect(tx-3,62,6,BBOT-110);ctx.beginPath();ctx.arc(tx,BBOT-48,4,0,TAU);ctx.fill();
   ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(tx-62,22,124,40,7);ctx.fill();txt(fmt(S.T,1)+' °C',tx,50,{a:'center',b:1,s:21,c:'#ffe066'});
   // loupe
-  const lx=S.si[0].x,ly=BBOT-8;ctx.strokeStyle='rgba(194,24,91,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx+16,ly-17);ctx.lineTo(MX0,MY0+6);ctx.moveTo(lx+20,ly+8);ctx.lineTo(MX0,MY1-4);ctx.stroke();
+  const lx=S.si[0].x,ly=VIEW==='surf'?surfY():BBOT-8;ctx.strokeStyle='rgba(194,24,91,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx+16,ly-17);ctx.lineTo(MX0,MY0+6);ctx.moveTo(lx+20,ly+8);ctx.lineTo(MX0,MY1-4);ctx.stroke();
   ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(lx,ly,22,0,TAU);ctx.stroke();
   // textes
   txt('P = '+fmtP(P)+' hPa',BX0-14,38,{s:14,b:1});txt('θ éb = '+fmt(Tb,1)+' °C',BX0-14,58,{s:14,c:'#5b6b76'});
@@ -481,7 +567,7 @@ function drawLegend(){const x=MX1-176,y=MY0+10,fast=$('oF').checked,h=(fast?192:
   if($('oEv').checked){ctx.lineWidth=2.5;ctx.strokeStyle='#f08a00';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('évaporation');
   ctx.strokeStyle='#1f5fd1';ctx.beginPath();ctx.arc(x+20,yy,8,0,TAU);ctx.stroke();row('condensation')}
 }
-function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);drawMacro();drawMicro()}
+function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);drawMacro();if(VIEW==='surf')drawSurf();else drawMicro()}
 function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
   const L=52,R=w-60,T=16,B=h-24,Tb=teb(),tm=Math.max(10,Math.ceil(S.t/60/5)*5),y0=0,y1=Math.max(120,Math.ceil((Tb+10)/20)*20);
   const X=t=>L+(R-L)*t/60/tm,Y=v=>B-(B-T)*(v-y0)/(y1-y0);
@@ -500,7 +586,7 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
 const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
 const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
 function ui(){for(const b of $('pres').children)b.classList.toggle('on',b.dataset.k===PK);$('vP').textContent=$('sP').value+' W';
-  setH('pri','Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
+  setH('pri',VIEW==='surf'?'Même sans bouillir, les molécules les plus rapides quittent la surface (<b>évaporation</b>) et d\'autres y reviennent (<b>condensation</b>). Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate ; la vapeur d\'eau (molécules H₂O entières) part dans l\'air et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
 function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on;
   if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec).';
   if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à θ éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
@@ -516,8 +602,8 @@ function panel(){const P=pext(),Tb=tebOf(P);
 
 function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
   if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}
-    bstep(fs);mstep(fs/2);mstep(fs/2)}
-  else if(ELEVE&&!$('oPa').checked){M.mt+=fs;M.ph+=fs*AGV();for(const m of M.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&M.rise?M.rise.vy*fs:0)}if(M.rise)M.rise.y-=M.rise.vy*fs}
+    bstep(fs);if(VIEW==='surf'){sstep(fs/2);sstep(fs/2)}else{mstep(fs/2);mstep(fs/2)}}
+  else if(ELEVE&&!$('oPa').checked){MS.mt+=fs;MS.ph+=fs*AGVs();for(const m of MS.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&MS.b?MS.b.vy*fs:0)}if(MS.b)MS.b.y-=MS.b.vy*fs;M.mt+=fs;M.ph+=fs*AGV();for(const m of M.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&M.rise?M.rise.vy*fs:0)}if(M.rise)M.rise.y-=M.rise.vy*fs}
   drawScene();elSend();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop)}
 
@@ -525,6 +611,7 @@ function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1
 $('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p.p)+' hPa · θ éb '+fmt(tebOf(p.p),0)+' °C</small></button>').join('');
 for(const b of $('pres').children)b.onclick=()=>{PK=b.dataset.k;ui()};
 $('sP').oninput=()=>ui();
+$('vF').onclick=()=>setView('fond');$('vS').onclick=()=>setView('surf');
 $('hOn').onchange=()=>{S.on=$('hOn').checked;S.stop=0};
 // commandes directement sur la plaque : clic sur l'interrupteur, − / +, bouton à tourner (glisser) ou molette
 function setPw(v){v=clamp(Math.round(v/50)*50,100,1000);if(v!==+$('sP').value){$('sP').value=v;ui()}}
@@ -555,9 +642,9 @@ const CBX=['hOn','oF','oH','oRy','oCt','oBg','oEv','oPr','oLb','oPa'];
 let elHK='',PTR=null;
 const rnd=(k,v)=>typeof v==='number'?Math.round(v*100)/100:v;
 function elState(){const st=Object.assign({},S);delete st.hist;const hk=S.hist.length+':'+S.hist[0][0];let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
-  return JSON.stringify({S:st,M,hist,ptr:PTR,sp:SPEED,pk:PK,p:$('sP').value,cb:CBX.map(id=>$(id).checked)},rnd)}
+  return JSON.stringify({S:st,M,MS,vw:VIEW,hist,ptr:PTR,sp:SPEED,pk:PK,p:$('sP').value,cb:CBX.map(id=>$(id).checked)},rnd)}
 function elApply(d){PK=d.pk;$('sP').value=d.p;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SPEED=d.sp;
-  const oh=S?S.hist:[];S=d.S;S.hist=d.hist||oh;M=d.M;ui();showPtr(d.ptr)}
+  const oh=S?S.hist:[];S=d.S;S.hist=d.hist||oh;M=d.M;MS=d.MS;setView(d.vw);showPtr(d.ptr)}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
     if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
@@ -593,7 +680,7 @@ reset();resize();requestAnimationFrame(loop);
 window.__S=()=>S;window.__M=()=>M;window.__step=(n,d)=>{for(let i=0;i<n;i++)step(d||0.25)};window.__press=()=>press(); // pour les tests
 window.__mstep=(n,d)=>{for(let i=0;i<n;i++){bstep(d||0.05);mstep(d||0.05)}};
 // repères de l'écriture à la main (voir plus bas)
-const INKZ={sc:()=>({el:cv,k:'',tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
+const INKZ={sc:()=>({el:cv,k:VIEW,tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
 // ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
 // Chaque trait est ancré dans le repère du contenu sous le centre de son cadre, pas en pixels d'écran, pour rester au même
 // endroit quelle que soit la taille de la fenêtre (maître, vue élève) ; repères décrits par INKZ (propre à la simulation) :
