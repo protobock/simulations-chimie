@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -501,7 +501,7 @@ const R3=118,RS=1.5,G3=4,N3=Math.ceil(2*R3/G3)+1;   // rayon des tamis, agrandis
 const V3={a:-0.55,b:0.42,z:1.25,cx:500,cy:320};          // lacet, inclinaison, zoom, centre à l'écran
 function layout3(t){
   const hm=new Float32Array(N3*N3),R=R3-4;
-  for(const g of t.g){const r=g.r*RS,rho0=Math.min(1,Math.abs(g.px-TW/2)/(TW/2)*1.15);let best=null;
+  for(const g of t.g){const r=r3g(g),rho0=Math.min(1,Math.abs(g.px-TW/2)/(TW/2)*1.15);let best=null;
     const fr=x=>x-Math.floor(x),spread=0.4+0.6*rho0;
     for(const [s,q] of [[g.s1,g.s2],[g.s2,g.s3],[g.s3,g.s1],[fr(g.s1+g.s2),g.s3],[fr(g.s2+g.s3),g.s1],[fr(g.s1+g.s3),g.s2],[fr(g.s1*3),fr(g.s2*5)],[fr(g.s2*3),fr(g.s3*5)],[fr(g.s3*3),fr(g.s1*5)]]){
       const rho=(R-r)*Math.sqrt(q),th=TAU*s,u=rho*Math.cos(th),v=rho*Math.sin(th);
@@ -511,16 +511,18 @@ function layout3(t){
     const r2=r*r;for(let i=best.i0;i<=best.i1;i++)for(let j=best.j0;j<=best.j1;j++){const du=i*G3-R3-best.u,dv=j*G3-R3-best.v,d2=du*du+dv*dv;if(d2<r2){const z=best.h+Math.sqrt(r2-d2)*0.85;if(z>hm[i*N3+j])hm[i*N3+j]=z}}
     g.u=best.u;g.v=best.v;g.h3=best.h;}
 }
+// rayon 3D d'un grain, plafonné pour que le tas reste sous le rebord du tamis (1.0.13)
+function r3g(g){return Math.min(g.r*RS,0.42*H3())}
 function H3(){return Math.min(78,280/S.trays.length)}             // hauteur d'un tamis 3D
 function base3(i){return (S.trays.length-1-i)*H3()}               // bas du tamis i (0 = haut de la colonne)
 // hauteur 3D d'un grain : tas 3D s'il est posé, sinon sa hauteur dans la coupe rapportée aux tamis 3D
 function Y3(g){const T=S.trays,i=g.tray|0,t=T[i];
-  if(Math.abs(g.y-g.ty)<1.5&&t)return base3(i)+5+g.h3;
+  if(Math.abs(g.y-g.ty)<1.5&&t)return base3(i)+5+Math.min(g.h3,H3()-8-r3g(g)*0.6);
   const y=g.y;for(let j=0;j<T.length;j++){const q=T[j];if(y>=q.y0&&y<=q.y1)return base3(j)+5+(q.y1-y)/(q.y1-q.y0)*H3()}
   const T0=T[0];return base3(0)+H3()+(T0.y0-y)*H3()/(T0.y1-T0.y0)}
 let PR={ca:1,sa:0,cb:1,sb:0,ym:0,dx:0};
 function prj(X,Y,Z){const x1=X*PR.ca-Z*PR.sa,z1=X*PR.sa+Z*PR.ca,Yc=Y-PR.ym;
-  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=900/(900-z2)*V3.z;
+  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=V3.z; /* 1.0.16 : projection orthogonale : chaque niveau vu sous le même angle, même presque à l'horizontale */
   return{x:V3.cx+PR.dx+x1*f,y:V3.cy-y2*f,d:z2,f}}
 function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function ring(R,Y,n){const P=[];for(let k=0;k<n;k++){const a=TAU*k/n;P.push(prj(R*Math.cos(a),Y,R*Math.sin(a)))}return P}
@@ -545,7 +547,7 @@ function arc3(R,Y,a0,a1,w,c){const m=Math.max(4,Math.ceil(Math.abs(a1-a0)/0.06))
   for(let k=0;k<=m;k++){const a=a0+(a1-a0)*k/m,p=prj(R*Math.cos(a),Y,R*Math.sin(a));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
 // rebord roulé en haut du cadre
 function lip(Y,a0,a1){const f=PR.f0;arc3(R3+1.2,Y-0.6,a0,a1,5.5*f,'#76818b');arc3(R3+1.2,Y,a0,a1,3.6*f,'#d9e0e5');arc3(R3+1.2,Y+0.9,a0,a1,1.2*f,'#ffffff')}
-function drawMesh3(t,Y){
+function drawMesh3(t,Y,a0,a1){
   const P=ring(R3,Y,72);
   if(!t.m){ // fond : cuvette pleine, plus sombre au bord
     poly(P);const c=prj(0,Y,0),g=ctx.createRadialGradient(c.x-20,c.y-6,4,c.x,c.y,R3*V3.z*1.05);g.addColorStop(0,'#eef2f5');g.addColorStop(0.75,'#cfd7dd');g.addColorStop(1,'#9fa9b2');ctx.fillStyle=g;ctx.fill();return}
@@ -559,7 +561,7 @@ function drawMesh3(t,Y){
     ctx.stroke()}
   ctx.restore();
   // cerclage qui tend la toile
-  arc3(R3-2,Y,0,TAU,4*PR.f0,'rgba(95,105,115,.8)');}
+  arc3(R3-2,Y,a0,a1,4*PR.f0,'rgba(95,105,115,.8)');} // cerclage coupé comme le cadre (1.0.14)
 function rod3(X,Z,y0,y1){const A=prj(X,y0,Z),B=prj(X,y1,Z),w=3.2*A.f;const g=ctx.createLinearGradient(A.x-w,0,A.x+w,0);
   g.addColorStop(0,'#6d7781');g.addColorStop(0.4,'#eef2f5');g.addColorStop(1,'#5f6973');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(A.x-w,A.y);ctx.lineTo(B.x-w,B.y);ctx.lineTo(B.x+w,B.y);ctx.lineTo(A.x+w,A.y);ctx.fill()}
 function box3(x0,x1,y0,y1,z0,z1,top,side){ // pavé : faces tournées vers l'observateur
@@ -598,12 +600,12 @@ function draw3D(dx,lb,tv){
     wall(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,true,null);
     if(sel){ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle=col;wallFill(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,col);ctx.restore()}
     lip(y1,fr+Math.PI/2,fr+3*Math.PI/2);
-    drawMesh3(t,y0+4);
+    drawMesh3(t,y0+4,c1,c0+TAU);
     // grains du tamis, du plus loin au plus proche
     const L=[];for(const g of S.grains){if(!g.on)continue;const tr=g.tray|0;if(tr!==i||g.y<T[0].y0)continue;const p=prj(g.U,Y3(g),g.V);L.push([p,g])}
     L.sort((A,B)=>A[0].d-B[0].d);
-    ctx.fillStyle='rgba(30,35,40,.16)';for(const [p,g] of L){if(g.vy)continue;const r=g.r*RS,q=prj(g.U+r*0.25,Y3(g)-r*0.9,g.V+r*0.2);ctx.beginPath();ctx.ellipse(q.x,q.y,r*q.f*1.05,Math.max(0.6,r*q.f*1.05*PR.sb),0,0,TAU);ctx.fill()}
-    for(const [p,g] of L)drawGrain(p.x,p.y,g.r*RS*p.f,g);
+    ctx.fillStyle='rgba(30,35,40,.16)';for(const [p,g] of L){if(g.vy)continue;const r=r3g(g),q=prj(g.U+r*0.25,Y3(g)-r*0.9,g.V+r*0.2);ctx.beginPath();ctx.ellipse(q.x,q.y,r*q.f*1.05,Math.max(0.6,r*q.f*1.05*PR.sb),0,0,TAU);ctx.fill()}
+    for(const [p,g] of L)drawGrain(p.x,p.y,r3g(g)*p.f,g);
     // paroi extérieure avant, de part et d'autre de la coupe, avec le repère de couleur
     wall(R3,y0,y1,fr-Math.PI/2,c0,false,col);wall(R3,y0,y1,c1,fr+Math.PI/2,false,col);
     // tranches de la paroi à la coupe et rebord supérieur
@@ -618,7 +620,7 @@ function draw3D(dx,lb,tv){
   }
   // grains qui tombent au-dessus de la colonne (versement)
   const up=[];for(const g of S.grains)if(g.on&&g.y<T[0].y0){const p=prj(g.U,Y3(g),g.V);up.push([p,g])}
-  up.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of up)drawGrain(p.x,p.y,g.r*RS*p.f,g);
+  up.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of up)drawGrain(p.x,p.y,r3g(g)*p.f,g);
   const pt=prj(0,top,0);
   BKP={x:pt.x+41,y:Math.max(BH2+8,pt.y-95)};drawBk();
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',pt.x,pt.y-60)}
@@ -657,7 +659,7 @@ function dist2(){const q=[...PTS.values()];return Math.hypot(q[0].x-q[1].x,q[0].
 cv.addEventListener('pointermove',e=>{if(!DR||!PTS.has(e.pointerId))return;const p=wpt(e);PTS.set(e.pointerId,p);
   if(PTS.size===2){if(!DR.d0)DR.d0=dist2();V3.z=Math.max(0.6,Math.min(2.2,DR.z*dist2()/DR.d0));DR.mv=99;return}
   const dx=p.x-DR.p.x,dy=p.y-DR.p.y;DR.mv=Math.max(DR.mv,Math.hypot(dx,dy));
-  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.05,Math.min(1.35,DR.b+dy*0.006))});
+  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.02,Math.min(1.35,DR.b+dy*0.006)) /* jusqu'à presque l'horizontale (1.0.16) */});
 const up3=e=>{if(!PTS.has(e.pointerId))return;PTS.delete(e.pointerId);
   if(DR&&DR.mv<5&&PTS.size===0){const i=pick3(DR.p);if(i>=0){S.sel=i;S.tv=null}}if(PTS.size===0)DR=null};
 cv.addEventListener('pointerup',up3);cv.addEventListener('pointercancel',up3);

@@ -2,11 +2,15 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (12 décembre 2026, version 1.0.12)
-1.0.7 en production le 9 décembre 2026 (copie des fichiers de la simulation sur main).
+## Où on en est (12 décembre 2026, version 1.0.16)
+1.0.16 en production le 12 décembre 2026 (copie des fichiers de la simulation sur main).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.16 (Pascal : incliner plus pour voir le résultat sans superposition des niveaux) : projection orthogonale (`prj` : `f` = zoom, plus de perspective) ; inclinaison jusqu'à 0,02 rad (presque à l'horizontale), sans les défauts de la vue d'en dessous (remplace la limite de 1.0.15).
+- 1.0.15 (Pascal : tamis du haut « fermé devant » et « ouvert derrière » vu d'en bas) : inclinaison minimale 0,26 rad au lieu de 0,05 : l'œil reste au-dessus du rebord du tamis du haut, la coupe se lit toujours de haut (vu d'en dessous, le rebord arrière passait devant la toile).
+- 1.0.14 (Pascal) : le cerclage de la toile est coupé à l'ouverture comme le cadre (il faisait croire que les tamis étaient fermés devant) ; graviers de nouveau gros (plafond `r3g` = 0,42 × hauteur d'un tamis).
+- 1.0.13 (Pascal : haut du tamis mal dessiné vu d'en bas) : en 3D, rayon des grains plafonné à 0,2 × hauteur d'un tamis (`r3g`) et hauteur des tas limitée sous le rebord (`Y3`) : les galets ne dépassent plus du haut du tamis.
 - 1.0.12 (Pascal, en production le 12.12) : plus de couvercle, de barre de serrage ni de tiges verticales (coupe et 3D). Versement à la main possible avec 5 tamis : colonne plus basse (`YTOP` = 150, `H3` ≤ 280/n), position de versement `BKP` gardée dans la scène, zone de versement élargie (±80).
 - 1.0.11 (Pascal) : **bécher** à droite de la scène avec le mélange visible (`S.inB0` ordre de versement, `bkLayout` : tas réduit `S.bkS` dans le bécher, `bx`,`by`,`br`) ; on le **glisse** au-dessus de la colonne pour verser à la main (il bascule, les grains du haut sortent par le bec, `bkStep`), ou « Verser » l'y amène seul (`S.bk.auto`) ; position de versement `BKP` posée par le dessin (coupe ou 3D). Agiter seulement quand tout est versé. **Bouton de la tamiseuse** cliquable = Agiter (`KNOB`, coupe et 3D). Mélange plus réaliste : teintes naturelles par constituant (`PAL`), taches sur les galets, arête sur les cristaux de sel.
 - 1.0.10 (Pascal : 3D plus réaliste) : inox brossé (`steel` : diffus + reflet, intérieur assombri vers la toile), bande de couleur à mi-hauteur, rebord roulé (`lip`), joints entre tamis, tranche de la paroi à la coupe, toile avec reflet et cerclage, fond en cuvette (dégradé radial), ombres de contact des grains, ombre de la colonne sur le plateau et du socle au sol, panneau avant du socle (minuterie, voyant, bouton), tiges de serrage (`rod3`) et, une fois versé, couvercle ouvert sur la coupe + barre de serrage.
