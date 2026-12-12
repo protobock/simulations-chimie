@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -522,7 +522,7 @@ function Y3(g){const T=S.trays,i=g.tray|0,t=T[i];
   const T0=T[0];return base3(0)+H3()+(T0.y0-y)*H3()/(T0.y1-T0.y0)}
 let PR={ca:1,sa:0,cb:1,sb:0,ym:0,dx:0};
 function prj(X,Y,Z){const x1=X*PR.ca-Z*PR.sa,z1=X*PR.sa+Z*PR.ca,Yc=Y-PR.ym;
-  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=900/(900-z2)*V3.z;
+  const y2=Yc*PR.cb-z1*PR.sb,z2=Yc*PR.sb+z1*PR.cb,f=V3.z; /* 1.0.16 : projection orthogonale : chaque niveau vu sous le même angle, même presque à l'horizontale */
   return{x:V3.cx+PR.dx+x1*f,y:V3.cy-y2*f,d:z2,f}}
 function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function ring(R,Y,n){const P=[];for(let k=0;k<n;k++){const a=TAU*k/n;P.push(prj(R*Math.cos(a),Y,R*Math.sin(a)))}return P}
@@ -659,7 +659,7 @@ function dist2(){const q=[...PTS.values()];return Math.hypot(q[0].x-q[1].x,q[0].
 cv.addEventListener('pointermove',e=>{if(!DR||!PTS.has(e.pointerId))return;const p=wpt(e);PTS.set(e.pointerId,p);
   if(PTS.size===2){if(!DR.d0)DR.d0=dist2();V3.z=Math.max(0.6,Math.min(2.2,DR.z*dist2()/DR.d0));DR.mv=99;return}
   const dx=p.x-DR.p.x,dy=p.y-DR.p.y;DR.mv=Math.max(DR.mv,Math.hypot(dx,dy));
-  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.26,Math.min(1.35,DR.b+dy*0.006)) /* 1.0.15 : l'œil reste au-dessus du rebord du tamis du haut (vu d'en dessous, la coupe se lisait mal) */});
+  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.02,Math.min(1.35,DR.b+dy*0.006)) /* jusqu'à presque l'horizontale (1.0.16) */});
 const up3=e=>{if(!PTS.has(e.pointerId))return;PTS.delete(e.pointerId);
   if(DR&&DR.mv<5&&PTS.size===0){const i=pick3(DR.p);if(i>=0){S.sel=i;S.tv=null}}if(PTS.size===0)DR=null};
 cv.addEventListener('pointerup',up3);cv.addEventListener('pointercancel',up3);
