@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -512,7 +512,7 @@ function layout3(t){
     g.u=best.u;g.v=best.v;g.h3=best.h;}
 }
 // rayon 3D d'un grain, plafonné pour que le tas reste sous le rebord du tamis (1.0.13)
-function r3g(g){return Math.min(g.r*RS,0.2*H3())}
+function r3g(g){return Math.min(g.r*RS,0.42*H3())}
 function H3(){return Math.min(78,280/S.trays.length)}             // hauteur d'un tamis 3D
 function base3(i){return (S.trays.length-1-i)*H3()}               // bas du tamis i (0 = haut de la colonne)
 // hauteur 3D d'un grain : tas 3D s'il est posé, sinon sa hauteur dans la coupe rapportée aux tamis 3D
@@ -547,7 +547,7 @@ function arc3(R,Y,a0,a1,w,c){const m=Math.max(4,Math.ceil(Math.abs(a1-a0)/0.06))
   for(let k=0;k<=m;k++){const a=a0+(a1-a0)*k/m,p=prj(R*Math.cos(a),Y,R*Math.sin(a));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
 // rebord roulé en haut du cadre
 function lip(Y,a0,a1){const f=PR.f0;arc3(R3+1.2,Y-0.6,a0,a1,5.5*f,'#76818b');arc3(R3+1.2,Y,a0,a1,3.6*f,'#d9e0e5');arc3(R3+1.2,Y+0.9,a0,a1,1.2*f,'#ffffff')}
-function drawMesh3(t,Y){
+function drawMesh3(t,Y,a0,a1){
   const P=ring(R3,Y,72);
   if(!t.m){ // fond : cuvette pleine, plus sombre au bord
     poly(P);const c=prj(0,Y,0),g=ctx.createRadialGradient(c.x-20,c.y-6,4,c.x,c.y,R3*V3.z*1.05);g.addColorStop(0,'#eef2f5');g.addColorStop(0.75,'#cfd7dd');g.addColorStop(1,'#9fa9b2');ctx.fillStyle=g;ctx.fill();return}
@@ -561,7 +561,7 @@ function drawMesh3(t,Y){
     ctx.stroke()}
   ctx.restore();
   // cerclage qui tend la toile
-  arc3(R3-2,Y,0,TAU,4*PR.f0,'rgba(95,105,115,.8)');}
+  arc3(R3-2,Y,a0,a1,4*PR.f0,'rgba(95,105,115,.8)');} // cerclage coupé comme le cadre (1.0.14)
 function rod3(X,Z,y0,y1){const A=prj(X,y0,Z),B=prj(X,y1,Z),w=3.2*A.f;const g=ctx.createLinearGradient(A.x-w,0,A.x+w,0);
   g.addColorStop(0,'#6d7781');g.addColorStop(0.4,'#eef2f5');g.addColorStop(1,'#5f6973');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(A.x-w,A.y);ctx.lineTo(B.x-w,B.y);ctx.lineTo(B.x+w,B.y);ctx.lineTo(A.x+w,A.y);ctx.fill()}
 function box3(x0,x1,y0,y1,z0,z1,top,side){ // pavé : faces tournées vers l'observateur
@@ -600,7 +600,7 @@ function draw3D(dx,lb,tv){
     wall(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,true,null);
     if(sel){ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle=col;wallFill(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,col);ctx.restore()}
     lip(y1,fr+Math.PI/2,fr+3*Math.PI/2);
-    drawMesh3(t,y0+4);
+    drawMesh3(t,y0+4,c1,c0+TAU);
     // grains du tamis, du plus loin au plus proche
     const L=[];for(const g of S.grains){if(!g.on)continue;const tr=g.tray|0;if(tr!==i||g.y<T[0].y0)continue;const p=prj(g.U,Y3(g),g.V);L.push([p,g])}
     L.sort((A,B)=>A[0].d-B[0].d);
