@@ -21,7 +21,7 @@ input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='ht
 input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
 input[type=range]:disabled{opacity:.45;cursor:default}
 
-.app{display:grid;grid-template-columns:clamp(300px,26vw,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.app{display:grid;grid-template-columns:clamp(290px,24vw,360px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
 .tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
@@ -72,7 +72,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
 #eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
 #belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
-@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}.cr{flex-wrap:wrap}}
 /* écriture à la main (reprise du titrage 2.0.0) */
 #ink{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:55;pointer-events:none;touch-action:none}#ink.on{pointer-events:auto;cursor:crosshair}
 #inkb{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:62;display:flex;gap:5px;align-items:center;padding:5px 8px;background:#fff;border:2px solid #2b4f73;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#inkb[hidden]{display:none}#inkb.bas{top:auto;bottom:6px}
@@ -95,7 +95,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #bag.on{background:#dbe6f1;border-color:#2b4f73}
 .optbar button.mini{min-height:28px;padding:0 8px;font-size:13px}
 .cvw canvas{cursor:default}
-.eleve .side{display:none}.eleve .app{grid-template-columns:minmax(0,1fr)}
+.eleve .side{display:none}.eleve .app{grid-template-columns:minmax(0,1fr)!important}
+/* Disposition commune : options en haut (interrupteurs), commandes en tête du volet de gauche */
+.optbar{gap:6px 6px;padding:6px 10px}
+.tg{position:relative;display:inline-flex;cursor:pointer}.tg input,.ct input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tg span{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px 0 7px;border:1.5px solid #c3ced7;border-radius:999px;background:#fff;color:#3d4a55;font-size:13.5px;white-space:nowrap;user-select:none}
+.tg span:before{content:"";flex:none;width:26px;height:15px;border-radius:8px;background:#c3ced7;box-shadow:inset 0 0 0 0 #fff;transition:background .12s}
+.tg span:after{content:"";position:absolute;left:10px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;transition:left .12s}
+.tg input:checked+span{background:#e3edf7;border-color:#2b4f73;color:#13212b;font-weight:600}
+.tg input:checked+span:before{background:#2b4f73}.tg input:checked+span:after{left:22px}
+.tg input:focus-visible+span,.ct input:focus-visible+span{outline:2px solid #2b7bd6;outline-offset:2px}
+.cmd{border-left:5px solid #2b4f73;background:#f2f6fa}
+.cr{display:flex;gap:6px;align-items:center;margin-top:6px}.cr:first-of-type{margin-top:2px}
+.cr>button,.cr>.ct{flex:1}
+.cmd button,.ct span{min-height:38px;padding:2px 6px;border:1.5px solid #8a99a6;border-radius:10px;background:#fff;color:#13212b;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap}
+.cmd .cbig{flex:1.5;min-height:46px;font-size:16.5px;border-width:2px}
+.cl{font-size:13px;color:var(--mute);font-weight:600}
+.cseg{display:flex;flex:1}.cseg button{flex:1;min-height:32px;border-radius:0;font-size:14px}.cseg button+button{border-left:none}
+.cseg button:first-child{border-radius:8px 0 0 8px}.cseg button:last-child{border-radius:0 8px 8px 0}.cseg button.on{background:#f6d0de;border-color:#c2185b}
+.ct{display:block;cursor:pointer;position:relative}.ct span{display:flex;align-items:center;justify-content:center;user-select:none}
+.ct input:checked+span{background:#2b4f73;border-color:#2b4f73;color:#fff}
+.cmd button:disabled{opacity:.4;cursor:default}
+.eleve .cmd{display:none!important}
 </style>
 </head>
 <body>
@@ -120,6 +141,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </div>
 
 <div class="side">
+  <section class="card cmd" aria-label="Commandes">
+    <h2>Commandes</h2>
+    <div class="cr"><button id="bplay" class="cbig" title="Démarrer ou mettre en pause l'animation">▶ Démarrer</button><button id="bstep" title="Avancer d'une image (0,1 s), en pause">▶| 1 image</button></div>
+    <div class="cr"><span class="cl">Vitesse</span><span class="cseg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></div>
+    <div class="cr"><label class="ct" title="Loupe en 3D sur la zone visée (glisser pour la déplacer)"><input type="checkbox" id="oL"><span>🔍 Loupe</span></label><button id="bstir" title="Touiller l'eau (le cristal reste en place)">🥄 Touiller</button><button id="badd" title="Ajouter un cristal (3 au plus)">+ Cristal</button></div>
+    <div class="cr"><button id="breset" title="Remettre le cristal entier dans l'eau (en pause)">↺ Recommencer</button></div>
+    <input type="checkbox" id="oSt" hidden><input type="checkbox" id="oPa" checked hidden>
+  </section>
   <section class="card c-ac">
     <h2>Sel</h2>
     <div class="sub">Cation</div>
@@ -127,11 +156,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="sub">Anion</div>
     <div class="grid5" id="ga"></div>
     <p id="salt"></p>
-    <hr>
-    <div class="big"><button id="bplay" title="Démarrer ou mettre en pause l'animation">▶ Démarrer</button><button id="bstir" title="Touiller l'eau (le cristal reste en place)">🥄 Touiller</button></div>
-    <div class="big b2"><button id="breset" title="Remettre le cristal entier dans l'eau (en pause)">↺ Recommencer</button><button id="bstep" title="Avancer d'une image (0,1 s), en pause">▶| 1 image</button></div>
-    <div class="btns"><button id="badd">+ Ajouter un cristal</button></div>
-    <input type="checkbox" id="oSt" hidden><input type="checkbox" id="oPa" checked hidden>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -146,15 +170,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 <div class="stagew">
   <div class="optbar">
-    <label><input type="checkbox" id="oH">Ponts H</label>
-    <label><input type="checkbox" id="oID" checked>Liaisons ion-dipôle</label>
-    <label><input type="checkbox" id="oD">Charges δ+ / δ−</label>
-    <label><input type="checkbox" id="oHy">Couche d'hydratation</label>
-    <label><input type="checkbox" id="oWf" checked>Eau libre estompée</label>
-    <label title="L'eau libre doit contourner les ions hydratés au lieu de passer derrière"><input type="checkbox" id="oBl">Eau bloquée par les ions hydratés</label>
-    <label><input type="checkbox" id="oL">Loupe</label>
-    <label><input type="checkbox" id="oEq" checked>Équation</label>
-    <span class="spd">Vitesse<span class="seg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></span>
+    <label class="tg"><input type="checkbox" id="oH"><span>Ponts H</span></label>
+    <label class="tg"><input type="checkbox" id="oID" checked><span>Liaisons ion-dipôle</span></label>
+    <label class="tg"><input type="checkbox" id="oD"><span>Charges δ+ / δ−</span></label>
+    <label class="tg"><input type="checkbox" id="oHy"><span>Couche d'hydratation</span></label>
+    <label class="tg"><input type="checkbox" id="oWf" checked><span>Eau libre estompée</span></label>
+    <label class="tg" title="L'eau libre doit contourner les ions hydratés au lieu de passer derrière"><input type="checkbox" id="oBl"><span>Eau bloquée par les ions hydratés</span></label>
+    <label class="tg"><input type="checkbox" id="oEq" checked><span>Équation</span></label>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
 </div>
@@ -162,7 +184,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
