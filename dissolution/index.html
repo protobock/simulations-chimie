@@ -184,7 +184,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -561,7 +561,7 @@ cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wpt(e);
   if(!$('oL').checked)return;
   if(p.x>=LI.x&&p.x<=LI.x+LI.w&&p.y>=LI.y&&p.y<=LI.y+LI.h)DRG={k:'r',x:p.x,y:p.y,a:LYAW,b:LPIT};
   else if(Math.hypot(p.x-LP.x,p.y-LP.y)<LR+14)DRG={k:'l',dx:LP.x-p.x,dy:LP.y-p.y};
-  else{LP.x=p.x;LP.y=p.y;DRG={k:'l',dx:0,dy:0}}  // clic ailleurs : la zone visée y saute
+  else{$('oL').checked=false;return}  // clic hors de la loupe et de sa vue 3D : loupe désactivée (1.0.14, demande de Pascal)
   try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(!DRG)return;const p=wpt(e);if(DRG.k==='l'){LP.x=clamp(p.x+DRG.dx,B2.x0,B2.x1);LP.y=clamp(p.y+DRG.dy,B2.y0,B2.y1)}
   else{LYAW=DRG.a+(p.x-DRG.x)*0.012;LPIT=clamp(DRG.b-(p.y-DRG.y)*0.012,-1.5,1.5)}});
