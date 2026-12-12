@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.11, en production depuis le 11.12.2026.
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.12 sur dev (1.0.11 en production depuis le 11.12.2026).
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
@@ -17,6 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.11, en product
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.12 (12.12.2026, demande de Pascal, prototype de la disposition commune) : options d'affichage en haut sous forme d'interrupteurs (`label.tg` : case cachée + `span` stylé par `:checked+span`, ids inchangés) ; commandes dans un volet de droite `aside.rail` (Animation : Démarrer/Pause, 1 image ; Vitesse ; Outils : Loupe (`label.rt`), Touiller, + Cristal ; Départ : Recommencer), caché dans la vue élève.
 - 1.0.11 (11.12.2026, demande de Pascal) : option « Eau bloquée par les ions hydratés » (`oBl`, décochée par défaut) : l'eau libre est repoussée par les ions hydratés (à dSh + 2·RO − 3) et par l'eau liée, au lieu de passer derrière.
 - 1.0.10 (11.12.2026, demande de Pascal) : H dessinés en petites boules complètes par-dessus l'O (`RHD` = 5,6, centre à `LOHD` = LOH + RH − RHD : bord extérieur des H inchangé, donc même encombrement) ; le modèle (`hp`, `RH`, `LOH`) ne change pas, seul le dessin (`hpd`) et la loupe utilisent RHD / LOHD.
 - 1.0.9 (11.12.2026, demande de Pascal) : une molécule d'eau qui arrive sur une face libre d'un ion du cristal s'y lie définitivement (`w.b` = ion du cristal, `w.cd` = direction de la face, orientée comme dans une couche d'hydratation) ; au départ de l'ion, elle prend la place la plus proche de sa couche. `wNear` compte aussi l'eau liée.

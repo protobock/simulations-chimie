@@ -12,7 +12,7 @@
 | `centrifugation/` | utilisable, en production | 1.0.13 | `docs/centrifugation/` |
 | `ebullition/` | utilisable, en production | 1.0.7 | `docs/ebullition/` |
 | `distillation/` | en développement (dev) | 1.0.1 | `docs/distillation/` |
-| `dissolution/` | utilisable, en production | 1.0.11 | `docs/dissolution/` |
+| `dissolution/` | utilisable, en production (1.0.12 sur dev) | 1.0.11 | `docs/dissolution/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, puis `<details class="more">` fermé par défaut : « Détails » montre la description et le bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Sous les cartes : section « Mode d'emploi » repliée (`<details class="aide">`, liste `dl`) : ouvrir, hors ligne, vue élève, écrire (limites), stylet et deux écrans, plein écran, données ; à tenir à jour si ces fonctions changent. Pas de mention d'OpenBoard sur l'accueil (Pascal, 9.12.2026). Site : https://simulations.truan.ch/
 
