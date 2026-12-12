@@ -6,6 +6,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). En production depuis le 9.12.2026 (1.0.5, copie des fichiers sur main, sans la distillation). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.7 (Pascal, 12.12.2026, en production le 12.12) : commandes directement sur la plaque (`PB`, `plateHit`, `setPw`) : interrupteur (synchronisé avec la case), − / + (pas de 50 W), bouton tournant à glisser ou à la molette ; la puissance est affichée sur la plaque. Le volet garde ses réglages.
 - 1.0.6 (Pascal, 12.12.2026, en production le 12.12) : plus de fond jaune clair dans la bulle (même fond que l'eau).
 - 1.0.5 (Pascal) : option « Évap. / condens. » (`oEv`, décochée par défaut) qui montre les anneaux d'évaporation et de condensation et leur légende.
 - 1.0.4 (Pascal, « supprimer » le cadre des pressions) : option « Pressions » décochée par défaut ; barres raccourcies (ne touchent plus les valeurs).

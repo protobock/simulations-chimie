@@ -153,7 +153,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -372,13 +372,19 @@ function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex S
 function lbl(s,x,y,tx,ty,o){o=o||{};ctx.strokeStyle=o.lc||'#5b6b76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
   ctx.font=(o.s||12.5)+'px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s).width,a=o.a||'left',x0=a==='left'?x+3:a==='right'?x-w-3:x-w/2;
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x0-3,y-12,w+6,16);txt(s,x0,y,{s:o.s||12.5,c:o.c})}
-const GLASS='#7f939f';
+const GLASS='#7f939f',PB={on:62,m:312,k:352,p:392};
 function drawMacro(){const P=pext(),Tb=tebOf(P),sy=surfY(),pw=S.on?+$('sP').value:0,lb=$('oLb').checked;
   // plaque chauffante
   ctx.fillStyle='#4a5560';ctx.beginPath();ctx.roundRect(36,BBOT+8,388,44,8);ctx.fill();
   const u=pw/PMAX;ctx.fillStyle=pw?'rgba(230,'+Math.round(90-50*u)+',30,'+(0.35+0.6*u)+')':'#6b7680';ctx.fillRect(48,BBOT+8,364,7);
-  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.arc(392,BBOT+34,9,0,TAU);ctx.fill();ctx.fillStyle=pw?'#e5533d':'#8a99a6';ctx.beginPath();ctx.arc(70,BBOT+34,4.5,0,TAU);ctx.fill();
-  txt('plaque chauffante'+(pw?' · '+pw+' W':''),230,BBOT+39,{a:'center',c:'#e8eef2',s:13});
+  // commandes sur la plaque (1.0.7) : interrupteur, −, bouton tournant, +
+  const PY=BBOT+31,on=S.on,sp=+$('sP').value;
+  ctx.fillStyle=on?'#e5533d':'#6b7680';ctx.beginPath();ctx.arc(PB.on,PY,13,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(PB.on,PY,6.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(PB.on,PY-9);ctx.lineTo(PB.on,PY-2);ctx.stroke();
+  txt('plaque chauffante',165,PY+5,{a:'center',c:'#e8eef2',s:13});txt(sp+' W',262,PY+6,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:15,b:1});
+  for(const [x,sg] of [[PB.m,'−'],[PB.p,'+']]){ctx.fillStyle='#5d6a74';ctx.beginPath();ctx.arc(x,PY,12,0,TAU);ctx.fill();txt(sg,x,PY+6,{a:'center',c:'#fff',s:18,b:1})}
+  const ka=-Math.PI*1.25+Math.PI*1.5*(sp-100)/900;ctx.fillStyle='#2f3840';ctx.beginPath();ctx.arc(PB.k,PY,15,0,TAU);ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=on?'#ff8a6a':'#e8eef2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PB.k+Math.cos(ka)*4,PY+Math.sin(ka)*4);ctx.lineTo(PB.k+Math.cos(ka)*12,PY+Math.sin(ka)*12);ctx.stroke();ctx.lineCap='butt';
   // eau
   const t=performance.now()/1000,boil=S.vb.length>3;
   ctx.fillStyle='#d7ebf8';ctx.beginPath();ctx.moveTo(BX0,BBOT);ctx.lineTo(BX0,sy);
@@ -520,6 +526,17 @@ $('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p
 for(const b of $('pres').children)b.onclick=()=>{PK=b.dataset.k;ui()};
 $('sP').oninput=()=>ui();
 $('hOn').onchange=()=>{S.on=$('hOn').checked;S.stop=0};
+// commandes directement sur la plaque : clic sur l'interrupteur, − / +, bouton à tourner (glisser) ou molette
+function setPw(v){v=clamp(Math.round(v/50)*50,100,1000);if(v!==+$('sP').value){$('sP').value=v;ui()}}
+function plateHit(x,y){const PY=BBOT+31;for(const k of ['on','m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?20:17))return k;return null}
+{let drag=null;const wp=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
+  cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wp(e),h=plateHit(p.x,p.y);if(!h)return;e.preventDefault();
+    if(h==='on'){$('hOn').checked=!$('hOn').checked;$('hOn').dispatchEvent(new Event('change'))}
+    else if(h==='m')setPw(+$('sP').value-50);else if(h==='p')setPw(+$('sP').value+50);
+    else{drag={x:p.x,y:p.y,v:+$('sP').value};try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  cv.addEventListener('pointermove',e=>{const p=wp(e);if(drag){setPw(drag.v+((p.x-drag.x)-(p.y-drag.y))*2.5);return}cv.style.cursor=plateHit(p.x,p.y)?'pointer':''});
+  const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{const p=wp(e);if(plateHit(p.x,p.y)!=='k')return;e.preventDefault();setPw(+$('sP').value+(e.deltaY<0?50:-50))},{passive:false})}
 $('breset').onclick=()=>{$('hOn').checked=false;reset()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
