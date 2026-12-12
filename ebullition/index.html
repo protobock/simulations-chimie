@@ -182,7 +182,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -230,7 +230,7 @@ function reset(){const P=pext();
   // sites de nucléation (rayures) : rayon de la rayure (µm) ; le site 0 est sous la loupe
   const r=rng(3),xs=[230,112,350,170,290,140,320,200,260,95,370];
   xs.forEach((x,i)=>S.si.push({x,rc:i===0?10:6+r()*40,r:0,w:r()*0.6}));
-  M={s:0.62*RC,nA:0,ph:0,mt:0,g:[],rise:null,holes:[],air:[],fx:[]};MS=newMS();GS.forEach((q,j)=>{q.x=GS0[j][0];q.y=GS0[j][1]});
+  M={s:0.62*RC,nA:0,ph:0,mt:0,g:[],rise:null,holes:[],air:[],fx:[]};MS=newMS();
   M.nA=Math.max(30,(P+RHOG*hW(S.m)-psat(TAMB))*Math.pow(M.s/RC,3));
   ui();lastH=0}
 const pext=()=>PRES.find(p=>p.k===PK).p;
@@ -392,47 +392,54 @@ function puff(x){if(S.mi.length<70)S.mi.push({x,y:surfY()-22-Math.random()*16,r:
 
 /* ---------- Gros plan à la surface : éclatement d'une bulle de vapeur (1.0.8) ---------- */
 const SURF=290;let VIEW='fond',MS=null;
-const GS=[],NBS=[];
+const GS=[],NBS=[],COLS=[],RH=SP*0.87;
 (function(){const r=rng(11),dy=SP*0.87;let row=0;
   for(let y=SURF+13;y<MY1+12;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
-    GS.push({x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
-  for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}})();
-const GS0=GS.map(q=>[q.x,q.y]);   // positions de repos d'origine (Recommencer)
-const newMS=()=>({g:[],d:[],k:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
+    GS.push({c:Math.round((x-MX0-12-(row%2?SP/2:0))/SP),x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
+  for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}
+  GS.forEach((q,i)=>(COLS[q.c]=COLS[q.c]||[]).push(i))})();   // colonnes en zigzag, de haut en bas
+const newMS=()=>({g:[],d:[],oc:GS.map(()=>1),an:{},gh:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
 const AGVs=()=>0.2+Math.max(0,S.T)/100,AGAs=()=>Math.max(0,S.T)/100;
 const isFastS=i=>hsh(i+5000,Math.floor(MS.ph/0.6+GS[i].p1))<fastF(S.T);
 const easeO=u=>1-Math.pow(1-clamp(u,0,1),3);
 function cavR(b){return b.ph==='rise'?b.r:b.r*(1-easeO((MS.mt-b.t0)/0.35))}  // le trou se comble vite (0,35 s) par le liquide d'en dessous
-// molécules parties dans la pellicule, les gouttelettes ou le jet (1.0.12) : leur place se referme (« puits » qui attire les voisines,
-// aire d'une molécule) ; quand une gouttelette retombe, ses molécules reprennent une place et le puits se rouvre pendant qu'elles y arrivent
-let SKL=[],SKM=new Map();
-// (1.0.13) puits (molécule partie, e.o = 1) et source (molécule qui revient près de la surface où sa gouttelette retombe, e.o = 0) ;
-// une fois l'effet complet, il est « fixé » dans les positions de repos GS (fixeS) : la place laissée reste refermée
-const areaS=y=>y<SURF+40?400:200;
-function sinkF(e,x,y){const dx=x-e.sx,dy=y-e.sy,d2=dx*dx+dy*dy;if(d2>90000||d2<1)return null;
-  const A=areaS(e.sy),k=e.o?Math.sqrt(Math.max(0,d2-easeO((MS.mt-e.t)/0.2)*A)/d2):Math.sqrt((d2+easeO((MS.mt-e.t)/0.35)*A)/d2);return [e.sx+dx*k,e.sy+dy*k]}
-function fixeS(e,full){const A=areaS(e.sy);for(let j=0;j<GS.length;j++){if(j===e.i)continue;const q=GS[j],dx=q.x-e.sx,dy=q.y-e.sy,d2=dx*dx+dy*dy;if(d2<1)continue;
-    const k=e.o?Math.sqrt(Math.max(0,d2-A)/d2):Math.sqrt((d2+A)/d2);q.x=e.sx+dx*k;q.y=e.sy+dy*k}MS.gv=(MS.gv||0)+1}
-function lposS(i){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b,me=SKM.get(i);
-  if(me&&me.o)return null;
-  let rx=q.x,ry=q.y;for(const e of SKL){if(e.i===i||e.f)continue;const r=sinkF(e,rx,ry);if(r){rx=r[0];ry=r[1]}}
+// liquide de la surface (1.0.15) : sites fixes GS, occupés (MS.oc = 1), vides (0) ou pris par la pellicule (2). Une molécule qui part
+// (pellicule, jet) laisse un site vide ; aussitôt, sa colonne (zigzag vertical) se tasse vers le haut d'un seul mouvement (ANT s) et de
+// nouvelles molécules entrent par le bas, hors de vue : jamais de trou, rien n'apparaît. Une gouttelette qui retombe prend le site du haut
+// de la colonne où elle tombe et pousse la colonne vers le bas (la dernière molécule sort par le bas, hors de vue).
+const ANT=0.4;
+const angS=i=>{const q=GS[i];return q.a+(0.3+0.7*AGAs())*Math.sin(q.f3*MS.ph*1.3+q.p3)};
+function curS(i){const p=lposS(i,1),an=MS.an[i];let a=angS(i);   // position et orientation affichées (animation comprise)
+  if(an){const e=1-easeO((MS.mt-an[3])/ANT);p.x+=an[0]*e;p.y+=an[1]*e;a+=an[2]*e}return{x:p.x,y:p.y,a}}
+function colFix(c,top){const C=(COLS[c]||[]).filter(i=>MS.oc[i]!==2),n=C.length;if(!n)return;const mol=[];
+  if(top)mol.push(top);
+  for(const i of C)if(MS.oc[i]===1){const m=curS(i);m.s=i;mol.push(m)}
+  const L=lposS(C[n-1],1);for(let k=1;mol.length<n;k++)mol.push({x:L.x,y:L.y+RH*k,a:GS[C[n-1]].a});   // entrent par le bas, hors de vue
+  for(let j=0;j<mol.length;j++){const m=mol[j];
+    if(j>=n){MS.gh.push({x:m.x,y:m.y,a:m.a,t:MS.mt});continue}  // sort par le bas
+    const i=C[j];if(m.s===i)continue;const p=lposS(i,1);MS.oc[i]=1;MS.an[i]=[m.x-p.x,m.y-p.y,m.a-angS(i),MS.mt]}}
+function fixCols(ids){new Set(ids.map(i=>GS[i].c)).forEach(c=>colFix(c))}
+function landS(x,y,a){let c=0,bd=1e9;COLS.forEach((C,k)=>{const d=Math.abs(GS[C[0]].x-x);if(d<bd){bd=d;c=k}});colFix(c,{x,y,a})}
+function lposS(i,raw){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b;
+  if(!raw&&MS.oc[i]!==1)return null;
+  const rx=q.x,ry=q.y;
   const p={x:rx+A1*Math.sin(0.8*q.f1*ph+q.p1)+A2*Math.sin(6.5*q.f2*ph+q.p2),y:ry+A1*Math.sin(0.7*q.f2*ph+q.p2)+A2*Math.sin(7.1*q.f1*ph+q.p3)};
   if(p.y<SURF+9)p.y=SURF+9+(p.y-SURF-9)*0.3;                       // la couche du haut reste à la surface
-  if(b){const R=cavR(b);if(R>0.5)mapOut(p,b.x,b.y,R);
-    if(b.ph==='rise'){if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null;if(FSET&&FSET.has(i))return null} // molécules de la pellicule : dessinées par filmPts ; dôme : dessiné par filmPts
+  if(b){const R=cavR(b)*(b.ph==='rise'?easeO((MY1+b.r+8-b.y)/b.r):1);if(R>0.5)mapOut(p,b.x,b.y,R);   // entrée progressive par le bas (pas de saccade)
+    if(b.ph==='rise'){if(!raw&&Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}   // molécules de la pellicule (oc = 2) : dessinées par filmPts
     else{const e=easeO((MS.mt-b.t0)/0.2);                          // pellicule rompue : elle se retire vers le bord du trou et retombe
       if(p.y<SURF+9){p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
-      if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}}
-  if(me){const e=easeO((MS.mt-me.t)/0.35);p.x=lerp(me.fx,p.x,e);p.y=lerp(me.fy,p.y,e)}
+      if(!raw&&Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}}
+  const an=raw?null:MS.an[i];if(an){const e=1-easeO((MS.mt-an[3])/ANT);p.x+=an[0]*e;p.y+=an[1]*e}
   return p}
 function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
-function sstep(dt){MS.mt+=dt;setF();MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
+function sstep(dt){MS.mt+=dt;for(const k in MS.an)if(MS.mt-MS.an[k][3]>ANT)delete MS.an[k];MS.gh=MS.gh.filter(g=>MS.mt-g.t<ANT);MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
   // une bulle de vapeur arrive par le bas quand l'eau bout
   MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0){const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
     const n=Math.round(Math.PI*r*r*2.1e-4*(P/1013)*(373/Tk));
     for(let i=0;i<n;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(r-14);MS.g.push({x:b.x+Math.cos(a)*d,y:b.y+Math.sin(a)*d,vx:Math.cos(a*3),vy:Math.sin(a*3),k:'w',a:Math.random()*TAU,b:1})}}
   const b=MS.b;
-  setF();if(b){if(b.ph==='rise'){if(!b.film&&b.y-b.r<SURF+60)filmTake(b);const h=b.y-SURF;b.vy=h>b.r?130:Math.max(14,130*Math.pow(h/b.r,1.5));b.y-=b.vy*dt;
+  if(b){if(b.ph==='rise'){if(!b.film&&b.y-b.r<SURF+60)filmTake(b);const h=b.y-SURF;b.vy=h>b.r?130:Math.max(14,130*Math.pow(h/b.r,1.5));b.y-=b.vy*dt;
       if(b.y-SURF<14){b.ph='open';b.t0=MS.mt;b.vy=0;M.fx;MS.fx.push({x:b.x,y:SURF-b.r*0.2,t:MS.mt,k:'p'});
         for(const m of MS.g)if(m.b){m.b=0;m.vy-=1.2*Math.hypot(m.vx,m.vy)}
         splash(b)}}
@@ -458,21 +465,15 @@ function sstep(dt){MS.mt+=dt;setF();MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),
   // éclaboussures (gouttelettes d'eau liquide) : chute libre, rejoignent la surface
   for(const d of MS.d){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.w*dt;if(d.x<MX0+12)d.vx=Math.abs(d.vx);if(d.x>MX1-12)d.vx=-Math.abs(d.vx);
     if(d.vy>0&&d.y>SURF+4){d.dead=1;MS.fx.push({x:d.x,y:SURF+2,t:MS.mt,k:'s'});const c=Math.cos(d.a),sn=Math.sin(d.a);
-      for(const o of d.m){const e=SKM.get(o[3]);if(e){e.o=0;e.f=0;e.t=MS.mt;e.fx=d.x+o[0]*c-o[1]*sn;e.fy=Math.max(SURF+4,d.y+o[0]*sn+o[1]*c);
-        e.sx=clamp(e.fx,MX0+16,MX1-16);e.sy=SURF+13;GS[e.i].x=e.sx;GS[e.i].y=e.sy;MS.gv=(MS.gv||0)+1}}}}  // la gouttelette rejoint le liquide là où elle tombe
+      for(const o of d.m)landS(d.x+o[0]*c-o[1]*sn,Math.max(SURF+4,d.y+o[0]*sn+o[1]*c),o[2]+d.a)}}  // la gouttelette rejoint le liquide là où elle tombe
   MS.d=MS.d.filter(d=>!d.dead);
   MS.g=MS.g.filter(m=>!m.dead);MS.holes=MS.holes.filter(h=>MS.mt-h[1]<2.2);MS.fx=MS.fx.filter(f=>MS.mt-f.t<1)}
 // pellicule d'eau au-dessus de la bulle (dôme) : 2 couches de molécules, puis 1 seule quand elle s'amincit
 // pellicule d'eau au-dessus de la bulle (1.0.11) : un nombre fixe de molécules du liquide (choisies quand la bulle approche de la surface),
 // réparties le long du dôme ; quand la bulle sort, le dôme s'allonge et elles passent continûment de 2 couches à 1 seule (rien ne disparaît)
-let FSET=null;
-const setF=()=>{const b=MS.b;FSET=b&&b.film?new Set(b.film):null;
-  if(!ELEVE)for(const e of MS.k){if(e.o&&!e.f&&MS.mt-e.t>=0.2){fixeS(e);e.f=1}else if(!e.o&&!e.f&&MS.mt-e.t>=0.35){fixeS(e);e.f=1}}
-  MS.k=MS.k.filter(e=>e.o||!e.f);SKL=MS.k;SKM=new Map(MS.k.map(e=>[e.i,e]))};
-const sinkOut=i=>{if(!SKM.has(i)){const e={i,t:MS.mt,o:1,sx:GS[i].x,sy:GS[i].y};MS.k.push(e);SKM.set(i,e)}};
-function filmTake(b){FSET=null;const c=[];
+function filmTake(b){const c=[];
   for(let i=0;i<GS.length;i++){const p=lposS(i);if(!p)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(p.y<b.y&&d<b.r+38&&Math.abs(p.x-b.x)<b.r*0.95)c.push([Math.atan2(p.y-b.y,p.x-b.x),i,p.x,p.y])}
-  c.sort((u,v)=>u[0]-v[0]);b.film=c.map(q=>q[1]);b.fs=c.map(q=>[q[2],q[3]]);b.f0=MS.mt;setF();for(const i of b.film)sinkOut(i)}
+  c.sort((u,v)=>u[0]-v[0]);b.film=c.map(q=>q[1]);b.fs=c.map(q=>[q[2],q[3]]);b.f0=MS.mt;for(const i of b.film)MS.oc[i]=2}
 function filmPts(b){const P=[];if(!b||!b.film||b.ph!=='rise')return P;const N=b.film.length;if(!N)return P;
   const rr=b.r+10,yl=SURF+24,sa=clamp((b.y-yl)/rr,-1,1),a1=Math.max(0.35,Math.acos(sa)),len=2*a1*rr;   // demi-angle du dôme au-dessus de la surface
   const lay=clamp(N*17/len,1,2),t=lay-1,e=easeO((MS.mt-b.f0)/0.5);
@@ -482,26 +483,27 @@ function filmPts(b){const P=[];if(!b||!b.film||b.ph!=='rise')return P;const N=b.
     P.push({x,y,a:q+0.5*Math.sin(MS.ph*3+q),i:b.film[j]})}
   return P}
 function splash(b){const F=filmPts({...b,ph:'rise'});    // la pellicule se déchire en gouttelettes de 2 à 4 molécules (toutes ses molécules)
-  b.film=null;setF();
+  const fi=b.film;b.film=null;for(const i of fi)MS.oc[i]=0;fixCols(fi);   // le trou se comble par le dessous
   for(let i=0;i<F.length;){const n=2+Math.floor(Math.random()*3),c=F.slice(i,i+n);i+=n;const cx=c.reduce((s,p)=>s+p.x,0)/c.length,cy=c.reduce((s,p)=>s+p.y,0)/c.length;
     const a=Math.atan2(cy-b.y,cx-b.x),v=200+Math.random()*220;MS.d.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-180,a:0,w:(Math.random()-.5)*4,m:c.map(p=>[p.x-cx,p.y-cy,p.a,p.i])})}}
 function jet(x){ // les gouttes du jet sont des molécules prises au fond du trou (elles réapparaissent ensuite dans le liquide)
-  setF();const c=[];for(let i=0;i<GS.length;i++){if(SKM.has(i))continue;const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);const id=c.slice(0,7).map(q=>q[1]);id.forEach(sinkOut);let t=0;
+  const c=[];for(let i=0;i<GS.length;i++){const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);const id=c.slice(0,7).map(q=>q[1]);id.forEach(i=>MS.oc[i]=0);fixCols(id);let t=0;
 for(let i=0;i<2;i++){const n=3+i;MS.d.push({x:x+(Math.random()-.5)*6,y:SURF+4,vx:(Math.random()-.5)*60,vy:-(560+120*i),a:0,w:(Math.random()-.5)*3,
   m:Array.from({length:n},(_,j)=>[(j%2)*15-7,-j*13+n*6,Math.random()*TAU,id[t++]])})}}
-function drawSurf(){setF();const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
+function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
   ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
   ctx.fillStyle='#fff';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);ctx.fillStyle=BG;ctx.fillRect(MX0,SURF,MX1-MX0,MY1-SURF);
   if(b){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,cavR(b),0,TAU);ctx.fill();
     if(ct){ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.beginPath();if(b.ph==='rise')ctx.arc(b.x,b.y,b.r,0,TAU);else ctx.arc(b.x,b.y,cavR(b),0,Math.PI);ctx.stroke()}}
   const L=[],FA=[],vis=new Array(GS.length),fast=$('oF').checked,hole=new Map(MS.holes),u=AGAs();
   for(let i=0;i<GS.length;i++){const p=lposS(i);if(!p)continue;vis[i]=p;if(hole.has(i)&&MS.mt-hole.get(i)<1.6)continue;
-    const m={x:p.x,y:p.y,a:GS[i].a+(0.3+0.7*u)*Math.sin(GS[i].f3*MS.ph*1.3+GS[i].p3)};L.push(m);if(fast&&isFastS(i))FA.push(m)}
+    const an=MS.an[i],m={x:p.x,y:p.y,a:angS(i)+(an?an[2]*(1-easeO((MS.mt-an[3])/ANT)):0)};L.push(m);if(fast&&isFastS(i))FA.push(m)}
   if($('oH').checked){const fr=clamp(0.85-0.0025*S.T,0.45,0.85);ctx.beginPath();
     for(const n of NBS){const a=vis[n[0]],c=vis[n[1]];if(!a||!c||hole.has(n[0])||hole.has(n[1]))continue;if(0.5+0.5*Math.sin(n[3]*MS.ph*2+n[2])>fr)continue;
       const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>SP*1.4||d<12)continue;const ux=dx/d,uy=dy/d;ctx.moveTo(a.x+ux*10,a.y+uy*10);ctx.lineTo(c.x-ux*10,c.y-uy*10)}
     ctx.setLineDash([2.5,3]);ctx.strokeStyle='#4d7fae';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])}
   if(FA.length){ctx.beginPath();for(const m of FA){ctx.moveTo(m.x+14,m.y);ctx.arc(m.x,m.y,14,0,TAU)}ctx.fillStyle='rgba(255,170,30,.55)';ctx.fill()}
+  for(const g of MS.gh)L.push({x:g.x,y:g.y+RH*1.6*easeO((MS.mt-g.t)/ANT),a:g.a});   // sortent par le bas, hors de vue
   for(const p of filmPts(b))L.push(p);
   for(const d of MS.d){const c=Math.cos(d.a),sn=Math.sin(d.a);for(const o of d.m)L.push({x:d.x+o[0]*c-o[1]*sn,y:d.y+o[0]*sn+o[1]*c,a:o[2]+d.a})}
   waters(L);
@@ -715,10 +717,9 @@ const CBX=['hOn','oF','oH','oRy','oCt','oBg','oEv','oPr','oLb','oPa'];
 let elHK='',PTR=null,elGV=-1;
 const rnd=(k,v)=>typeof v==='number'?Math.round(v*100)/100:v;
 function elState(){const st=Object.assign({},S);delete st.hist;const hk=S.hist.length+':'+S.hist[0][0];let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
-  if(MS.gv!==elGV){elGV=MS.gv;var gs=GS.map(q=>[q.x,q.y])}
-  return JSON.stringify({S:st,M,MS,gs,vw:VIEW,hist,ptr:PTR,sp:SPEED,pk:PK,p:$('sP').value,cb:CBX.map(id=>$(id).checked)},rnd)}
+  return JSON.stringify({S:st,M,MS,vw:VIEW,hist,ptr:PTR,sp:SPEED,pk:PK,p:$('sP').value,cb:CBX.map(id=>$(id).checked)},rnd)}
 function elApply(d){PK=d.pk;$('sP').value=d.p;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SPEED=d.sp;
-  const oh=S?S.hist:[];S=d.S;S.hist=d.hist||oh;M=d.M;MS=d.MS;if(d.gs)d.gs.forEach((q,j)=>{GS[j].x=q[0];GS[j].y=q[1]});setView(d.vw);showPtr(d.ptr)}
+  const oh=S?S.hist:[];S=d.S;S.hist=d.hist||oh;M=d.M;MS=d.MS;setView(d.vw);showPtr(d.ptr)}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
     if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
