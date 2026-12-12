@@ -28,3 +28,5 @@ Depuis 1.0.1 (9.12.2026, sur dev) : écriture à la main « ✎ Écrire » comme
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0 (lecture de la demande, choix des mélanges, vitesse).
 - Possibles : diagramme isobare (courbes d'ébullition et de rosée) avec les étapes de la colonne ; densité / test à l'allumette des fractions.
+
+- 1.0.2 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : Pause, Recommencer, vitesse (1 s = …) ; options du haut en interrupteurs (`label.tg`) ; cases du volet en interrupteurs (`label.tg.tgr`). Ids inchangés.

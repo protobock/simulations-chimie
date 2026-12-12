@@ -8,6 +8,7 @@ Production du 9 décembre 2026 : toutes les simulations sauf la distillation (co
 Version 1.0.14 de `savon/index.html` en production (9 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
+- 1.0.15 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : Pause, Loupe, actions (Ajouter du savon…) et Recommencer (onglet Action lavante) ; options du haut en interrupteurs (`label.tg`). Ids inchangés.
 - 1.0.14 : ions Na⁺ affichés par défaut (case cochée).
 - 1.0.13 (demande de Pascal) : eau de la loupe simulée (`LW` : positions relatives au centre, construite par le réseau initial quand la scène visée change, clé mode/contexte/ion ou saut de cible > 25) : mouvement brownien lent, rotation, répulsion, ponts H recalculés à chaque image (`bondsOf` : H aligné (cos > 0,72) vers un O à 16–40, 2 par O d'eau, 3 par O du carboxylate) qui tirent et orientent légèrement ; les ponts se font et se défont ; une molécule qui sort entre ailleurs. Chaque fenêtre (maître, élève) simule sa propre eau.
 - 1.0.12 : loupe : tête en C=O (O δ−) et C–O⁻ (charge −) ; molécules d'eau qui bougent les unes par rapport aux autres (±3,5 et ±0,16 rad, ponts H recalculés) ; l'ion le plus proche est montré solvaté s'il est plus près du centre que la tête (Na⁺ visible en visant un Na⁺).

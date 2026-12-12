@@ -80,6 +80,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
 #inkb button:disabled{opacity:.4;cursor:default}.top #bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}#binkx[hidden]{display:none}
 .eleve #bink,.eleve #binkx,.eleve #inkb{display:none!important}
+/* Disposition commune : options en haut (interrupteurs), commandes en tête du volet de gauche */
+.optbar{gap:6px 6px;padding:6px 10px}
+.tg{position:relative;display:inline-flex;cursor:pointer}.tg input,.ct input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tg span{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px 0 7px;border:1.5px solid #c3ced7;border-radius:999px;background:#fff;color:#3d4a55;font-size:13.5px;white-space:nowrap;user-select:none}
+.tg span:before{content:"";flex:none;width:26px;height:15px;border-radius:8px;background:#c3ced7;box-shadow:inset 0 0 0 0 #fff;transition:background .12s}
+.tg span:after{content:"";position:absolute;left:10px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;transition:left .12s}
+.tg input:checked+span{background:#e3edf7;border-color:#2b4f73;color:#13212b;font-weight:600}
+.tg input:checked+span:before{background:#2b4f73}.tg input:checked+span:after{left:22px}
+.tg input:focus-visible+span,.ct input:focus-visible+span{outline:2px solid #2b7bd6;outline-offset:2px}
+.cmd{border-left:5px solid #2b4f73;background:#f2f6fa}
+.cr{display:flex;gap:6px;align-items:center;margin-top:6px}.cr:first-of-type{margin-top:2px}
+.cr>button,.cr>.ct{flex:1}
+.cmd button,.ct span{min-height:38px;padding:2px 6px;border:1.5px solid #8a99a6;border-radius:10px;background:#fff;color:#13212b;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap}
+.cmd .cbig{flex:1.5;min-height:46px;font-size:16.5px;border-width:2px}
+.cl{font-size:13px;color:var(--mute);font-weight:600}
+.cseg{display:flex;flex:1}.cseg button{flex:1;min-height:32px;border-radius:0;font-size:14px}.cseg button+button{border-left:none}
+.cseg button:first-child{border-radius:8px 0 0 8px}.cseg button:last-child{border-radius:0 8px 8px 0}.cseg button.on{background:#f6d0de;border-color:#c2185b}
+.ct{display:block;cursor:pointer;position:relative}.ct span{display:flex;align-items:center;justify-content:center;user-select:none}
+.ct input:checked+span{background:#2b4f73;border-color:#2b4f73;color:#fff}
+.cmd button:disabled{opacity:.4;cursor:default}
+.eleve .cmd{display:none!important}
+.ct .pz1,.ct input:checked+span .pz0{display:none}.ct input:checked+span .pz1{display:inline}
+.tgr{display:flex;margin:4px 0}.tgr span{border:none;background:none!important;padding:0;min-height:28px;font-size:14.5px;color:#13212b;white-space:normal}
+.tgr input:checked+span{font-weight:600}
+.cmd .acts{margin-top:6px}
+.ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
+.tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
 </style>
 </head>
 <body>
@@ -95,7 +122,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="top">
   <h1>Distillation<span class="ver" id="ver"></span></h1>
   <div class="tabs"><button id="tSim" class="on">Distillation simple</button><button id="tVig">Colonne de Vigreux</button></div>
-  <button id="breset">Recommencer</button>
   <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
   <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
   <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
@@ -105,6 +131,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </div>
 
 <div class="side">
+  <section class="card cmd" aria-label="Commandes">
+    <h2>Commandes</h2>
+    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="30">30 s</button><button data-s="60" class="on">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button></span></div>
+  </section>
   <section class="card c-ac">
     <h2>Réglages</h2>
     <div class="sub">Mélange dans le ballon (150 mL)</div>
@@ -113,11 +144,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <input type="range" id="sX" min="10" max="80" step="5" value="40" aria-label="Proportion du constituant le plus volatil"></div>
     <p class="hint" id="xlock" hidden>Recommencer pour changer le mélange.</p>
     <hr>
-    <label class="row"><input type="checkbox" id="hOn">Chauffe-ballon allumé</label>
-    <label class="row"><input type="checkbox" id="aOn" checked>Réglage automatique (≈ 1 goutte/s)</label>
+    <label class="tg tgr"><input type="checkbox" id="hOn"><span>Chauffe-ballon allumé</span></label>
+    <label class="tg tgr"><input type="checkbox" id="aOn" checked><span>Réglage automatique (≈ 1 goutte/s)</span></label>
     <div class="sl"><span>Puissance de chauffe</span><b id="vP"></b></div>
     <input type="range" id="sP" min="10" max="100" step="5" value="60" aria-label="Puissance de chauffe">
-    <label class="row"><input type="checkbox" id="wOn" checked>Eau de refroidissement</label>
+    <label class="tg tgr"><input type="checkbox" id="wOn" checked><span>Eau de refroidissement</span></label>
     <button id="bfr" style="width:100%;margin-top:4px">Changer d'éprouvette</button>
   </section>
   <section class="card c-ob elv">
@@ -142,14 +173,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 <div class="stagew">
   <div class="optbar">
-    <label><input type="checkbox" id="oC">Compositions</label>
-    <label><input type="checkbox" id="oTb">θ du ballon</label>
-    <label><input type="checkbox" id="oTe" checked>Teb purs</label>
-    <label><input type="checkbox" id="oG" checked>Autre onglet</label>
-    <label><input type="checkbox" id="oLb" checked>Légendes</label>
-    <label><input type="checkbox" id="oPa">Pause</label>
-    <span class="spd">1 s =<span class="seg" id="spd"><button data-s="30">30 s</button><button data-s="60" class="on">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button></span></span>
-  </div>
+    <label class="tg"><input type="checkbox" id="oC"><span>Compositions</span></label>
+    <label class="tg"><input type="checkbox" id="oTb"><span>θ du ballon</span></label>
+    <label class="tg"><input type="checkbox" id="oTe" checked><span>Teb purs</span></label>
+    <label class="tg"><input type="checkbox" id="oG" checked><span>Autre onglet</span></label>
+    <label class="tg"><input type="checkbox" id="oLb" checked><span>Légendes</span></label>
+      </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
 </div>
@@ -158,7 +187,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
