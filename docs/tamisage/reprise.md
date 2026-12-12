@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (12 décembre 2026, version 1.0.10)
+## Où on en est (12 décembre 2026, version 1.0.11)
 1.0.7 en production le 9 décembre 2026 (copie des fichiers de la simulation sur main).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.11 (Pascal) : **bécher** à droite de la scène avec le mélange visible (`S.inB0` ordre de versement, `bkLayout` : tas réduit `S.bkS` dans le bécher, `bx`,`by`,`br`) ; on le **glisse** au-dessus de la colonne pour verser à la main (il bascule, les grains du haut sortent par le bec, `bkStep`), ou « Verser » l'y amène seul (`S.bk.auto`) ; position de versement `BKP` posée par le dessin (coupe ou 3D). Agiter seulement quand tout est versé. **Bouton de la tamiseuse** cliquable = Agiter (`KNOB`, coupe et 3D). Mélange plus réaliste : teintes naturelles par constituant (`PAL`), taches sur les galets, arête sur les cristaux de sel.
 - 1.0.10 (Pascal : 3D plus réaliste) : inox brossé (`steel` : diffus + reflet, intérieur assombri vers la toile), bande de couleur à mi-hauteur, rebord roulé (`lip`), joints entre tamis, tranche de la paroi à la coupe, toile avec reflet et cerclage, fond en cuvette (dégradé radial), ombres de contact des grains, ombre de la colonne sur le plateau et du socle au sol, panneau avant du socle (minuterie, voyant, bouton), tiges de serrage (`rod3`) et, une fois versé, couvercle ouvert sur la coupe + barre de serrage.
 - 1.0.9 (Pascal) : **vue de dessus et pesée des fractions supprimées** (bouton « Peser », `drawTop`, `weave`, `drawPe`, case « Vue de dessus », `S.weighed`). La colonne occupe toute la scène (`CX0` = 310, 3D centrée `V3.cx` = 500, zoom 1,25). Commandes sur 3 colonnes. Les mentions plus bas de la vue de dessus et de la pesée sont historiques.
 - 1.0.8 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : ancienne carte Actions (Verser, Agiter, Peser, Vider) ; options du haut en interrupteurs (`label.tg`) ; cases du volet en interrupteurs (`label.tg.tgr`). Ids inchangés.
