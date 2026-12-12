@@ -173,7 +173,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg"><input type="checkbox" id="oBg"><span>Eau en bleu</span></label>
     <label class="tg"><input type="checkbox" id="oEv"><span>Évap. / condens.</span></label>
     <label class="tg"><input type="checkbox" id="oPr"><span>Pressions</span></label>
-    <label class="tg"><input type="checkbox" id="oLb" checked><span>Légendes</span></label>
+    <label class="tg"><input type="checkbox" id="oLb"><span>Légendes</span></label>
       </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
@@ -182,7 +182,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -397,7 +397,7 @@ const GS=[],NBS=[];
   for(let y=SURF+13;y<MY1+12;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
     GS.push({x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
   for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}})();
-const newMS=()=>({g:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
+const newMS=()=>({g:[],d:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
 const AGVs=()=>0.2+Math.max(0,S.T)/100,AGAs=()=>Math.max(0,S.T)/100;
 const isFastS=i=>hsh(i+5000,Math.floor(MS.ph/0.6+GS[i].p1))<fastF(S.T);
 const easeO=u=>1-Math.pow(1-clamp(u,0,1),3);
@@ -406,9 +406,9 @@ function lposS(i){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b
   const p={x:q.x+A1*Math.sin(0.8*q.f1*ph+q.p1)+A2*Math.sin(6.5*q.f2*ph+q.p2),y:q.y+A1*Math.sin(0.7*q.f2*ph+q.p2)+A2*Math.sin(7.1*q.f1*ph+q.p3)};
   if(p.y<SURF+9)p.y=SURF+9+(p.y-SURF-9)*0.3;                       // la couche du haut reste à la surface
   if(b){const R=cavR(b);if(R>0.5)mapOut(p,b.x,b.y,R);
-    if(b.ph==='rise'){if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}
+    if(b.ph==='rise'){if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null;if(b.y-b.r<SURF+24&&p.y<SURF+6&&Math.abs(p.x-b.x)<b.r+34)return null} // dôme : dessiné par filmPts
     else{const e=easeO((MS.mt-b.t0)/0.3);                          // pellicule rompue : elle se retire vers le bord du trou et retombe
-      if(p.y<SURF+9){p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
+      if(p.y<SURF+9){if(e<1&&Math.abs(p.x-b.x)<R+34)return null;p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
       if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}}
   return p}
 function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
@@ -420,34 +420,40 @@ function sstep(dt){MS.mt+=dt;MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+
   const b=MS.b;
   if(b){if(b.ph==='rise'){const h=b.y-SURF;b.vy=h>b.r?130:Math.max(14,130*Math.pow(h/b.r,1.5));b.y-=b.vy*dt;
       if(b.y-SURF<14){b.ph='open';b.t0=MS.mt;b.vy=0;M.fx;MS.fx.push({x:b.x,y:SURF-b.r*0.2,t:MS.mt,k:'p'});
-        for(const m of MS.g)if(m.b){m.b=0;m.vy-=1.2*Math.hypot(m.vx,m.vy)}}}             // la pellicule éclate : la vapeur s'échappe vers le haut
+        for(const m of MS.g)if(m.b){m.b=0;m.vy-=1.2*Math.hypot(m.vx,m.vy)}
+        splash(b)}}
+    else if(!b.jet&&MS.mt-b.t0>0.45){b.jet=1;jet(b.x)}             // la pellicule éclate : la vapeur s'échappe vers le haut
     else if(MS.mt-b.t0>=0.8){MS.b=null;MS.nx=0.8+Math.random()*1.6}}
   // vapeur (et air) au-dessus de la surface
   const area=(SURF-MY0)*(MX1-MX0),dn=area*1.0e-4*(373/Tk)/1013,nw=dn*Math.min(psat(S.T),P),na=CRV()?dn*Math.max(0,P-psat(S.T)):0;
-  const fr=MS.g.filter(m=>!m.b),cw=fr.filter(m=>m.k==='w').length,ca=fr.length-cw;
+  // (1.0.10, Pascal) pas d'évaporation montrée ici : seule la vapeur de la bulle part vers le haut ; air au-dessus si « Rayure et air »
+  const fr=MS.g.filter(m=>!m.b),ca=fr.filter(m=>m.k!=='w').length;
   MS.cool-=dt;
   if(MS.cool<=0){
-    if(cw<nw-0.4){evapS();MS.cool=0.12}
-    else if(cw>nw+0.7){const hi=fr.filter(m=>m.k==='w').sort((a,c)=>a.y-c.y)[0];if(hi&&hi.y<MY0+70){hi.dead=1}else condS('w');MS.cool=0.1}  // en trop : part vers le haut ou se recondense
-    else if(ca<na-0.4){const x=MX0+20+Math.random()*(MX1-MX0-40);MS.g.push({x,y:MY0+10,vx:0,vy:1,k:Math.random()<.78?'n':'o',a:Math.random()*TAU,b:0});MS.cool=0.15}
+    if(ca<na-0.4){const x=MX0+20+Math.random()*(MX1-MX0-40);MS.g.push({x,y:MY0+10,vx:0,vy:1,k:Math.random()<.78?'n':'o',a:Math.random()*TAU,b:0});MS.cool=0.15}
     else if(ca>na+0.7){const hi=fr.filter(m=>m.k!=='w').sort((a,c)=>a.y-c.y)[0];if(hi)hi.dead=1;MS.cool=0.15}
-    else if(cw>0&&Math.random()<dt*0.35*cw){evapS();condS('w');MS.cool=0.3}}
+  }
   for(const m of MS.g){const v=(m.k==='w'?260:200)*Math.sqrt(Tk/373),sp=Math.hypot(m.vx,m.vy)||1;if(!m.b||sp>0){m.vx*=v/sp;m.vy*=v/sp}
     const ox=m.x,oy=m.y;m.x+=m.vx*dt;m.y+=m.vy*dt;
     if(m.b&&MS.b){m.y-=MS.b.vy*dt;const B=MS.b;if(Math.hypot(m.x-B.x,m.y-B.y)>B.r-9){m.x=ox;m.y=oy-B.vy*dt;const a=Math.atan2(B.y-m.y,B.x-m.x)+(Math.random()-.5)*2;m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v}continue}
     if(m.x<MX0+8||m.x>MX1-8){m.vx=-m.vx;m.x=ox}
-    if(m.y<MY0+8){m.vy=Math.abs(m.vy);m.y=oy}
+    if(m.y<MY0+8){if(m.k==='w'){m.dead=1;continue}m.vy=Math.abs(m.vy);m.y=oy}   // la vapeur quitte le bécher par le haut
     const B=MS.b,inCav=B&&B.ph==='open'&&Math.hypot(m.x-B.x,m.y-B.y)<cavR(B)-8;
     if(m.y>SURF-8&&!inCav){m.vy=-Math.abs(m.vy);m.y=Math.min(oy,SURF-8)}
     if(inDome(m.x,m.y)){m.x=ox;m.y=oy;const a=Math.atan2(m.y-B.y,m.x-B.x)+(Math.random()-.5);m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v}}
+  // éclaboussures (gouttelettes d'eau liquide) : chute libre, rejoignent la surface
+  for(const d of MS.d){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.w*dt;if(d.vy>0&&d.y>SURF+4){d.dead=1;MS.fx.push({x:d.x,y:SURF+2,t:MS.mt,k:'s'})}if(d.x<MX0-30||d.x>MX1+30)d.dead=1}
+  MS.d=MS.d.filter(d=>!d.dead);
   MS.g=MS.g.filter(m=>!m.dead);MS.holes=MS.holes.filter(h=>MS.mt-h[1]<2.2);MS.fx=MS.fx.filter(f=>MS.mt-f.t<1)}
-function evapS(){const fast=$('oF').checked;let best=-1,bs=-1;
-  for(let i=0;i<GS.length;i++){if(GS[i].y>SURF+SP*1.2||MS.holes.some(h=>h[0]===i))continue;const p=lposS(i);if(!p||inDome(p.x,p.y-12))continue;
-    const sc=Math.random()+(isFastS(i)?2:0);if(sc>bs){bs=sc;best=i}}
-  if(best<0)return;const p=lposS(best);MS.holes.push([best,MS.mt]);
-  MS.g.push({x:p.x,y:SURF-12,vx:(Math.random()-.5),vy:-1,k:'w',a:Math.random()*TAU,b:0});MS.fx.push({x:p.x,y:p.y,t:MS.mt,k:'e'})}
-function condS(k){let best=null;for(const m of MS.g){if(m.b||(k==='w')!==(m.k==='w')||inDome(m.x,m.y+14))continue;if(!best||m.y+Math.random()*60>best.y)best=m}
-  if(!best)return;best.dead=1;MS.g=MS.g.filter(m=>!m.dead);MS.fx.push({x:best.x,y:SURF+4,t:MS.mt,k:'c'})}
+// pellicule d'eau au-dessus de la bulle (dôme) : 2 couches de molécules, puis 1 seule quand elle s'amincit
+function filmPts(b){const P=[];if(!b||b.ph!=='rise'||b.y-b.r>=SURF+24)return P;const h=b.y-SURF,L=h>0.4*b.r?[b.r+10,b.r+27]:[b.r+10];
+  L.forEach((rr,j)=>{const n=Math.floor(Math.PI*rr/16);for(let i=0;i<=n;i++){const a=-Math.PI*i/n,x=b.x+Math.cos(a)*rr,y=b.y+Math.sin(a)*rr;if(y>SURF+8)continue;
+    const q=i*7+j*31;P.push({x:x+1.5*Math.sin(MS.ph*6+q),y:y+1.5*Math.sin(MS.ph*7+q*1.3),a:q+0.5*Math.sin(MS.ph*3+q),k:j})}});return P}
+function splash(b){const F=filmPts({...b,y:b.y+0.01,ph:'rise'}).filter(p=>p.k===0);    // la pellicule se déchire en gouttelettes de 2 à 4 molécules
+  for(let i=0;i<F.length;){const n=2+Math.floor(Math.random()*3),c=F.slice(i,i+n);i+=n;const cx=c.reduce((s,p)=>s+p.x,0)/c.length,cy=c.reduce((s,p)=>s+p.y,0)/c.length;
+    const a=Math.atan2(cy-b.y,cx-b.x),v=200+Math.random()*220;MS.d.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-180,a:0,w:(Math.random()-.5)*4,m:c.map(p=>[p.x-cx,p.y-cy,p.a])})}}
+function jet(x){for(let i=0;i<2;i++){const n=3+i;MS.d.push({x:x+(Math.random()-.5)*6,y:SURF+4,vx:(Math.random()-.5)*60,vy:-(560+120*i),a:0,w:(Math.random()-.5)*3,
+  m:Array.from({length:n},(_,j)=>[(j%2)*15-7,-j*13+n*6,Math.random()*TAU])})}}
 function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
   ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
   ctx.fillStyle='#fff';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);ctx.fillStyle=BG;ctx.fillRect(MX0,SURF,MX1-MX0,MY1-SURF);
@@ -461,11 +467,14 @@ function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').ch
       const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>SP*1.4||d<12)continue;const ux=dx/d,uy=dy/d;ctx.moveTo(a.x+ux*10,a.y+uy*10);ctx.lineTo(c.x-ux*10,c.y-uy*10)}
     ctx.setLineDash([2.5,3]);ctx.strokeStyle='#4d7fae';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])}
   if(FA.length){ctx.beginPath();for(const m of FA){ctx.moveTo(m.x+14,m.y);ctx.arc(m.x,m.y,14,0,TAU)}ctx.fillStyle='rgba(255,170,30,.55)';ctx.fill()}
+  for(const p of filmPts(b))L.push(p);
+  for(const d of MS.d){const c=Math.cos(d.a),sn=Math.sin(d.a);for(const o of d.m)L.push({x:d.x+o[0]*c-o[1]*sn,y:d.y+o[0]*sn+o[1]*c,a:o[2]+d.a})}
   waters(L);
   const GW=[],GA=[];ctx.strokeStyle='rgba(90,130,160,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
   for(const m of MS.g){const v=Math.hypot(m.vx,m.vy)||1;ctx.moveTo(m.x,m.y);ctx.lineTo(m.x-m.vx/v*22,m.y-m.vy/v*22);(m.k==='w'?GW:GA).push(m)}ctx.stroke();ctx.lineCap='butt';
   for(const m of MS.g)m.a+=0.05;waters(GW);diat(GA);
-  for(const f of MS.fx){const k=MS.mt-f.t;if(f.k==='p'){ctx.globalAlpha=1-k;ctx.strokeStyle='#5b6b76';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,30+120*k,8+30*k,0,0,TAU);ctx.stroke();continue}
+  for(const f of MS.fx){const k=MS.mt-f.t;if(f.k==='s'){if(k<0.5){ctx.globalAlpha=1-2*k;ctx.strokeStyle='#7f939f';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,6+30*k,2+6*k,0,0,TAU);ctx.stroke()}continue}
+    if(f.k==='p'){ctx.globalAlpha=1-k;ctx.strokeStyle='#5b6b76';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,30+120*k,8+30*k,0,0,TAU);ctx.stroke();continue}
     if(!$('oEv').checked)continue;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':'#1f5fd1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(MX0,MY1-34,MX1-MX0,34);
   txt('Surface de l\'eau · θ = '+fmt(S.T,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
@@ -615,7 +624,7 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
 const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
 const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
 function ui(){for(const b of $('pres').children)b.classList.toggle('on',b.dataset.k===PK);$('vP').textContent=$('sP').value+' W';
-  setH('pri',VIEW==='surf'?'Même sans bouillir, les molécules les plus rapides quittent la surface (<b>évaporation</b>) et d\'autres y reviennent (<b>condensation</b>). Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate ; la vapeur d\'eau (molécules H₂O entières) part dans l\'air et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
+  setH('pri',VIEW==='surf'?'Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate en <b>gouttelettes d\'eau liquide</b> (éclaboussures) ; la vapeur d\'eau (molécules H₂O entières) quitte le bécher et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
 function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on;
   if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec).';
   if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à θ éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
@@ -632,7 +641,7 @@ function panel(){const P=pext(),Tb=tebOf(P);
 function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
   if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}
     bstep(fs);if(VIEW==='surf'){sstep(fs/2);sstep(fs/2)}else{mstep(fs/2);mstep(fs/2)}}
-  else if(ELEVE&&!$('oPa').checked){MS.mt+=fs;MS.ph+=fs*AGVs();for(const m of MS.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&MS.b?MS.b.vy*fs:0)}if(MS.b)MS.b.y-=MS.b.vy*fs;M.mt+=fs;M.ph+=fs*AGV();for(const m of M.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&M.rise?M.rise.vy*fs:0)}if(M.rise)M.rise.y-=M.rise.vy*fs}
+  else if(ELEVE&&!$('oPa').checked){for(const d of MS.d){d.x+=d.vx*fs;d.y+=d.vy*fs;d.vy+=900*fs}MS.mt+=fs;MS.ph+=fs*AGVs();for(const m of MS.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&MS.b?MS.b.vy*fs:0)}if(MS.b)MS.b.y-=MS.b.vy*fs;M.mt+=fs;M.ph+=fs*AGV();for(const m of M.g){m.x+=m.vx*fs;m.y+=m.vy*fs-(m.b&&M.rise?M.rise.vy*fs:0)}if(M.rise)M.rise.y-=M.rise.vy*fs}
   drawScene();elSend();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop)}
 
