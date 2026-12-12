@@ -6,12 +6,12 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.22 | `docs/dilution/` |
-| `savon/` | utilisable, en production | 1.0.14 | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production | 1.0.13 | `docs/chateau-eau/` |
-| `tamisage/` | utilisable, en production | 1.0.7 | `docs/tamisage/` |
-| `centrifugation/` | utilisable, en production | 1.0.13 | `docs/centrifugation/` |
-| `ebullition/` | utilisable, en production | 1.0.10 | `docs/ebullition/` |
-| `distillation/` | en développement (dev) | 1.0.1 | `docs/distillation/` |
+| `savon/` | utilisable, en production | 1.0.15 | `docs/savon/` |
+| `chateau-eau/` | utilisable, en production | 1.0.14 | `docs/chateau-eau/` |
+| `tamisage/` | utilisable, en production | 1.0.8 | `docs/tamisage/` |
+| `centrifugation/` | utilisable, en production | 1.0.14 | `docs/centrifugation/` |
+| `ebullition/` | utilisable, en production | 1.0.11 | `docs/ebullition/` |
+| `distillation/` | en développement (dev) | 1.0.2 | `docs/distillation/` |
 | `dissolution/` | utilisable, en production | 1.0.13 | `docs/dissolution/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, puis `<details class="more">` fermé par défaut : « Détails » montre la description et le bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Sous les cartes : section « Mode d'emploi » repliée (`<details class="aide">`, liste `dl`) : ouvrir, hors ligne, vue élève, écrire (limites), stylet et deux écrans, plein écran, données ; à tenir à jour si ces fonctions changent. Pas de mention d'OpenBoard sur l'accueil (Pascal, 9.12.2026). Site : https://simulations.truan.ch/
@@ -40,7 +40,7 @@ CNAME, .nojekyll              GitHub Pages (ne pas supprimer)
 3. Créer `docs/<dossier>/reprise.md` et `docs/<dossier>/contexte.md` ; scripts éventuels dans `outils/<dossier>/`.
 4. Ajouter une carte dans `index.html` (copier une carte existante : icône SVG, lien, bouton Télécharger), une ligne dans `README.md` et dans le tableau ci-dessus.
 5. Ajouter l'écriture à la main (voir plus bas) : copier le bloc d'une simulation à canevas et adapter `INKZ`.
-6. Réutiliser le style et les conventions du titrage (couleurs de groupes, cases à cocher, panneaux de choix) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
+6. Réutiliser le style et les conventions du titrage (couleurs de groupes, panneaux de choix) et la disposition commune (carte « Commandes » en tête du volet de gauche, options en interrupteurs : voir `docs/contexte.md`, modèle : dissolution) pour que les élèves retrouvent leurs repères ; copier le code utile plutôt que créer un fichier partagé (règle du fichier unique).
 
 ## Vue élève (règle de Pascal, 8.12.2026)
 Chaque fois qu'une simulation a une vue élève (2e fenêtre pour le projecteur) : synchronisation à **25 images/s** et **pointeur** de l'enseignant visible chez les élèves (voir le château d'eau).
