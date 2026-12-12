@@ -6,6 +6,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). En production depuis le 9.12.2026 (1.0.5, copie des fichiers sur main, sans la distillation). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.6 (Pascal, 12.12.2026, en production le 12.12) : plus de fond jaune clair dans la bulle (même fond que l'eau).
 - 1.0.5 (Pascal) : option « Évap. / condens. » (`oEv`, décochée par défaut) qui montre les anneaux d'évaporation et de condensation et leur légende.
 - 1.0.4 (Pascal, « supprimer » le cadre des pressions) : option « Pressions » décochée par défaut ; barres raccourcies (ne touchent plus les valeurs).
 - 1.0.3 (Pascal) : vue élève synchronisée à chaque image (`elSend` dans `loop`, demande de Pascal, exception à la règle des 25 images/s comme la centrifugation) ; la bulle qui sort par le haut cesse progressivement d'écarter le liquide ; au détachement, plus de molécules liquides qui apparaissent d'un coup sous la bulle : écartement interpolé en 0,8 s entre la bulle accrochée (`M.rise.c0`, `attMap`) et la bulle qui monte.
