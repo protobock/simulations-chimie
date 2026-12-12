@@ -182,7 +182,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -392,13 +392,15 @@ function puff(x){if(S.mi.length<70)S.mi.push({x,y:surfY()-22-Math.random()*16,r:
 
 /* ---------- Gros plan à la surface : éclatement d'une bulle de vapeur (1.0.8) ---------- */
 const SURF=290;let VIEW='fond',MS=null;
-const GS=[],NBS=[],COLS=[],RH=SP*0.87;
+const GS=[],NBS=[],ADJ=[],BND=[],RH=SP*0.87;
 (function(){const r=rng(11),dy=SP*0.87;let row=0;
   for(let y=SURF+13;y<MY1+12;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
-    GS.push({c:Math.round((x-MX0-12-(row%2?SP/2:0))/SP),x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
+    GS.push({r:row,x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
   for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}
-  GS.forEach((q,i)=>(COLS[q.c]=COLS[q.c]||[]).push(i))})();   // colonnes en zigzag, de haut en bas
-const newMS=()=>({g:[],d:[],oc:GS.map(()=>1),an:{},gh:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
+  GS.forEach(()=>ADJ.push([]));for(const n of NBS){ADJ[n[0]].push(n[1]);ADJ[n[1]].push(n[0])}
+  const R=Math.max(...GS.map(q=>q.r));GS.forEach((q,i)=>{const w=GS.filter(o=>o.r===q.r);   // bord : le liquide continue hors de vue (dessous, côtés)
+    BND[i]=q.r===R?[0,RH]:q===w[0]?[-SP,0]:q===w[w.length-1]?[SP,0]:null})})();
+const newMS=()=>({g:[],d:[],oc:GS.map(()=>1),an:{},gh:[],pv:[],pt:0,b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
 const AGVs=()=>0.2+Math.max(0,S.T)/100,AGAs=()=>Math.max(0,S.T)/100;
 const isFastS=i=>hsh(i+5000,Math.floor(MS.ph/0.6+GS[i].p1))<fastF(S.T);
 const easeO=u=>1-Math.pow(1-clamp(u,0,1),3);
@@ -411,15 +413,25 @@ const ANT=0.4;
 const angS=i=>{const q=GS[i];return q.a+(0.3+0.7*AGAs())*Math.sin(q.f3*MS.ph*1.3+q.p3)};
 function curS(i){const p=lposS(i,1),an=MS.an[i];let a=angS(i);   // position et orientation affichées (animation comprise)
   if(an){const e=1-easeO((MS.mt-an[3])/ANT);p.x+=an[0]*e;p.y+=an[1]*e;a+=an[2]*e}return{x:p.x,y:p.y,a}}
-function colFix(c,top){const C=(COLS[c]||[]).filter(i=>MS.oc[i]!==2),n=C.length;if(!n)return;const mol=[];
-  if(top)mol.push(top);
-  for(const i of C)if(MS.oc[i]===1){const m=curS(i);m.s=i;mol.push(m)}
-  const L=lposS(C[n-1],1);for(let k=1;mol.length<n;k++)mol.push({x:L.x,y:L.y+RH*k,a:GS[C[n-1]].a});   // entrent par le bas, hors de vue
-  for(let j=0;j<mol.length;j++){const m=mol[j];
-    if(j>=n){MS.gh.push({x:m.x,y:m.y,a:m.a,t:MS.mt});continue}  // sort par le bas
-    const i=C[j];if(m.s===i)continue;const p=lposS(i,1);MS.oc[i]=1;MS.an[i]=[m.x-p.x,m.y-p.y,m.a-angS(i),MS.mt]}}
-function fixCols(ids){new Set(ids.map(i=>GS[i].c)).forEach(c=>colFix(c))}
-function landS(x,y,a){let c=0,bd=1e9;COLS.forEach((C,k)=>{const d=Math.abs(GS[C[0]].x-x);if(d<bd){bd=d;c=k}});colFix(c,{x,y,a})}
+function pathS(s,used){   // chemin le plus court (coûts aléatoires : directions variées) de s vers le bord, par des sites occupés libres
+  const n=GS.length,D=new Float64Array(n).fill(1e9),P=new Int32Array(n).fill(-1),dn=new Uint8Array(n),Q=[s];D[s]=0;
+  while(Q.length){let k=0;for(let j=1;j<Q.length;j++)if(D[Q[j]]<D[Q[k]])k=j;const i=Q.splice(k,1)[0];if(dn[i])continue;dn[i]=1;
+    if(BND[i]){const p=[];for(let j=i;j>=0;j=P[j])p.push(j);return p.reverse()}
+    for(const j of ADJ[i]){if(dn[j]||used.has(j)||MS.oc[j]!==1)continue;const d=D[i]+1+Math.random()*1.2;if(d<D[j]){D[j]=d;P[j]=i;Q.push(j)}}}
+  return null}
+function moveS(i,m){const p=lposS(i,1);MS.oc[i]=1;MS.an[i]=[m.x-p.x,m.y-p.y,m.a-angS(i),MS.mt+Math.random()*0.06]}
+function fillS(v,used){const p=pathS(v,used);if(!p)return false;p.forEach(i=>used.add(i));   // chacun avance d'une place vers le trou
+  const C=p.map((i,k)=>k?curS(i):null),L=p[p.length-1],q=lposS(L,1);
+  for(let k=0;k<p.length-1;k++)moveS(p[k],C[k+1]);
+  moveS(L,{x:q.x+BND[L][0],y:q.y+BND[L][1],a:GS[L].a});return true}   // une molécule entre depuis le bord, hors de vue
+function pendS(){if(!MS.pv.length)return;const used=new Set(),nb=i=>ADJ[i].filter(j=>MS.oc[j]===1).length;
+  MS.pv.sort((u,v)=>nb(v)-nb(u));MS.pv=MS.pv.filter(v=>MS.oc[v]!==0||!fillS(v,used))}
+function vacS(ids){for(const i of ids){MS.oc[i]=0;MS.pv.push(i)}pendS()}
+function landS(x,y,a){let s=-1,bd=1e9;GS.forEach((q,i)=>{if(q.r===0&&MS.oc[i]!==2&&Math.abs(q.x-x)<bd){bd=Math.abs(q.x-x);s=i}});if(s<0)return;
+  if(MS.oc[s]===0){MS.pv=MS.pv.filter(v=>v!==s);moveS(s,{x,y,a});return}
+  const p=pathS(s,new Set());if(!p)return;const C=p.map(curS),L=p[p.length-1];   // la gouttelette pousse les voisines d'une place vers le bord
+  MS.gh.push({x:C[C.length-1].x,y:C[C.length-1].y,a:C[C.length-1].a,dx:BND[L][0],dy:BND[L][1],t:MS.mt});
+  for(let k=p.length-1;k>0;k--)moveS(p[k],C[k-1]);moveS(s,{x,y,a})}
 function lposS(i,raw){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b;
   if(!raw&&MS.oc[i]!==1)return null;
   const rx=q.x,ry=q.y;
@@ -433,7 +445,7 @@ function lposS(i,raw){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=
   const an=raw?null:MS.an[i];if(an){const e=1-easeO((MS.mt-an[3])/ANT);p.x+=an[0]*e;p.y+=an[1]*e}
   return p}
 function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
-function sstep(dt){MS.mt+=dt;for(const k in MS.an)if(MS.mt-MS.an[k][3]>ANT)delete MS.an[k];MS.gh=MS.gh.filter(g=>MS.mt-g.t<ANT);MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
+function sstep(dt){MS.mt+=dt;for(const k in MS.an)if(MS.mt-MS.an[k][3]>ANT)delete MS.an[k];MS.gh=MS.gh.filter(g=>MS.mt-g.t<ANT);MS.pt-=dt;if(MS.pt<=0){MS.pt=0.08;pendS()}MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
   // une bulle de vapeur arrive par le bas quand l'eau bout
   MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0){const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
     const n=Math.round(Math.PI*r*r*2.1e-4*(P/1013)*(373/Tk));
@@ -483,11 +495,11 @@ function filmPts(b){const P=[];if(!b||!b.film||b.ph!=='rise')return P;const N=b.
     P.push({x,y,a:q+0.5*Math.sin(MS.ph*3+q),i:b.film[j]})}
   return P}
 function splash(b){const F=filmPts({...b,ph:'rise'});    // la pellicule se déchire en gouttelettes de 2 à 4 molécules (toutes ses molécules)
-  const fi=b.film;b.film=null;for(const i of fi)MS.oc[i]=0;fixCols(fi);   // le trou se comble par le dessous
+  const fi=b.film;b.film=null;vacS(fi);   // le trou se comble par le dessous et les côtés
   for(let i=0;i<F.length;){const n=2+Math.floor(Math.random()*3),c=F.slice(i,i+n);i+=n;const cx=c.reduce((s,p)=>s+p.x,0)/c.length,cy=c.reduce((s,p)=>s+p.y,0)/c.length;
     const a=Math.atan2(cy-b.y,cx-b.x),v=200+Math.random()*220;MS.d.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-180,a:0,w:(Math.random()-.5)*4,m:c.map(p=>[p.x-cx,p.y-cy,p.a,p.i])})}}
 function jet(x){ // les gouttes du jet sont des molécules prises au fond du trou (elles réapparaissent ensuite dans le liquide)
-  const c=[];for(let i=0;i<GS.length;i++){const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);const id=c.slice(0,7).map(q=>q[1]);id.forEach(i=>MS.oc[i]=0);fixCols(id);let t=0;
+  const c=[];for(let i=0;i<GS.length;i++){const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);const id=c.slice(0,7).map(q=>q[1]);vacS(id);let t=0;
 for(let i=0;i<2;i++){const n=3+i;MS.d.push({x:x+(Math.random()-.5)*6,y:SURF+4,vx:(Math.random()-.5)*60,vy:-(560+120*i),a:0,w:(Math.random()-.5)*3,
   m:Array.from({length:n},(_,j)=>[(j%2)*15-7,-j*13+n*6,Math.random()*TAU,id[t++]])})}}
 function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
@@ -503,7 +515,7 @@ function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').ch
       const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>SP*1.4||d<12)continue;const ux=dx/d,uy=dy/d;ctx.moveTo(a.x+ux*10,a.y+uy*10);ctx.lineTo(c.x-ux*10,c.y-uy*10)}
     ctx.setLineDash([2.5,3]);ctx.strokeStyle='#4d7fae';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])}
   if(FA.length){ctx.beginPath();for(const m of FA){ctx.moveTo(m.x+14,m.y);ctx.arc(m.x,m.y,14,0,TAU)}ctx.fillStyle='rgba(255,170,30,.55)';ctx.fill()}
-  for(const g of MS.gh)L.push({x:g.x,y:g.y+RH*1.6*easeO((MS.mt-g.t)/ANT),a:g.a});   // sortent par le bas, hors de vue
+  for(const g of MS.gh){const e=easeO((MS.mt-g.t)/ANT);L.push({x:g.x+g.dx*e,y:g.y+g.dy*e,a:g.a})}   // sortent par le bord, hors de vue
   for(const p of filmPts(b))L.push(p);
   for(const d of MS.d){const c=Math.cos(d.a),sn=Math.sin(d.a);for(const o of d.m)L.push({x:d.x+o[0]*c-o[1]*sn,y:d.y+o[0]*sn+o[1]*c,a:o[2]+d.a})}
   waters(L);
