@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -490,29 +490,51 @@ function prj(X,Y,Z){const x1=X*PR.ca-Z*PR.sa,z1=X*PR.sa+Z*PR.ca,Yc=Y-PR.ym;
 function poly(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function ring(R,Y,n){const P=[];for(let k=0;k<n;k++){const a=TAU*k/n;P.push(prj(R*Math.cos(a),Y,R*Math.sin(a)))}return P}
 // côté du cylindre entre les angles a0 et a1 (paroi), teinte selon l'orientation
-function wall(R,y0,y1,a0,a1,inner,col){const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.13));
+// 1.0.10 : inox brossé (diffus + reflet), intérieur plus sombre vers la toile, repère de couleur
+function steel(m,inner){const ph=m+V3.a,l=Math.cos(ph-Math.PI/2+0.9),spec=Math.pow(Math.max(0,Math.cos(ph-Math.PI/2-0.35)),28);
+  return inner?Math.round(178+38*l):Math.round(150+62*Math.max(-0.3,l)+70*spec)}
+function wall(R,y0,y1,a0,a1,inner,col){const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.09));
   for(let k=0;k<n;k++){const u=a0+(a1-a0)*k/n,w=a0+(a1-a0)*(k+1)/n,m=(u+w)/2;
     const P=[prj(R*Math.cos(u),y0,R*Math.sin(u)),prj(R*Math.cos(w),y0,R*Math.sin(w)),prj(R*Math.cos(w),y1,R*Math.sin(w)),prj(R*Math.cos(u),y1,R*Math.sin(u))];
-    const l=Math.cos(m+V3.a-0.9); // éclairage venant de la gauche
-    const c=inner?Math.round(200+30*l):Math.round(185+55*l);
-    poly(P);ctx.fillStyle='rgb('+c+','+(c+6)+','+(c+10)+')';ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=0.6;ctx.stroke()}
-  if(col){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();for(let k=0;k<=n;k++){const u=a0+(a1-a0)*k/n,p=prj((R+0.5)*Math.cos(u),(y0+y1)/2,(R+0.5)*Math.sin(u));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}}
+    const c=Math.min(250,steel(m,inner)),top=P[2].y<P[1].y?P[2]:P[1],bot=P[2].y<P[1].y?P[1]:P[2];
+    const g=ctx.createLinearGradient(0,top.y,0,bot.y);
+    if(inner){g.addColorStop(0,'rgb('+(c+12)+','+(c+16)+','+(c+20)+')');g.addColorStop(1,'rgb('+(c-38)+','+(c-34)+','+(c-30)+')')}
+    else{g.addColorStop(0,'rgb('+c+','+(c+4)+','+(c+8)+')');g.addColorStop(1,'rgb('+(c-22)+','+(c-18)+','+(c-14)+')')}
+    poly(P);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=g;ctx.lineWidth=0.7;ctx.stroke()}
+  if(col){ // bande de couleur (étiquette adhésive) au milieu de la paroi
+    const ym=(y0+y1)/2,hb=Math.min(7,(y1-y0)*0.12);
+    for(let k=0;k<n;k++){const u=a0+(a1-a0)*k/n,w=a0+(a1-a0)*(k+1)/n;
+      poly([prj((R+0.4)*Math.cos(u),ym-hb,(R+0.4)*Math.sin(u)),prj((R+0.4)*Math.cos(w),ym-hb,(R+0.4)*Math.sin(w)),prj((R+0.4)*Math.cos(w),ym+hb,(R+0.4)*Math.sin(w)),prj((R+0.4)*Math.cos(u),ym+hb,(R+0.4)*Math.sin(u))]);
+      ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=0.6;ctx.stroke()}}}
+function arc3(R,Y,a0,a1,w,c){const m=Math.max(4,Math.ceil(Math.abs(a1-a0)/0.06));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();
+  for(let k=0;k<=m;k++){const a=a0+(a1-a0)*k/m,p=prj(R*Math.cos(a),Y,R*Math.sin(a));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
+// rebord roulé en haut du cadre
+function lip(Y,a0,a1){const f=PR.f0;arc3(R3+1.2,Y-0.6,a0,a1,5.5*f,'#76818b');arc3(R3+1.2,Y,a0,a1,3.6*f,'#d9e0e5');arc3(R3+1.2,Y+0.9,a0,a1,1.2*f,'#ffffff')}
 function drawMesh3(t,Y){
-  const P=ring(R3,Y,64);
-  if(!t.m){poly(P);const g=ctx.createLinearGradient(P[32].x,0,P[0].x,0);g.addColorStop(0,'#c3cbd2');g.addColorStop(1,'#e9edf0');ctx.fillStyle=g;ctx.fill();return}
-  poly(P);ctx.fillStyle='rgba(120,132,144,.14)';ctx.fill();
-  const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),p=hole+wire;
-  ctx.save();poly(P);ctx.clip();ctx.strokeStyle='rgba(70,80,90,.38)';ctx.lineWidth=Math.max(0.5,wire*0.3*PR.f0);ctx.beginPath();
-  for(let q=-R3+(R3%p);q<R3;q+=p){const L=Math.sqrt(Math.max(0,R3*R3-q*q));
-    let a=prj(q,Y,-L),b=prj(q,Y,L);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);a=prj(-L,Y,q);b=prj(L,Y,q);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}
-  ctx.stroke();ctx.restore();}
+  const P=ring(R3,Y,72);
+  if(!t.m){ // fond : cuvette pleine, plus sombre au bord
+    poly(P);const c=prj(0,Y,0),g=ctx.createRadialGradient(c.x-20,c.y-6,4,c.x,c.y,R3*V3.z*1.05);g.addColorStop(0,'#eef2f5');g.addColorStop(0.75,'#cfd7dd');g.addColorStop(1,'#9fa9b2');ctx.fillStyle=g;ctx.fill();return}
+  poly(P);ctx.fillStyle='rgba(120,132,144,.12)';ctx.fill();
+  const hole=2*rp(t.m),wire=Math.max(2,hole*0.35),p=hole+wire,lw=Math.max(0.5,wire*0.32*PR.f0);
+  ctx.save();poly(P);ctx.clip();
+  for(const [c,o,w] of [['rgba(40,48,56,.45)',0.5,lw],['rgba(235,240,244,.55)',-0.4,lw*0.45]]){ // fil sombre + reflet : toile tissée
+    ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();
+    for(let q=-R3+(R3%p);q<R3;q+=p){const L=Math.sqrt(Math.max(0,R3*R3-q*q));
+      let a=prj(q,Y,-L),b=prj(q,Y,L);ctx.moveTo(a.x,a.y+o);ctx.lineTo(b.x,b.y+o);a=prj(-L,Y,q);b=prj(L,Y,q);ctx.moveTo(a.x,a.y+o);ctx.lineTo(b.x,b.y+o)}
+    ctx.stroke()}
+  ctx.restore();
+  // cerclage qui tend la toile
+  arc3(R3-2,Y,0,TAU,4*PR.f0,'rgba(95,105,115,.8)');}
+function rod3(X,Z,y0,y1){const A=prj(X,y0,Z),B=prj(X,y1,Z),w=3.2*A.f;const g=ctx.createLinearGradient(A.x-w,0,A.x+w,0);
+  g.addColorStop(0,'#6d7781');g.addColorStop(0.4,'#eef2f5');g.addColorStop(1,'#5f6973');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(A.x-w,A.y);ctx.lineTo(B.x-w,B.y);ctx.lineTo(B.x+w,B.y);ctx.lineTo(A.x+w,A.y);ctx.fill()}
 function box3(x0,x1,y0,y1,z0,z1,top,side){ // pavé : faces tournées vers l'observateur
   const C=(x,y,z)=>prj(x,y,z),F=[
     [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],top],
     [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],side],[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1],side],
     [[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0],side],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],side]];
   for(const f of F){const n=f[4],nz=(n[0]*PR.sa+n[2]*PR.ca)*PR.cb+n[1]*PR.sb;if(nz<=0.01)continue;
-    poly(f.slice(0,4).map(q=>C(q[0],q[1],q[2])));const l=0.75+0.25*nz;ctx.fillStyle=f[5](l);ctx.fill()}}
+    const Q=f.slice(0,4).map(q=>C(q[0],q[1],q[2]));poly(Q);const l=0.75+0.25*nz;
+    const g=ctx.createLinearGradient(Q[0].x,Q[0].y,Q[2].x,Q[2].y);g.addColorStop(0,f[5](l*1.08));g.addColorStop(1,f[5](l*0.9));ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=0.8;ctx.stroke()}}
 function draw3D(dx,lb,tv){
   const T=S.trays,n=T.length,h=H3(),top=n*h;
   for(const g of S.grains){const u=g.u||0,v=g.v||0;if(g.U===undefined||!g.on){g.U=u;g.V=v}else{g.U+=(u-g.U)*0.15;g.V+=(v-g.V)*0.15}} // glissement doux quand un grain change de tamis
@@ -520,28 +542,55 @@ function draw3D(dx,lb,tv){
   ctx.save();ctx.beginPath();ctx.rect(0,0,TVX-50,H);ctx.clip();
   // socle de la tamiseuse et plateau
   const sh=v=>l=>'rgb('+Math.round(v[0]*l)+','+Math.round(v[1]*l)+','+Math.round(v[2]*l)+')';
-  const pdx=PR.dx;PR.dx=0;box3(-R3-24,R3+24,-44,-8,-R3-24,R3+24,sh([120,130,140]),sh([84,93,102]));PR.dx=pdx;
-  box3(-R3-14,R3+14,-8,0,-R3-14,R3+14,sh([215,222,228]),sh([160,170,178]));
+  const pdx=PR.dx;PR.dx=0;
+  { // ombre au sol
+    const O=[[-1,-1],[1,-1],[1,1],[-1,1]].map(q=>prj(q[0]*(R3+34)+10,-46,q[1]*(R3+34)+12));poly(O);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fill()}
+  box3(-R3-24,R3+24,-44,-8,-R3-24,R3+24,sh([118,128,138]),sh([72,81,90]));
+  // panneau avant (côté +Z) : afficheur, voyant, bouton
+  if((PR.sa*0+PR.ca)*PR.cb>0.05){const Z=R3+24.2,F=(x,y)=>prj(x,y,Z);
+    poly([F(-60,-34),F(0,-34),F(0,-18),F(-60,-18)]);ctx.fillStyle='#1b2024';ctx.fill();
+    const c=F(-30,-26);ctx.fillStyle=S.shake?'#7ff0a0':'#4d6b57';ctx.font=Math.round(11*c.f)+'px monospace';ctx.textAlign='center';ctx.fillText(S.shake?Math.ceil(S.shake/60)+' s':'0 s',c.x,c.y+4*c.f);
+    const L=F(30,-26);ctx.fillStyle=S.shake?'#3ddc6a':'#1f4a2b';ctx.beginPath();ctx.arc(L.x,L.y,4*L.f,0,TAU);ctx.fill();
+    const K=F(70,-26);ctx.fillStyle='#2a3036';ctx.beginPath();ctx.arc(K.x,K.y,8*K.f,0,TAU);ctx.fill();ctx.fillStyle='#8b96a0';ctx.beginPath();ctx.arc(K.x,K.y,5*K.f,0,TAU);ctx.fill()}
+  PR.dx=pdx;
+  box3(-R3-14,R3+14,-8,0,-R3-14,R3+14,sh([220,226,231]),sh([150,160,168]));
+  { // ombre de la colonne sur le plateau
+    const c=prj(6,0,8);const P=ring(R3+6,0,48).map(q=>({x:q.x+(c.x-prj(0,0,0).x),y:q.y+(c.y-prj(0,0,0).y)}));poly(P);ctx.fillStyle='rgba(0,0,0,.16)';ctx.fill()}
+  // tiges de serrage (gauche et droite à l'écran) : celles de derrière avant la colonne
+  const lid=S.poured&&!S.pour,yr=lid?top+20:top-6,RX=R3+16,rods=[[RX*PR.ca,RX*-PR.sa],[-RX*PR.ca,RX*PR.sa]].map(q=>({X:q[0],Z:q[1],d:prj(q[0],0,q[1]).d}));
+  for(const r of rods)if(r.d<0)rod3(r.X,r.Z,0,yr);
   // ouverture (coupe) tournée vers l'observateur : 130°
   const fr=Math.PI/2-V3.a,c0=fr-0.9,c1=fr+0.9;
   for(let i=n-1;i>=0;i--){const t=T[i],y0=base3(i),y1=y0+h,col=SCOL[t.m],sel=i===S.sel&&tv;
     // paroi intérieure du fond (moitié arrière)
     wall(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,true,null);
     if(sel){ctx.save();ctx.globalAlpha=0.16;ctx.fillStyle=col;wallFill(R3,y0,y1,fr+Math.PI/2,fr+3*Math.PI/2,col);ctx.restore()}
+    lip(y1,fr+Math.PI/2,fr+3*Math.PI/2);
     drawMesh3(t,y0+4);
     // grains du tamis, du plus loin au plus proche
     const L=[];for(const g of S.grains){if(!g.on)continue;const tr=g.tray|0;if(tr!==i||g.y<T[0].y0)continue;const p=prj(g.U,Y3(g),g.V);L.push([p,g])}
-    L.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of L)drawGrain(p.x,p.y,g.r*RS*p.f,g);
+    L.sort((A,B)=>A[0].d-B[0].d);
+    ctx.fillStyle='rgba(30,35,40,.16)';for(const [p,g] of L){if(g.vy)continue;const r=g.r*RS,q=prj(g.U+r*0.25,Y3(g)-r*0.9,g.V+r*0.2);ctx.beginPath();ctx.ellipse(q.x,q.y,r*q.f*1.05,Math.max(0.6,r*q.f*1.05*PR.sb),0,0,TAU);ctx.fill()}
+    for(const [p,g] of L)drawGrain(p.x,p.y,g.r*RS*p.f,g);
     // paroi extérieure avant, de part et d'autre de la coupe, avec le repère de couleur
     wall(R3,y0,y1,fr-Math.PI/2,c0,false,col);wall(R3,y0,y1,c1,fr+Math.PI/2,false,col);
     // tranches de la paroi à la coupe et rebord supérieur
-    for(const a of [c0,c1]){const A=prj(R3*Math.cos(a),y0,R3*Math.sin(a)),B=prj(R3*Math.cos(a),y1,R3*Math.sin(a));ctx.strokeStyle='#6f7a85';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}
-    ctx.strokeStyle='#8a96a1';ctx.lineWidth=2.5;ctx.beginPath();
-    {const m=40;for(let k=0;k<=m;k++){const a=c1+(TAU-(c1-c0))*k/m,p=prj(R3*Math.cos(a),y1,R3*Math.sin(a));k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}}ctx.stroke();
+    // tranche de la paroi (épaisseur) aux bords de la coupe
+    for(const a of [c0,c1]){const ca=Math.cos(a),sa=Math.sin(a);poly([prj(R3*ca,y0,R3*sa),prj((R3-3)*ca,y0,(R3-3)*sa),prj((R3-3)*ca,y1,(R3-3)*sa),prj(R3*ca,y1,R3*sa)]);ctx.fillStyle='#9aa5ae';ctx.fill();ctx.strokeStyle='#6f7a85';ctx.lineWidth=1;ctx.stroke()}
+    // joint avec le tamis du dessous et rebord roulé
+    if(i<n-1){arc3(R3+0.5,y0,fr-Math.PI/2,c0,1.6,'rgba(50,58,66,.7)');arc3(R3+0.5,y0,c1,fr+Math.PI/2,1.6,'rgba(50,58,66,.7)')}
+    lip(y1,c1,c0+TAU);
     if(lb){const a=-V3.a,p=prj(R3*Math.cos(a),y0+h/2,R3*Math.sin(a));ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';
       const tx=(t.m?fmm(t.m)+' mm':'Fond')+(sel?'  ➜':''),tw=ctx.measureText(tx).width;
       ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(p.x+14,p.y-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,p.x+21,p.y+5)}
   }
+  if(lid){ // couvercle (ouvert sur la coupe comme les tamis) et barre de serrage
+    const yl=top+3;wall(R3+1,top,yl+4,c1,c0+TAU,false,null);
+    const D=[];const m=48;for(let k=0;k<=m;k++){const a=c1+(TAU-(c1-c0))*k/m;D.push(prj((R3+1)*Math.cos(a),yl+4,(R3+1)*Math.sin(a)))}D.push(prj(0,yl+4,0));
+    poly(D);const g=ctx.createLinearGradient(D[0].x,0,D[m].x,0);g.addColorStop(0,'#c9d1d8');g.addColorStop(1,'#eef2f5');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#7d8892';ctx.lineWidth=1;ctx.stroke();
+    const A=prj(rods[0].X,yr-2,rods[0].Z),B=prj(rods[1].X,yr-2,rods[1].Z);ctx.strokeStyle='#3d464f';ctx.lineWidth=7*A.f;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.lineCap='butt';
+    const K=prj(0,yr+4,0);ctx.fillStyle='#2b3238';ctx.beginPath();ctx.ellipse(K.x,K.y,13*K.f,13*K.f*PR.sb+4,0,0,TAU);ctx.fill()}
+  for(const r of rods)if(r.d>=0)rod3(r.X,r.Z,0,yr);
   // grains qui tombent au-dessus de la colonne (versement)
   const up=[];for(const g of S.grains)if(g.on&&g.y<T[0].y0){const p=prj(g.U,Y3(g),g.V);up.push([p,g])}
   up.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of up)drawGrain(p.x,p.y,g.r*RS*p.f,g);
