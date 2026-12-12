@@ -1,6 +1,6 @@
 # Dissolution d'un sel — reprise
 
-Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.13 sur dev (1.0.11 en production depuis le 11.12.2026).
+Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.13, en production depuis le 12.12.2026.
 
 ## Organisation du code
 - Données : `CAT`, `ANI` (formule, charge, rayon *, nom, nombre d'hydratation *, couleur), `SOLT` (solubilité, tables p. 4) ; `salt()` construit formule, nom, étiquettes et stœchiométrie.
@@ -17,7 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.13 sur dev (1.
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
-- 1.0.13 (12.12.2026, correction de Pascal) : les commandes passent dans une carte « Commandes » (`section.card.cmd`) en tête du volet de gauche (lignes `.cr` : Démarrer/Pause + 1 image ; Vitesse (`.cseg`) ; Loupe (`label.ct`) + Touiller + Cristal ; Recommencer), cachée dans la vue élève. Plus de volet de droite.
+- 1.0.13 (12.12.2026, correction de Pascal, en production le 12.12) : les commandes passent dans une carte « Commandes » (`section.card.cmd`) en tête du volet de gauche (lignes `.cr` : Démarrer/Pause + 1 image ; Vitesse (`.cseg`) ; Loupe (`label.ct`) + Touiller + Cristal ; Recommencer), cachée dans la vue élève. Plus de volet de droite.
 - 1.0.12 (12.12.2026, demande de Pascal, prototype de la disposition commune) : options d'affichage en haut sous forme d'interrupteurs (`label.tg` : case cachée + `span` stylé par `:checked+span`, ids inchangés) ; commandes dans un volet de droite `aside.rail` (Animation : Démarrer/Pause, 1 image ; Vitesse ; Outils : Loupe (`label.rt`), Touiller, + Cristal ; Départ : Recommencer), caché dans la vue élève.
 - 1.0.11 (11.12.2026, demande de Pascal) : option « Eau bloquée par les ions hydratés » (`oBl`, décochée par défaut) : l'eau libre est repoussée par les ions hydratés (à dSh + 2·RO − 3) et par l'eau liée, au lieu de passer derrière.
 - 1.0.10 (11.12.2026, demande de Pascal) : H dessinés en petites boules complètes par-dessus l'O (`RHD` = 5,6, centre à `LOHD` = LOH + RH − RHD : bord extérieur des H inchangé, donc même encombrement) ; le modèle (`hp`, `RH`, `LOH`) ne change pas, seul le dessin (`hpd`) et la loupe utilisent RHD / LOHD.
