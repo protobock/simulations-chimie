@@ -2,11 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (9 décembre 2026, version 1.0.7)
+## Où on en est (12 décembre 2026, version 1.0.9)
 1.0.7 en production le 9 décembre 2026 (copie des fichiers de la simulation sur main).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.9 (Pascal) : **vue de dessus et pesée des fractions supprimées** (bouton « Peser », `drawTop`, `weave`, `drawPe`, case « Vue de dessus », `S.weighed`). La colonne occupe toute la scène (`CX0` = 310, 3D centrée `V3.cx` = 500, zoom 1,25). Commandes sur 3 colonnes. Les mentions plus bas de la vue de dessus et de la pesée sont historiques.
 - 1.0.8 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : ancienne carte Actions (Verser, Agiter, Peser, Vider) ; options du haut en interrupteurs (`label.tg`) ; cases du volet en interrupteurs (`label.tg.tgr`). Ids inchangés.
 - 1.0.7 (Pascal) : les grains couvrent le fond de chaque tamis au lieu de former un tas : `layout` (coupe) essaie 8 places sur toute la largeur, `layout3` (3D) 9 places sur tout le disque, et garde la plus basse.
 - 1.0.6 (Pascal) : **vue 3D orientable** (case « Vue 3D », cochée par défaut ; décochée = coupe 2D d'avant), dessinée à la main dans le canevas 2D (pas de WebGL ni de bibliothèque) : `prj` (perspective, lacet `V3.a`, inclinaison `V3.b`, zoom `V3.z`), tamis cylindriques `R3` = 118 avec ouverture de 103° tournée vers l'observateur (`wall`, paroi arrière intérieure, parois avant de part et d'autre, tranches, rebord, repère de couleur), toile en grille (`drawMesh3`), fond plein, plateau et socle (`box3`). Tas 3D par tamis : carte des hauteurs sur grille `G3` = 4 (`layout3`, appelée par `layout`), position (`u`,`v`) tirée des graines du grain et de `px` (le tas s'étale à l'agitation) ; grains agrandis `RS` = 1,5, triés par profondeur ; un grain en chute suit sa hauteur dans la coupe rapportée aux tamis 3D (`Y3`), et glisse en douceur vers sa nouvelle position (`U`,`V`). Glisser = tourner, molette ou pincement = zoom, clic sans glisser = choisir le tamis de la vue de dessus (`pick3`). Vue élève : angle de vue, `px`, `ty`, tamis de chaque grain et case 3D envoyés ; l'élève recalcule les tas 3D.
