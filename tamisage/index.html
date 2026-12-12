@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -193,7 +193,7 @@ const SCOL={4:'#d0342c',2:'#e07b00',1:'#2f9e44',0.5:'#2b7bd6',0.25:'#7b4fc0',0:'
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
 const W=1000,H=640;
 const CX0=310,TW=380;                      // colonne : bord gauche intérieur, largeur intérieure
-const YTOP=96,YBOT=574;                   // haut du premier tamis, bas du fond
+const YTOP=150,YBOT=574;                   // haut du premier tamis, bas du fond
 const RIM=12;                             // épaisseur des parois
 const AREA=15000;                         // surface dessinée de tout le mélange (px²)
 const SHAKE=300;                          // durée d'une agitation (images, ≈ 5 s)
@@ -276,7 +276,7 @@ let BKP={x:CX0+TW/2+45,y:100};
 function bkStep(){const b=S.bk,rem=inB();
   if(b.auto&&!b.drag){b.x+=(BKP.x-b.x)*0.12;b.y+=(BKP.y-b.y)*0.12}
   else if(!b.drag&&!(rem.length&&b.auto)){b.x+=(BKX-b.x)*0.12;b.y+=(BKY-b.y)*0.12}
-  const over=rem.length&&Math.abs(b.x-BKP.x)<70&&b.y<BKP.y+60;
+  const over=rem.length&&Math.abs(b.x-BKP.x)<80&&b.y<BKP.y+80; // 1.0.12 : zone large, atteignable même avec 5 tamis
   b.a+=((over?1.9:0)-b.a)*0.12;
   if(over&&b.a>1.25){ // les grains du haut du tas sortent par le bec
     const t=S.trays[0],k=Math.min(rem.length,Math.ceil(S.inB0.length/70));
@@ -429,7 +429,7 @@ function draw(){
   const dx=S.shake?Math.sin(S.ph)*5*Math.min(1,S.shake/20,(SHAKE-S.shake)/20+0.05):0;
   if($('o3').checked)draw3D(dx,lb,tv);else{
   ctx.save();ctx.translate(dx,0);
-  const x0=CX0-RIM,x1=CX0+TW,T0=S.trays[0],lid=S.poured&&!S.pour;
+  const x0=CX0-RIM,x1=CX0+TW,T0=S.trays[0];
   // intérieur des cadres (paroi du fond, vue en coupe)
   S.trays.forEach((t,i)=>{const gr=ctx.createLinearGradient(0,t.y0,0,t.y1);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(1,'#e2e7eb');ctx.fillStyle=gr;ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0);
     if(i===S.sel&&tv){ctx.globalAlpha=0.16;ctx.fillStyle=SCOL[t.m];ctx.fillRect(CX0,t.y0,TW,t.y1-t.y0);ctx.globalAlpha=1}}); // tamis montré en vue de dessus : intérieur teinté
@@ -455,12 +455,6 @@ function draw(){
     if(lb){ctx.font='700 15px "IBM Plex Sans",sans-serif';ctx.textAlign='left';const tx=(t.m?fmm(t.m)+' mm':'Fond')+(i===S.sel&&tv?'  ➜':''),tw=ctx.measureText(tx).width,ty=t.y1-h/2;
       ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x1+RIM+20,ty-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,x1+RIM+27,ty+5)}
   });
-  // tiges de serrage, et couvercle + barre de serrage une fois le mélange versé
-  const ytop=lid?T0.y0-22:T0.y0+10;
-  metal(x0-14,ytop,6,YBOT+8-ytop);metal(x1+RIM+8,ytop,6,YBOT+8-ytop);
-  if(lid){metal(x0-4,T0.y0-8,TW+2*RIM+8,8);ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(x0-4,T0.y0-8,TW+2*RIM+8,8);
-    ctx.fillStyle='#3d464f';ctx.beginPath();ctx.roundRect(x0-18,T0.y0-22,TW+2*RIM+40,9,4);ctx.fill();
-    ctx.beginPath();ctx.roundRect(CX0+TW/2-14,T0.y0-30,28,10,3);ctx.fill()}
   // plateau vibrant
   metal(x0-20,YBOT,TW+2*RIM+40,10);ctx.strokeStyle='#5d6873';ctx.lineWidth=0.8;ctx.strokeRect(x0-20,YBOT,TW+2*RIM+40,10);
   ctx.restore();
@@ -477,7 +471,7 @@ function draw(){
     ctx.fillStyle=S.shake?'#7ff0a0':'#4d6b57';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(S.shake?Math.ceil(S.shake/60)+' s':'0 s',bx+bw-80,YBOT+36);
   }
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',CX0+TW/2,S.trays[0].y0-14)}
-  BKP={x:CX0+TW/2+41,y:S.trays[0].y0-75};drawBk();
+  BKP={x:CX0+TW/2+41,y:Math.max(BH2+8,S.trays[0].y0-75)};drawBk();
   if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',CX0+TW/2,S.trays[0].y0-14)}
   }
 }
@@ -517,7 +511,7 @@ function layout3(t){
     const r2=r*r;for(let i=best.i0;i<=best.i1;i++)for(let j=best.j0;j<=best.j1;j++){const du=i*G3-R3-best.u,dv=j*G3-R3-best.v,d2=du*du+dv*dv;if(d2<r2){const z=best.h+Math.sqrt(r2-d2)*0.85;if(z>hm[i*N3+j])hm[i*N3+j]=z}}
     g.u=best.u;g.v=best.v;g.h3=best.h;}
 }
-function H3(){return Math.min(78,330/S.trays.length)}             // hauteur d'un tamis 3D
+function H3(){return Math.min(78,280/S.trays.length)}             // hauteur d'un tamis 3D
 function base3(i){return (S.trays.length-1-i)*H3()}               // bas du tamis i (0 = haut de la colonne)
 // hauteur 3D d'un grain : tas 3D s'il est posé, sinon sa hauteur dans la coupe rapportée aux tamis 3D
 function Y3(g){const T=S.trays,i=g.tray|0,t=T[i];
@@ -597,9 +591,6 @@ function draw3D(dx,lb,tv){
   box3(-R3-14,R3+14,-8,0,-R3-14,R3+14,sh([220,226,231]),sh([150,160,168]));
   { // ombre de la colonne sur le plateau
     const c=prj(6,0,8);const P=ring(R3+6,0,48).map(q=>({x:q.x+(c.x-prj(0,0,0).x),y:q.y+(c.y-prj(0,0,0).y)}));poly(P);ctx.fillStyle='rgba(0,0,0,.16)';ctx.fill()}
-  // tiges de serrage (gauche et droite à l'écran) : celles de derrière avant la colonne
-  const lid=S.poured&&!S.pour,yr=lid?top+20:top-6,RX=R3+16,rods=[[RX*PR.ca,RX*-PR.sa],[-RX*PR.ca,RX*PR.sa]].map(q=>({X:q[0],Z:q[1],d:prj(q[0],0,q[1]).d}));
-  for(const r of rods)if(r.d<0)rod3(r.X,r.Z,0,yr);
   // ouverture (coupe) tournée vers l'observateur : 130°
   const fr=Math.PI/2-V3.a,c0=fr-0.9,c1=fr+0.9;
   for(let i=n-1;i>=0;i--){const t=T[i],y0=base3(i),y1=y0+h,col=SCOL[t.m],sel=i===S.sel&&tv;
@@ -625,18 +616,11 @@ function draw3D(dx,lb,tv){
       const tx=(t.m?fmm(t.m)+' mm':'Fond')+(sel?'  ➜':''),tw=ctx.measureText(tx).width;
       ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(p.x+14,p.y-12,tw+14,24,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tx,p.x+21,p.y+5)}
   }
-  if(lid){ // couvercle (ouvert sur la coupe comme les tamis) et barre de serrage
-    const yl=top+3;wall(R3+1,top,yl+4,c1,c0+TAU,false,null);
-    const D=[];const m=48;for(let k=0;k<=m;k++){const a=c1+(TAU-(c1-c0))*k/m;D.push(prj((R3+1)*Math.cos(a),yl+4,(R3+1)*Math.sin(a)))}D.push(prj(0,yl+4,0));
-    poly(D);const g=ctx.createLinearGradient(D[0].x,0,D[m].x,0);g.addColorStop(0,'#c9d1d8');g.addColorStop(1,'#eef2f5');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#7d8892';ctx.lineWidth=1;ctx.stroke();
-    const A=prj(rods[0].X,yr-2,rods[0].Z),B=prj(rods[1].X,yr-2,rods[1].Z);ctx.strokeStyle='#3d464f';ctx.lineWidth=7*A.f;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.lineCap='butt';
-    const K=prj(0,yr+4,0);ctx.fillStyle='#2b3238';ctx.beginPath();ctx.ellipse(K.x,K.y,13*K.f,13*K.f*PR.sb+4,0,0,TAU);ctx.fill()}
-  for(const r of rods)if(r.d>=0)rod3(r.X,r.Z,0,yr);
   // grains qui tombent au-dessus de la colonne (versement)
   const up=[];for(const g of S.grains)if(g.on&&g.y<T[0].y0){const p=prj(g.U,Y3(g),g.V);up.push([p,g])}
   up.sort((A,B)=>A[0].d-B[0].d);for(const [p,g] of up)drawGrain(p.x,p.y,g.r*RS*p.f,g);
   const pt=prj(0,top,0);
-  BKP={x:pt.x+41,y:pt.y-95};drawBk();
+  BKP={x:pt.x+41,y:Math.max(BH2+8,pt.y-95)};drawBk();
   if(lb&&S.shake){ctx.fillStyle='#c2185b';ctx.font='700 18px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('⟷  agitation',pt.x,pt.y-60)}
   if(!S.poured&&lb){ctx.fillStyle='#5b6b76';ctx.font='15px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText('Versez le mélange ici',pt.x,pt.y-60)}
   if(!ELEVE){ctx.fillStyle='#8a99a6';ctx.font='13px "IBM Plex Sans",sans-serif';ctx.textAlign='left';ctx.fillText('Glisser : tourner · molette : zoom · clic : choisir un tamis',12,H-10)}
@@ -662,7 +646,7 @@ let BD=null;
 cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wpt(e);
   if(KNOB&&Math.hypot(p.x-KNOB.x,p.y-KNOB.y)<KNOB.r){shake();e.stopImmediatePropagation();return}
   const b=S.bk;if(inB().length&&Math.abs(p.x-b.x)<BW2+8&&Math.abs(p.y-b.y)<BH2+8){BD=e.pointerId;b.drag=true;b.auto=false;b.ox=b.x-p.x;b.oy=b.y-p.y;try{cv.setPointerCapture(e.pointerId)}catch(err){}e.stopImmediatePropagation()}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==BD)return;const p=wpt(e),b=S.bk;b.x=Math.max(40,Math.min(W-40,p.x+b.ox));b.y=Math.max(60,Math.min(H-60,p.y+b.oy));e.stopImmediatePropagation()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==BD)return;const p=wpt(e),b=S.bk;b.x=Math.max(40,Math.min(W-40,p.x+b.ox));b.y=Math.max(BH2,Math.min(H-BH2,p.y+b.oy));e.stopImmediatePropagation()});
 const bkUp=e=>{if(e.pointerId!==BD)return;BD=null;S.bk.drag=false;e.stopImmediatePropagation()};
 cv.addEventListener('pointerup',bkUp);cv.addEventListener('pointercancel',bkUp);
 cv.addEventListener('pointerdown',e=>{const p=wpt(e);
