@@ -153,7 +153,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -418,8 +418,8 @@ function diat(list){for(const m of list){const c=Math.cos(m.a)*4.6,s=Math.sin(m.
   ctx.beginPath();ctx.moveTo(m.x-c+7.6,m.y-s);ctx.arc(m.x-c,m.y-s,7.6,0,TAU);ctx.moveTo(m.x+c+7.6,m.y+s);ctx.arc(m.x+c,m.y+s,7.6,0,TAU);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=st;ctx.lineWidth=1;ctx.stroke()}}
 function drawMicro(){const pr=press(),g=pr.g,lb=$('oLb').checked;
   ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
-  ctx.fillStyle=$('oBg').checked?'#e3f0fa':'#fff';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);
-  const GAS='#fffdf6',ct=$('oCt').checked,crv=CRV();
+  const BG=$('oBg').checked?'#e3f0fa':'#fff';ctx.fillStyle=BG;ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);
+  const GAS=BG,ct=$('oCt').checked,crv=CRV();
   // poche / bulle accrochée
   ctx.fillStyle=GAS;ctx.beginPath();const yl=g.cap?WALL:g.yl;if(crv){ctx.moveTo(CX-hw(yl),yl);ctx.lineTo(CX+hw(yl),yl);ctx.lineTo(CX+RB,WALL+CD);ctx.lineTo(CX-RB,WALL+CD);ctx.closePath();ctx.fill()}
   if(g.cap){ctx.save();ctx.beginPath();ctx.rect(MX0,MY0,MX1-MX0,WALL-MY0);ctx.clip();ctx.beginPath();ctx.arc(g.cap.x,g.cap.y,g.cap.r,0,TAU);ctx.fill();if(ct){ctx.strokeStyle='#6f9fc4';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore()}
