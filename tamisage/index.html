@@ -155,7 +155,7 @@ canvas#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
 const fmm=m=>String(m).replace('.',',');
@@ -659,7 +659,7 @@ function dist2(){const q=[...PTS.values()];return Math.hypot(q[0].x-q[1].x,q[0].
 cv.addEventListener('pointermove',e=>{if(!DR||!PTS.has(e.pointerId))return;const p=wpt(e);PTS.set(e.pointerId,p);
   if(PTS.size===2){if(!DR.d0)DR.d0=dist2();V3.z=Math.max(0.6,Math.min(2.2,DR.z*dist2()/DR.d0));DR.mv=99;return}
   const dx=p.x-DR.p.x,dy=p.y-DR.p.y;DR.mv=Math.max(DR.mv,Math.hypot(dx,dy));
-  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.05,Math.min(1.35,DR.b+dy*0.006))});
+  V3.a=DR.a+dx*0.008;V3.b=Math.max(0.26,Math.min(1.35,DR.b+dy*0.006)) /* 1.0.15 : l'œil reste au-dessus du rebord du tamis du haut (vu d'en dessous, la coupe se lisait mal) */});
 const up3=e=>{if(!PTS.has(e.pointerId))return;PTS.delete(e.pointerId);
   if(DR&&DR.mv<5&&PTS.size===0){const i=pick3(DR.p);if(i>=0){S.sel=i;S.tv=null}}if(PTS.size===0)DR=null};
 cv.addEventListener('pointerup',up3);cv.addEventListener('pointercancel',up3);
