@@ -3,7 +3,7 @@
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
 ## Où on en est (12 décembre 2026, version 1.0.16)
-1.0.7 en production le 9 décembre 2026 (copie des fichiers de la simulation sur main).
+1.0.16 en production le 12 décembre 2026 (copie des fichiers de la simulation sur main).
 Créée le 8.12.2026. Version 1.0.2 en production le 8 décembre 2026 (https://simulations.truan.ch/tamisage/). Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
