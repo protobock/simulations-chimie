@@ -182,7 +182,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -397,22 +397,30 @@ const GS=[],NBS=[];
   for(let y=SURF+13;y<MY1+12;y+=dy,row++)for(let x=MX0+12+(row%2?SP/2:0);x<MX1-8;x+=SP)
     GS.push({x:x+(r()-.5)*6,y:y+(r()-.5)*(row?6:2),a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8});
   for(let i=0;i<GS.length;i++)for(let j=i+1;j<GS.length;j++){const d=Math.hypot(GS[i].x-GS[j].x,GS[i].y-GS[j].y);if(d<SP*1.2)NBS.push([i,j,r()*TAU,.3+r()*.5])}})();
-const newMS=()=>({g:[],d:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
+const newMS=()=>({g:[],d:[],k:[],b:null,holes:[],fx:[],ph:0,mt:0,cool:0,nx:1});
 const AGVs=()=>0.2+Math.max(0,S.T)/100,AGAs=()=>Math.max(0,S.T)/100;
 const isFastS=i=>hsh(i+5000,Math.floor(MS.ph/0.6+GS[i].p1))<fastF(S.T);
 const easeO=u=>1-Math.pow(1-clamp(u,0,1),3);
-function cavR(b){return b.ph==='rise'?b.r:b.r*(1-easeO((MS.mt-b.t0)/0.8))}
-function lposS(i){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b;
-  const p={x:q.x+A1*Math.sin(0.8*q.f1*ph+q.p1)+A2*Math.sin(6.5*q.f2*ph+q.p2),y:q.y+A1*Math.sin(0.7*q.f2*ph+q.p2)+A2*Math.sin(7.1*q.f1*ph+q.p3)};
+function cavR(b){return b.ph==='rise'?b.r:b.r*(1-easeO((MS.mt-b.t0)/0.6))}  // le trou se comble vite (0,6 s) par le liquide d'en dessous
+// molécules parties dans la pellicule, les gouttelettes ou le jet (1.0.12) : leur place se referme (« puits » qui attire les voisines,
+// aire d'une molécule) ; quand une gouttelette retombe, ses molécules reprennent une place et le puits se rouvre pendant qu'elles y arrivent
+let SKL=[],SKM=new Map();
+function sinkS(e){return e.o?easeO((MS.mt-e.t)/0.3):1-easeO((MS.mt-e.t)/0.35)}
+function lposS(i){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=MS.b,me=SKM.get(i);
+  if(me&&me.o)return null;
+  let rx=q.x,ry=q.y;for(const e of SKL){if(e.i===i)continue;const Q=GS[e.i],dx=rx-Q.x,dy=ry-Q.y,d2=dx*dx+dy*dy;if(d2>90000||d2<1)continue;
+    const k=Math.sqrt(Math.max(0,d2-sinkS(e)*(Q.y<SURF+40?400:200))/d2);rx=Q.x+dx*k;ry=Q.y+dy*k}
+  const p={x:rx+A1*Math.sin(0.8*q.f1*ph+q.p1)+A2*Math.sin(6.5*q.f2*ph+q.p2),y:ry+A1*Math.sin(0.7*q.f2*ph+q.p2)+A2*Math.sin(7.1*q.f1*ph+q.p3)};
   if(p.y<SURF+9)p.y=SURF+9+(p.y-SURF-9)*0.3;                       // la couche du haut reste à la surface
   if(b){const R=cavR(b);if(R>0.5)mapOut(p,b.x,b.y,R);
     if(b.ph==='rise'){if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null;if(FSET&&FSET.has(i))return null} // molécules de la pellicule : dessinées par filmPts ; dôme : dessiné par filmPts
     else{const e=easeO((MS.mt-b.t0)/0.3);                          // pellicule rompue : elle se retire vers le bord du trou et retombe
-      if(p.y<SURF+9){if(e<1&&Math.abs(p.x-b.x)<R+34)return null;p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
+      if(p.y<SURF+9){p.y=lerp(p.y,SURF+9,e);const w=R*0.95;if(Math.abs(p.x-b.x)<w)p.x=b.x+Math.sign(p.x-b.x||1)*w}
       if(Math.hypot(p.x-b.x,p.y-b.y)<R-4)return null}}
+  if(me){const e=easeO((MS.mt-me.t)/0.35);p.x=lerp(me.fx,p.x,e);p.y=lerp(me.fy,p.y,e)}
   return p}
 function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
-function sstep(dt){MS.mt+=dt;MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
+function sstep(dt){MS.mt+=dt;setF();MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
   // une bulle de vapeur arrive par le bas quand l'eau bout
   MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0){const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
     const n=Math.round(Math.PI*r*r*2.1e-4*(P/1013)*(373/Tk));
@@ -442,17 +450,20 @@ function sstep(dt){MS.mt+=dt;MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+
     if(m.y>SURF-8&&!inCav){m.vy=-Math.abs(m.vy);m.y=Math.min(oy,SURF-8)}
     if(inDome(m.x,m.y)){m.x=ox;m.y=oy;const a=Math.atan2(m.y-B.y,m.x-B.x)+(Math.random()-.5);m.vx=Math.cos(a)*v;m.vy=Math.sin(a)*v}}
   // éclaboussures (gouttelettes d'eau liquide) : chute libre, rejoignent la surface
-  for(const d of MS.d){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.w*dt;if(d.vy>0&&d.y>SURF+4){d.dead=1;MS.fx.push({x:d.x,y:SURF+2,t:MS.mt,k:'s'})}if(d.x<MX0-30||d.x>MX1+30)d.dead=1}
+  for(const d of MS.d){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.w*dt;if(d.x<MX0+12)d.vx=Math.abs(d.vx);if(d.x>MX1-12)d.vx=-Math.abs(d.vx);
+    if(d.vy>0&&d.y>SURF+4){d.dead=1;MS.fx.push({x:d.x,y:SURF+2,t:MS.mt,k:'s'});const c=Math.cos(d.a),sn=Math.sin(d.a);
+      for(const o of d.m){const e=SKM.get(o[3]);if(e){e.o=0;e.t=MS.mt;e.fx=d.x+o[0]*c-o[1]*sn;e.fy=Math.max(SURF+4,d.y+o[0]*sn+o[1]*c)}}}}  // la gouttelette rejoint le liquide
   MS.d=MS.d.filter(d=>!d.dead);
   MS.g=MS.g.filter(m=>!m.dead);MS.holes=MS.holes.filter(h=>MS.mt-h[1]<2.2);MS.fx=MS.fx.filter(f=>MS.mt-f.t<1)}
 // pellicule d'eau au-dessus de la bulle (dôme) : 2 couches de molécules, puis 1 seule quand elle s'amincit
 // pellicule d'eau au-dessus de la bulle (1.0.11) : un nombre fixe de molécules du liquide (choisies quand la bulle approche de la surface),
 // réparties le long du dôme ; quand la bulle sort, le dôme s'allonge et elles passent continûment de 2 couches à 1 seule (rien ne disparaît)
 let FSET=null;
-const setF=()=>{const b=MS.b;FSET=b&&b.film?new Set(b.film):null};
+const setF=()=>{const b=MS.b;FSET=b&&b.film?new Set(b.film):null;MS.k=MS.k.filter(e=>e.o||MS.mt-e.t<0.35);SKL=MS.k;SKM=new Map(MS.k.map(e=>[e.i,e]))};
+const sinkOut=i=>{if(!SKM.has(i)){const e={i,t:MS.mt,o:1};MS.k.push(e);SKM.set(i,e)}};
 function filmTake(b){FSET=null;const c=[];
   for(let i=0;i<GS.length;i++){const p=lposS(i);if(!p)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(p.y<b.y&&d<b.r+38&&Math.abs(p.x-b.x)<b.r*0.95)c.push([Math.atan2(p.y-b.y,p.x-b.x),i,p.x,p.y])}
-  c.sort((u,v)=>u[0]-v[0]);b.film=c.map(q=>q[1]);b.fs=c.map(q=>[q[2],q[3]]);b.f0=MS.mt;setF()}
+  c.sort((u,v)=>u[0]-v[0]);b.film=c.map(q=>q[1]);b.fs=c.map(q=>[q[2],q[3]]);b.f0=MS.mt;setF();for(const i of b.film)sinkOut(i)}
 function filmPts(b){const P=[];if(!b||!b.film||b.ph!=='rise')return P;const N=b.film.length;if(!N)return P;
   const rr=b.r+10,yl=SURF+24,sa=clamp((b.y-yl)/rr,-1,1),a1=Math.max(0.35,Math.acos(sa)),len=2*a1*rr;   // demi-angle du dôme au-dessus de la surface
   const lay=clamp(N*17/len,1,2),t=lay-1,e=easeO((MS.mt-b.f0)/0.5);
@@ -462,13 +473,13 @@ function filmPts(b){const P=[];if(!b||!b.film||b.ph!=='rise')return P;const N=b.
     P.push({x,y,a:q+0.5*Math.sin(MS.ph*3+q),i:b.film[j]})}
   return P}
 function splash(b){const F=filmPts({...b,ph:'rise'});    // la pellicule se déchire en gouttelettes de 2 à 4 molécules (toutes ses molécules)
-  for(const p of F)MS.holes.push([p.i,MS.mt+0.6]);b.film=null;setF();
+  b.film=null;setF();
   for(let i=0;i<F.length;){const n=2+Math.floor(Math.random()*3),c=F.slice(i,i+n);i+=n;const cx=c.reduce((s,p)=>s+p.x,0)/c.length,cy=c.reduce((s,p)=>s+p.y,0)/c.length;
-    const a=Math.atan2(cy-b.y,cx-b.x),v=200+Math.random()*220;MS.d.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-180,a:0,w:(Math.random()-.5)*4,m:c.map(p=>[p.x-cx,p.y-cy,p.a])})}}
+    const a=Math.atan2(cy-b.y,cx-b.x),v=200+Math.random()*220;MS.d.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-180,a:0,w:(Math.random()-.5)*4,m:c.map(p=>[p.x-cx,p.y-cy,p.a,p.i])})}}
 function jet(x){ // les gouttes du jet sont des molécules prises au fond du trou (elles réapparaissent ensuite dans le liquide)
-  const c=[];for(let i=0;i<GS.length;i++){if(MS.holes.some(h=>h[0]===i))continue;const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);for(const q of c.slice(0,7))MS.holes.push([q[1],MS.mt+0.6]);
+  setF();const c=[];for(let i=0;i<GS.length;i++){if(SKM.has(i))continue;const p=lposS(i);if(p)c.push([Math.hypot(p.x-x,p.y-SURF-30),i])}c.sort((u,v)=>u[0]-v[0]);const id=c.slice(0,7).map(q=>q[1]);id.forEach(sinkOut);let t=0;
 for(let i=0;i<2;i++){const n=3+i;MS.d.push({x:x+(Math.random()-.5)*6,y:SURF+4,vx:(Math.random()-.5)*60,vy:-(560+120*i),a:0,w:(Math.random()-.5)*3,
-  m:Array.from({length:n},(_,j)=>[(j%2)*15-7,-j*13+n*6,Math.random()*TAU])})}}
+  m:Array.from({length:n},(_,j)=>[(j%2)*15-7,-j*13+n*6,Math.random()*TAU,id[t++]])})}}
 function drawSurf(){setF();const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').checked?'#e3f0fa':'#fff',b=MS.b;
   ctx.save();ctx.beginPath();ctx.roundRect(MX0,MY0,MX1-MX0,MY1-MY0,12);ctx.clip();
   ctx.fillStyle='#fff';ctx.fillRect(MX0,MY0,MX1-MX0,MY1-MY0);ctx.fillStyle=BG;ctx.fillRect(MX0,SURF,MX1-MX0,MY1-SURF);
