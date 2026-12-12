@@ -10,7 +10,7 @@
 | `chateau-eau/` | utilisable, en production | 1.0.13 | `docs/chateau-eau/` |
 | `tamisage/` | utilisable, en production | 1.0.7 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.13 | `docs/centrifugation/` |
-| `ebullition/` | utilisable, en production | 1.0.6 | `docs/ebullition/` |
+| `ebullition/` | utilisable, en production | 1.0.7 | `docs/ebullition/` |
 | `distillation/` | en développement (dev) | 1.0.1 | `docs/distillation/` |
 | `dissolution/` | utilisable, en production | 1.0.11 | `docs/dissolution/` |
 
