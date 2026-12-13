@@ -126,6 +126,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
 #obs i{color:#2b4f73;font-style:normal;font-weight:600}
 #cmas[hidden],#csol[hidden]{display:none}
+.zo{display:none}.tabg .zo{display:inline-flex}
 .ftab td:first-child{text-align:left}
 </style>
 </head>
@@ -141,7 +142,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <main class="app" id="app">
 <div class="top">
   <h1>Extraction solide-liquide<span class="ver" id="ver"></span></h1>
-  <span style="margin-right:auto"></span>
+  <div class="tabs" id="tabs"><button data-t="b" class="on">Bécher</button><button data-t="g">Gros plan</button></div>
   <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
   <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
   <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
@@ -190,13 +191,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg"><input type="checkbox" id="oM"><span>Masses</span></label>
     <label class="tg"><input type="checkbox" id="oS"><span>Solubilités</span></label>
     <label class="tg"><input type="checkbox" id="oX"><span>Explications</span></label>
+    <label class="tg zo" title="Gros plan : en fausses couleurs, là où la solution est plus concentrée que dans le reste du bécher (même pour un soluté incolore)"><input type="checkbox" id="oC"><span>Concentration (fausses couleurs)</span></label>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
 </div>
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,DEG=Math.PI/180;
@@ -264,7 +266,7 @@ function settle(n){for(let i=0;i<n;i++)physics(1/120)}
 
 /* ---------- État ---------- */
 function reset(){mkVessels();FREE=[];spawnMix();G.V=50;G.sv=SVI;
-  S={ph:'prep',st:'',t:0,T:0,stir:false,ext:1,prod:[],from:null,Qs:0,dr:0,ev:0,hold:0};settle(240);ui()}
+  S={ph:'prep',st:'',t:0,T:0,stir:false,ext:1,prod:[],from:null,Qs:0,dr:0,ev:0,hold:0,mx0:null};settle(240);zLayout();ZF={};ZK='';ZR={};ui()}
 function wsolids(v){const o={};for(const p of PS)if(p.v===v)o[p.s]=(o[p.s]||0)+p.m;return o}
 
 /* ---------- Pas de simulation ---------- */
@@ -295,7 +297,7 @@ function update(dt){S.T+=dt;for(const v of Object.values(VES))level(v);let qB=0,
   let dr=0;if(F.V>0){dr=Math.min(F.V,(0.16*F.V+0.25)*dt);transfer(F,E,dr)}S.dr=dr/dt;
   const q=qG+qB+qE;S.Qs+=(q/dt-S.Qs)*Math.min(1,dt*8);
   for(const v of Object.values(VES))level(v);
-  physics(dt)}
+  physics(dt);if(TAB==='g')zStep(dt);else ZK=''}
 
 /* dissolution et mouvement des grains */
 function physics(dt){const stir=S&&S.stir&&S.ph==='mix';const byV={B:[],F:[],C:[]};
@@ -335,7 +337,7 @@ function grow(k,dm){const si=SOL.findIndex(s=>s.k===k),s=SOL[si],mg=s.m/s.N,L=PS
 
 /* ---------- Actions ---------- */
 function act(a){if(ELEVE)return;
-  if(a==='pour'&&S.ph==='prep'){S.ph='pour';S.from=[G.x,G.y,0];go('mv')}
+  if(a==='pour'&&S.ph==='prep'){S.mx0=wsolids('B');S.ph='pour';S.from=[G.x,G.y,0];go('mv')}
   else if(a==='stir'&&S.ph==='mix'){S.stir=!S.stir}
   else if(a==='filt'&&S.ph==='mix'){S.stir=false;S.ph='filt';S.hold=0;S.from=[B.x,B.y,0];go('mv')}
   else if(a==='evap'&&S.ph==='filtre'&&E.V>0.5){S.ph='evap';S.from=[E.x,E.y,0];go('mv')}
@@ -389,6 +391,7 @@ function grad(v,side,vals,step,lbl){inLocal(v,()=>{ctx.strokeStyle='rgba(60,80,9
 function stream(v,tgt,q){if(q<0.05)return;const l=toW(v,v.lip[0],v.lip[1]);ctx.strokeStyle=liqCol(v.V>0.05?v:{V:1,ms:{},sv:v.sv,path:1},1.2);
   ctx.lineWidth=clamp(1.2+q*0.45,1.2,7);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(l[0]+(tgt[0]-l[0])*0.15+4,l[1]+12,tgt[0],tgt[1]);ctx.stroke()}
 function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);
+  if(TAB==='g'){drawZoom();return}
   for(const v of Object.values(VES))level(v);
   // paillasse
   ctx.fillStyle='#eef2f4';ctx.fillRect(-400,BENCH,W+800,H-BENCH+400);ctx.fillStyle='#c9d3da';ctx.fillRect(-400,BENCH,W+800,4);
@@ -434,6 +437,94 @@ function labels(){const lb=$('oLb').checked,ms=$('oM').checked;if(!lb&&!ms)retur
 const STEPS={prep:'Choisir le solvant, puis « Verser le solvant »',pour:'Versement du solvant…',mix:'Agiter, observer, puis « Filtrer »',filt:'Filtration…',
   filtre:'« Évaporer » le filtrat, ou « Reprendre le résidu » avec un autre solvant',evap:'Évaporation du solvant (temps accéléré)…',sec:'Solvant évaporé : « Reprendre le résidu » ou « Recommencer »'};
 function banner(){txt('Extraction '+S.ext+' · '+SV[S.ph==='prep'?G.sv:B.sv].n,24,VY+34,{s:22,b:1,c:'#13212b'});txt(STEPS[S.ph]||'',24,VY+60,{s:15,c:'#5b6b76'})}
+
+/* ---------- Onglet « Gros plan » : fond du bécher à l'échelle semi-micro (≈ 4 mm de large) ---------- */
+// Grille de concentration (g/L) par soluté : surface des grains saturée, diffusion, transport par l'agitation,
+// descente de la solution concentrée (plus dense) sans agitation, haut de la zone = solution du bécher.
+let TAB='b';
+const ZX0=60,ZY0=180,ZX1=1140,ZY1=700,ZD=10,GX=(ZX1-ZX0)/ZD,GY=(ZY1-ZY0)/ZD,ZMM=270;  // 270 px = 1 mm
+const ZSZ={I2:[[170,0.32]],sable:[[100,0.9],[82,0.95]],NaCl:[[118,0.9],[92,0.9]],CuSO4:[[150,0.72]]};  // largeur (px), hauteur relative
+let ZG=[],ZF={},ZM=null,ZR={},ZK='';
+function zLayout(){ZG=[];let L=[];SOL.forEach((s,i)=>{if(SEL[i])ZSZ[s.k].forEach(d=>L.push({s:i,w:d[0],h:d[1]}))});
+  // ordre mélangé mais fixe
+  L.sort((a,b)=>((a.s*7+a.w)%5)-((b.s*7+b.w)%5));const tot=L.reduce((a,g)=>a+g.w,0),gap=(ZX1-ZX0-tot)/(L.length+1);let x=ZX0+gap;
+  L.forEach((g,j)=>{const sh=SOL[g.s].sh,P=[];
+    if(sh==='r')for(let k=0;k<12;k++){const t=k/12*TAU,rr=0.5+0.07*Math.sin(3*t+j)+0.04*Math.cos(5*t+2*j);P.push([rr*Math.cos(t),rr*g.h*Math.sin(t)])}
+    else if(sh==='c')P.push([-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]);
+    else if(sh==='f')P.push([-.5,0],[-.38,-.5],[.36,-.5],[.5,0],[.38,.5],[-.36,.5]);
+    else P.push([-.5,.5],[-.28,-.5],[.5,-.5],[.28,.5]);
+    if(sh!=='r')P.forEach(p=>p[1]*=g.h);
+    ZG.push({s:g.s,cx:x+g.w/2,w:g.w,h:g.w*g.h,P,rot:sh==='c'?0.06*(j%2?1:-1):0});x+=g.w+gap})}
+function zGeom(g){const f=Math.cbrt(clamp(ZR[g.s]===undefined?1:ZR[g.s],0,1)),w=g.w*f,h=g.h*f;   // le grain rapetisse avec la masse restante
+  return {f,pts:g.P.map(p=>{const q=rotp(g.rot,p[0]*w,p[1]*w);return [g.cx+q[0],ZY1-h/2-1+q[1]]}),w,h}}
+function pip(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function zRatios(){ZR={};const o=wsolids('B');SOL.forEach((s,i)=>{if(!SEL[i])return;const m0=S.mx0&&S.mx0[i];ZR[i]=S.ph==='prep'?(o[i]?1:0):m0?(o[i]||0)/m0:0})}
+function zMask(){ZM=new Int8Array(GX*GY).fill(-1);for(const g of ZG){const G=zGeom(g);if(G.f<0.02)continue;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of G.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  for(let j=Math.max(0,Math.floor((y0-ZY0)/ZD));j<=Math.min(GY-1,Math.floor((y1-ZY0)/ZD));j++)for(let i=Math.max(0,Math.floor((x0-ZX0)/ZD));i<=Math.min(GX-1,Math.floor((x1-ZX0)/ZD));i++)
+    if(pip(G.pts,ZX0+(i+.5)*ZD,ZY0+(j+.5)*ZD))ZM[j*GX+i]=g.s}}
+function zKeys(){return SOL.map((s,i)=>i).filter(i=>SEL[i]&&B.V>0.5&&SOLU[SOL[i].k][B.sv]>0).map(i=>SOL[i].k)}
+function zStep(dt){zRatios();const ks=zKeys(),key=ks.join()+'|'+B.sv+'|'+S.ext;
+  if(!ks.length||!(S.ph==='mix'||S.ph==='pour')){ZF={};ZK='';return}
+  const cB={};for(const k of ks)cB[k]=(B.ms[k]||0)/(B.V/1000);
+  if(key!==ZK){ZK=key;ZF={};for(const k of ks)ZF[k]=new Float32Array(GX*GY).fill(cB[k])}
+  zMask();const stir=S.stir&&S.ph==='mix',T=S.T,om=TAU*1.3,n=GX*GY;
+  // vitesse (px/s) : agitation + descente de la solution dense
+  const U=new Float32Array(n),V=new Float32Array(n);
+  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const c=j*GX+i,yy=(GY-j-0.5)/GY,xx=i/GX;let u=0,v=0;
+    if(stir){u=yy*(260*Math.sin(om*T)+120*Math.sin(TAU*1.7*xx+0.9*T)*Math.cos(Math.PI*yy));v=-110*Math.cos(TAU*1.7*xx+0.9*T)*Math.sin(Math.PI*yy)*yy}
+    let ex=0;for(const k of ks)ex+=ZF[k][c]-cB[k];v+=Math.min(45,Math.max(0,ex*0.35));U[c]=u;V[c]=v}
+  const sub=Math.max(1,Math.ceil(dt*350*4/ZD/ZD)),h=dt/sub,Dk=350*h/(ZD*ZD);
+  for(const k of ks){const cs=SOLU[k][B.sv],si=SOL.findIndex(s=>s.k===k);let a=ZF[k],b=new Float32Array(n);
+    // transport (semi-lagrangien)
+    for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const c=j*GX+i;let x=i-U[c]*dt/ZD,y=j-V[c]*dt/ZD;x=clamp(x,0,GX-1.001);y=clamp(y,0,GY-1.001);
+      const i0=x|0,j0=y|0,fx=x-i0,fy=y-j0,p=j0*GX+i0;b[c]=(a[p]*(1-fx)+a[p+1]*fx)*(1-fy)+(a[p+GX]*(1-fx)+a[p+GX+1]*fx)*fy}
+    a=b;
+    for(let s=0;s<sub;s++){b=new Float32Array(n);
+      for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const c=j*GX+i,m=ZM[c];if(m===si){b[c]=cs;continue}
+        const l=i>0&&ZM[c-1]<0?a[c-1]:a[c],r=i<GX-1&&ZM[c+1]<0?a[c+1]:a[c],u=j>0?a[c-GX]:cB[k],d=j<GY-1&&ZM[c+GX]<0?a[c+GX]:a[c];
+        b[c]=a[c]+Dk*(l+r+u+d-4*a[c])}
+      a=b}
+    const rl=stir?Math.min(1,0.9*dt):0.004*dt,ru=Math.min(1,(stir?0.9:0.5)*dt);for(let c=0;c<n;c++){if(ZM[c]===si)continue;a[c]+=(cB[k]-a[c])*(a[c]<cB[k]?ru:rl);if(a[c]>cs)a[c]=cs;if(a[c]<0)a[c]=0}
+    for(let i=0;i<GX;i++)a[i]=cB[k];ZF[k]=a}}
+const ZOC=document.createElement('canvas');ZOC.width=GX;ZOC.height=GY;const zox=ZOC.getContext('2d'),ZFC={I2:[194,24,91],NaCl:[230,120,0],CuSO4:[30,90,220]};
+function drawZoom(){const ks=Object.keys(ZF),dry=!(B.V>0.5),fc=$('oC').checked;
+  ctx.fillStyle='#eef2f4';ctx.fillRect(-400,ZY1,W+800,400);
+  if(!dry&&(S.ph==='mix'||S.ph==='pour')){const im=zox.createImageData(GX,GY),d=im.data,n=GX*GY,ri=new Float32Array(n);
+    for(const k of ks){const cs=SOLU[k][B.sv];for(let c=0;c<n;c++)ri[c]+=ZF[k][c]/Math.max(cs,1)}
+    for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const c=j*GX+i;let r=226,g=240,b=250;
+      if(fc){for(const k of ks){const cs=SOLU[k][B.sv],cb=(B.ms[k]||0)/(B.V/1000),t=cs-cb>0.02*cs?clamp((ZF[k][c]-cb)/(cs-cb),0,1):0,q=ZFC[k];r+=(q[0]-r)*t*0.85;g+=(q[1]-g)*t*0.85;b+=(q[2]-b)*t*0.85}}
+      else{const A=[0,0,0];for(const k of ks){const e=EPS[k]&&EPS[k][B.sv];if(e)for(let q=0;q<3;q++)A[q]+=e[q]*ZF[k][c]*0.45}r*=Math.pow(10,-A[0]);g*=Math.pow(10,-A[1]);b*=Math.pow(10,-A[2]);
+        // stries : la solution concentrée dévie la lumière (indice de réfraction plus grand)
+        const gx=(i>0&&i<GX-1?ri[c+1]-ri[c-1]:0)+(j>0&&j<GY-1?ri[c+GX]-ri[c-GX]:0),sh=clamp(1+2.2*gx,0.72,1.12);r*=sh;g*=sh;b*=sh}
+      d[4*c]=r;d[4*c+1]=g;d[4*c+2]=b;d[4*c+3]=255}
+    zox.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(ZOC,ZX0,ZY0,ZX1-ZX0,ZY1-ZY0)}
+  else{ctx.fillStyle=dry&&S.ph==='prep'?'#fbfcfd':'#f6f8f9';ctx.fillRect(ZX0,ZY0,ZX1-ZX0,ZY1-ZY0)}
+  // grains
+  const show=S.ph==='prep'||S.ph==='pour'||S.ph==='mix';
+  if(show)for(const g of ZG){const G=zGeom(g);if(G.f<0.02)continue;const s=SOL[g.s];let y0=1e9;for(const p of G.pts)y0=Math.min(y0,p[1]);
+    path(G.pts,true);let fl;const xm=g.cx,yt=y0,yb=ZY1;
+    if(s.sh==='r'){fl=ctx.createRadialGradient(xm-G.w*0.15,yt+G.h*0.3,2,xm,(yt+yb)/2,G.w*0.6);fl.addColorStop(0,'#eadcb9');fl.addColorStop(1,'#b8996a')}
+    else if(s.sh==='c'){fl=ctx.createLinearGradient(xm-G.w/2,yt,xm+G.w/2,yb);fl.addColorStop(0,'rgba(255,255,255,.96)');fl.addColorStop(1,'rgba(225,232,238,.96)')}
+    else if(s.sh==='f'){fl=ctx.createLinearGradient(xm,yt,xm,yb);fl.addColorStop(0,'#6b5a86');fl.addColorStop(0.4,'#2f2939');fl.addColorStop(1,'#1d1924')}
+    else{fl=ctx.createLinearGradient(xm-G.w/2,yt,xm+G.w/2,yb);fl.addColorStop(0,'#5aa6f0');fl.addColorStop(1,'#1f5fb0')}
+    ctx.fillStyle=fl;ctx.fill();ctx.lineJoin='round';ctx.strokeStyle=s.sh==='c'?'#8e9ba5':s.sh==='x'?'#9cc8f5':s.sh==='f'?'#8a77ad':'#8f7550';ctx.lineWidth=2;ctx.stroke();
+    if(s.sh==='r'){ctx.fillStyle='rgba(120,95,60,.35)';for(let k=0;k<7;k++){const a=k*2.4+g.cx,rr=0.28*G.w*((k*37%10)/10);ctx.beginPath();ctx.arc(xm+rr*Math.cos(a),(yt+yb)/2+rr*Math.sin(a)*G.h/G.w,1.8*G.f+0.5,0,TAU);ctx.fill()}}
+    if($('oLb').checked)txt(s.n,xm,yt-10,{s:15,a:'center',b:1,c:'#33424d'})}
+  // cadre, barre d'échelle, textes
+  ctx.strokeStyle='#aebac3';ctx.lineWidth=2;ctx.strokeRect(ZX0,ZY0,ZX1-ZX0,ZY1-ZY0);ctx.fillStyle='#c9d3da';ctx.fillRect(ZX0,ZY1,ZX1-ZX0,5);
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(ZX0+14,ZY0+12,ZMM/2+24,36);ctx.fillStyle='#13212b';ctx.fillRect(ZX0+26,ZY0+36,ZMM/2,4);txt('0,5 mm',ZX0+26+ZMM/4,ZY0+30,{s:13,a:'center',b:1});
+  txt('Gros plan du fond du bécher (≈ 4 mm de large)'+(B.V>0.5&&show?' · '+SV[B.sv].n:''),24,VY+34,{s:22,b:1,c:'#13212b'});
+  let msg='';if(S.ph==='prep')msg='Grains secs, dans l\'air : verser le solvant';else if(S.ph==='filt'||S.ph==='filtre'||S.ph==='evap'||S.ph==='sec')msg='Le bécher a été vidé (filtration) : voir l\'onglet Bécher';
+  else msg=S.stir&&S.ph==='mix'?'Agitation en cours':'Sans agitation';txt(msg,24,VY+50,{s:15,c:'#5b6b76'});
+  if($('oX').checked&&show&&!dry){const L=[];const sat=Object.keys(ZF).length;
+    if(sat)L.push('Au contact des grains qui se dissolvent, la solution est saturée'+(fc?'':' (stries, couleur)')+'.');
+    if(sat)L.push(S.stir&&S.ph==='mix'?'L\'agitation emporte cette solution et amène du solvant neuf : dissolution rapide.':'Sans agitation, la solution concentrée (plus dense) descend et reste au fond : dissolution lente.');
+    else L.push('Aucun de ces solides ne se dissout dans ce solvant.');
+    ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(ZX1-560,ZY0+10,548,12+L.length*20);L.forEach((t,i)=>txt(t,ZX1-552,ZY0+28+i*20,{s:14,c:'#2b4f73'}))}}
+function zEnc(){const o={};for(const k in ZF){const cs=SOLU[k][B.sv],a=ZF[k],u=new Uint8Array(a.length);for(let c=0;c<a.length;c++)u[c]=Math.round(clamp(a[c]/cs,0,1)*255);
+  let s='';for(let c=0;c<u.length;c+=4096)s+=String.fromCharCode.apply(null,u.subarray(c,c+4096));o[k]=btoa(s)}return o}
+function zDec(o){ZF={};for(const k in o){const cs=SOLU[k][B.sv],s=atob(o[k]),a=new Float32Array(s.length);for(let c=0;c<s.length;c++)a[c]=s.charCodeAt(c)/255*cs;ZF[k]=a}}
 
 /* ---------- Volet ---------- */
 const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
@@ -496,6 +587,8 @@ $('gs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{SEL[i]=!SEL[i];
 $('gv').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(S.ph!=='prep')return;SVI=i;G.sv=i;ui()});
 $('bpour').onclick=()=>act('pour');$('bstir').onclick=()=>act('stir');$('bfilt').onclick=()=>act('filt');$('bevap').onclick=()=>act('evap');$('bres').onclick=()=>act('res');
 $('breset').onclick=()=>reset();
+function setTab(t){TAB=t;document.documentElement.classList.toggle('tabg',t==='g');$('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('bplay').onclick=()=>{PAUSE=!PAUSE;ui()};
 $('bstep').onclick=()=>{STEP=12;PAUSE=true;ui()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
@@ -511,15 +604,15 @@ if(ELEVE)document.documentElement.classList.add('eleve');
 function showPtr(v){const d=$('eptr');let q=null,r;
   if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['oLb','oM','oS','oX'];
+const CBX=['oLb','oM','oS','oX','oC'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r4=v=>Math.round(v*1e4)/1e4;
 function elState(){const vs={};for(const k in VES){const v=VES[k];vs[k]=[r1(v.x),r1(v.y),r4(v.a),r4(v.V),v.ms,v.sv,r4(v.strat)]}
-  return JSON.stringify({cb:CBX.map(id=>$(id).checked),sel:SEL,ptr:PTR,S:{ph:S.ph,st:S.st,T:r4(S.T),stir:S.stir,ext:S.ext,Qs:r4(S.Qs),dr:r4(S.dr),ev:r4(S.ev)},vs,
+  if(TAB==='g')zRatios();return JSON.stringify({tab:TAB,zr:ZR,zf:TAB==='g'?zEnc():null,cb:CBX.map(id=>$(id).checked),sel:SEL,ptr:PTR,S:{ph:S.ph,st:S.st,T:r4(S.T),stir:S.stir,ext:S.ext,Qs:r4(S.Qs),dr:r4(S.dr),ev:r4(S.ev)},vs,
     p:PS.map(p=>[p.v,r1(p.x),r1(p.y),r4(p.r),p.s,p.ci,r4(p.rot),r4(p.m),r4(p.m0)])})}
-function elApply(d){CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SEL=d.sel;Object.assign(S,d.S);
+function elApply(d){CBX.forEach((id,i)=>$(id).checked=d.cb[i]);const nl=SEL.join()!==d.sel.join();SEL=d.sel;Object.assign(S,d.S);if(nl)zLayout();setTab(d.tab);ZR=d.zr;
   for(const k in d.vs){const v=VES[k],a=d.vs[k];v.x=a[0];v.y=a[1];v.a=a[2];v.V=a[3];v.ms=a[4];v.sv=a[5];v.strat=a[6]}
-  PS=d.p.map(a=>({v:a[0],x:a[1],y:a[2],r:a[3],s:a[4],ci:a[5],rot:a[6],m:a[7],m0:a[8],r0:a[3]}));FREE=PS.filter(p=>!p.v);showPtr(d.ptr)}
+  if(d.zf)zDec(d.zf);PS=d.p.map(a=>({v:a[0],x:a[1],y:a[2],r:a[3],s:a[4],ci:a[5],rot:a[6],m:a[7],m0:a[8],r0:a[3]}));FREE=PS.filter(p=>!p.v);showPtr(d.ptr)}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
     if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
@@ -548,7 +641,7 @@ if(!ELEVE){
 solTable();resize();reset();requestAnimationFrame(loop);
 window.__S=()=>S;window.__el=()=>elState();window.__elA=s=>elApply(JSON.parse(s));window.__V=()=>VES;window.__P=()=>PS;window.__act=act;window.__run=(sec)=>{for(let i=0;i<sec*120;i++)update(1/120)}; // pour les tests
 // repères de l'écriture à la main (voir plus bas)
-const INKZ={sc:()=>({el:cv,k:'',tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
+const INKZ={sc:()=>({el:cv,k:TAB,tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
 // ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
 // Chaque trait est ancré dans le repère du contenu sous le centre de son cadre, pas en pixels d'écran, pour rester au même
 // endroit quelle que soit la taille de la fenêtre (maître, vue élève) ; repères décrits par INKZ (propre à la simulation) :
