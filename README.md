@@ -17,6 +17,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`distillation/`](distillation/) | La distillation : distillation simple et colonne de Vigreux (deux onglets), courbe θ en tête = f(volume distillé), fractions ; sulfate de cuivre (aq), vin, eau + éthanol, cyclohexane + toluène | en développement |
 | [`ebullition/`](ebullition/) | L'ébullition de l'eau : formation d'une bulle, du bécher aux molécules (évaporation, condensation, pression de vapeur, rayures du fond), air dissous, palier de température, pression extérieure | utilisable |
 | [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | utilisable |
+| [`extraction/`](extraction/) | Extraction solide-liquide : mélange de solides (iode, sable, sel, sulfate de cuivre), solvant (eau, cyclohexane, éthanol), agitation, filtration, évaporation, extractions successives | en développement |
 
 ## Utilisation en classe
 

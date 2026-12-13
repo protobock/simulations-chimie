@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extraction solide-liquide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
+input[type=range]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(290px,24vw,360px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
+.tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
+.tabs button.on{background:#f6d0de;border-color:#c2185b}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+.seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:none}
+.seg button.on,.grid2 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 button{min-height:34px;font-size:13.5px;padding:2px 6px;line-height:1.2}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:3px 0;cursor:pointer}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;margin-top:4px}
+.sl b{font-variant-numeric:tabular-nums}
+.sub{font-weight:700;font-size:14px;margin:6px 0 2px}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
+.cnt{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right;color:var(--ink)}
+#obs{margin:6px 0 0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+.pf{margin:0;font-size:14px;line-height:1.4}
+.ftab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:0 4px 2px 0}
+.ftab td{padding:1px 4px 1px 0;border-top:1px solid #d7e3ef}
+.ftab td:not(:first-child),.ftab th:not(:first-child){text-align:right}
+.ftab tr.cur td{font-weight:700}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+.cvg{height:31%;min-height:130px;position:relative;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:#f6d0de;border-color:#c2185b}
+/* vue élève : réglages, options et boutons masqués, rien de cliquable */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+.elv{display:none}.eleve .elv{display:block}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}.cr{flex-wrap:wrap}}
+/* écriture à la main (reprise du titrage 2.0.0) */
+#ink{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:55;pointer-events:none;touch-action:none}#ink.on{pointer-events:auto;cursor:crosshair}
+#inkb{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:62;display:flex;gap:5px;align-items:center;padding:5px 8px;background:#fff;border:2px solid #2b4f73;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#inkb[hidden]{display:none}#inkb.bas{top:auto;bottom:6px}
+#inkb button{min-height:40px;padding:0 10px;font-size:15px;white-space:nowrap}#inkb [data-c]:not([data-c="-1"]){width:40px;padding:0;background:var(--k);border:3px solid #fff;box-shadow:0 0 0 1px #aebac3}
+#inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
+#inkb button:disabled{opacity:.4;cursor:default}.top #bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}#binkx[hidden]{display:none}
+.eleve #bink,.eleve #binkx,.eleve #inkb{display:none!important}
+.grid2 button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.grid5 button{min-height:34px;font-size:14.5px;padding:0 2px;font-weight:600}
+.grid5 button.on{background:#f6d0de;border-color:#c2185b}
+.grid5 button.no{opacity:.35;cursor:not-allowed}
+#salt{margin:6px 0 2px;font-size:14px;line-height:1.35}
+#salt b{font-size:16px}
+.big{display:flex;gap:6px;margin-top:8px}.big button{flex:1;min-height:46px;font-size:16.5px;font-weight:700;border-width:2px;border-radius:10px}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#bstir{background:#fff;}.big.b2 button{min-height:40px;font-size:15px;border-width:1.5px;background:#fff;color:#13212b;border-color:#8a99a6}
+#bstir{background:#fff;border-color:#2b4f73;color:#2b4f73}#bstir.on{background:#2b4f73;color:#fff}
+.btns{display:flex;gap:6px;margin-top:6px}.btns button{flex:1;font-size:14px}
+#bag.on{background:#dbe6f1;border-color:#2b4f73}
+.optbar button.mini{min-height:28px;padding:0 8px;font-size:13px}
+.cvw canvas{cursor:default}
+.eleve .side{display:none}.eleve .app{grid-template-columns:minmax(0,1fr)!important}
+/* Disposition commune : options en haut (interrupteurs), commandes en tête du volet de gauche */
+.optbar{gap:6px 6px;padding:6px 10px}
+.tg{position:relative;display:inline-flex;cursor:pointer}.tg input,.ct input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tg span{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px 0 7px;border:1.5px solid #c3ced7;border-radius:999px;background:#fff;color:#3d4a55;font-size:13.5px;white-space:nowrap;user-select:none}
+.tg span:before{content:"";flex:none;width:26px;height:15px;border-radius:8px;background:#c3ced7;box-shadow:inset 0 0 0 0 #fff;transition:background .12s}
+.tg span:after{content:"";position:absolute;left:10px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;transition:left .12s}
+.tg input:checked+span{background:#e3edf7;border-color:#2b4f73;color:#13212b;font-weight:600}
+.tg input:checked+span:before{background:#2b4f73}.tg input:checked+span:after{left:22px}
+.tg input:focus-visible+span,.ct input:focus-visible+span{outline:2px solid #2b7bd6;outline-offset:2px}
+.cmd{border-left:5px solid #2b4f73;background:#f2f6fa}
+.cr{display:flex;gap:6px;align-items:center;margin-top:6px}.cr:first-of-type{margin-top:2px}
+.cr>button,.cr>.ct{flex:1}
+.cmd button,.ct span{min-height:38px;padding:2px 6px;border:1.5px solid #8a99a6;border-radius:10px;background:#fff;color:#13212b;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap}
+.cmd .cbig{flex:1.5;min-height:46px;font-size:16.5px;border-width:2px}
+.cl{font-size:13px;color:var(--mute);font-weight:600}
+.cseg{display:flex;flex:1}.cseg button{flex:1;min-height:32px;border-radius:0;font-size:14px}.cseg button+button{border-left:none}
+.cseg button:first-child{border-radius:8px 0 0 8px}.cseg button:last-child{border-radius:0 8px 8px 0}.cseg button.on{background:#f6d0de;border-color:#c2185b}
+.ct{display:block;cursor:pointer;position:relative}.ct span{display:flex;align-items:center;justify-content:center;user-select:none}
+.ct input:checked+span{background:#2b4f73;border-color:#2b4f73;color:#fff}
+.cmd button:disabled{opacity:.4;cursor:default}
+.eleve .cmd{display:none!important}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.grid3 button{min-height:40px;font-size:13.5px;padding:2px 4px;line-height:1.15;font-weight:600}
+.grid3 button small,.grid2 button small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+.grid3 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2 button{font-weight:600}
+#bstir.on{background:#2b4f73;color:#fff;border-color:#2b4f73}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#obs i{color:#2b4f73;font-style:normal;font-weight:600}
+#cmas[hidden],#csol[hidden]{display:none}
+.ftab td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="inkb" hidden role="toolbar" aria-label="Écriture à la main"><span class="inkl">✎</span>
+<button data-c="0" style="--k:#d0021b" title="Rouge"></button><button data-c="1" style="--k:#1f5fd1" title="Bleu"></button><button data-c="2" style="--k:#13212b" title="Noir"></button><button data-c="3" style="--k:#118a3c" title="Vert"></button>
+<button data-w="0" class="iw" title="Trait fin">fin</button><button data-w="1" class="iw" title="Trait épais">épais</button>
+<button data-c="-1" title="Gomme : effacer les traits touchés">⌫ Gomme</button><button id="inku" title="Annuler le dernier trait">↶</button><button id="inkx" title="Tout effacer">✕ Tout</button>
+<button id="inkmv" title="Déplacer cette barre en haut / en bas">⇅</button><button id="inkok" class="on" title="Revenir à la simulation (les traits restent ; Échap)">✓ Terminer</button></div>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
+<main class="app" id="app">
+<div class="top">
+  <h1>Extraction solide-liquide<span class="ver" id="ver"></span></h1>
+  <span style="margin-right:auto"></span>
+  <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
+  <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card cmd" aria-label="Commandes">
+    <h2>Commandes</h2>
+    <div class="cr"><button id="bplay" class="cbig" title="Mettre en pause ou reprendre l'animation">⏸ Pause</button><button id="bstep" title="Avancer d'une image (0,1 s), en pause">▶| 1 image</button></div>
+    <div class="cr"><span class="cl">Vitesse</span><span class="cseg" id="spd"><button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></span></div>
+    <div class="cr"><button id="bpour" title="Verser les 50 mL de solvant de l'éprouvette sur les solides">💧 Verser le solvant</button><button id="bstir" title="Agiter le mélange avec la baguette de verre">🥄 Agiter</button></div>
+    <div class="cr"><button id="bfilt" title="Verser le contenu du bécher dans l'entonnoir muni d'un papier filtre">▽ Filtrer</button><button id="bevap" title="Verser le filtrat dans le cristallisoir et évaporer le solvant (sous la hotte, temps accéléré)">♨ Évaporer</button></div>
+    <div class="cr"><button id="bres" title="Remettre le résidu du filtre (séché) dans le bécher pour une nouvelle extraction avec un autre solvant">↩ Reprendre le résidu</button></div>
+    <div class="cr"><button id="breset" title="Recommencer avec le mélange de départ">↺ Recommencer</button></div>
+  </section>
+  <section class="card c-ac">
+    <h2>Mélange de solides</h2>
+    <div class="grid2" id="gs"></div>
+    <p class="hint">Changer le mélange recommence l'expérience.</p>
+    <h2 style="margin-top:8px">Solvant (50 mL)</h2>
+    <div class="grid3" id="gv"></div>
+    <p class="hint" id="svh"></p>
+  </section>
+  <section class="card c-ob">
+    <h2>Observations</h2>
+    <p id="obs"></p>
+  </section>
+  <section class="card c-mo" id="cmas" hidden>
+    <h2>Masses</h2>
+    <table class="ftab" id="tmas"></table>
+    <div id="prod"></div>
+  </section>
+  <section class="card c-mo" id="csol" hidden>
+    <h2>Solubilité à 20 °C (g par litre de solvant)</h2>
+    <table class="ftab" id="tsol"></table>
+    <p class="hint">* Valeurs hors tables de l'école : voir la documentation.</p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label class="tg"><input type="checkbox" id="oLb" checked><span>Étiquettes</span></label>
+    <label class="tg"><input type="checkbox" id="oM"><span>Masses</span></label>
+    <label class="tg"><input type="checkbox" id="oS"><span>Solubilités</span></label>
+    <label class="tg"><input type="checkbox" id="oX"><span>Explications</span></label>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+</div>
+</main>
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,DEG=Math.PI/180;
+const W=1200,H=720,BENCH=650,KA=200;  // monde 1200×720 ; KA = px² de surface (vue de côté) par mL
+const GR=900,VY=100;   // VY : haut du monde non affiché (sauf bécher très incliné)
+                          // gravité (px/s²)
+
+/* ---------- Données (valeurs hors tables de l'école marquées *, sources dans docs/extraction/contexte.md) ---------- */
+// m : masse dans le mélange (g) ; N : nombre de grains dessinés ; r : rayon des grains (px) ; sh : forme ; rho : *masse volumique (g/mL)
+const SOL=[
+ {k:'I2',n:'iode',f:'I₂',m:0.5,N:25,r:[3,4.3],sh:'f',rho:4.93,col:['#3b3447','#4a3f5a','#2c2636'],vu:'paillettes gris-violet brillantes'},
+ {k:'sable',n:'sable',f:'SiO₂',m:5,N:100,r:[2.1,3.1],sh:'r',rho:2.65,col:['#d9c49b','#c8ad7f','#e6d5b0','#b89a6c','#a98d63'],vu:'grains beiges'},
+ {k:'NaCl',n:'sel',f:'NaCℓ',m:5,N:60,r:[2.7,3.7],sh:'c',rho:2.16,col:['#ffffff','#f4f6f8','#eef1f3'],vu:'petits cristaux blancs'},
+ {k:'CuSO4',n:'sulfate de cuivre',f:'CuSO₄·5H₂O',m:2,N:35,r:[3.4,4.8],sh:'x',rho:2.28,col:['#2f7fd8','#3b8fe6','#256bbf'],vu:'cristaux bleus'}];
+// ev : vitesse d'évaporation relative (temps accéléré) ; rho : masse volumique (g/mL)
+const SV=[
+ {k:'eau',n:'eau',f:'H₂O',rho:1.00,ev:1.0,de:"d'eau"},
+ {k:'cyc',n:'cyclohexane',f:'C₆H₁₂',rho:0.78,ev:2.2,de:'de cyclohexane'},
+ {k:'eth',n:'éthanol',f:'C₂H₅OH',rho:0.79,ev:1.6,de:"d'éthanol"}];
+// *solubilité (g par litre de solvant, 20–25 °C) : [eau, cyclohexane, éthanol]
+const SOLU={I2:[0.29,22,170],sable:[0,0,0],NaCl:[360,0,0.5],CuSO4:[316,0,0]};
+// *couleur des solutions : absorbance par canal (R, V, B) pour 1 g/L dans le bécher ; null = incolore
+const EPS={I2:[[0.12,0.55,1.6],[0.035,0.13,0.05],[0.06,0.14,0.30]],CuSO4:[[0.02,0.005,0.0005],null,null]};
+const TAUD={I2:9,NaCl:6,CuSO4:10}; // durée de dissolution d'un grain en agitant (s, temps accéléré)
+const COLN={I2:['jaune-brun','violette','brune'],CuSO4:['bleue',null,null]};
+
+let SEL=[true,true,true,false],SVI=0;   // mélange choisi, solvant choisi
+let SPEED=1,STEP=0,PAUSE=false;
+
+/* ---------- Récipients (polygone intérieur en coordonnées locales, origine au fond, y vers le bas) ---------- */
+function vessel(id,poly,lip,open,x,y,path){const v={id,poly,lip,x,y,a:0,V:0,ms:{},sv:0,strat:0,L:y,wp:null,q:0,path,walls:[]};
+  let cx=0,cy=0;poly.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=poly.length;cy/=poly.length;
+  poly.forEach((a,i)=>{if(open.includes(i))return;const b=poly[(i+1)%poly.length];let nx=a[1]-b[1],ny=b[0]-a[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;
+    if((cx-a[0])*nx+(cy-a[1])*ny<0){nx=-nx;ny=-ny}v.walls.push([a[0],a[1],nx,ny])});
+  v.top=Math.min(...poly.map(p=>p[1]));return v}
+const HOME={B:[220,BENCH],G:[395,BENCH],F:[640,440],E:[640,BENCH],C:[990,BENCH]};
+const P_G=[275,350],P_B=[600,300],P_E=[935,450];    // points de versement (bec fixe pendant l'inclinaison)
+let B,G,F,E,C,VES,PS=[],FREE=[],S;
+function mkVessels(){
+  B=vessel('B',[[-75,0],[75,0],[75,-180],[-75,-180]],[75,-180],[2],...HOME.B,1);
+  G=vessel('G',[[-20,0],[20,0],[20,-300],[-20,-300]],[-20,-300],[2],...HOME.G,0.6);
+  F=vessel('F',[[0,0],[95,-125],[-95,-125]],[0,0],[1],...HOME.F,0.8);
+  E=vessel('E',[[-65,0],[65,0],[15,-150],[15,-190],[-15,-190],[-15,-150]],[15,-190],[],...HOME.E,0.9);
+  C=vessel('C',[[-95,0],[95,0],[95,-60],[-95,-60]],[95,-60],[2],...HOME.C,0.5);
+  VES={B,G,F,E,C}}
+const rotp=(a,x,y)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c]};
+const toW=(v,x,y)=>{const p=rotp(v.a,x,y);return [v.x+p[0],v.y+p[1]]};
+const toL=(v,X,Y)=>rotp(-v.a,X-v.x,Y-v.y);
+function clipB(P,L){const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=L,ib=b[1]>=L;   // garde la partie sous y = L
+  if(ia)o.push(a);if(ia!==ib){const t=(L-a[1])/(b[1]-a[1]);o.push([a[0]+t*(b[0]-a[0]),L])}}return o}
+function area(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function level(v){const P=v.poly.map(p=>toW(v,p[0],p[1]));v.wp=P;let y0=1e9,y1=-1e9;for(const p of P){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+  const A=v.V*KA;if(A<=0.01){v.L=y1;return}if(A>=area(P)){v.L=y0;return}
+  let lo=y0,hi=y1;for(let k=0;k<26;k++){const m=(lo+hi)/2;if(area(clipB(P,m))>A)lo=m;else hi=m}v.L=(lo+hi)/2}
+function spill(v,dt){const lp=toW(v,v.lip[0],v.lip[1]),ex=v.V-area(clipB(v.wp,lp[1]))/KA;if(ex<=0)return 0;return Math.min(v.V,ex*Math.min(1,dt*5)+Math.min(ex,0.4*dt))}
+function transfer(a,b,dV){if(dV<=0||a.V<=0)return;dV=Math.min(dV,a.V);const f=dV/a.V;
+  for(const k in a.ms){const dm=a.ms[k]*f;a.ms[k]-=dm;if(b)b.ms[k]=(b.ms[k]||0)+dm}
+  if(b){if(b.V<0.01)b.sv=a.sv;b.V+=dV}a.V-=dV;if(a.V<1e-4){a.V=0;if(b)for(const k in a.ms){b.ms[k]=(b.ms[k]||0)+a.ms[k]}a.ms={}}}
+
+/* ---------- Grains ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function grain(si,v,x,y,m0,m,r0){const s=SOL[si];return {s:si,v,x,y,vx:0,vy:0,m0,m,r0,r:r0*Math.cbrt(m/m0),rot:Math.random()*TAU,ci:Math.floor(Math.random()*s.col.length),ph:Math.random()*TAU}}
+function spawnMix(){PS=[];SOL.forEach((s,i)=>{if(!SEL[i])return;const mg=s.m/s.N;for(let j=0;j<s.N;j++)PS.push(grain(i,'B',rnd(-68,68),rnd(-150,-8),mg,mg,rnd(s.r[0],s.r[1])))})}
+function settle(n){for(let i=0;i<n;i++)physics(1/120)}
+
+/* ---------- État ---------- */
+function reset(){mkVessels();FREE=[];spawnMix();G.V=50;G.sv=SVI;
+  S={ph:'prep',st:'',t:0,T:0,stir:false,ext:1,prod:[],from:null,Qs:0,dr:0,ev:0,hold:0};settle(240);ui()}
+function wsolids(v){const o={};for(const p of PS)if(p.v===v)o[p.s]=(o[p.s]||0)+p.m;return o}
+
+/* ---------- Pas de simulation ---------- */
+const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
+function placeLip(v,P,a){v.a=a;const r=rotp(a,v.lip[0],v.lip[1]);v.x=P[0]-r[0];v.y=P[1]-r[1]}
+function anim(v,to,dur,lift,dt){S.t+=dt;const f=S.from,e=ease(Math.min(1,S.t/dur));v.x=f[0]+(to[0]-f[0])*e;v.y=f[1]+(to[1]-f[1])*e-lift*Math.sin(Math.PI*e);v.a=f[2]+(to[2]-f[2])*e;return S.t>=dur}
+function lipPos(v,P,a){const r=rotp(a,v.lip[0],v.lip[1]);return [P[0]-r[0],P[1]-r[1],a]}
+function go(st){S.st=st;S.t=0}
+function update(dt){S.T+=dt;for(const v of Object.values(VES))level(v);let qB=0,qG=0,qE=0;
+  if(S.ph==='pour'){
+    if(S.st==='mv'){if(anim(G,lipPos(G,P_G,-15*DEG),0.8,0,dt))go('tilt')}
+    else if(S.st==='tilt'){placeLip(G,P_G,Math.max(-128*DEG,G.a-38*DEG*dt));level(G);qG=spill(G,dt);transfer(G,B,qG);if(G.V<0.02){G.V=0;S.from=[G.x,G.y,G.a];go('bk')}}
+    else if(S.st==='bk'){if(anim(G,[...HOME.G,0],0.8,0,dt)){S.ph='mix';go('');ui()}}}
+  else if(S.ph==='filt'){
+    if(S.st==='mv'){if(anim(B,lipPos(B,P_B,45*DEG),1.2,40,dt))go('tilt')}
+    else if(S.st==='tilt'){const f=F.V/59;let da=0;if(f>0.72)da=-14;else if(S.Qs<6)da=24;placeLip(B,P_B,clamp(B.a+da*DEG*dt,45*DEG,128*DEG));level(B);
+      qB=spill(B,dt);transfer(B,F,qB);const nb=PS.some(p=>p.v==='B');if(B.a>=127.9*DEG)S.hold+=dt;
+      if(nb&&S.hold>1.2)for(const p of PS)if(p.v==='B'){const w=toW(B,p.x,p.y);p.v='';p.x=w[0];p.y=w[1];FREE.push(p)}   // rinçage des derniers grains
+      if(B.V<0.02&&!nb){transfer(B,F,B.V);S.from=[B.x,B.y,B.a];go('bk')}}
+    else if(S.st==='bk'){if(anim(B,[...HOME.B,0],1.2,30,dt))go('dr')}
+    else if(S.st==='dr'&&F.V<0.02&&!FREE.length){transfer(F,E,F.V);S.ph='filtre';go('');ui()}}
+  else if(S.ph==='evap'){
+    if(S.st==='mv'){if(anim(E,lipPos(E,P_E,20*DEG),1.0,0,dt))go('tilt')}
+    else if(S.st==='tilt'){placeLip(E,P_E,Math.min(125*DEG,E.a+35*DEG*dt));level(E);qE=spill(E,dt);transfer(E,C,qE);if(E.V<0.02){transfer(E,C,E.V);S.from=[E.x,E.y,E.a];go('bk')}}
+    else if(S.st==='bk'){if(anim(E,[...HOME.E,0],1.0,0,dt))go('ev')}
+    if(S.st==='ev'||S.st==='bk'){const r=1.5*SV[C.sv].ev*dt;C.V=Math.max(0,C.V-r);S.ev=r/dt;crystallize(C.V<=1e-4);if(C.V<=1e-4&&S.st==='ev'){C.V=0;S.ev=0;S.ph='sec';go('');ui()}}}
+  // filtration : le filtrat s'écoule par la tige
+  let dr=0;if(F.V>0){dr=Math.min(F.V,(0.16*F.V+0.25)*dt);transfer(F,E,dr)}S.dr=dr/dt;
+  const q=qG+qB+qE;S.Qs+=(q/dt-S.Qs)*Math.min(1,dt*8);
+  for(const v of Object.values(VES))level(v);
+  physics(dt)}
+
+/* dissolution et mouvement des grains */
+function physics(dt){const stir=S&&S.stir&&S.ph==='mix';const byV={B:[],F:[],C:[]};
+  for(const p of PS){if(!p.v)continue;const v=VES[p.v];byV[p.v].push(p);
+    const g=rotp(-v.a,0,GR),w=toW(v,p.x,p.y),inL=v.V>0.05&&w[1]>v.L,s=SOL[p.s];
+    let ax=g[0],ay=g[1];if(inL){const k=1-SV[v.sv].rho/s.rho;ax*=k*0.7;ay*=k*0.7}
+    const dmp=Math.exp(-(inL?5:0.4)*dt);p.vx=p.vx*dmp+ax*dt;p.vy=p.vy*dmp+ay*dt;
+    if(stir&&v===B&&inL){const om=TAU*1.3,T=S.T,ux=230*Math.sin(om*T+p.y/32+p.ph*0.6),uy=-170*Math.sin(om*0.63*T+p.ph)-40,kk=Math.min(1,4.5*dt);
+      p.vx+=(ux-p.vx)*kk+rnd(-1,1)*500*dt;p.vy+=(uy-p.vy)*kk+rnd(-1,1)*500*dt}
+    p.ox=p.x;p.oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    // dissolution (bécher et filtre)
+    if(inL&&(v===B||v===F)){const cs=SOLU[s.k][v.sv];if(cs>0){const Vl=v.V/1000,mx=cs*Vl-(v.ms[s.k]||0);
+      if(mx>1e-9){const f=(v===B&&stir)?1:0.1;let dm=p.m0/TAUD[s.k]*Math.pow(p.m/p.m0,2/3)*Math.min(1,mx/(cs*Vl)*1.5)*f*dt;dm=Math.min(dm,p.m,mx);
+        p.m-=dm;v.ms[s.k]=(v.ms[s.k]||0)+dm;if(!stir&&v===B)v.strat+=(1-v.strat)*Math.min(1,dm/p.m0*3)}}}}
+  if(B.strat>0)B.strat*=Math.exp(-(stir?4:1/80)*dt);
+  for(let it=0;it<3;it++)for(const id in byV){const L=byV[id];if(!L.length)continue;collide(L);const v=VES[id];
+    for(const p of L){for(const w of v.walls){const d=(p.x-w[0])*w[2]+(p.y-w[1])*w[3];if(d<p.r){p.x+=w[2]*(p.r-d);p.y+=w[3]*(p.r-d);p.hit=1}}
+      if(stir&&v===B){const Ly=v.L-v.y;if(p.y<Ly+p.r)p.y=Ly+p.r}}}
+  for(const id in byV){const v=VES[id];for(const p of byV[id]){p.vx=(p.x-p.ox)/dt;p.vy=(p.y-p.oy)/dt;if(p.hit){p.vx*=0.85;p.vy*=0.85;p.hit=0}
+      if(p.y<v.top-1){const w=toW(v,p.x,p.y);p.v='';p.x=w[0];p.y=w[1];FREE.push(p)}}}
+  // grains en chute libre (versement du bécher vers l'entonnoir)
+  for(let i=FREE.length-1;i>=0;i--){const p=FREE[i];p.vy+=GR*dt;p.vx+=((F.x-6-p.x)*3-p.vx)*Math.min(1,3*dt);p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.y>F.y-123){const l=toL(F,p.x,p.y);p.v='F';p.x=clamp(l[0],-78,78);p.y=l[1];p.vx*=0.3;p.vy=0;FREE.splice(i,1)}}
+  // grains dissous
+  for(let i=PS.length-1;i>=0;i--){const p=PS[i];p.r=p.r0*Math.cbrt(Math.max(p.m,0)/p.m0);if(p.v&&p.m<p.m0*2e-3&&p.v!=='C'){const v=VES[p.v];v.ms[SOL[p.s].k]=(v.ms[SOL[p.s].k]||0)+p.m;PS.splice(i,1)}}}
+function collide(L){const G2=new Map(),CS=12;
+  for(let i=0;i<L.length;i++){const p=L[i],k=(Math.floor(p.x/CS)+500)*4096+Math.floor(p.y/CS)+2000;let a=G2.get(k);if(!a)G2.set(k,a=[]);a.push(i)}
+  for(let i=0;i<L.length;i++){const p=L[i],gx=Math.floor(p.x/CS)+500,gy=Math.floor(p.y/CS)+2000;
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const a=G2.get((gx+dx)*4096+gy+dy);if(!a)continue;
+      for(const j of a){if(j<=i)continue;const q=L[j],ex=q.x-p.x,ey=q.y-p.y,d2=ex*ex+ey*ey,R=(p.r+q.r)*0.92;
+        if(d2<R*R&&d2>1e-9){const d=Math.sqrt(d2),o=(R-d)/2/d;p.x-=ex*o;p.y-=ey*o;q.x+=ex*o;q.y+=ey*o}}}}}
+/* cristallisation dans le cristallisoir quand la solution devient saturée */
+function crystallize(all){for(const k in C.ms){const cs=SOLU[k][C.sv],ex=all?C.ms[k]:C.ms[k]-cs*C.V/1000;if(ex>1e-7){C.ms[k]-=ex;grow(k,ex)}}if(all)C.ms={}}
+function grow(k,dm){const si=SOL.findIndex(s=>s.k===k),s=SOL[si],mg=s.m/s.N,L=PS.filter(p=>p.v==='C'&&p.s===si);
+  while(dm>1e-9){if(!L.length||(L.length<s.N&&Math.random()<0.35)){const r0=(s.r[0]+s.r[1])/2,p=grain(si,'C',rnd(-85,85),-30,mg,Math.min(dm,mg*0.15),r0);PS.push(p);L.push(p);dm-=p.m}
+    else{const p=L[Math.floor(Math.random()*L.length)],d=Math.min(dm,mg*0.15);p.m+=d;dm-=d}}}
+
+/* ---------- Actions ---------- */
+function act(a){if(ELEVE)return;
+  if(a==='pour'&&S.ph==='prep'){S.ph='pour';S.from=[G.x,G.y,0];go('mv')}
+  else if(a==='stir'&&S.ph==='mix'){S.stir=!S.stir}
+  else if(a==='filt'&&S.ph==='mix'){S.stir=false;S.ph='filt';S.hold=0;S.from=[B.x,B.y,0];go('mv')}
+  else if(a==='evap'&&S.ph==='filtre'&&E.V>0.5){S.ph='evap';S.from=[E.x,E.y,0];go('mv')}
+  else if(a==='res'&&(S.ph==='filtre'||S.ph==='sec')){record();
+    for(const p of PS)if(p.v==='F'){p.v='B';p.x=rnd(-66,66);p.y=rnd(-170,-60);p.vx=p.vy=0}
+    for(let i=PS.length-1;i>=0;i--)if(PS[i].v==='C')PS.splice(i,1);
+    F.V=0;F.ms={};E.V=0;E.ms={};C.V=0;C.ms={};B.V=0;B.ms={};B.strat=0;G.V=50;G.sv=SVI;S.ext++;S.ph='prep';go('')}
+  ui()}
+function record(){const d={},c={};for(const k in E.ms)d[k]=(d[k]||0)+E.ms[k];for(const k in C.ms)d[k]=(d[k]||0)+C.ms[k];
+  for(const p of PS)if(p.v==='C')c[SOL[p.s].k]=(c[SOL[p.s].k]||0)+p.m;
+  S.prod.push({n:S.ext,sv:B.sv,d,c,ev:S.ph==='sec'})}
+
+/* ---------- Couleurs ---------- */
+function liqCol(v,fac){let A=[0,0,0];const Vl=Math.max(v.V,0.05)/1000;
+  for(const k in v.ms){const e=EPS[k]&&EPS[k][v.sv];if(!e)continue;const c=v.ms[k]/Vl*fac*v.path;for(let i=0;i<3;i++)A[i]+=e[i]*c}
+  const T=A.map(a=>Math.pow(10,-a)),base=[226,240,250],mn=Math.min(...T);
+  return 'rgba('+T.map((t,i)=>Math.round(base[i]*t)).join(',')+','+(0.32+0.36*(1-mn)).toFixed(3)+')'}
+function colName(v){const o=[],Vl=v.V/1000;if(Vl<=0)return '';
+  for(const k in v.ms){const nm=COLN[k]&&COLN[k][v.sv];if(!nm)continue;const c=v.ms[k]/Vl;if(c<0.02)continue;
+    o.push((c<0.5&&k==='I2'||c<8&&k==='CuSO4'?'légèrement ':'')+nm)}
+  return o.length?o.join(' et '):'incolore'}
+
+/* ---------- Dessin ---------- */
+const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+function resize(){const d=window.devicePixelRatio||1;const r=cv.parentNode.getBoundingClientRect();
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);K=Math.min(r.width/W,r.height/(H-VY))*d;OX=(cv.width-W*K)/2;OY=cv.height-H*K}   // scène calée en bas
+function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||14)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+const GLS='#5f7a8a';
+function path(P,close){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath()}
+function drawLiquid(v){if(v.V<=0.01)return;const P=clipB(v.wp,v.L);if(P.length<3)return;let y1=-1e9;for(const p of P)y1=Math.max(y1,p[1]);
+  path(P,true);if(v.strat>0.02){const g=ctx.createLinearGradient(0,v.L,0,y1);g.addColorStop(0,liqCol(v,1-0.85*v.strat));g.addColorStop(0.55,liqCol(v,1-0.3*v.strat));g.addColorStop(1,liqCol(v,1+1.8*v.strat));ctx.fillStyle=g}
+  else ctx.fillStyle=liqCol(v,1);ctx.fill();
+  let xa=1e9,xb=-1e9;for(const p of P)if(Math.abs(p[1]-v.L)<0.6){xa=Math.min(xa,p[0]);xb=Math.max(xb,p[0])}
+  if(xb>xa){ctx.strokeStyle='rgba(60,90,110,.55)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(xa,v.L);ctx.lineTo(xb,v.L);ctx.stroke()}}
+function drawGrain(p){const s=SOL[p.s],c=s.col[p.ci],r=Math.max(p.r,0.6);
+  if(s.sh==='r'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();ctx.strokeStyle='rgba(110,85,50,.45)';ctx.lineWidth=0.6;ctx.stroke();return}
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+  if(s.sh==='c'){const a=r*0.85;ctx.fillStyle=c;ctx.fillRect(-a,-a,2*a,2*a);ctx.strokeStyle='#8e9ba5';ctx.lineWidth=0.8;ctx.strokeRect(-a,-a,2*a,2*a)}
+  else if(s.sh==='f'){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-1.35*r,0);ctx.lineTo(0,-0.6*r);ctx.lineTo(1.35*r,0);ctx.lineTo(0,0.6*r);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#9a82c4';ctx.lineWidth=0.9;ctx.beginPath();ctx.moveTo(-0.7*r,-0.15*r);ctx.lineTo(0.5*r,-0.35*r);ctx.stroke()}
+  else{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-r,-0.6*r);ctx.lineTo(0.55*r,-0.75*r);ctx.lineTo(r,0.6*r);ctx.lineTo(-0.55*r,0.75*r);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#9cc8f5';ctx.lineWidth=0.8;ctx.stroke()}
+  ctx.restore()}
+function grainsOf(v){ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.a);for(const p of PS)if(p.v===v.id)drawGrain(p);ctx.restore()}
+function inLocal(v,f){ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.a);f();ctx.restore()}
+function glass(v,pts,fillA){inLocal(v,()=>{path(pts,false);ctx.fillStyle='rgba(225,238,246,'+(fillA||0.35)+')';ctx.fill();})}
+function outline(v,pts){inLocal(v,()=>{path(pts,false);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=GLS;ctx.lineWidth=3.2;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.stroke()})}
+function grad(v,side,vals,step,lbl){inLocal(v,()=>{ctx.strokeStyle='rgba(60,80,95,.75)';ctx.lineWidth=1;for(const V of vals){const y=-V*KA/step,x=side;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<0?12:-12),y);ctx.stroke();
+  if(lbl){ctx.font='10px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(50,70,85,.85)';ctx.textAlign=x<0?'left':'right';ctx.fillText(V,x+(x<0?15:-15),y+3.5)}}})}
+function stream(v,tgt,q){if(q<0.05)return;const l=toW(v,v.lip[0],v.lip[1]);ctx.strokeStyle=liqCol(v.V>0.05?v:{V:1,ms:{},sv:v.sv,path:1},1.2);
+  ctx.lineWidth=clamp(1.2+q*0.45,1.2,7);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(l[0]+(tgt[0]-l[0])*0.15+4,l[1]+12,tgt[0],tgt[1]);ctx.stroke()}
+function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);
+  for(const v of Object.values(VES))level(v);
+  // paillasse
+  ctx.fillStyle='#eef2f4';ctx.fillRect(-400,BENCH,W+800,H-BENCH+400);ctx.fillStyle='#c9d3da';ctx.fillRect(-400,BENCH,W+800,4);
+  // statif et anneau
+  ctx.fillStyle='#7b8a95';ctx.fillRect(740,BENCH-8,110,8);ctx.fillRect(786,250,7,BENCH-258);ctx.fillRect(728,322,62,6);ctx.fillStyle='#55636d';ctx.fillRect(780,317,18,16);
+  // éprouvette (pied)
+  inLocal(G,()=>{ctx.fillStyle='rgba(95,122,138,.75)';ctx.beginPath();ctx.roundRect(-34,0,68,8,3);ctx.fill()});
+  const gp=[[-20,-305],[-20,0],[20,0],[20,-305]],bp=[[-79,-184],[-75,-180],[-75,0],[75,0],[75,-180],[81,-186]],ep=[[-15,-194],[-15,-150],[-65,0],[65,0],[15,-150],[15,-194]],
+    cp=[[-95,-62],[-95,0],[95,0],[95,-62]],fp=[[-100,-129],[0,0],[100,-129]];
+  // entonnoir : tige, papier, résidu, liquide
+  inLocal(F,()=>{ctx.strokeStyle=GLS;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-5,17);ctx.moveTo(5,-4);ctx.lineTo(5,15);ctx.stroke();
+    ctx.fillStyle='rgba(225,238,246,.5)';ctx.fillRect(-4,-4,8,20);
+    path([[-93,-123],[0,-3],[93,-123]],true);ctx.fillStyle='#fbfaf4';ctx.fill();ctx.strokeStyle='#d6d2c2';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(-25,-123);ctx.lineTo(0,-3);ctx.stroke()});
+  grainsOf(F);drawLiquid(F);outline(F,fp);
+  // gouttes sous l'entonnoir
+  if(S.dr>0.05){ctx.fillStyle=liqCol(E.V>0.05?E:F,1.3);const x=F.x,y0=F.y+18,y1=E.L-2;if(S.dr>4){ctx.fillRect(x-1.5,y0,3,Math.max(0,y1-y0))}
+    else{const gap=40,o=(S.T*220)%gap;for(let y=y0+o;y<y1;y+=gap){ctx.beginPath();ctx.ellipse(x,y,2.2,3,0,0,TAU);ctx.fill()}}}
+  // erlenmeyer, cristallisoir, bécher, éprouvette
+  glass(E,ep);drawLiquid(E);outline(E,ep);
+  glass(C,cp,0.3);grainsOf(C);drawLiquid(C);outline(C,cp);
+  glass(B,bp);grainsOf(B);drawLiquid(B);
+  if(S.stir&&S.ph==='mix'){const x=B.x+48*Math.sin(TAU*1.3*S.T),z=Math.cos(TAU*1.3*S.T);ctx.strokeStyle='rgba(120,150,165,'+(0.55+0.3*z)+')';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x+18,B.y-250);ctx.lineTo(x,B.y-14);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.stroke()}
+  outline(B,bp);grad(B,-75,[50,100],150,true);
+  glass(G,gp,0.25);drawLiquid(G);outline(G,gp);grad(G,20,[10,20,30,40,50],40,true);
+  // jets
+  if(S.ph==='pour')stream(G,[B.x-10,B.L],S.Qs);if(S.ph==='filt')stream(B,[F.x-10,F.L],S.Qs);if(S.ph==='evap')stream(E,[C.x-15,C.L],S.Qs);
+  ctx.save();ctx.globalAlpha=0.95;for(const p of FREE)drawGrain(p);ctx.restore();
+  // vapeur du solvant
+  if(S.ph==='evap'&&S.ev>0&&C.V>0){ctx.strokeStyle='rgba(150,170,185,.35)';ctx.lineWidth=3;for(let i=0;i<5;i++){const x0=C.x-70+i*35,ph=S.T*1.4+i*1.7;ctx.beginPath();
+    for(let k=0;k<=14;k++){const y=C.L-8-k*7,x=x0+7*Math.sin(ph+k*0.5);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.globalAlpha=0.5+0.5*Math.sin(ph);ctx.stroke()}ctx.globalAlpha=1}
+  labels();banner()}
+function labels(){const lb=$('oLb').checked,ms=$('oM').checked;if(!lb&&!ms)return;const y=BENCH+22,o={s:14,a:'center',b:1,c:'#33424d'};
+  if(lb){txt('Bécher',HOME.B[0],y,o);txt('Éprouvette',HOME.G[0],y,o);txt('Erlenmeyer (filtrat)',HOME.E[0],y,o);txt('Cristallisoir',HOME.C[0],y,o);
+    txt('Entonnoir et',880,372,{s:14,b:1}),txt('papier filtre',880,390,{s:14,b:1});
+    if(G.V>0.1&&S.ph==='prep'){txt(fmt(50,0)+' mL',G.x,G.y-322,{s:13,a:'center',b:1,c:'#2b4f73'});txt(SV[G.sv].n,G.x,G.y-338,{s:13,a:'center',b:1,c:'#2b4f73'})}
+    if(PS.some(p=>p.v==='F'))txt('résidu',F.x+44,F.y-22,{s:13,c:'#7a4a00',b:1})}
+  if(ms){const sm=(x,L)=>L.forEach((t,i)=>txt(t,x,y+17+i*15,{s:12.5,a:'center',c:'#3d4a55'}));
+    const sol=v=>{const o=wsolids(v.id),L=[];for(const i in o)if(o[i]>5e-4)L.push(SOL[i].n+' : '+fmt(o[i],o[i]<0.1?3:2)+' g solide');return L};
+    const dis=v=>{const L=[];for(const k in v.ms)if(v.ms[k]>5e-4)L.push(SOL.find(s=>s.k===k).n+' : '+fmt(v.ms[k],v.ms[k]<0.1?3:2)+' g dissous');return L};
+    sm(HOME.B[0],sol(B).concat(dis(B)).slice(0,3));sm(HOME.E[0],dis(E).slice(0,3));sm(HOME.C[0],sol(C).map(t=>t.replace('solide','cristaux')).concat(dis(C)).slice(0,3));
+    const fr=sol(F);fr.forEach((t,i)=>txt(t,880,412+i*16,{s:12.5,c:'#7a4a00'}))}}
+const STEPS={prep:'Choisir le solvant, puis « Verser le solvant »',pour:'Versement du solvant…',mix:'Agiter, observer, puis « Filtrer »',filt:'Filtration…',
+  filtre:'« Évaporer » le filtrat, ou « Reprendre le résidu » avec un autre solvant',evap:'Évaporation du solvant (temps accéléré)…',sec:'Solvant évaporé : « Reprendre le résidu » ou « Recommencer »'};
+function banner(){txt('Extraction '+S.ext+' · '+SV[S.ph==='prep'?G.sv:B.sv].n,24,VY+34,{s:22,b:1,c:'#13212b'});txt(STEPS[S.ph]||'',24,VY+60,{s:15,c:'#5b6b76'})}
+
+/* ---------- Volet ---------- */
+const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
+function ui(){if(ELEVE)return;
+  $('gs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',SEL[i]));
+  $('gv').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===SVI);b.disabled=S.ph!=='prep'});
+  $('svh').textContent=S.ph==='prep'?(S.ext>1?'Résidu séché : choisir le solvant de la '+S.ext+'e extraction.':'Choix possible avant de verser.'):'Solvant versé : '+SV[B.sv].n+'.';
+  $('bpour').disabled=S.ph!=='prep';$('bstir').disabled=S.ph!=='mix';$('bfilt').disabled=S.ph!=='mix';$('bevap').disabled=!(S.ph==='filtre'&&E.V>0.5);
+  $('bres').disabled=!((S.ph==='filtre'||S.ph==='sec')&&PS.some(p=>p.v==='F'));
+  $('bstir').textContent=S.stir?'🥄 Arrêter':'🥄 Agiter';$('bstir').classList.toggle('on',S.stir);
+  $('bplay').textContent=PAUSE?'▶ Reprendre':'⏸ Pause';$('bplay').classList.toggle('on',!PAUSE);
+  $('cmas').hidden=!$('oM').checked;$('csol').hidden=!$('oS').checked}
+function frac(si){const s=SOL[si];let sol=0;for(const p of PS)if(p.s===si&&p.v!=='C')sol+=p.m;return 1-sol/s.m}
+const art=n=>/^[aeéiouyh]/.test(n)?"l'":'le ',Le=n=>/^[aeéiouyh]/.test(n)?"L'":'Le ',de=n=>/^[aeéiouyh]/.test(n)?"d'":'de ';
+function obsText(){const L=[],X=$('oX').checked,sel=SOL.map((s,i)=>i).filter(i=>SEL[i]);
+  if(S.ph==='prep'&&S.ext===1)L.push('Mélange de départ : '+sel.map(i=>SOL[i].n+' ('+SOL[i].vu+')').join(', ')+'.');
+  else if(S.ph==='prep'){const o=wsolids('B');L.push('Résidu séché remis dans le bécher : '+(Object.keys(o).map(i=>SOL[i].n).join(', ')||'rien')+'.')}
+  if(S.ph==='prep'||S.ph==='pour')L.push('Solvant : 50 mL '+SV[G.sv].de+' (incolore).');
+  if(B.V>0.5){const cn=colName(B);L.push('Liquide du bécher : <b>'+cn+'</b>'+(B.strat>0.25&&cn!=='incolore'?', plus foncé au fond (sans agitation)':'')+'.');
+    const o=wsolids('B');for(const i in o){const n=SOL[i].n,cs=SOLU[SOL[i].k][B.sv],m0=o[i]+(B.ms[SOL[i].k]||0);
+      if(cs===0||o[i]>m0*0.995)L.push(Le(n)+n+' reste au fond, inchangé.');else if(o[i]>m0*0.8)L.push(Le(n)+n+' reste presque entièrement au fond.');else L.push('Les grains '+de(n)+n+' rapetissent.')}
+    sel.forEach(i=>{const n=SOL[i].n;if(!(i in o)&&(B.ms[SOL[i].k]||0)>0.01)L.push('On ne voit plus '+de(n)+n+' : il s\'est dissous.')})}
+  if(S.ph==='filtre'||S.ph==='evap'||S.ph==='sec'){const o=wsolids('F');L.push('Sur le filtre (résidu) : <b>'+(Object.keys(o).map(i=>SOL[i].n).join(', ')||'rien')+'</b>.');
+    const v=S.ph==='filtre'||E.V>0.5?E:C;if(v.V>0.5)L.push('Filtrat : solution <b>'+colName(v)+'</b>, limpide.')}
+  if(S.ph==='sec'){const o=wsolids('C'),k=Object.keys(o);L.push('Solides dans le cristallisoir : <b>'+(k.length?k.map(i=>SOL[i].n+(o[i]<0.05?' (traces)':'')).join(', '):'rien')+'</b>.')}
+  if(X&&S.ph!=='prep'&&S.ph!=='pour'){const n2=SV[B.sv].n,ds=' dans '+art(n2)+n2;L.push('<i>Interprétation</i> :');
+    const pres=SOL.map((s,i)=>i).filter(i=>PS.some(p=>p.s===i)||[B,F,E,C].some(v=>(v.ms[SOL[i].k]||0)>1e-4));
+    pres.forEach(i=>{const s=SOL[i],cs=SOLU[s.k][B.sv];
+      L.push('– '+s.n+' : '+(cs===0?'insoluble'+ds+', il reste sur le filtre':cs*0.05<s.m?'peu soluble'+ds+' ('+fmt(cs,cs<1?2:0)+' g/L : au plus '+fmt(cs*0.05,cs*0.05<0.1?3:2)+' g dans 50 mL ; solution saturée)':'soluble'+ds+' : il passe dans le filtrat'))});
+    L.push('Le filtre retient les solides non dissous ; l\'évaporation du solvant laisse les solides dissous.')}
+  return L.join('<br>')}
+function panel(){setH('obs',obsText());
+  if($('oM').checked){let h='<tr><th></th><th>départ</th><th>solide</th><th>dissous</th><th>cristaux</th></tr>';
+    SOL.forEach((s,i)=>{if(!SEL[i])return;let so=0,cr=0,di=0;for(const p of PS)if(p.s===i){if(p.v==='C')cr+=p.m;else so+=p.m}
+      for(const v of [B,F,E,C])di+=v.ms[s.k]||0;const f=x=>x<5e-4?'0':fmt(x,x<0.1?3:2);
+      h+='<tr><td>'+s.n+'</td><td>'+fmt(s.m,1)+' g</td><td>'+f(so)+'</td><td>'+f(di)+'</td><td>'+f(cr)+'</td></tr>'});
+    setH('tmas',h);
+    setH('prod',S.prod.length?'<p class="hint" style="margin-top:6px">'+S.prod.map(p=>'Extraction '+p.n+' ('+SV[p.sv].n+') : '+
+      (Object.keys(p.c).length?'cristaux '+Object.keys(p.c).map(k=>SOL.find(s=>s.k===k).n+' '+fmt(p.c[k],p.c[k]<0.1?3:2)+' g').join(', '):'')+
+      (Object.keys(p.d).filter(k=>p.d[k]>5e-4).length?(Object.keys(p.c).length?' ; ':'')+'dissous dans le filtrat '+Object.keys(p.d).filter(k=>p.d[k]>5e-4).map(k=>SOL.find(s=>s.k===k).n+' '+fmt(p.d[k],p.d[k]<0.1?3:2)+' g').join(', '):'')+
+      (!Object.keys(p.c).length&&!Object.keys(p.d).filter(k=>p.d[k]>5e-4).length?'rien d\'extrait':'')).join('<br>')+'</p>':'')}
+  ui()}
+function solTable(){let h='<tr><th></th>'+SV.map(v=>'<th>'+v.n+'</th>').join('')+'</tr>';
+  SOL.forEach(s=>{h+='<tr><td>'+s.n+'</td>'+SOLU[s.k].map(c=>'<td>'+(c===0?'insoluble':fmt(c,c<1?2:0)+'*')+'</td>').join('')+'</tr>'});$('tsol').innerHTML=h}
+
+/* ---------- Boucle ---------- */
+let last=performance.now(),lastP=0,lastE=0;
+function loop(now){now=now||performance.now();const fs=Math.min(0.05,(now-last)/1000);last=now;
+  if(!ELEVE){let n=0;if(!PAUSE)n=Math.max(1,Math.round(SPEED*fs*120));if(STEP){n=STEP;STEP=0}
+    let dt=1/120;if(n>4){dt=Math.min(1/50,n/120/4);n=Math.round(n/120/dt)}
+    for(let i=0;i<n;i++)update(dt)}
+  drawScene();if(now-lastE>=40){lastE=now;elSend()}   // vue élève : 25 images/s (règle commune)
+  if(now-lastP>200){lastP=now;if(!ELEVE)panel()}
+  requestAnimationFrame(loop)}
+
+/* ---------- Événements ---------- */
+$('gs').innerHTML=SOL.map(s=>'<button>'+s.n[0].toUpperCase()+s.n.slice(1)+' <small>'+s.f+' · '+fmt(s.m,1)+' g</small></button>').join('');
+$('gv').innerHTML=SV.map(v=>'<button>'+v.n[0].toUpperCase()+v.n.slice(1)+'<small>'+v.f+'</small></button>').join('');
+$('gs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{SEL[i]=!SEL[i];if(!SEL.some(x=>x))SEL[i]=true;reset()});
+$('gv').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(S.ph!=='prep')return;SVI=i;G.sv=i;ui()});
+$('bpour').onclick=()=>act('pour');$('bstir').onclick=()=>act('stir');$('bfilt').onclick=()=>act('filt');$('bevap').onclick=()=>act('evap');$('bres').onclick=()=>act('res');
+$('breset').onclick=()=>reset();
+$('bplay').onclick=()=>{PAUSE=!PAUSE;ui()};
+$('bstep').onclick=()=>{STEP=12;PAUSE=true;ui()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+['oM','oS','oX'].forEach(id=>$(id).addEventListener('change',()=>{ui();panel()}));
+window.addEventListener('resize',resize);
+$('ver').textContent='Version '+VERSION;
+const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
+
+/* ---------- Vue élève (2e fenêtre pour le projecteur ; synchro 25 images/s et pointeur, règle commune) ---------- */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,elSend=()=>{};
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['oLb','oM','oS','oX'];
+let PTR=null;
+const r1=v=>Math.round(v*10)/10,r4=v=>Math.round(v*1e4)/1e4;
+function elState(){const vs={};for(const k in VES){const v=VES[k];vs[k]=[r1(v.x),r1(v.y),r4(v.a),r4(v.V),v.ms,v.sv,r4(v.strat)]}
+  return JSON.stringify({cb:CBX.map(id=>$(id).checked),sel:SEL,ptr:PTR,S:{ph:S.ph,st:S.st,T:r4(S.T),stir:S.stir,ext:S.ext,Qs:r4(S.Qs),dr:r4(S.dr),ev:r4(S.ev)},vs,
+    p:PS.map(p=>[p.v,r1(p.x),r1(p.y),r4(p.r),p.s,p.ci,r4(p.rot),r4(p.m),r4(p.m0)])})}
+function elApply(d){CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SEL=d.sel;Object.assign(S,d.S);
+  for(const k in d.vs){const v=VES[k],a=d.vs[k];v.x=a[0];v.y=a[1];v.a=a[2];v.V=a[3];v.ms=a[4];v.sv=a[5];v.strat=a[6]}
+  PS=d.p.map(a=>({v:a[0],x:a[1],y:a[2],r:a[3],s:a[4],ci:a[5],rot:a[6],m:a[7],m0:a[8],r0:a[3]}));FREE=PS.filter(p=>!p.v);showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','extraction-eleve',ft);elUI()};
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({dsFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({dsFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  elSend=()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({ds:elState()},'*')}catch(e){}};
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(inR(r,e.clientX,e.clientY)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y}}else PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='extraction-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.dsFS)goFs();else if(typeof e.data.ds==='string')elApply(JSON.parse(e.data.ds))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('extraction-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
+solTable();resize();reset();requestAnimationFrame(loop);
+window.__S=()=>S;window.__el=()=>elState();window.__elA=s=>elApply(JSON.parse(s));window.__V=()=>VES;window.__P=()=>PS;window.__act=act;window.__run=(sec)=>{for(let i=0;i<sec*120;i++)update(1/120)}; // pour les tests
+// repères de l'écriture à la main (voir plus bas)
+const INKZ={sc:()=>({el:cv,k:'',tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
+// ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
+// Chaque trait est ancré dans le repère du contenu sous le centre de son cadre, pas en pixels d'écran, pour rester au même
+// endroit quelle que soit la taille de la fenêtre (maître, vue élève) ; repères décrits par INKZ (propre à la simulation) :
+// s = scène (coordonnées du monde, onglet k) ; r = élément de INKZ.r (fractions largeur / hauteur, grands traits) ;
+// R = petit trait sur un élément de INKZ.r (centre en fractions, forme en 1/1000 de sa hauteur) ;
+// h = élément HTML sous INKZ.h (chemin) en unités de sa taille de police ; v = reste de la fenêtre (fractions).
+var INK=[],INKC=null,INKON=false;const INKCOL=['#d0021b','#1f5fd1','#13212b','#118a3c'],INKW=[3,7];
+const inkIn=(r,x,y)=>r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function inkFr(x,y){const s=INKZ.sc();if(s&&inkIn(s.el.getBoundingClientRect(),x,y))return {z:'s',k:s.k};
+  for(const sel of INKZ.r){const e=document.querySelector(sel);if(e&&inkIn(e.getBoundingClientRect(),x,y))return {z:'r',s:sel}}
+  for(const sel of INKZ.h){const R0=document.querySelector(sel),b=R0&&R0.getBoundingClientRect();if(!b||!inkIn(b,x,y))continue;
+    $('ink').style.pointerEvents='none';let t=document.elementFromPoint(x,y);$('ink').style.pointerEvents='';
+    if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');if(!t||!R0.contains(t))t=R0;
+    while(t!==R0&&!t.getBoundingClientRect().width)t=t.parentElement;
+    const p=[];for(let n=t;n!==R0;n=n.parentElement)p.unshift([...n.parentElement.children].indexOf(n));return {z:'h',s:sel,p}}
+  return {z:'v'}}
+// repère → transformation écran {ox,oy,sx,sy} (x écran = ox + sx·x local), null si le contenu n'est pas affiché
+function inkTf(f){
+  if(f.z==='v')return {ox:0,oy:0,sx:innerWidth,sy:innerHeight};
+  if(f.z==='s'){const s=INKZ.sc();return s&&s.k===f.k&&s.el.getBoundingClientRect().width?s.tf():null}
+  if(f.z==='r'||f.z==='R'){const e=document.querySelector(f.s),b=e&&e.getBoundingClientRect();if(!b||!b.width)return null;
+    if(f.z==='r')return {ox:b.left,oy:b.top,sx:b.width,sy:b.height};const k=b.height/1000;return {ox:b.left+f.a*b.width,oy:b.top+f.b*b.height,sx:k,sy:k}}
+  if(f.z==='h'){let n=document.querySelector(f.s);for(const i of f.p)n=n&&n.children[i];if(!n)return null;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return null;
+    const fs=parseFloat(getComputedStyle(n).fontSize)||16;return {ox:b.left,oy:b.top,sx:fs,sy:fs}}
+  return null}
+const inkK=()=>Math.max(.7,Math.min(2.5,Math.min(innerWidth/1366,innerHeight/768)));
+var inkRq=0;function inkReq(){if(!inkRq)inkRq=requestAnimationFrame(inkDraw)}
+function inkDraw(){inkRq=0;const c=$('ink'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin='round';const k=inkK();
+  for(const s of INKC?INK.concat([INKC]):INK){const t=inkTf(s.f);s.q=null;if(!t||!s.p.length)continue;const p=s.p,q=[];
+    for(let i=0;i<p.length;i+=2)q.push(t.ox+t.sx*p[i],t.oy+t.sy*p[i+1]);s.q=q;
+    g.strokeStyle=INKCOL[s.c]||INKCOL[0];g.lineWidth=INKW[s.w]*k;g.beginPath();g.moveTo(q[0],q[1]);
+    if(q.length===2)g.lineTo(q[0]+.01,q[1]);
+    for(let i=2;i<q.length-2;i+=2)g.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);
+    if(q.length>2)g.lineTo(q[q.length-2],q[q.length-1]);g.stroke()}
+  if(!ELEVE)inkUI()}
+addEventListener('resize',inkReq);document.addEventListener('scroll',inkReq,true);document.addEventListener('fullscreenchange',inkReq);
+setInterval(()=>{if(INK.length||INKC)inkReq()},250); // suit les changements de mise en page (onglet, volet, cartes)
+const inkPack=s=>({f:s.f,c:s.c,w:s.w,p:s.p});
+// vue élève : tous les traits à chaque changement (et toutes les 5 s, nouvelle fenêtre, dévoilement), le trait en cours au plus toutes les 40 ms
+let inkV=0,inkSV=-1,inkSW=null,inkST=0;
+function inkSend(cur){if(ELEVE)return;const w=INKZ.ew();if(!w||w.closed||INKZ.fz())return;
+  try{w.postMessage({inkEl:JSON.stringify(cur?{c:INKC&&inkPack(INKC)}:{a:INK.map(inkPack)})},'*');if(!cur){inkSV=inkV;inkSW=w;inkST=Date.now()}}catch(e){}}
+if(ELEVE)addEventListener('message',e=>{if(e.source!==window.opener||!e.data||typeof e.data.inkEl!=='string')return;
+  try{const v=JSON.parse(e.data.inkEl);if(v.a){INK=v.a;INKC=null}else INKC=v.c||null;inkReq()}catch(_){}});
+else setInterval(()=>{const w=INKZ.ew();if(w&&!w.closed&&(w!==inkSW||inkSV!==inkV||Date.now()-inkST>5000))inkSend()},500);
+function inkUI(){const n=INK.length;$('binkx').hidden=!n||INKON;$('bink').classList.toggle('on',INKON);$('inkb').hidden=!INKON;$('ink').classList.toggle('on',INKON);
+  $('inku').disabled=$('inkx').disabled=!n;
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.classList.toggle('sel',INKT===+b.dataset.c));
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.classList.toggle('sel',INKS===+b.dataset.w))}
+let INKT=0,INKS=0,INKP=null,INKPEN=false,INKSt=0;
+function inkSet(on){INKON=on;if(!on)INKC=INKP=null;inkUI();inkReq()}
+function inkChg(){inkV++;inkUI();inkReq();inkSend()}
+function inkErase(x,y){const r=12*inkK(),n=INK.length;INK=INK.filter(s=>{const q=s.q;if(!q)return true;
+    for(let i=0;i<q.length;i+=2)if(Math.hypot(q[i]-x,q[i+1]-y)<r+INKW[s.w]*inkK()/2)return false;
+    for(let i=2;i<q.length;i+=2){const ax=q[i-2],ay=q[i-1],bx=q[i]-ax,by=q[i+1]-ay,L=bx*bx+by*by||1,u=Math.max(0,Math.min(1,((x-ax)*bx+(y-ay)*by)/L));if(Math.hypot(ax+u*bx-x,ay+u*by-y)<r)return false}return true});
+  if(INK.length!==n)inkChg()}
+if(!ELEVE){const c=$('ink');
+  const loc=(x,y)=>{const t=INKC&&inkTf(INKC.f);return t&&[+((x-t.ox)/t.sx).toFixed(4),+((y-t.oy)/t.sy).toFixed(4)]};
+  c.addEventListener('pointerdown',e=>{if(!INKON||INKP!==null)return;if(e.pointerType==='pen')INKPEN=true;else if(e.pointerType==='touch'&&INKPEN)return; // paume ignorée quand on écrit au stylet
+    e.preventDefault();INKP=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const er=INKT<0||(e.buttons&32);if(er){INKC=null;INKP={id:e.pointerId,er:1};inkErase(e.clientX,e.clientY);return}
+    INKC={f:inkFr(e.clientX,e.clientY),c:INKT,w:INKS,p:[]};const q=loc(e.clientX,e.clientY);if(!q){INKC=null;INKP=null;return}INKC.p.push(...q);INKP={id:e.pointerId};inkReq()});
+  c.addEventListener('pointermove',e=>{if(!INKP||INKP.id!==e.pointerId)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(INKP.er){for(const v of evs.length?evs:[e])inkErase(v.clientX,v.clientY);return}
+    const p=INKC.p;for(const v of evs.length?evs:[e]){const q=loc(v.clientX,v.clientY);if(!q)continue;const t=inkTf(INKC.f),n=p.length;
+      if(Math.hypot((q[0]-p[n-2])*t.sx,(q[1]-p[n-1])*t.sy)>=1.5)p.push(...q)}
+    inkReq();const now=performance.now();if(now-INKSt>40){INKSt=now;inkSend(true)}});
+  // trait fini : ré-ancré dans le repère du contenu au centre de son cadre (ex. cercle autour d'un objet → suit l'objet)
+  const reanc=s=>{const t=inkTf(s.f);if(!t)return;const p=s.p;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const X=[],Y=[];
+    for(let i=0;i<p.length;i+=2){const x=t.ox+t.sx*p[i],y=t.oy+t.sy*p[i+1];X.push(x);Y.push(y);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    let f=inkFr((x0+x1)/2,(y0+y1)/2);
+    // petit trait sur un graphique (lettre, cercle, croix) : forme gardée ; grand trait : chaque point en fractions (suit les axes)
+    if(f.z==='r'){const g=inkTf(f);if(Math.max(x1-x0,y1-y0)<.25*Math.min(g.sx,g.sy))
+      f={z:'R',s:f.s,a:+(((x0+x1)/2-g.ox)/g.sx).toFixed(4),b:+(((y0+y1)/2-g.oy)/g.sy).toFixed(4)}}
+    const u=inkTf(f);if(!u)return;s.f=f;s.p=[];X.forEach((x,i)=>s.p.push(+((x-u.ox)/u.sx).toFixed(4),+((Y[i]-u.oy)/u.sy).toFixed(4)))};
+  const end=e=>{if(!INKP||INKP.id!==e.pointerId)return;if(INKC){reanc(INKC);INK.push(INKC);INKC=null;inkSend(true)}INKP=null;inkChg()};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
+  $('binkx').onclick=$('inkx').onclick=()=>{INK=[];inkChg()};$('inku').onclick=()=>{INK.pop();inkChg()};
+  $('inkmv').onclick=()=>$('inkb').classList.toggle('bas');
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.onclick=()=>{INKT=+b.dataset.c;inkUI()});
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.onclick=()=>{INKS=+b.dataset.w;if(INKT<0)INKT=0;inkUI()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INKON)inkSet(false)});inkUI()}
+</script>
+</body>
+</html>
