@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.20)
+## Où on en est (15 décembre 2026, version 1.0.21)
+- 1.0.21 : groupes de réglages en couleur (Compositions violet `.gbc`, Graphique orangé `.gbg`, variables --gc/--gl/--gm) ; sous-réglages en retrait (↳), plus petits, bord pointillé, petit interrupteur.
 - 1.0.20 : sous-réglage « Mini graphiques » (oMg, activé par défaut) dans un cadre avec « Compositions » (masqué quand Compositions est désactivé : classe `nocm` posée par grUI).
 - 1.0.19 : petit curseur « Vitesse » sous celui du temps (1 s = 1 s, 2 s, 5 s, 10 s, 30 s, 1 min, 2 min ; `setSpeed` synchronise curseur et boutons de la carte Commandes).
 - 1.0.18 : « ON » en vert (demande de Pascal). Mise en production le 15.12.2026.

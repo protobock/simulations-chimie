@@ -67,11 +67,7 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .eleve .tbar{display:none}
 .tbv{padding-top:0;border-top:0}.tbv input{flex:0 1 260px}.tbv b{min-width:96px;text-align:left}
 .nogr .cvg,.nogr .gro{display:none!important}
-.nocm .gcm{display:none!important}.stagew:not(.nocm) .gbc{border-color:#9fb4c7;background:#eef3f8;padding-right:6px}
-.gbox{display:inline-flex;align-items:center;gap:5px;padding:2px;border:1.5px solid transparent;border-radius:999px}
-.gbox:has(#oGr:checked){border-color:#9fb4c7;background:#eef3f8;padding-right:6px}
-.gsub{display:inline-flex;align-items:center;gap:5px;padding-left:8px;border-left:2px solid #9fb4c7}
-.gsub .tg span{min-height:25px;font-size:12px;padding-right:9px}
+.nocm .gcm{display:none!important}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
 .runb{cursor:pointer;user-select:none}.eleve .runb{cursor:default}
 .runb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}
@@ -128,6 +124,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .cmd .acts{margin-top:6px}
 .ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
 .tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
+/* groupes de réglages : une couleur par groupe, sous-réglages plus petits et en retrait */
+.gbc{--gc:#7b3fa0;--gl:#f4ecf9;--gm:#e6d5f1}.gbg{--gc:#b86e00;--gl:#fdf3e3;--gm:#f6e1bd}
+.gbox{display:inline-flex;align-items:center;gap:0;padding:2px;border:1.5px solid var(--gc);border-radius:18px;background:var(--gl)}
+.gbox>.tg>span{border-color:var(--gc);color:var(--gc)}
+.gbox>.tg input:checked+span{background:var(--gm);border-color:var(--gc);color:#13212b}.gbox>.tg input:checked+span:before{background:var(--gc)}
+.gsub{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:0 4px 0 2px}
+.gsub:before{content:"↳";color:var(--gc);font-weight:700;font-size:15px;margin-right:1px}
+.gsub .tg span{min-height:22px;font-size:11.5px;font-weight:500;padding:0 8px 0 5px;gap:5px;border-width:1px;border-style:dashed;border-color:var(--gc);background:#fff;color:#4a5560}
+.gsub .tg span:before{width:18px;height:10px;border-radius:5px}
+.gsub .tg span:after{left:7px;width:7px;height:7px;margin-top:-3.5px}
+.gsub .tg input:checked+span{background:#fff;border-color:var(--gc);color:#13212b;font-weight:600}.gsub .tg input:checked+span:before{background:var(--gc)}
+.gsub .tg input:checked+span:after{left:15px}
 </style>
 </head>
 <body>
@@ -198,7 +206,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg"><input type="checkbox" id="oT" checked><span>Températures</span></label>
     <span class="gbox gbc"><label class="tg"><input type="checkbox" id="oC" checked><span>Compositions</span></label><span class="gsub gcm"><label class="tg"><input type="checkbox" id="oMg" checked><span>Mini graphiques</span></label></span></span>
     <label class="tg"><input type="checkbox" id="oS" checked><span>Sonde</span></label>
-    <span class="gbox"><label class="tg"><input type="checkbox" id="oGr"><span>Graphique</span></label><span class="gsub gro">
+    <span class="gbox gbg"><label class="tg"><input type="checkbox" id="oGr"><span>Graphique</span></label><span class="gsub gro">
     <label class="tg gro"><input type="checkbox" id="oTb"><span>Courbe T ballon</span></label>
     <label class="tg gro"><input type="checkbox" id="oTe" checked><span>Teb purs</span></label>
     <label class="tg gro" title="Superpose en gris la courbe de l'autre onglet (même mélange) pour comparer distillation simple et colonne de Vigreux"><input type="checkbox" id="oG" checked><span>Comparer simple / Vigreux</span></label></span></span>
@@ -214,7 +222,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.20'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.21'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
