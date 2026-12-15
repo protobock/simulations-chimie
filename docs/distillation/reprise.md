@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 2.0.8)
+## Où on en est (15 décembre 2026, version 3.0.0)
+- 3.0.0 : 4e onglet « Eau / éthanol » (`#tEw`, jeu de données `EWD` ; l'onglet du cours est le jeu `GEN`, renommé « Diagramme » dans la barre pour tenir sur une ligne) : `setSet` échange `TLq`, `TVp`, `DPT`, `DTX`, `DTR`, les noms (`DD.A`, `DD.B`, `deB`, `enB`, `leB`), l'axe T (`T0`, `T1`, graduations) et les décimales (`fT`) ; azéotrope marqué et encart agrandi (`drawAzeo`) avec les plateaux suivants à partir de l'étape 7 ; vue élève synchronisée (`dset`) ; boîte de texte calculée sur les textes des deux jeux
 - 2.0.8 : onglet Diagramme adaptatif (`layoutD`) : boîte de texte sous le montage de hauteur constante, juste assez pour le texte le plus long (`BOXH`), montage agrandi d'autant (échelle `MS`, coordonnées du glisser divisées par MS) ; colonne des billes plus étroite si l'écran est moins large (`BW` 270…396, `BCOL` selon la largeur, hauteur du texte au-dessus `HEADL`)
 - 2.0.7 : mini graphiques en jaune, comme le texte des compositions
 - 2.0.6 : afficheurs noirs : température en blanc (18 px), compositions en jaune et plus grandes (17,5 px), mini graphiques de la couleur de la barre de légende de l'afficheur (`spark(…,col)`) ; distillat : valeur en jaune (paramètre `vc` de `disp`)
