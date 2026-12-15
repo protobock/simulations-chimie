@@ -210,7 +210,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -341,7 +341,7 @@ function step(dt){
 }
 
 /* ---------- Scène (monde logique 1000 × 560) ---------- */
-const W=890,XO=60,FX=290,FY=420,FR=74,FTOP=FY-Math.sqrt(FR*FR-13*13);
+const W=890,XO=60,FX=380,FY=420,FR=74,FTOP=FY-Math.sqrt(FR*FR-13*13);
 const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0,H=640,YO=-80;   // hauteur du monde : Vigreux −80…560, simple 110…560
 const gv=$('gr'),gx=gv.getContext('2d');
 if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
@@ -354,7 +354,7 @@ function geo(){const v=TAB==='vig',HY=v?40:230,a=(v?25:15)*Math.PI/180,d={x:Math
   return{v,HY,S0,C1,C2,A1,AX,tip:392,top:HY+44,yB:FTOP+2}}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
 const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
-const PB={on:200,pl:228,m:314,k:344,p:374},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
+const PB={on:290,pl:318,m:404,k:434,p:464},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
 const SNA=-2.25,SND={x:Math.cos(SNA),y:Math.sin(SNA)};    // col latéral du ballon (sonde de température du mélange)
 function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
 function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -408,8 +408,8 @@ function drawScene(){
   const yB=G.yB,wOn=$('wOn').checked;
   // paillasse et statif
   const bg=ctx.createLinearGradient(0,548,0,560);bg.addColorStop(0,'#dfe6ea');bg.addColorStop(1,'#eef2f4');ctx.fillStyle=bg;ctx.fillRect(XO,548,W,12);
-  ctx.fillStyle='#aeb9c1';ctx.fillRect(144,G.v?-40:120,7,428+(G.v?160:0));ctx.fillStyle='#8f9ba4';ctx.beginPath();ctx.roundRect(122,538,120,10,3);ctx.fill();
-  const clampAt=y=>{ctx.fillStyle='#98a5ae';ctx.fillRect(148,y-3,FX-16-148,6);ctx.fillStyle='#6f7c86';ctx.beginPath();ctx.roundRect(FX-18,y-7,8,14,2);ctx.fill();ctx.beginPath();ctx.roundRect(144,y-7,12,14,2);ctx.fill()};
+  ctx.fillStyle='#aeb9c1';ctx.fillRect(234,G.v?-40:120,7,428+(G.v?160:0));ctx.fillStyle='#8f9ba4';ctx.beginPath();ctx.roundRect(212,538,120,10,3);ctx.fill();
+  const clampAt=y=>{ctx.fillStyle='#98a5ae';ctx.fillRect(238,y-3,FX-16-238,6);ctx.fillStyle='#6f7c86';ctx.beginPath();ctx.roundRect(FX-18,y-7,8,14,2);ctx.fill();ctx.beginPath();ctx.roundRect(234,y-7,12,14,2);ctx.fill()};
   clampAt(G.v?(G.top+yB)/2-40:G.HY-20);
   // chauffe-ballon : corps, cuvette chauffante, commandes (interrupteur, −, bouton tournant, +)
   const mg=ctx.createLinearGradient(0,FY,0,548);mg.addColorStop(0,'#5a6670');mg.addColorStop(1,'#3a434b');ctx.fillStyle=mg;ctx.beginPath();ctx.roundRect(FX-110,FY+4,220,544-FY-4,12);ctx.fill();
@@ -420,8 +420,8 @@ function drawScene(){
   ctx.fillStyle=S.on?'#e5533d':'#6b7680';ctx.beginPath();ctx.arc(PB.on,PY,12,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.lineCap='round';
   ctx.beginPath();ctx.arc(PB.on,PY,6,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(PB.on,PY-8.5);ctx.lineTo(PB.on,PY-2);ctx.stroke();
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
-  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',274,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
-  if($('aOn').checked)txt('auto',274,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
+  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',364,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
+  if($('aOn').checked)txt('auto',364,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
   {const pz=$('oPa').checked;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.arc(PB.pl,PY,12,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();
     if(pz){ctx.moveTo(PB.pl-3.5,PY-6);ctx.lineTo(PB.pl+6,PY);ctx.lineTo(PB.pl-3.5,PY+6);ctx.closePath()}else{ctx.rect(PB.pl-5,PY-5.5,3.6,11);ctx.rect(PB.pl+1.4,PY-5.5,3.6,11)}ctx.fill()}
   for(const [x,sg] of [[PB.m,'−'],[PB.p,'+']]){ctx.fillStyle='#5d6a74';ctx.beginPath();ctx.arc(x,PY,11,0,TAU);ctx.fill();txt(sg,x,PY+6,{a:'center',c:'#fff',s:17,b:1})}
@@ -498,7 +498,7 @@ function drawScene(){
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-10;   // composition de ce qui sort au bout de l'allonge
     disp(dx,dy,150,null,dr?(B?fmt(pv(S.xd),1)+' %':'eau pure'):'—',[B?cA().n:'sans Cu²⁺'],'#d98a00');
     seg([{x:dx,y:dy+16},{x:G.AX+6,y:G.tip}],1.2,'#13212b')}
-  for(let i=0;i<S.fr.length-1;i++){const x=752+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
+  for(let i=0;i<S.fr.length-1;i++){const x=G.AX+40+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
   // thermomètre en tête (bulbe au niveau de la sortie latérale) et afficheur
   const ty0=G.HY-110,tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.beginPath();ctx.roundRect(FX-10,G.HY-46,20,13,3);ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
@@ -506,9 +506,9 @@ function drawScene(){
   // afficheur du ballon (T et composition du mélange)
   const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),1)+' %':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
   const ot=$('oT').checked,spk=oc&&B,dbh=dispH(1,ot?1:null,bs.length,spk),dbx=62,dby=Po.y-dbh-14;
-  if(ot||oc){disp(dbx,dby,FX-92,'mélange (liquide)',ot?fmt(S.Tb,1)+' °C':null,bs,'#2b7bd6',spk?'cb':null);seg([{x:dbx+FX-132,y:dby+dbh},Po],1.2,'#13212b')}
+  if(ot||oc){disp(dbx,dby,200,'mélange (liquide)',ot?fmt(S.Tb,1)+' °C':null,bs,'#2b7bd6',spk?'cb':null);seg([{x:dbx+170,y:dby+dbh},Po],1.2,'#13212b')}
   // afficheur en tête : T mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
-  const hv=S.f>=1&&S.Vb>0,hs=oc?[hv?comp(S.D>0||S.xdp==null?S.xd:S.xdp):(B?cA().n+' : —':'—')]:[],hh2=dispH(1,ot?1:null,hs.length,spk),bw2=FX-62-30;
+  const hv=S.f>=1&&S.Vb>0,hs=oc?[hv?comp(S.D>0||S.xdp==null?S.xd:S.xdp):(B?cA().n+' : —':'—')]:[],hh2=dispH(1,ot?1:null,hs.length,spk),bw2=200;
   const by=Math.min(tb-hh2/2,dby-hh2-8);
   if(ot||oc){disp(62,by,bw2,'tête de colonne',ot?fmt(S.Th,1)+' °C':null,hs,'#c2185b',spk?'ch':null);
   seg([{x:62+bw2,y:by+hh2/2},{x:FX-6,y:tb}],1.2,'#13212b')}ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(FX-6,tb,2,0,TAU);ctx.fill();
