@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 2.0.7)
+## Où on en est (15 décembre 2026, version 2.0.8)
+- 2.0.8 : onglet Diagramme adaptatif (`layoutD`) : boîte de texte sous le montage de hauteur constante, juste assez pour le texte le plus long (`BOXH`), montage agrandi d'autant (échelle `MS`, coordonnées du glisser divisées par MS) ; colonne des billes plus étroite si l'écran est moins large (`BW` 270…396, `BCOL` selon la largeur, hauteur du texte au-dessus `HEADL`)
 - 2.0.7 : mini graphiques en jaune, comme le texte des compositions
 - 2.0.6 : afficheurs noirs : température en blanc (18 px), compositions en jaune et plus grandes (17,5 px), mini graphiques de la couleur de la barre de légende de l'afficheur (`spark(…,col)`) ; distillat : valeur en jaune (paramètre `vc` de `disp`)
 - 2.0.5 : glisser aussi le long de l'escalier du diagramme (`dsFromDia`, projection sur les segments ; `DDRAG` = 'd' ou 'm') ; pourcentages du modèle des billes agrandis (étiquettes 21 px, barres 34 px) ; descriptions au-dessus des billes plus grandes (titre 24 px, texte 17 px sur plusieurs lignes) et plus détaillées (vaporisation : « la vapeur (x % de B) est plus riche en B que le liquide (y %) »)
