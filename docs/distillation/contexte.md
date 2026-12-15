@@ -18,3 +18,5 @@ Comparer la distillation simple et la distillation fractionnée (colonne de Vigr
 - Constantes d'Antoine (mmHg, °C) : eau 8,07131 / 1730,63 / 233,426 ; éthanol 8,20417 / 1642,89 / 230,3 ; cyclohexane 6,84130 / 1201,53 / 222,65 ; toluène 6,95464 / 1344,8 / 219,48 (valeurs usuelles, NIST / Dortmund Data Bank).
 - Éthanol-eau : Van Laar ln γ, A₁₂ = 1,6798, A₂₁ = 0,9227 ; vérifié : azéotrope 78,2 °C à x(éthanol) ≈ 0,89 (≈ 96 % vol), y = 0,44 pour x = 0,10 (données expérimentales usuelles : 0,44).
 - Ébullioscopie de la solution de CuSO₄ : Kéb(eau) = 0,512 K·kg/mol, i ≈ 2.
+
+- Onglet « Diagramme de distillation » (v2, 15.12.2026) : demandé par Pascal à partir du diagramme de son cours (mélange A / B générique, A en rouge Teb 100 °C, B en bleu Teb 60 °C) ; valeurs relevées sur ce diagramme (liquide 90 °C : 10 % B ; vapeur 90 °C : 40 % B ; liquide 75 °C : 40 % B ; vapeur 75 °C : ≈ 75 % B ; liquide 65 °C : ≈ 75 % B ; vapeur 65 °C : 94 % B). Le fichier du cours n'est pas dans le dépôt : le diagramme est redessiné dans le canevas.
