@@ -136,6 +136,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .gsub .tg span:after{left:7px;width:7px;height:7px;margin-top:-3.5px}
 .gsub .tg input:checked+span{background:#fff;border-color:var(--gc);color:#13212b;font-weight:600}.gsub .tg input:checked+span:before{background:var(--gc)}
 .gsub .tg input:checked+span:after{left:15px}
+.mixt{padding:6px 14px 2px;font-size:16px;font-weight:700;color:#13212b;background:#fff;line-height:1.3}.mixt small{font-weight:500;color:#2d3a44;font-size:15px}.eleve .mixt{font-size:20px}.eleve .mixt small{font-size:17px}
 </style>
 </head>
 <body>
@@ -212,6 +213,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg gro" title="Superpose en gris la courbe de l'autre onglet (même mélange) pour comparer distillation simple et colonne de Vigreux"><input type="checkbox" id="oG" checked><span>Comparer simple / Vigreux</span></label></span></span>
     <label class="tg"><input type="checkbox" id="oLb" checked><span>Légendes</span></label>
       </div>
+  <div class="mixt" id="mixt"></div>
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
   <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
@@ -222,7 +224,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.21'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.23'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -487,7 +489,13 @@ function drawScene(){
   const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
   const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wc='rgba(140,195,240,.8)';
   const n1=lp(J1,J2,0.08),n2=lp(J1,J2,0.92),h1={x:n1.x-nx*30,y:n1.y-ny*30},h2={x:n2.x+nx*30,y:n2.y+ny*30};
-  const hd=G.v?1:-1;seg([h2,{x:h2.x+8*hd,y:h2.y+30},{x:h2.x+30*hd,y:h2.y+50}],6,'#5d6a74');seg([h1,{x:h1.x+24,y:h1.y-28},{x:h1.x+70,y:h1.y-40}],6,'#5d6a74');
+  const hd=G.v?1:-1,e2={x:h2.x+46*hd,y:h2.y+58},e1={x:h1.x+78,y:h1.y-40};
+  // tuyaux souples (caoutchouc) : eau froide entre par le bas, eau tiède sort par le haut ; flèches = sens de l'eau
+  const hose=(a,c,b,wc2)=>{ctx.lineCap='round';for(const [w,col] of [[11,'#2e353b'],[8,'#59646d'],[4,wOn?wc2:'#6f7c86']]){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(c.x,c.y,b.x,b.y);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}};
+  hose(h2,{x:h2.x+2*hd,y:h2.y+50},e2,'#6fb3e8');hose(h1,{x:h1.x+6,y:h1.y-40},e1,'#e8a06f');
+  const arrow=(x0,y0,x1,y1,col)=>{const a=Math.atan2(y1-y0,x1-x0);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-7*Math.cos(a),y1-7*Math.sin(a));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-11*Math.cos(a)+6*Math.sin(a),y1-11*Math.sin(a)-6*Math.cos(a));ctx.lineTo(x1-11*Math.cos(a)-6*Math.sin(a),y1-11*Math.sin(a)+6*Math.cos(a));ctx.closePath();ctx.fill()};
+  if(wOn){arrow(e2.x+30*hd,e2.y,e2.x+8*hd,e2.y,'#1c5fae');arrow(e1.x+8,e1.y,e1.x+30,e1.y,'#d9480f')}
   tube([J1,J2],34,wOn?wc:GLIN);
   if(wOn){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.4;for(let i=0;i<5;i++){const q=lp(J2,J1,((ph*0.25+i/5)%1));ctx.beginPath();ctx.moveTo(q.x+nx*11-ux/L*5,q.y+ny*11-uy/L*5);ctx.lineTo(q.x+nx*11+ux/L*5,q.y+ny*11+uy/L*5);ctx.stroke()}}
   tube([n2,h2],7,wOn?wc:GLIN);tube([n1,h1],7,wOn?wc:GLIN);
@@ -500,9 +508,13 @@ function drawScene(){
   if(S.f>=1&&S.Vb>0){if(S.a<1)seg([G.S0,lp(G.S0,G.C1,S.a)],9,vcol);else{seg([G.S0,G.C1,lp(G.C1,G.C2,wOn?0.03*Math.min(1,S.g*8)+0.37*S.g:1)],9,vcol);if(!wOn)seg(AL,7,vcol)}}
   // gouttes de distillat dans le réfrigérant et à la sortie de l'allonge ; reflux dans la colonne
   const rate=S.Dml*SPEED/DROP;   // gouttes par seconde affichée
-  if(S.D>0&&wOn){ctx.fillStyle='rgba(110,165,210,.95)';
+  if(S.D>0&&wOn){ctx.fillStyle='#3f8fd2';
+    {const sl=[];let L=0;for(let i=1;i<AL.length;i++){const l=Math.hypot(AL[i].x-AL[i-1].x,AL[i].y-AL[i-1].y);sl.push(l);L+=l}   // gouttes qui coulent dans l'allonge
+     const at=u=>{let d=u*L;for(let i=0;i<sl.length;i++){if(d<=sl[i])return lp(AL[i],AL[i+1],d/sl[i]);d-=sl[i]}return AL[AL.length-1]};
+     const na=Math.max(2,Math.min(5,Math.round(2+rate)));for(let i=0;i<na;i++){const p=at(((ph*0.45+i/na)%1)*0.97);ctx.beginPath();ctx.arc(p.x,p.y+2,2.4,0,TAU);ctx.fill()}
+     ctx.beginPath();ctx.arc(G.AX,G.tip+2,2.2+1.2*(DPH%1),0,TAU);ctx.fill()}
     const nd=Math.max(1,Math.round(4*S.g));for(let i=0;i<nd;i++){const v=0.06+0.36*S.g+((ph*0.35+i/nd)%1)*(0.94-0.36*S.g),p=lp(G.C1,G.C2,v);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
-    if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2,'rgba(110,165,210,.9)')}
+    if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2.5,'#3f8fd2')}
     else{const v=DPH%1,y=G.tip+4+v*v*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
   if(!wOn&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
   if(G.v&&S.f>0&&S.Vb>0){ctx.fillStyle='rgba(110,165,210,.9)';let k=0;
@@ -539,15 +551,15 @@ function drawScene(){
     txt('thermomètre',FX+10,ty0+8,{b:1});
     if(G.v){txt('colonne',FX-20,G.top+40,{a:'right',b:1});txt('de Vigreux',FX-20,G.top+55,{a:'right',b:1})}
     const mc=lp(G.C1,G.C2,0.5);txt('réfrigérant',mc.x-nx*30,mc.y-ny*30-4,{a:'center',b:1});
-    txt('eau froide',h2.x+36*(G.v?1:-1),h2.y+54,{a:G.v?'left':'right',s:12,c:'#1c5fae'});txt('eau tiède',h1.x+74,h1.y-36,{s:12,c:'#1c5fae'});
+    txt('eau froide',e2.x+(G.v?40:-40),e2.y+4,{a:G.v?'left':'right',s:12,b:1,c:'#1c5fae'});txt('eau tiède',e1.x+38,e1.y+4,{s:12,b:1,c:'#d9480f'});
     txt('allonge',G.AX+12,G.A1.y+22,{s:12});
     if(S.fr.length>1)txt('fractions précédentes',752,EBOT-96,{s:12})}
   txt(fmt(VL,0)+' mL',FX+FR-6,FY+FR-8>ys+14?FY+FR-10:ys+14,{a:'right',s:11.5,c:'#13212b'});
 }
 function drawCyl(cx,bot,w,h,fr,big){const v=fv(fr),top=bot-h-(big?18:8);
   ctx.fillStyle='rgba(240,247,250,.9)';ctx.fillRect(cx-w/2,top,w,bot-top);
-  const lh=clamp(v/VFR,0,1)*h;let col='rgba(205,228,242,.85)';
-  ctx.fillStyle=col;ctx.fillRect(cx-w/2,bot-lh,w,lh);
+  const lh=clamp(v/VFR,0,1)*h;let col='rgba(150,198,234,.9)';
+  ctx.fillStyle=col;ctx.fillRect(cx-w/2,bot-lh,w,lh);if(lh>0.5){ctx.fillStyle='#3f7fb8';ctx.fillRect(cx-w/2,bot-lh,w,1.6)}
   ctx.strokeStyle=GLASS;ctx.lineWidth=big?2:1.5;ctx.beginPath();ctx.moveTo(cx-w/2,top);ctx.lineTo(cx-w/2,bot);ctx.lineTo(cx+w/2,bot);ctx.lineTo(cx+w/2,top);ctx.stroke();
   ctx.fillStyle=GLASS;ctx.fillRect(cx-w/2-6,bot,w+12,big?5:3);
   ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;for(let i=1;i<=(big?25:5);i++){const y=bot-i/(big?25:5)*h,l=big?(i%5?5:10):5;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+l,y);ctx.stroke();if(big&&i%5===0)txt(i===25?'25 mL':String(i),cx-w/2-4,y+4,{a:'right',s:10.5,c:'#5b6b76'})}
@@ -591,7 +603,7 @@ function ui(){const m=MIX[MK];
   setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
     :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 4 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
 }
-function panel(){{const sT=$('sT');sT.max=((S.snap?S.snap.length:1)-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
+function panel(){mixTitle();{const sT=$('sT');sT.max=((S.snap?S.snap.length:1)-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
 const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
   $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
   let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>T en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
@@ -648,6 +660,10 @@ $('hOn').onchange=()=>{S.on=$('hOn').checked};
 $('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
 $('sT').addEventListener('change',()=>{TDRAG=false});
 if(!/^#eleve/.test(location.hash)){const rb=$('runb'),tgl=()=>{const o=$('oPa');o.checked=!o.checked;o.dispatchEvent(new Event('change'))};rb.addEventListener('click',tgl);rb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tgl()}})}
+// titre : mélange séparé et températures d'ébullition des liquides (Teb hors tables marquées *)
+function mixTitle(){const m=MIX[MK],tb=c=>'<b>'+c.n+(c.n==='eau'?'':'*')+'</b> (Teb = '+fmt(c.teb,1)+' °C)',A=C[m.A],B=m.B?C[m.B]:null;
+  const nm=m.n+(MK==='ew'?' ('+$('sX').value+' % vol d\'éthanol)':''),h=nm+' <small>— '+(B?tb(A)+' et '+tb(B):tb(A)+' et sulfate de cuivre (non volatil)')+'</small>';
+  if($('mixt').innerHTML!==h)$('mixt').innerHTML=h}
 function grUI(){const st=$('stw');st.classList.toggle('nocm',!$('oC').checked);const off=!$('oGr').checked;if(st.classList.contains('nogr')!==off){st.classList.toggle('nogr',off);resize()}}
 $('oGr').onchange=grUI;$('oC').addEventListener('change',grUI);
 // commandes sur le chauffe-ballon et sonde mobile (glisser), comme la plaque de l'ébullition

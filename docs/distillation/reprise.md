@@ -2,7 +2,9 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.21)
+## Où on en est (15 décembre 2026, version 1.0.23)
+- 1.0.23 : titre au-dessus de la scène (`#mixt`, `mixTitle()` appelé par panel) : mélange séparé (avec le % pour eau + éthanol) et Teb des liquides (* hors tables) ; visible aussi dans la vue élève.
+- 1.0.22 : gouttes qui coulent dans l'allonge (le long du chemin AL) et goutte qui se forme au bout ; gouttes et distillat plus foncés (#3f8fd2, liquide rgba(150,198,234,.9) avec ligne de surface) ; tuyaux d'eau souples (courbes, gaine sombre, eau bleue / orangée visible), flèches du sens de l'eau (froide entrante en bleu, tiède sortante en orange).
 - 1.0.21 : groupes de réglages en couleur (Compositions violet `.gbc`, Graphique orangé `.gbg`, variables --gc/--gl/--gm) ; sous-réglages en retrait (↳), plus petits, bord pointillé, petit interrupteur.
 - 1.0.20 : sous-réglage « Mini graphiques » (oMg, activé par défaut) dans un cadre avec « Compositions » (masqué quand Compositions est désactivé : classe `nocm` posée par grUI).
 - 1.0.19 : petit curseur « Vitesse » sous celui du temps (1 s = 1 s, 2 s, 5 s, 10 s, 30 s, 1 min, 2 min ; `setSpeed` synchronise curseur et boutons de la carte Commandes).
