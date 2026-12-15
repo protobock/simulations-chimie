@@ -14,6 +14,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`chateau-eau/`](chateau-eau/) | Château d'eau : station de traitement et pompe à débit constant, demande réglable (constante ou journée type), niveau du réservoir, pression p = ρ·g·h aux robinets et au manomètre ; onglet réservoir en altitude (exemple de Nyon) | utilisable |
 | [`tamisage/`](tamisage/) | Le tamisage : séparation d'un mélange de solides par la taille des grains, colonne de tamis (vue 3D orientable), agitation (gravier + sable, sel + sable, fer + soufre, terre) | utilisable |
 | [`centrifugation/`](centrifugation/) | La centrifugation du sang : séparation par la masse volumique, plasma / couche leucocytaire / globules rouges, hématocrite, vitesse et durée, équilibrage du rotor, sérum et caillot | utilisable |
+| [`distillation/`](distillation/) | La distillation : distillation simple et colonne de Vigreux (deux onglets), courbe T en tête = f(volume distillé), fractions ; sulfate de cuivre (aq), vin, eau + éthanol, cyclohexane + toluène | en développement |
 | [`ebullition/`](ebullition/) | L'ébullition de l'eau : formation d'une bulle, du bécher aux molécules (évaporation, condensation, pression de vapeur, rayures du fond), air dissous, palier de température, pression extérieure | utilisable |
 | [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | utilisable |
 
