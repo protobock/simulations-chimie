@@ -65,11 +65,9 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
 .tbar input{flex:1}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
 .eleve .tbar{display:none}
+.tbv{padding-top:0;border-top:0}.tbv input{flex:0 1 260px}.tbv b{min-width:96px;text-align:left}
 .nogr .cvg,.nogr .gro{display:none!important}
-.gbox{display:inline-flex;align-items:center;gap:5px;padding:2px;border:1.5px solid transparent;border-radius:999px}
-.gbox:has(#oGr:checked){border-color:#9fb4c7;background:#eef3f8;padding-right:6px}
-.gsub{display:inline-flex;align-items:center;gap:5px;padding-left:8px;border-left:2px solid #9fb4c7}
-.gsub .tg span{min-height:25px;font-size:12px;padding-right:9px}
+.nocm .gcm{display:none!important}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
 .runb{cursor:pointer;user-select:none}.eleve .runb{cursor:default}
 .runb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}
@@ -126,6 +124,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .cmd .acts{margin-top:6px}
 .ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
 .tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
+/* groupes de réglages : une couleur par groupe, sous-réglages plus petits et en retrait */
+.gbc{--gc:#7b3fa0;--gl:#f4ecf9;--gm:#e6d5f1}.gbg{--gc:#b86e00;--gl:#fdf3e3;--gm:#f6e1bd}
+.gbox{display:inline-flex;align-items:center;gap:0;padding:2px;border:1.5px solid var(--gc);border-radius:18px;background:var(--gl)}
+.gbox>.tg>span{border-color:var(--gc);color:var(--gc)}
+.gbox>.tg input:checked+span{background:var(--gm);border-color:var(--gc);color:#13212b}.gbox>.tg input:checked+span:before{background:var(--gc)}
+.gsub{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:0 4px 0 2px}
+.gsub:before{content:"↳";color:var(--gc);font-weight:700;font-size:15px;margin-right:1px}
+.gsub .tg span{min-height:22px;font-size:11.5px;font-weight:500;padding:0 8px 0 5px;gap:5px;border-width:1px;border-style:dashed;border-color:var(--gc);background:#fff;color:#4a5560}
+.gsub .tg span:before{width:18px;height:10px;border-radius:5px}
+.gsub .tg span:after{left:7px;width:7px;height:7px;margin-top:-3.5px}
+.gsub .tg input:checked+span{background:#fff;border-color:var(--gc);color:#13212b;font-weight:600}.gsub .tg input:checked+span:before{background:var(--gc)}
+.gsub .tg input:checked+span:after{left:15px}
 </style>
 </head>
 <body>
@@ -194,9 +204,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="stagew" id="stw">
   <div class="optbar">
     <label class="tg"><input type="checkbox" id="oT" checked><span>Températures</span></label>
-    <label class="tg"><input type="checkbox" id="oC" checked><span>Compositions</span></label>
+    <span class="gbox gbc"><label class="tg"><input type="checkbox" id="oC" checked><span>Compositions</span></label><span class="gsub gcm"><label class="tg"><input type="checkbox" id="oMg" checked><span>Mini graphiques</span></label></span></span>
     <label class="tg"><input type="checkbox" id="oS" checked><span>Sonde</span></label>
-    <span class="gbox"><label class="tg"><input type="checkbox" id="oGr"><span>Graphique</span></label><span class="gsub gro">
+    <span class="gbox gbg"><label class="tg"><input type="checkbox" id="oGr"><span>Graphique</span></label><span class="gsub gro">
     <label class="tg gro"><input type="checkbox" id="oTb"><span>Courbe T ballon</span></label>
     <label class="tg gro"><input type="checkbox" id="oTe" checked><span>Teb purs</span></label>
     <label class="tg gro" title="Superpose en gris la courbe de l'autre onglet (même mélange) pour comparer distillation simple et colonne de Vigreux"><input type="checkbox" id="oG" checked><span>Comparer simple / Vigreux</span></label></span></span>
@@ -205,13 +215,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
   <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+  <div class="tbar tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.21'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -508,7 +519,7 @@ function drawScene(){
   ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp(S.Th/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
   // afficheur du ballon (T et composition du mélange)
   const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),1)+' %':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
-  const ot=$('oT').checked,spk=oc&&B,dbh=dispH(1,ot?1:null,bs.length,spk),dbx=62,dby=Po.y-dbh-14;
+  const ot=$('oT').checked,spk=oc&&B&&$('oMg').checked,dbh=dispH(1,ot?1:null,bs.length,spk),dbx=62,dby=Po.y-dbh-14;
   if(ot||oc){disp(dbx,dby,200,'mélange (liquide)',ot?fmt(S.Tb,1)+' °C':null,bs,'#2b7bd6',spk?'cb':null);seg([{x:dbx+170,y:dby+dbh},Po],1.2,'#13212b')}
   // afficheur en tête : T mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
   const hv=S.f>=1&&S.Vb>0,hs=oc?[hv?comp(S.D>0||S.xdp==null?S.xd:S.xdp):(B?cA().n+' : —':'—')]:[],hh2=dispH(1,ot?1:null,hs.length,spk),bw2=200;
@@ -637,8 +648,8 @@ $('hOn').onchange=()=>{S.on=$('hOn').checked};
 $('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
 $('sT').addEventListener('change',()=>{TDRAG=false});
 if(!/^#eleve/.test(location.hash)){const rb=$('runb'),tgl=()=>{const o=$('oPa');o.checked=!o.checked;o.dispatchEvent(new Event('change'))};rb.addEventListener('click',tgl);rb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tgl()}})}
-function grUI(){const off=!$('oGr').checked,st=$('stw');if(st.classList.contains('nogr')!==off){st.classList.toggle('nogr',off);resize()}}
-$('oGr').onchange=grUI;
+function grUI(){const st=$('stw');st.classList.toggle('nocm',!$('oC').checked);const off=!$('oGr').checked;if(st.classList.contains('nogr')!==off){st.classList.toggle('nogr',off);resize()}}
+$('oGr').onchange=grUI;$('oC').addEventListener('change',grUI);
 // commandes sur le chauffe-ballon et sonde mobile (glisser), comme la plaque de l'ébullition
 const wp=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K+XO,y:((e.clientY-r.top)*d-OY)/K+YO}};
 function setPw(v){v=clamp(Math.round(v/10)*10,30,300);$('aOn').checked=false;$('aOn').dispatchEvent(new Event('change'));$('sP').value=v;ui()}
@@ -657,7 +668,10 @@ if(!/^#eleve/.test(location.hash)){let drag=null;
 $('bfr').onclick=()=>{if(fv(S.fr[S.fr.length-1])>=0.1&&S.fr.length<NFR&&!S.stop)S.fr.push(newFr())};
 $('breset').onclick=()=>{$('hOn').checked=false;reset()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
-for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+const SPV=[1,2,5,10,30,60,120],spLab=v=>'1 s = '+(v<60?v+' s':v/60+' min');
+function setSpeed(v){SPEED=v;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',+c.dataset.s===v);const k=SPV.indexOf(v);if(k>=0)$('sV').value=k;$('vV').textContent=spLab(v)}
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>setSpeed(+b.dataset.s);
+$('sV').addEventListener('input',()=>setSpeed(SPV[+$('sV').value]));setSpeed(SPEED);
 window.addEventListener('resize',resize);
 $('ver').textContent='Version '+VERSION;
 function setTab(t){if(t!==TAB||!S)$('oS').checked=t==='vig';TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
@@ -672,7 +686,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['hOn','aOn','wOn','oT','oC','oS','oGr','oTb','oTe','oG','oLb','oPa'];
+const CBX=['hOn','aOn','wOn','oT','oC','oMg','oS','oGr','oTb','oTe','oG','oLb','oPa'];
 let elHK='',elOK='',PTR=null;
 function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;delete st.snap;delete st.hAll;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
   const O=ST[TAB==='sim'?'vig':'sim'],ok=O?O.mk+O.xv+':'+O.hist.length+':'+O.t:'';if(ok!==elOK){elOK=ok;oh=O?{mk:O.mk,xv:O.xv,t:O.t,hist:O.hist}:null}
