@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.19)
+## Où on en est (15 décembre 2026, version 1.0.20)
+- 1.0.20 : sous-réglage « Mini graphiques » (oMg, activé par défaut) dans un cadre avec « Compositions » (masqué quand Compositions est désactivé : classe `nocm` posée par grUI).
 - 1.0.19 : petit curseur « Vitesse » sous celui du temps (1 s = 1 s, 2 s, 5 s, 10 s, 30 s, 1 min, 2 min ; `setSpeed` synchronise curseur et boutons de la carte Commandes).
 - 1.0.18 : « ON » en vert (demande de Pascal). Mise en production le 15.12.2026.
 - 1.0.17 : chauffe-ballon : « ON » / « OFF » (sans le mot Chauffage) ; bouton de simulation avec la symbolique du témoin (point blanc, vert « En marche » clignotant / orange « Pause ») ; témoin en haut à droite cliquable (pause / reprendre, sauf vue élève).
