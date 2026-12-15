@@ -246,7 +246,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='2.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='2.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -414,7 +414,7 @@ function disp(x,y,w,title,val,subs,col,sp,vc){const h=dispH(title,val,subs.lengt
   if(title){txt(title,x+12,y+15,{s:12,c:'#b8c6cf'});c=y+20}
   if(val!=null){txt(val,x+w-8,c+16,{a:'right',s:vc?20:18,b:1,c:vc||'#fff'});c+=24}
   subs.forEach((s,i)=>txt(s,x+12,c+16+i*23,{s:17.5,b:1,c:'#ffe066'}));
-  if(sp)spark(x+12,c+subs.length*23+4,w-22,34,sp,col);return h}
+  if(sp)spark(x+12,c+subs.length*23+4,w-22,34,sp,'#ffe066');return h}
 const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const lp=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha||.75)+')';

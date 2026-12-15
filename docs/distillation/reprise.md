@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 2.0.6)
+## Où on en est (15 décembre 2026, version 2.0.7)
+- 2.0.7 : mini graphiques en jaune, comme le texte des compositions
 - 2.0.6 : afficheurs noirs : température en blanc (18 px), compositions en jaune et plus grandes (17,5 px), mini graphiques de la couleur de la barre de légende de l'afficheur (`spark(…,col)`) ; distillat : valeur en jaune (paramètre `vc` de `disp`)
 - 2.0.5 : glisser aussi le long de l'escalier du diagramme (`dsFromDia`, projection sur les segments ; `DDRAG` = 'd' ou 'm') ; pourcentages du modèle des billes agrandis (étiquettes 21 px, barres 34 px) ; descriptions au-dessus des billes plus grandes (titre 24 px, texte 17 px sur plusieurs lignes) et plus détaillées (vaporisation : « la vapeur (x % de B) est plus riche en B que le liquide (y %) »)
 - 2.0.4 : onglet Diagramme : volet de gauche = instructions pour l'enseignant seulement, masqué par défaut (bouton « ⓘ Instructions », classe `dside`) ; plus de Précédent/Suivant ni de boutons 1…7 (glisser ou cliquer les numéros du canevas) ; monde DW 1290, diagramme en haut à droite (PX0 906…PX1 1258), billes au centre sur toute la hauteur, barres sous le diagramme ; billes plus petites (r 5) et plus nombreuses (NL 408 liquide, NV 120 vapeur) ; nombres de billes bleues exacts à une bille près (`pickN`, round(x·n)) et mêmes billes d'une étape à l'autre (`VSET`, `CSET`, `LSET` : le liquide condensé = la vapeur + celle qui continue d'arriver) ; titre agrandi
