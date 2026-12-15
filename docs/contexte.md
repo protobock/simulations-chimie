@@ -11,6 +11,7 @@
 | Mode clair forcé | Demande explicite de Pascal. |
 | Commandes (pause/lecture, 1 image, vitesse, loupe, recommencer, actions) dans une carte « Commandes » (`section.card.cmd`) en tête du volet de gauche ; options d'affichage en haut de la scène en interrupteurs (`label.tg` : case cachée + `span`, `:checked+span`), cases du volet aussi (`label.tg.tgr`) ; bloc CSS commun copié de la dissolution. Pas pour le titrage ni la dilution. | Demande de Pascal (12.12.2026) : même repères dans toutes les simulations, boutons soignés. |
 | Loupe interactive active : un clic sur la scène hors des zones de la loupe (cercle visé, vue agrandie) la désactive (savon, dissolution ; ébullition et dilution n'ont pas de loupe cliquable). | Demande de Pascal (12.12.2026). |
+| Température toujours notée **T** (jamais θ), en °C ou en K selon le contexte : libellés, graphiques, textes et docs. | Demande de Pascal (15.12.2026), pour toutes les simulations. |
 | Pas de liste déroulante native, panneaux de choix en grille | Les listes déroulantes sont très lentes dans OpenBoard (TBI). |
 | Données des tables de l'école en priorité ; autres valeurs marquées * et sourcées | Cohérence avec ce que les élèves ont à l'examen. |
 | Branche `dev` + aperçu claude.ai, `main` seulement sur demande | Les collègues utilisent le site pendant le développement. |

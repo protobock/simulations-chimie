@@ -150,8 +150,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </section>
   <section class="card c-ob elv">
     <h2>Thermomètre</h2>
-    <div class="fl"><span style="color:#2b7bd6">θ de l'eau</span><b id="eT"></b></div>
-    <div class="fl"><span>θ éb</span><b id="eTb"></b></div>
+    <div class="fl"><span style="color:#2b7bd6">T de l'eau</span><b id="eT"></b></div>
+    <div class="fl"><span>T éb</span><b id="eTb"></b></div>
   </section>
   <section class="card c-ob">
     <h2>Mesures</h2>
@@ -182,14 +182,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.17'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
 const fmtP=p=>Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 
 /* ---------- Données (valeurs hors tables de l'école marquées *, sources dans docs/ebullition/contexte.md) ---------- */
-// *Pression de vapeur de l'eau : équation d'Antoine (NIST), p en mmHg, θ en °C ; 2e jeu au-dessus de 100 °C, raccordé à 100 °C
+// *Pression de vapeur de l'eau : équation d'Antoine (NIST), p en mmHg, T en °C ; 2e jeu au-dessus de 100 °C, raccordé à 100 °C
 const ANT1=[8.07131,1730.63,233.426],ANT2=[8.14019,1810.94,244.485];
 const ant=(a,T)=>Math.pow(10,a[0]-a[1]/(a[2]+T))*1.333224;
 const KA2=ant(ANT1,100)/ant(ANT2,100);
@@ -264,7 +264,7 @@ function press(){const P=pext(),Tw=S.Tw,s=M.s,g=capGeo(s);
   const pv=psat(Tw),pa=!CRV()?0:M.nA*Math.pow(RC/s,3)*(Tw+273)/373,pe=RHOG*hW(S.m);
   const L=g.cap?2*sigma(Tw)/(S.si[0].rc*1e-6*g.cap.r/RC)/100:0;
   return {pv,pa,pin:pv+pa,P,pe,L,pout:P+pe+L,g}}
-// agitation des molécules liquides : vitesse et amplitude nettement croissantes avec θ (≈ ×3 entre 20 et 100 °C)
+// agitation des molécules liquides : vitesse et amplitude nettement croissantes avec T (≈ ×3 entre 20 et 100 °C)
 const AGV=()=>0.2+Math.max(0,S.Tw)/100,AGA=()=>Math.max(0,S.Tw)/100;
 function mstep(dt){M.mt+=dt;const Tk=S.Tw+273;M.ph+=dt*AGV();
   const P=pext(),ex=S.c-sat(S.Tw,P);
@@ -526,7 +526,7 @@ function drawSurf(){const lb=$('oLb').checked,ct=$('oCt').checked,BG=$('oBg').ch
     if(f.k==='p'){ctx.globalAlpha=1-k;ctx.strokeStyle='#5b6b76';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,30+120*k,8+30*k,0,0,TAU);ctx.stroke();continue}
     if(!$('oEv').checked)continue;ctx.globalAlpha=1-k;ctx.strokeStyle=f.k==='e'?'#f08a00':'#1f5fd1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+16*k,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(MX0,MY1-34,MX1-MX0,34);
-  txt('Surface de l\'eau · θ = '+fmt(S.T,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
+  txt('Surface de l\'eau · T = '+fmt(S.T,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
   txt('gros plan schématique, ralenti (pas à l\'échelle)',MX1-14,MY1-14,{s:12.5,a:'right',c:'#2b3a44'});
   if(lb){const tag=(t,y)=>{ctx.font='600 13px "IBM Plex Sans",sans-serif';const w=ctx.measureText(t).width;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(MX0+8,y-14,w+12,19);txt(t,MX0+14,y,{s:13,b:1,c:'#4a5a66'})};
     tag(CRV()?'air et vapeur d\'eau':'vapeur d\'eau',SURF-30);tag('eau liquide',SURF+50)}
@@ -582,7 +582,7 @@ function drawMacro(){const P=pext(),Tb=tebOf(P),sy=surfY(),pw=S.on?+$('sP').valu
   const lx=S.si[0].x,ly=VIEW==='surf'?surfY():BBOT-8;ctx.strokeStyle='rgba(194,24,91,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx+16,ly-17);ctx.lineTo(MX0,MY0+6);ctx.moveTo(lx+20,ly+8);ctx.lineTo(MX0,MY1-4);ctx.stroke();
   ctx.strokeStyle='#c2185b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(lx,ly,22,0,TAU);ctx.stroke();
   // textes
-  txt('P = '+fmtP(P)+' hPa',BX0-14,38,{s:14,b:1});txt('θ éb = '+fmt(Tb,1)+' °C',BX0-14,58,{s:14,c:'#5b6b76'});
+  txt('P = '+fmtP(P)+' hPa',BX0-14,38,{s:14,b:1});txt('T éb = '+fmt(Tb,1)+' °C',BX0-14,58,{s:14,c:'#5b6b76'});
   if(lb){if(S.mi.length>4){let my=1e9,mx=0;for(const m of S.mi)if(m.y<my&&m.y>BTOP){my=m.y;mx=m.x}
       if(my<1e9){lbl('buée = gouttelettes d\'eau liquide',BX0+30,BTOP+10,mx,my);lbl('vapeur d\'eau : invisible',BX0+150,sy-6-Math.min(26,(sy-BTOP)/3),BX0+150,sy-4,{s:12})}}
     if(S.ab.length>3&&S.vb.length<6){const a=S.ab[S.ab.length-1];lbl('bulles d\'air',BX0+40,sy+40,a.x,a.y)}
@@ -627,7 +627,7 @@ function drawMicro(){const pr=press(),g=pr.g,lb=$('oLb').checked;
   ctx.beginPath();ctx.moveTo(MX0,WALL);if(crv){ctx.lineTo(CX-RC,WALL);ctx.lineTo(CX-RB,WALL+CD);ctx.lineTo(CX+RB,WALL+CD);ctx.lineTo(CX+RC,WALL)}ctx.lineTo(MX1,WALL);ctx.lineTo(MX1,MY1);ctx.lineTo(MX0,MY1);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#5f707c';ctx.lineWidth=2;ctx.stroke();
   const hot=clamp((S.Tw-S.T)/10,0,1);if(hot>0.02){ctx.fillStyle='rgba(230,80,40,'+(0.35*hot)+')';ctx.fillRect(MX0,WALL+2,MX1-MX0,6)}
-  txt('Paroi du bécher (fond) · θ = '+fmt(S.Tw,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
+  txt('Paroi du bécher (fond) · T = '+fmt(S.Tw,1)+' °C',MX0+14,MY1-14,{s:14,b:1,c:'#1f2d36'});
   txt('gros plan schématique, ralenti (pas à l\'échelle)',MX1-14,MY1-14,{s:12.5,a:'right',c:'#2b3a44'});
   if(lb&&crv)txt('rayure',CX+RC+8,WALL+24,{s:13,c:'#1f2d36'});
   ctx.restore();
@@ -661,9 +661,9 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
   gx.font='12px "IBM Plex Sans",sans-serif';gx.fillStyle='#5b6b76';gx.strokeStyle='#e6ecf0';gx.lineWidth=1;gx.textAlign='right';
   for(let v=y0;v<=y1;v+=20){gx.beginPath();gx.moveTo(L,Y(v));gx.lineTo(R,Y(v));gx.stroke();gx.fillText(v,L-6,Y(v)+4)}
   gx.textAlign='center';const st=tm<=10?1:tm<=30?5:10;for(let m=0;m<=tm;m+=st){gx.beginPath();gx.moveTo(X(m*60),T);gx.lineTo(X(m*60),B);gx.stroke();gx.fillText(m,X(m*60),B+15)}
-  gx.textAlign='left';gx.fillText('θ (°C)',6,T-4>8?T-4:10);gx.fillText('t (min)',R+16,B+15);
+  gx.textAlign='left';gx.fillText('T (°C)',6,T-4>8?T-4:10);gx.fillText('t (min)',R+16,B+15);
   gx.setLineDash([6,4]);gx.strokeStyle='#c2185b';gx.lineWidth=1.5;gx.beginPath();gx.moveTo(L,Y(Tb));gx.lineTo(R,Y(Tb));gx.stroke();gx.setLineDash([]);
-  gx.fillStyle='#c2185b';gx.textAlign='left';gx.fillText('θ éb = '+fmt(Tb,1)+' °C',L+6,Y(Tb)-5);
+  gx.fillStyle='#c2185b';gx.textAlign='left';gx.fillText('T éb = '+fmt(Tb,1)+' °C',L+6,Y(Tb)-5);
   const hs=S.hist.concat([[S.t,S.T,S.Tw]]);
   if($('oTw').checked){gx.strokeStyle='#e5533d';gx.lineWidth=1.6;gx.setLineDash([3,3]);gx.beginPath();hs.forEach((p,i)=>i?gx.lineTo(X(p[0]),Y(p[2])):gx.moveTo(X(p[0]),Y(p[2])));gx.stroke();gx.setLineDash([])}
   gx.strokeStyle='#2b7bd6';gx.lineWidth=2.5;gx.beginPath();hs.forEach((p,i)=>i?gx.lineTo(X(p[0]),Y(p[1])):gx.moveTo(X(p[0]),Y(p[1])));gx.stroke();
@@ -673,18 +673,18 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
 const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
 const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
 function ui(){for(const b of $('pres').children)b.classList.toggle('on',b.dataset.k===PK);$('vP').textContent=$('sP').value+' W';
-  setH('pri',VIEW==='surf'?'Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate en <b>gouttelettes d\'eau liquide</b> (éclaboussures) ; la vapeur d\'eau (molécules H₂O entières) quitte le bécher et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand θ ≥ θ éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
+  setH('pri',VIEW==='surf'?'Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate en <b>gouttelettes d\'eau liquide</b> (éclaboussures) ; la vapeur d\'eau (molécules H₂O entières) quitte le bécher et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand T ≥ T éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
 function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on;
   if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec).';
-  if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à θ éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
+  if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à T éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
     :'L\'eau est plus chaude que sa température d\'ébullition à cette pression : elle bout en se refroidissant jusqu\'à '+fmt(Tb,1)+' °C.';
-  if(act&&S.T<Tb-0.3)return 'Au fond, l\'eau dépasse θ éb : des <b>bulles de vapeur</b> naissent, mais elles se <b>recondensent</b> en montant dans l\'eau plus froide (bruit de l\'eau qui « chante » avant de bouillir).';
+  if(act&&S.T<Tb-0.3)return 'Au fond, l\'eau dépasse T éb : des <b>bulles de vapeur</b> naissent, mais elles se <b>recondensent</b> en montant dans l\'eau plus froide (bruit de l\'eau qui « chante » avant de bouillir).';
   if(CRV()&&ex>0.02&&S.ab.length)return 'Des <b>petites bulles</b> apparaissent sur le fond et les parois : c\'est l\'<b>air dissous</b>, moins soluble dans l\'eau chaude, qui se dégage. Ce n\'est pas encore l\'ébullition.';
   if(!pw&&S.T<TAMB+2)return 'Eau à température ambiante. Allumer la plaque chauffante.';
   if(!pw)return 'Plaque éteinte : l\'eau refroidit lentement.';
   return 'L\'eau chauffe : les molécules s\'agitent de plus en plus et la pression de vapeur augmente.'}
 function panel(){const P=pext(),Tb=tebOf(P);
-  setH('cnt','<li>θ de l\'eau</li><b>'+fmt(S.T,1)+' °C</b><li>θ du fond (paroi)</li><b>'+fmt(S.Tw,1)+' °C</b><li>θ d\'ébullition</li><b>'+fmt(Tb,1)+' °C</b><li>Pression extérieure</li><b>'+fmtP(P)+' hPa</b><li>Durée</li><b>'+mmss(S.t)+'</b><li>Eau vaporisée</li><b>'+fmt(S.ev,1)+' g</b>');
+  setH('cnt','<li>T de l\'eau</li><b>'+fmt(S.T,1)+' °C</b><li>T du fond (paroi)</li><b>'+fmt(S.Tw,1)+' °C</b><li>T d\'ébullition</li><b>'+fmt(Tb,1)+' °C</b><li>Pression extérieure</li><b>'+fmtP(P)+' hPa</b><li>Durée</li><b>'+mmss(S.t)+'</b><li>Eau vaporisée</li><b>'+fmt(S.ev,1)+' g</b>');
   setH('obs',obsText());$('eT').textContent=fmt(S.T,1)+' °C';$('eTb').textContent=fmt(Tb,1)+' °C'}
 
 function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
@@ -695,7 +695,7 @@ function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1
   requestAnimationFrame(loop)}
 
 /* ---------- Événements ---------- */
-$('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p.p)+' hPa · θ éb '+fmt(tebOf(p.p),0)+' °C</small></button>').join('');
+$('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p.p)+' hPa · T éb '+fmt(tebOf(p.p),0)+' °C</small></button>').join('');
 for(const b of $('pres').children)b.onclick=()=>{PK=b.dataset.k;ui()};
 $('sP').oninput=()=>ui();
 $('vF').onclick=()=>setView('fond');$('vS').onclick=()=>setView('surf');
