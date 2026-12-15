@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.4)
+## Où on en est (15 décembre 2026, version 1.0.5)
 Créée le 8.12.2026 (demande de Pascal : « distillation simple et distillation sur colonne Vigreux, deux onglets »). Pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.5 (Pascal) : couleurs de température (1.0.4, `oT`, `tcol`, `tRange`) supprimées à sa demande.
 - 1.0.4 (Pascal, 15.12.2026) : afficheur du distillat à côté de l'éprouvette en cours (volume, composition) ; interrupteur « Couleurs θ » (`oT`, par défaut) : liquide du ballon et intérieur du col / de la colonne colorés selon θ (`tcol`, bleu → rouge, échelle `tRange` = Teb(A) − 4 … Teb(B) + 4 °C, CuSO₄ 90–105 °C ; θ le long de la colonne = `probeAt`), barre de légende en haut à droite ; afficheur en tête relié au bulbe (bas du thermomètre), à sa hauteur quand la place le permet.
 - 1.0.3 (Pascal, 15.12.2026) : colonne de Vigreux plus longue (≈ 260 px, `Np` = 4 plateaux, `kL` = 0,7 W/K, `Cp` = 130 J/K) ; monde de hauteur variable selon l'onglet (`H`, `YO` dans `resize` : Vigreux −80…560, simple 110…560). Interrupteur « Graphique » (`oGr`, classe `.nogr` sur `#stw`). Commandes sur le chauffe-ballon (`PB`, `PY`, `hitC`, `setPw`) : interrupteur, − / + (10 W), bouton tournant (glisser, molette) ; y toucher coupe le réglage automatique. Puissance en W (curseur 30–300 W). « Changer d'éprouvette » dans la carte Commandes (`.acts`). Ballon à deux cols : sonde de température du mélange dans le col latéral ; afficheurs numériques sombres (`disp`, style de l'ébullition) : θ en tête + composition de la vapeur, θ du mélange + composition du liquide (compositions si « Compositions », activé par défaut). Sonde mobile (`oS`, `S.py`, glisser verticalement) : θ et compositions de la vapeur (et du liquide qui redescend, Vigreux) à toute hauteur du col / de la colonne, d'après le profil des plateaux (`profile`, `S.pr`, `S.xdp`, `probeAt`) ; au-dessus du front de vapeur : « pas de vapeur ». Verre retouché (reflets, rodages `joint`, tuyaux d'eau).
 - Deux onglets (`TAB` = `sim` / `vig`), un état par onglet (`ST`) ; même mélange dans les deux (changer d'onglet garde l'état si mélange et composition sont les mêmes, sinon recommence).

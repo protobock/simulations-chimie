@@ -179,7 +179,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="stagew" id="stw">
   <div class="optbar">
     <label class="tg"><input type="checkbox" id="oC" checked><span>Compositions</span></label>
-    <label class="tg"><input type="checkbox" id="oT" checked><span>Couleurs θ</span></label>
     <label class="tg"><input type="checkbox" id="oS" checked><span>Sonde</span></label>
     <label class="tg"><input type="checkbox" id="oGr" checked><span>Graphique</span></label>
     <label class="tg"><input type="checkbox" id="oTb"><span>Courbe ballon</span></label>
@@ -195,7 +194,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -339,15 +338,12 @@ function probeAt(yw){const G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=c
   let i=1;while(i<P.length-1&&P[i].u<u)i++;const a=P[i-1],b=P[i],t=(u-a.u)/Math.max(1e-9,b.u-a.u);
   const li=a.x==null?b.x:b.x==null?a.x:a.x+(b.x-a.x)*t;
   return{T:a.T+(b.T-a.T)*t,y:a.y+(b.y-a.y)*t,x:n?li:null}}
-// couleur de la température (bleu = froid → rouge = chaud), échelle autour des Teb du mélange
-function tRange(){const B=cB();return B?[cA().teb-4,B.teb+4]:[90,105]}
-function tcol(T,a){const r=tRange(),t=clamp((T-r[0])/(r[1]-r[0]),0,1);return'hsla('+Math.round(230*(1-t))+',85%,'+Math.round(52-6*Math.sin(t*Math.PI))+'%,'+a+')'}
 const probeY=()=>{const G=geo();return S.py!=null?clamp(S.py,G.HY+12,G.yB-6):(G.yB+G.top)/2};
 
 function drawScene(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX-XO*K,OY-YO*K);
   const G=geo(),lb=$('oLb').checked,on=S.on&&!S.stop,pw=S.P||0,u=on?clamp(pw/PMAX,0,1):0,ph=S.ph,oc=$('oC').checked,B=cB();
-  const yB=G.yB,wOn=$('wOn').checked,oT=$('oT').checked;
+  const yB=G.yB,wOn=$('wOn').checked;
   // paillasse et statif
   const bg=ctx.createLinearGradient(0,548,0,560);bg.addColorStop(0,'#dfe6ea');bg.addColorStop(1,'#eef2f4');ctx.fillStyle=bg;ctx.fillRect(XO,548,W,12);
   ctx.fillStyle='#aeb9c1';ctx.fillRect(84,G.v?-40:120,7,428+(G.v?160:0));ctx.fillStyle='#8f9ba4';ctx.beginPath();ctx.roundRect(62,538,120,10,3);ctx.fill();
@@ -378,7 +374,6 @@ function drawScene(){
   if(boil&&hh>6){const n=Math.min(34,5+S.Vb*6000);ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle='rgba(90,110,125,.5)';ctx.lineWidth=0.8;
     for(let i=0;i<n;i++){const v=(ph*(0.8+hash(i)*0.6)+hash(i+50))%1,x=FX-34+hash(i+9)*68+Math.sin(ph*5+i)*3,y=FY+FR-6-v*(hh-6),r=1.5+v*3*hash(i+3);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke()}}
   if(S.Vb>0||S.f>0){ctx.fillStyle='rgba(150,172,195,.28)';ctx.fillRect(FX-FR,FY-FR,2*FR,ys-FY+FR)}
-  if(oT){ctx.fillStyle=tcol(S.Tb,.42);ctx.fillRect(FX-FR,ys-2,2*FR,FY+FR-ys+4);ctx.fillStyle=tcol(probeAt(yB).T,.2);ctx.fillRect(FX-FR,FY-FR,2*FR,ys-FY+FR)}
   ctx.restore();
   ctx.strokeStyle=GLASS;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(FX,FY,FR,-Math.PI/2+0.18,-Math.PI/2-0.18+TAU);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(FX,FY,FR-9,-2.0,-1.75);ctx.stroke();
@@ -397,10 +392,6 @@ function drawScene(){
   // vapeur : du ballon jusqu'au front (f), puis dans le réfrigérant si elle a atteint la tête
   const vcol='rgba(150,172,195,.42)',yF=yB-S.f*(yB-(G.HY-30));
   if(S.f>0){seg([{x:FX,y:yB+2},{x:FX,y:yF}],18,vcol)}
-  if(oT){ctx.lineCap='butt';for(let y=yB+2;y>G.HY-30;y-=3){ctx.strokeStyle=tcol(probeAt(y).T,.5);ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(FX,y+0.6);ctx.lineTo(FX,y-3.6);ctx.stroke()}
-    const r=tRange(),lx=772,ly=YO+22,lw=160;const gr=ctx.createLinearGradient(lx,0,lx+lw,0);for(let i=0;i<=10;i++)gr.addColorStop(i/10,tcol(r[0]+(r[1]-r[0])*i/10,1));
-    ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(lx,ly,lw,10,3);ctx.fill();txt('température',lx+lw/2,ly-5,{a:'center',s:11.5,b:1});
-    txt(fmt(r[0],0)+' °C',lx,ly+24,{s:11});txt(fmt(r[1],0)+' °C',lx+lw,ly+24,{a:'right',s:11})}
   // réfrigérant de Liebig : manchon d'eau, tube intérieur, tuyaux (l'eau froide entre par le bas)
   const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
   const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wc='rgba(140,195,240,.8)';
@@ -590,7 +581,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['hOn','aOn','wOn','oC','oT','oS','oGr','oTb','oTe','oG','oLb','oPa'];
+const CBX=['hOn','aOn','wOn','oC','oS','oGr','oTb','oTe','oG','oLb','oPa'];
 let elHK='',elOK='',PTR=null;
 function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
   const O=ST[TAB==='sim'?'vig':'sim'],ok=O?O.mk+O.xv+':'+O.hist.length+':'+O.t:'';if(ok!==elOK){elOK=ok;oh=O?{mk:O.mk,xv:O.xv,t:O.t,hist:O.hist}:null}
