@@ -211,7 +211,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.17'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -420,7 +420,7 @@ function drawScene(){
   ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-158,PY-18,316,36,8);ctx.fill();
   // boutons explicites : chauffage (marche / arrêt) et simulation (pause / reprendre)
   const pill=(cx,w,bg,lab)=>{ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,PY-14,w,28,14);ctx.fill();txt(lab,cx+7,PY+4.5,{a:'center',c:'#fff',s:12,b:1})};
-  pill(PB.on,PW.on,S.on?'#e5533d':'#6b7680',S.on?'ON':'OFF');
+  pill(PB.on,PW.on,S.on?'#2f9e44':'#6b7680',S.on?'ON':'OFF');
   {const x=PB.on-PW.on/2+11;ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,PY+0.5,4.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x,PY-6);ctx.lineTo(x,PY-1);ctx.stroke()}
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
   txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+52,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});

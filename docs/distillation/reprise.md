@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.17)
+## Où on en est (15 décembre 2026, version 1.0.18)
+- 1.0.18 : « ON » en vert (demande de Pascal). Mise en production le 15.12.2026.
 - 1.0.17 : chauffe-ballon : « ON » / « OFF » (sans le mot Chauffage) ; bouton de simulation avec la symbolique du témoin (point blanc, vert « En marche » clignotant / orange « Pause ») ; témoin en haut à droite cliquable (pause / reprendre, sauf vue élève).
 - 1.0.16 : boutons du chauffe-ballon explicites : pilule « Chauffage ON/OFF » (symbole marche/arrêt) et « Pause » / « Reprendre » (orange / vert) ; bandeau de commandes élargi (FX ± 158) ; positions des boutons relatives à FX (PB, PW). Mise en production le 15.12.2026.
 - 1.0.15 : montage encore décalé à droite (FX 380), afficheurs de gauche calés à x = 62, largeur 200 ; fractions précédentes à droite de l'éprouvette (G.AX + 40).
