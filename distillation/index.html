@@ -209,7 +209,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -249,7 +249,7 @@ function invY(y){const Y=E.Y;if(y>=Y[E.im])return E.X[E.im];if(y<=0)return 0;let
   while(hi-lo>1){const m=(lo+hi)>>1;if(Y[m]<y)lo=m;else hi=m}return E.X[lo]+(E.X[hi]-E.X[lo])*(y-Y[lo])/(Y[hi]-Y[lo]||1)}
 const tDew=y=>tBub(invY(y));
 // composition du distillat : Np plateaux au-dessus du ballon, taux de reflux R (droite opératoire de rectification)
-function solveXD(xB,R,Np){const yS=eqY(xB);if(Np===0)return yS;
+function solveXD(xB,R,Np){const yS=eqY(xB);if(Np===0)return yS+0.35*(solveXD(xB,R,1)-yS);   // col simple : condensation partielle ≈ 0,35 plateau
   const g=xd=>{let y=xd;for(let k=0;k<Np;k++){const x=invY(y);y=(R*x+xd)/(R+1)}return y};
   const hi=E.X[E.im];if(g(hi)<=yS)return hi;let lo=Math.min(yS,hi),h=hi;
   for(let j=0;j<40;j++){const m=(lo+h)/2;if(g(m)<yS)lo=m;else h=m}return(lo+h)/2}
@@ -277,8 +277,8 @@ function goTime(v){const k=clamp(Math.round(v/SNAPDT),0,S.snap.length-1),o=JSON.
   S=ST[TAB]=Object.assign(o,{hist,snap,ph,hAll});if(!hist.length)rec();$('hOn').checked=S.on;$('hOn').dispatchEvent(new Event('change'))}
 function fv(fr){return volOf(fr.nA,fr.nB)}
 function rec(){const h=S.hist,l=h[h.length-1];
-  if(l&&Math.abs(S.dist-l.v)<0.25&&Math.abs(S.Th-l.T)<0.4&&Math.abs(S.Tb-l.b)<0.4)return;
-  h.push({v:S.dist,T:S.Th,b:S.Tb,t:S.t});if(h.length>3000)h.splice(1,1)}
+  if(l&&Math.abs(S.dist-l.v)<0.25&&Math.abs(S.Th-l.T)<0.4&&Math.abs(S.Tb-l.b)<0.4&&S.t-l.t<20)return;
+  h.push({v:S.dist,T:S.Th,b:S.Tb,t:S.t,cb:cB()?pctA(S.nA,S.nB):null,ch:cB()&&S.f>=1&&S.Vb>0&&S.xdp!=null?pv(S.D>0?S.xd:S.xdp):null});if(h.length>3000)h.splice(1,1)}
 
 /* ---------- Physique ---------- */
 function step(dt){
@@ -361,12 +361,20 @@ function joint(x,y,w,h,a,iw){ctx.save();ctx.translate(x,y);if(a)ctx.rotate(a);ct
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();for(let i=-w/2+3;i<w/2-1;i+=3){ctx.moveTo(i,-h/2+1.5);ctx.lineTo(i+1.5,h/2-1.5)}ctx.stroke();
   if(iw){ctx.fillStyle=GLIN;ctx.fillRect(-iw/2,-h/2-1,iw,h+2)}ctx.restore()}   // rodage ouvert : le passage intérieur reste libre
 // afficheur numérique (même style que l'ébullition) : titre, valeur, lignes de composition ; barre de couleur = courbe du graphique
-function dispH(title,val,n){return(title?20:4)+(val!=null?26:0)+n*20+(val==null?6:0)}
-function disp(x,y,w,title,val,subs,col){const h=dispH(title,val,subs.length);ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
+function dispH(title,val,n,sp){return(title?20:4)+(val!=null?26:0)+n*20+(val==null?6:0)+(sp?44:0)}
+// mini graphique de la composition au cours du temps (clé k de l'historique), sous la composition
+function spark(x,y,w,h,k){const hs=S.hist,t1=Math.max(60,S.t);let mx=0;for(const q of hs)if(q[k]!=null)mx=Math.max(mx,q[k]);
+  mx=Math.max(10,Math.ceil(mx/10)*10);ctx.strokeStyle='rgba(214,230,242,.35)';ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,w,h);
+  txt(mx+' %',x+3,y+10,{s:9.5,c:'#8fa3b1'});txt('0',x+3,y+h-2,{s:9.5,c:'#8fa3b1'});txt('t',x+w-8,y+h-2,{s:9.5,c:'#8fa3b1'});
+  ctx.strokeStyle='#ffe066';ctx.lineWidth=1.6;ctx.beginPath();let on=0;
+  for(const q of hs){if(q.t>S.t+1e-6)break;const v=q[k];if(v==null){on=0;continue}const px=x+q.t/t1*w,py=y+h-v/mx*h;if(on)ctx.lineTo(px,py);else ctx.moveTo(px,py);on=1}
+  if(on){const v=k==='cb'?pctA(S.nA,S.nB):(S.f>=1&&S.Vb>0&&S.xdp!=null?pv(S.D>0?S.xd:S.xdp):null);if(v!=null)ctx.lineTo(x+S.t/t1*w,y+h-v/mx*h)}ctx.stroke()}
+function disp(x,y,w,title,val,subs,col,sp){const h=dispH(title,val,subs.length,sp);ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,5,h,[7,0,0,7]);ctx.fill();let c=y+4;
   if(title){txt(title,x+12,y+15,{s:12,c:'#b8c6cf'});c=y+20}
   if(val!=null){txt(val,x+w-8,c+17,{a:'right',s:21,b:1,c:'#ffe066'});c+=26}
-  subs.forEach((s,i)=>txt(s,x+12,c+14+i*20,{s:15,b:1,c:'#d6e6f2'}));return h}
+  subs.forEach((s,i)=>txt(s,x+12,c+14+i*20,{s:15,b:1,c:'#d6e6f2'}));
+  if(sp)spark(x+12,c+subs.length*20+4,w-22,34,sp);return h}
 const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const lp=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha||.75)+')';
@@ -377,11 +385,14 @@ function capH(fr){let lo=0,hi=2;for(let i=0;i<30;i++){const h=(lo+hi)/2;if(h*h*(
 const pv=x=>{const A=cA(),B=cB();return B?100*x*A.Vm/(x*A.Vm+(1-x)*B.Vm):100};   // fraction molaire → % vol du constituant A
 const comp=x=>cB()?cA().n+' : '+fmt(pv(x),1)+' %':'eau pure';
 // sonde mobile : T et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
-function probeAt(yw){const G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
+function probeAt(yw){let G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
   if(hf>S.f+1e-6||S.f<=0)return{T:TAMB,air:1};   // au-dessus du front de vapeur : air et verre à la température ambiante
   if(!B)return{T:100+(S.Tb-100)*u,y:1};
   const xB=S.nA/Math.max(1e-9,S.nA+S.nB),pr=S.pr||[],n=pr.length,xd=S.xdp!=null?S.xdp:eqY(xB);
-  const P=[{u:0,y:xd,x:null,T:tDew(xd)}];pr.forEach((p,k)=>P.push({u:(k+0.5)/n,y:p[0],x:p[1],T:tBub(p[1])}));P.push({u:1,y:eqY(xB),x:n?xB:null,T:S.Tb});
+  const P=[{y:xd,x:null,T:tDew(xd)}];pr.forEach(p=>P.push({y:p[0],x:p[1],T:tBub(p[1])}));P.push({y:eqY(xB),x:n?xB:null,T:S.Tb});
+  // position des points : répartis selon l'écart de température (T varie régulièrement le long de la colonne), sur la partie déjà atteinte par la vapeur
+  let cum=0;const cs=[0];for(let k=1;k<P.length;k++){cum+=Math.abs(P[k].T-P[k-1].T)+0.02;cs.push(cum)}P.forEach((q,k)=>q.u=cs[k]/cum);
+  u=1-hf/Math.max(1e-6,S.f);
   let i=1;while(i<P.length-1&&P[i].u<u)i++;const a=P[i-1],b=P[i],t=(u-a.u)/Math.max(1e-9,b.u-a.u);
   const li=a.x==null?b.x:b.x==null?a.x:a.x+(b.x-a.x)*t;
   return{T:a.T+(b.T-a.T)*t,y:a.y+(b.y-a.y)*t,x:n?li:null}}
@@ -423,9 +434,10 @@ function drawScene(){
   if(!boil&&hh>6&&S.Tb>S.Tbb-8){const n=Math.round(6*(S.Tb-S.Tbb+8)/8);ctx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<n;i++){const v=(ph*0.5+hash(i+20))%1;ctx.beginPath();ctx.arc(FX-40+hash(i+4)*80,FY+FR-5-v*Math.min(18,hh-4),1.1,0,TAU);ctx.fill()}}
   if(boil&&hh>6){const n=Math.max(1,Math.round(Math.min(34,S.Vb*6000)));ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle='rgba(90,110,125,.5)';ctx.lineWidth=0.8;
     for(let i=0;i<n;i++){const v=(ph*(0.8+hash(i)*0.6)+hash(i+50))%1,x=FX-34+hash(i+9)*68+Math.sin(ph*5+i)*3,y=FY+FR-6-v*(hh-6),r=1.5+v*3*hash(i+3);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke()}}
-  if(S.vb>0){const top=ys-S.vb*(ys-FY+FR),gv=ctx.createLinearGradient(0,ys,0,top);gv.addColorStop(0,'rgba(150,172,195,.38)');gv.addColorStop(S.vb>=1?1:0.7,'rgba(150,172,195,.28)');gv.addColorStop(1,'rgba(150,172,195,'+(S.vb>=1?.2:0)+')');
-    ctx.fillStyle=gv;ctx.fillRect(FX-FR,top,2*FR,ys-top);
-    if(S.vb<1){ctx.fillStyle='rgba(140,160,182,.3)';for(let i=0;i<9;i++){const v=(ph*0.12+hash(i+80))%1,h=ys-top+20,x=FX-50+hash(i+81)*100+Math.sin(ph*1.3+i*2)*10,y=ys-v*h;ctx.beginPath();ctx.arc(x,y,7+v*13,0,TAU);ctx.fill()}}}   // volutes de vapeur
+  if(S.vb>0){const top=ys-S.vb*(ys-FY+FR)-(S.vb>=1?20:0),gv=ctx.createLinearGradient(0,ys,0,top);gv.addColorStop(0,'rgba(140,162,186,.5)');gv.addColorStop(1,'rgba(140,162,186,'+(S.vb>=1?.3:.28)+')');
+    ctx.fillStyle=gv;ctx.beginPath();ctx.moveTo(FX-FR,ys+4);   // la vapeur monte en vagues depuis la surface du liquide
+    for(let x=FX-FR;x<=FX+FR;x+=4)ctx.lineTo(x,top+(S.vb<1?5*Math.sin(x/16+ph*2.2)+3*Math.sin(x/7-ph*3.1):0));
+    ctx.lineTo(FX+FR,ys+4);ctx.closePath();ctx.fill()}
   ctx.restore();
   ctx.strokeStyle=GLASS;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(FX,FY,FR,-Math.PI/2+0.18,-Math.PI/2-0.18+TAU);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(FX,FY,FR-9,-2.0,-1.75);ctx.stroke();
@@ -473,7 +485,7 @@ function drawScene(){
   if(S.D>0&&wOn){ctx.fillStyle='rgba(110,165,210,.95)';
     const nd=Math.max(1,Math.round(4*S.g));for(let i=0;i<nd;i++){const v=0.06+0.36*S.g+((ph*0.35+i/nd)%1)*(0.94-0.36*S.g),p=lp(G.C1,G.C2,v);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
     if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2,'rgba(110,165,210,.9)')}
-    else{const v=(ph*Math.max(0.6,rate))%1,y=G.tip+4+v*v*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
+    else{const v=DPH%1,y=G.tip+4+v*v*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
   if(!wOn&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
   if(G.v&&S.f>0&&S.Vb>0){ctx.fillStyle='rgba(110,165,210,.9)';let k=0;
     for(let y=yB-22;y>G.top+12;y-=17,k++){if(y<yF)break;const s=k%2?1:-1,v=(ph*0.9+hash(k))%1;ctx.beginPath();ctx.arc(FX+s*3.5,y+3+v*14,2.1,0,TAU);ctx.fill()}}
@@ -489,12 +501,12 @@ function drawScene(){
   ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp(S.Th/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
   // afficheur du ballon (T et composition du mélange)
   const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),1)+' %':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
-  const ot=$('oT').checked,dbh=dispH(1,ot?1:null,bs.length),dbx=62,dby=Po.y-dbh-14;
-  if(ot||oc){disp(dbx,dby,150,'mélange (liquide)',ot?fmt(S.Tb,1)+' °C':null,bs,'#2b7bd6');seg([{x:dbx+100,y:dby+dbh},Po],1.2,'#13212b')}
+  const ot=$('oT').checked,spk=oc&&B,dbh=dispH(1,ot?1:null,bs.length,spk),dbx=62,dby=Po.y-dbh-14;
+  if(ot||oc){disp(dbx,dby,150,'mélange (liquide)',ot?fmt(S.Tb,1)+' °C':null,bs,'#2b7bd6',spk?'cb':null);seg([{x:dbx+100,y:dby+dbh},Po],1.2,'#13212b')}
   // afficheur en tête : T mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
-  const hv=S.f>=1&&S.Vb>0,hs=oc?[hv?comp(S.D>0||S.xdp==null?S.xd:S.xdp):(B?cA().n+' : —':'—')]:[],hh2=dispH(1,ot?1:null,hs.length),bw2=FX-62-30;
+  const hv=S.f>=1&&S.Vb>0,hs=oc?[hv?comp(S.D>0||S.xdp==null?S.xd:S.xdp):(B?cA().n+' : —':'—')]:[],hh2=dispH(1,ot?1:null,hs.length,spk),bw2=FX-62-30;
   const by=Math.min(tb-hh2/2,dby-hh2-8);
-  if(ot||oc){disp(62,by,bw2,'tête de colonne',ot?fmt(S.Th,1)+' °C':null,hs,'#c2185b');
+  if(ot||oc){disp(62,by,bw2,'tête de colonne',ot?fmt(S.Th,1)+' °C':null,hs,'#c2185b',spk?'ch':null);
   seg([{x:62+bw2,y:by+hh2/2},{x:FX-6,y:tb}],1.2,'#13212b')}ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(FX-6,tb,2,0,TAU);ctx.fill();
   // sonde mobile dans le col / la colonne
   if($('oS').checked){const py=probeY(),r=probeAt(py),cy=x=>G.C1.y+(x-G.C1.x)*uy/ux,bxs=FX+78,bw=176;
@@ -517,12 +529,11 @@ function drawScene(){
 function drawCyl(cx,bot,w,h,fr,big){const v=fv(fr),top=bot-h-(big?18:8);
   ctx.fillStyle='rgba(240,247,250,.9)';ctx.fillRect(cx-w/2,top,w,bot-top);
   const lh=clamp(v/VFR,0,1)*h;let col='rgba(205,228,242,.85)';
-  if($('oC').checked&&mix().B&&v>0.05){const p=pctA(fr.nA,fr.nB)/100;col='rgba('+Math.round(205+(240-205)*p)+','+Math.round(228+(150-228)*p)+','+Math.round(242+(40-242)*p)+',.85)'}
   ctx.fillStyle=col;ctx.fillRect(cx-w/2,bot-lh,w,lh);
   ctx.strokeStyle=GLASS;ctx.lineWidth=big?2:1.5;ctx.beginPath();ctx.moveTo(cx-w/2,top);ctx.lineTo(cx-w/2,bot);ctx.lineTo(cx+w/2,bot);ctx.lineTo(cx+w/2,top);ctx.stroke();
   ctx.fillStyle=GLASS;ctx.fillRect(cx-w/2-6,bot,w+12,big?5:3);
   ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;for(let i=1;i<=(big?25:5);i++){const y=bot-i/(big?25:5)*h,l=big?(i%5?5:10):5;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+l,y);ctx.stroke();if(big&&i%5===0)txt(i===25?'25 mL':String(i),cx-w/2-4,y+4,{a:'right',s:10.5,c:'#5b6b76'})}
-  if(!big&&$('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),0)+' %',cx,top-4,{a:'center',s:11.5,b:1,c:'#13212b'})}
+  if(!big&&$('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),1)+' %',cx,top-4,{a:'center',s:11.5,b:1,c:'#13212b'})}
 
 /* ---------- Graphique T en tête = f(volume distillé) ---------- */
 function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
@@ -601,9 +612,9 @@ function obsText(){const m=mix(),A=cA(),B=cB(),oc=$('oC').checked,wOn=$('wOn').c
   return o}
 
 /* ---------- Boucle ---------- */
-let last=performance.now(),lastP=0;
+let last=performance.now(),lastP=0,DPH=0;
 function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
-  if(!$('oPa').checked)S.ph+=fs;
+  if(!$('oPa').checked){S.ph+=fs;DPH+=fs*Math.max(0.6,S.Dml*SPEED/DROP)}
   if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}}
   const pz=$('oPa').checked;if($('runb').classList.contains('pz')!==pz){$('runb').classList.toggle('pz',pz);$('runt').textContent=pz?'Pause':'En marche'}
   drawScene();if($('oGr').checked)drawGraph();if(now-lastP>200){lastP=now;panel()}
@@ -695,7 +706,7 @@ if(!ELEVE){
 }
 for(const cb of document.querySelectorAll('input[type=checkbox]')){const lb=cb.parentNode,sync=()=>lb.classList.toggle('on',cb.checked);cb.addEventListener('change',sync);sync()}
 setTab('sim');grUI();resize();requestAnimationFrame(loop);
-window.__S=()=>S;window.__step=(n,d)=>{for(let i=0;i<n;i++)step(d||0.25)};window.__ST=ST; // pour les tests
+window.__S=()=>S;window.__step=(n,d)=>{for(let i=0;i<n;i++)step(d||0.25)};window.__ST=ST;window.__geo=geo;window.__probeAt=probeAt; // pour les tests
 // repères de l'écriture à la main (voir plus bas)
 const INKZ={sc:()=>({el:cv,k:TAB,tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+(OX-XO*K)/d,oy:r.top+(OY-YO*K)/d,sx:K/d,sy:K/d}}}),r:["#gr"],h:['.side'],ew:()=>EW,fz:()=>elFz};
 // ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
