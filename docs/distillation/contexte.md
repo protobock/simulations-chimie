@@ -10,7 +10,7 @@ Comparer la distillation simple et la distillation fractionnée (colonne de Vigr
 |---|---|
 | Deux onglets, même mélange, courbe de l'autre onglet superposée | Demande de Pascal (deux onglets) ; la comparaison des courbes montre l'effet de la colonne. |
 | Réglage automatique à ≈ 1 goutte/s par défaut | L'énergie de vaporisation par mL varie beaucoup (eau 2,25 kJ/mL, cyclohexane 0,28 kJ/mL) : à puissance fixe, la colonne ne sépare pas pareil selon le mélange. Le réglage manuel reste pour montrer l'effet d'un chauffage trop fort. |
-| Modèle à plateaux théoriques (3 pour la Vigreux) avec reflux venant des pertes thermiques | Ordre de grandeur usuel d'une colonne de Vigreux de laboratoire (2 à 4 plateaux) ; donne paliers et sauts réalistes sans simuler la colonne en détail. |
+| Modèle à plateaux théoriques (4 pour la Vigreux depuis 1.0.3, colonne allongée) avec reflux venant des pertes thermiques | Ordre de grandeur usuel d'une colonne de Vigreux de laboratoire (2 à 4 plateaux) ; donne paliers et sauts réalistes sans simuler la colonne en détail. |
 | Volumes additifs | Simplification (la contraction éthanol-eau, ≈ 3 %, est négligée). |
 
 ## Données (aucune dans les tables de l'école, sauf les éléments : toutes marquées * dans la simulation)
