@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.15)
+## Où on en est (15 décembre 2026, version 1.0.16)
+- 1.0.16 : boutons du chauffe-ballon explicites : pilule « Chauffage ON/OFF » (symbole marche/arrêt) et « Pause » / « Reprendre » (orange / vert) ; bandeau de commandes élargi (FX ± 158) ; positions des boutons relatives à FX (PB, PW). Mise en production le 15.12.2026.
 - 1.0.15 : montage encore décalé à droite (FX 380), afficheurs de gauche calés à x = 62, largeur 200 ; fractions précédentes à droite de l'éprouvette (G.AX + 40).
 - 1.0.14 : vue élève sans volet de gauche (scène pleine largeur) ; montage décalé à droite (FX 290, commandes du chauffe-ballon et statif décalés), afficheurs plus larges à gauche ; réfrigérant rapproché de la tête (C1 = S0 + 40) ; reflux effectif R = (pertes + vapeur non soutirée)/(part soutirée q = 0,25·a + 0,75·g³) dès que le front passe la tête : composition et T en tête varient sans saut.
 - 1.0.13 : vapeur du ballon qui monte en vagues (bord ondulé) ; gouttes à la sortie de l'allonge avec une phase propre (DPH, plus d'effet « vers le haut » quand le débit change) ; distillat incolore dans les éprouvettes ; col simple ≈ 0,35 plateau (condensation partielle, solveXD Np=0) ; sonde : points du profil répartis selon l'écart de T (T régulière le long de la colonne) et sur la partie atteinte par la vapeur ; mini graphique de la composition au cours du temps dans les afficheurs du ballon et de la tête (`spark`, historique cb/ch, échelle propre à chaque afficheur).

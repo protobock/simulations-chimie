@@ -210,7 +210,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -354,7 +354,7 @@ function geo(){const v=TAB==='vig',HY=v?40:230,a=(v?25:15)*Math.PI/180,d={x:Math
   return{v,HY,S0,C1,C2,A1,AX,tip:392,top:HY+44,yB:FTOP+2}}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
 const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
-const PB={on:290,pl:318,m:404,k:434,p:464},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
+const PB={on:FX-106,pl:FX-16,m:FX+84,k:FX+112,p:FX+140},PW={on:92,pl:80},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
 const SNA=-2.25,SND={x:Math.cos(SNA),y:Math.sin(SNA)};    // col latéral du ballon (sonde de température du mélange)
 function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
 function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -416,14 +416,16 @@ function drawScene(){
   ctx.fillStyle='#2a3238';ctx.beginPath();ctx.ellipse(FX,FY+6,100,13,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6b7680';ctx.beginPath();ctx.arc(FX,FY,FR+10,0.06*Math.PI,0.94*Math.PI);ctx.closePath();ctx.fill();
   if(u>0){const gr=ctx.createRadialGradient(FX,FY+FR,8,FX,FY+FR,FR+22);gr.addColorStop(0,'rgba(255,'+Math.round(120-50*u)+',30,'+(0.45+0.5*u)+')');gr.addColorStop(1,'rgba(255,110,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(FX,FY,FR+10,0,Math.PI);ctx.fill()}
-  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-104,PY-17,208,34,8);ctx.fill();
-  ctx.fillStyle=S.on?'#e5533d':'#6b7680';ctx.beginPath();ctx.arc(PB.on,PY,12,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(PB.on,PY,6,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(PB.on,PY-8.5);ctx.lineTo(PB.on,PY-2);ctx.stroke();
+  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-158,PY-18,316,36,8);ctx.fill();
+  // boutons explicites : chauffage (marche / arrêt) et simulation (pause / reprendre)
+  const pill=(cx,w,bg,lab)=>{ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,PY-14,w,28,14);ctx.fill();txt(lab,cx+7,PY+4.5,{a:'center',c:'#fff',s:12,b:1})};
+  pill(PB.on,PW.on,S.on?'#e5533d':'#6b7680',S.on?'Chauffage ON':'Chauffage OFF');
+  {const x=PB.on-PW.on/2+11;ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,PY+0.5,4.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x,PY-6);ctx.lineTo(x,PY-1);ctx.stroke()}
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
-  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',364,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
-  if($('aOn').checked)txt('auto',364,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
-  {const pz=$('oPa').checked;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.arc(PB.pl,PY,12,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();
-    if(pz){ctx.moveTo(PB.pl-3.5,PY-6);ctx.lineTo(PB.pl+6,PY);ctx.lineTo(PB.pl-3.5,PY+6);ctx.closePath()}else{ctx.rect(PB.pl-5,PY-5.5,3.6,11);ctx.rect(PB.pl+1.4,PY-5.5,3.6,11)}ctx.fill()}
+  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+52,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
+  if($('aOn').checked)txt('auto',FX+52,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
+  {const pz=$('oPa').checked,x=PB.pl-PW.pl/2+12;pill(PB.pl,PW.pl,pz?'#2f9e44':'#e8590c',pz?'Reprendre':'Pause');ctx.fillStyle='#fff';ctx.beginPath();
+    if(pz){ctx.moveTo(x-3,PY-5);ctx.lineTo(x+5,PY);ctx.lineTo(x-3,PY+5);ctx.closePath()}else{ctx.rect(x-4,PY-5,3,10);ctx.rect(x+1,PY-5,3,10)}ctx.fill()}
   for(const [x,sg] of [[PB.m,'−'],[PB.p,'+']]){ctx.fillStyle='#5d6a74';ctx.beginPath();ctx.arc(x,PY,11,0,TAU);ctx.fill();txt(sg,x,PY+6,{a:'center',c:'#fff',s:17,b:1})}
   const kv=$('aOn').checked?(on?pw:0):sp,ka=-Math.PI*1.25+Math.PI*1.5*clamp(kv/PMAX,0,1);ctx.fillStyle='#1d252b';ctx.beginPath();ctx.arc(PB.k,PY,14,0,TAU);ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.stroke();
   ctx.strokeStyle=on?'#ff8a6a':'#e8eef2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PB.k+Math.cos(ka)*4,PY+Math.sin(ka)*4);ctx.lineTo(PB.k+Math.cos(ka)*11,PY+Math.sin(ka)*11);ctx.stroke();ctx.lineCap='butt';
@@ -638,7 +640,7 @@ $('oGr').onchange=grUI;
 // commandes sur le chauffe-ballon et sonde mobile (glisser), comme la plaque de l'ébullition
 const wp=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K+XO,y:((e.clientY-r.top)*d-OY)/K+YO}};
 function setPw(v){v=clamp(Math.round(v/10)*10,30,300);$('aOn').checked=false;$('aOn').dispatchEvent(new Event('change'));$('sP').value=v;ui()}
-function hitC(x,y){for(const k of ['on','pl','m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?16:13))return k;
+function hitC(x,y){for(const k of ['on','pl'])if(Math.abs(x-PB[k])<PW[k]/2&&Math.abs(y-PY)<15)return k;for(const k of ['m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?16:13))return k;
   if($('oS').checked){const py=probeY();if(Math.abs(y-py)<14&&x>FX-14&&x<FX+64)return 'pr'}return null}
 if(!/^#eleve/.test(location.hash)){let drag=null;
   cv.addEventListener('pointerdown',e=>{const p=wp(e),h=hitC(p.x,p.y);if(!h)return;e.preventDefault();
