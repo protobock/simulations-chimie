@@ -65,6 +65,7 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
 .tbar input{flex:1}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
 .eleve .tbar{display:none}
+.tbv{padding-top:0;border-top:0}.tbv input{flex:0 1 260px}.tbv b{min-width:96px;text-align:left}
 .nogr .cvg,.nogr .gro{display:none!important}
 .gbox{display:inline-flex;align-items:center;gap:5px;padding:2px;border:1.5px solid transparent;border-radius:999px}
 .gbox:has(#oGr:checked){border-color:#9fb4c7;background:#eef3f8;padding-right:6px}
@@ -205,13 +206,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
   <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+  <div class="tbar tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.19'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -657,7 +659,10 @@ if(!/^#eleve/.test(location.hash)){let drag=null;
 $('bfr').onclick=()=>{if(fv(S.fr[S.fr.length-1])>=0.1&&S.fr.length<NFR&&!S.stop)S.fr.push(newFr())};
 $('breset').onclick=()=>{$('hOn').checked=false;reset()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
-for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+const SPV=[1,2,5,10,30,60,120],spLab=v=>'1 s = '+(v<60?v+' s':v/60+' min');
+function setSpeed(v){SPEED=v;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',+c.dataset.s===v);const k=SPV.indexOf(v);if(k>=0)$('sV').value=k;$('vV').textContent=spLab(v)}
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>setSpeed(+b.dataset.s);
+$('sV').addEventListener('input',()=>setSpeed(SPV[+$('sV').value]));setSpeed(SPEED);
 window.addEventListener('resize',resize);
 $('ver').textContent='Version '+VERSION;
 function setTab(t){if(t!==TAB||!S)$('oS').checked=t==='vig';TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
