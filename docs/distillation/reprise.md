@@ -2,10 +2,11 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.7)
+## Où on en est (15 décembre 2026, version 1.0.8)
 Créée le 8.12.2026 (demande de Pascal : « distillation simple et distillation sur colonne Vigreux, deux onglets »). Pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
+- 1.0.8 (Pascal, 15.12.2026) : sonde au-dessus du front de vapeur → T = 20 °C (ambiante). Démarrage progressif du distillat : quand la vapeur atteint la tête, elle chauffe d'abord la sortie latérale et le haut du réfrigérant (`S.g` 0 → 1, capacité 200 J/K) ; débit = débit plein × g² ; vapeur et gouttes du réfrigérant suivent g. Curseur de temps en bas de la scène (`#sT`, `.tbar`, masqué en vue élève) : instantanés de S toutes les 5 s simulées (`SNAPDT`, `S.snap`, `snapStr`) ; le déplacer met en pause et restaure l'instant (`goTime`) ; l'enregistrement complet est gardé (`S.hAll`) tant qu'on ne relance pas, relancer efface la suite.
 - 1.0.7 (Pascal, 15.12.2026, règle pour toutes les simulations) : température notée T partout (plus de T).
 - 1.0.6 (Pascal, 15.12.2026) : défauts : vin rouge, réglage automatique désactivé, 150 W, graphique masqué (les interrupteurs du graphique, `.gro`, sont masqués avec lui). Vitesses 5 s, 10 s, 30 s, 1 min (défaut), 2 min. Témoin « En marche / Pause » (`#runb`) en haut à droite, aussi dans la vue élève, et bouton pause / reprendre sur le chauffe-ballon (`PB.pl`). Afficheurs : compositions en 15 px gras ; « tête de colonne » ; afficheur « bout de l'allonge » = composition de ce qui coule (`S.xd`), sans volume. Front de vapeur = front de condensation (gouttelettes sur la paroi juste sous le front) ; le thermomètre de tête monte dès que le front atteint le bulbe (`fb`, constante de temps 1,5 s). Géométrie (`geo`) : sortie latérale, réfrigérant et début de l'allonge sur une même droite (pente 15° simple, 25° Vigreux), éprouvette sous l'allonge (`G.AX`) ; col / colonne ouverts en bas (tube sans bord, rodages ouverts `joint(…, iw)`). Monde 890 px de large.
 - 1.0.5 (Pascal) : couleurs de température (1.0.4, `oT`, `tcol`, `tRange`) supprimées à sa demande.

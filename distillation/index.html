@@ -62,6 +62,9 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
 .cvw{flex:1;min-height:0;position:relative}
+.tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
+.tbar input{flex:1}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.eleve .tbar{display:none}
 .nogr .cvg,.nogr .gro{display:none!important}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
 .runb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}
@@ -194,14 +197,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
+  <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="5" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
-const $=id=>document.getElementById(id);
+const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
@@ -258,8 +262,14 @@ const newFr=()=>({nA:0,nB:0,t0:null,t1:null});
 function reset(){const m=MIX[MK],xv=curXV();let nA,nB=0,s=0;
   if(MK==='cu'){nA=V0/C.eau.Vm;s=m.c0*V0/1000}else{nA=V0*xv/100/C[m.A].Vm;nB=V0*(1-xv/100)/C[m.B].Vm}
   E=m.B?(EQ[MK]=EQ[MK]||buildEq(MK)):null;
-  S=ST[TAB]={mk:MK,xv,t:0,P:0,nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
-  rec();ui()}
+  S=ST[TAB]={mk:MK,xv,t:0,P:0,g:0,ls:0,snap:[],nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
+  rec();S.snap.push(snapStr());ui()}
+// instantanés pour le curseur de temps (toutes les SNAPDT s simulées)
+const SNAPDT=5;
+function snapStr(){const o=Object.assign({},S);delete o.hist;delete o.snap;delete o.ph;delete o.hAll;return JSON.stringify(o)}
+// on garde tout l'enregistrement (hAll) tant qu'on ne relance pas : on peut revenir en avant ; relancer efface la suite
+function goTime(v){const k=clamp(Math.round(v/SNAPDT),0,S.snap.length-1),o=JSON.parse(S.snap[k]),hAll=S.hAll||S.hist,hist=hAll.filter(h=>h.t<=o.t+1e-6),snap=S.snap,ph=S.ph;
+  S=ST[TAB]=Object.assign(o,{hist,snap,ph,hAll});if(!hist.length)rec();$('hOn').checked=S.on;$('hOn').dispatchEvent(new Event('change'))}
 function fv(fr){return volOf(fr.nA,fr.nB)}
 function rec(){const h=S.hist,l=h[h.length-1];
   if(l&&Math.abs(S.dist-l.v)<0.25&&Math.abs(S.Th-l.T)<0.4&&Math.abs(S.Tb-l.b)<0.4)return;
@@ -267,6 +277,7 @@ function rec(){const h=S.hist,l=h[h.length-1];
 
 /* ---------- Physique ---------- */
 function step(dt){
+  if(S.hAll){S.hAll=null;S.snap.length=Math.min(S.snap.length,Math.round(S.t/SNAPDT)+1)}
   const m=mix(),A=cA(),B=cB(),g=GEO[TAB];
   const VL=volOf(S.nA,S.nB);
   if(S.on&&!S.stop&&VL<8)S.stop='sec';
@@ -285,7 +296,9 @@ function step(dt){
   const Q=Vb>0?Vb*dH-Lw:-Lw;
   if(S.f<1||Q<0)S.f=clamp(S.f+Q/(g.Cp*Math.max(15,S.Tb-TAMB))*dt,0,1);
   let D=0,xd=1,R=0;
-  if(S.f>=1&&Q>0){D=Q/dH;R=Math.min(50,(Lw/dH)/D);xd=B?solveXD(xB,R,g.Np):1}
+  // la vapeur arrivée en tête chauffe d'abord la sortie latérale et le haut du réfrigérant (S.g : 0 → 1) : le distillat démarre progressivement
+  if(S.f>=1&&Q>0){S.g=Math.min(1,S.g+Q/(200*Math.max(15,S.Tb-TAMB))*dt);const Df=Q/dH;R=Math.min(50,(Lw/dH)/Df);xd=B?solveXD(xB,R,g.Np):1;D=Df*S.g*S.g}
+  else S.g=Math.max(0,S.g-dt/30);
   S.Vb=Vb;S.D=D;S.R=R;
   if(B&&Vb>0){const xdp=D>0?xd:solveXD(xB,50,g.Np);S.xdp=xdp;S.pr=profile(xdp,D>0?R:50,g.Np)}else{S.pr=null;S.xdp=null}
   if(D>0){S.xd=xd;let dA=Math.min(S.nA,D*xd*dt),dB=B?Math.min(S.nB,D*(1-xd)*dt):0;
@@ -300,6 +313,7 @@ function step(dt){
   const tgt=hot?(B?tDew(D>0?xd:solveXD(xB,50,g.Np)):100):TAMB,tau=hot?1.5:40;
   S.Th+=(tgt-S.Th)*(1-Math.exp(-dt/tau));
   S.t+=dt;rec();
+  if(S.t>=S.ls+SNAPDT-1e-6){S.ls=S.t;S.snap.push(snapStr())}
 }
 
 /* ---------- Scène (monde logique 1000 × 560) ---------- */
@@ -342,7 +356,7 @@ const pv=x=>{const A=cA(),B=cB();return B?100*x*A.Vm/(x*A.Vm+(1-x)*B.Vm):100};  
 const comp=x=>cB()?cA().n+' : '+fmt(pv(x),0)+' % vol':'eau pure';
 // sonde mobile : T et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
 function probeAt(yw){const G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
-  if(hf>S.f+1e-6||S.Vb<=0&&S.f<=0)return{T:TAMB+(S.Tb-TAMB)*Math.exp(-(hf-S.f)*6),air:1};
+  if(hf>S.f+1e-6||S.Vb<=0&&S.f<=0)return{T:TAMB,air:1};   // au-dessus du front de vapeur : air et verre à la température ambiante
   if(!B)return{T:100+(S.Tb-100)*u,y:1};
   const xB=S.nA/Math.max(1e-9,S.nA+S.nB),pr=S.pr||[],n=pr.length,xd=S.xdp!=null?S.xdp:eqY(xB);
   const P=[{u:0,y:xd,x:null,T:tDew(xd)}];pr.forEach((p,k)=>P.push({u:(k+0.5)/n,y:p[0],x:p[1],T:tBub(p[1])}));P.push({u:1,y:eqY(xB),x:n?xB:null,T:S.Tb});
@@ -418,11 +432,11 @@ function drawScene(){
   // allonge (prolonge le réfrigérant puis descend) et éprouvette
   const A1=G.A1,AL=[G.C2,A1,{x:G.AX,y:A1.y+16},{x:G.AX,y:G.tip}];
   tube(AL,10);joint(G.C2.x,G.C2.y,10,16,Math.atan2(uy,ux));
-  if(S.f>=1&&S.Vb>0){seg([G.S0,G.C1,lp(G.C1,G.C2,wOn?0.4:1)],9,vcol);if(!wOn)seg(AL,7,vcol)}
+  if(S.f>=1&&S.Vb>0){seg([G.S0,G.C1,lp(G.C1,G.C2,wOn?0.03+0.37*S.g:1)],9,vcol);if(!wOn)seg(AL,7,vcol)}
   // gouttes de distillat dans le réfrigérant et à la sortie de l'allonge ; reflux dans la colonne
   const rate=S.Dml*SPEED/DROP;   // gouttes par seconde affichée
   if(S.D>0&&wOn){ctx.fillStyle='rgba(110,165,210,.95)';
-    for(let i=0;i<4;i++){const v=0.42+((ph*0.35+i/4)%1)*0.58,p=lp(G.C1,G.C2,v);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
+    const nd=Math.max(1,Math.round(4*S.g));for(let i=0;i<nd;i++){const v=0.06+0.36*S.g+((ph*0.35+i/nd)%1)*(0.94-0.36*S.g),p=lp(G.C1,G.C2,v);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
     if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2,'rgba(110,165,210,.9)')}
     else{const v=(ph*Math.max(0.6,rate))%1,y=G.tip+4+v*v*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
   if(!wOn&&S.f>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
@@ -511,7 +525,8 @@ function ui(){const m=MIX[MK];
   setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
     :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 4 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
 }
-function panel(){const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
+function panel(){{const sT=$('sT');sT.max=(S.snap.length-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
+const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
   $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
   let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>T en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
     '<li>T du ballon</li><b>'+fmt(S.Tb,1)+' °C</b><li>Volume distillé</li><b>'+fmt(S.dist,1)+' mL</b>'+
@@ -563,6 +578,9 @@ for(const b of $('mixes').children)b.onclick=()=>{MK=b.dataset.k;reset()};
 $('sX').oninput=()=>{$('vX').textContent=$('sX').value+' % vol';reset()};
 $('sP').oninput=$('aOn').onchange=()=>ui();
 $('hOn').onchange=()=>{S.on=$('hOn').checked};
+// curseur de temps : met en pause et revient à l'instant choisi (la suite est recalculée quand on relance)
+$('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
+$('sT').addEventListener('change',()=>{TDRAG=false});
 function grUI(){const off=!$('oGr').checked,st=$('stw');if(st.classList.contains('nogr')!==off){st.classList.toggle('nogr',off);resize()}}
 $('oGr').onchange=grUI;
 // commandes sur le chauffe-ballon et sonde mobile (glisser), comme la plaque de l'ébullition
@@ -600,7 +618,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
 const CBX=['hOn','aOn','wOn','oC','oS','oGr','oTb','oTe','oG','oLb','oPa'];
 let elHK='',elOK='',PTR=null;
-function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
+function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;delete st.snap;delete st.hAll;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
   const O=ST[TAB==='sim'?'vig':'sim'],ok=O?O.mk+O.xv+':'+O.hist.length+':'+O.t:'';if(ok!==elOK){elOK=ok;oh=O?{mk:O.mk,xv:O.xv,t:O.t,hist:O.hist}:null}
   return JSON.stringify({tab:TAB,mk:MK,S:st,hist,oh,ptr:PTR,sp:SPEED,x:$('sX').value,p:$('sP').value,cb:CBX.map(id=>$(id).checked)})}
 function elApply(d){MK=d.mk;$('sX').value=d.x;$('sP').value=d.p;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);grUI();SPEED=d.sp;
