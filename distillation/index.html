@@ -140,9 +140,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .diaw{display:none;flex:1;min-height:0;position:relative}.diaw canvas{position:absolute;left:0;top:0;touch-action:none}
 .isdia .diaw{display:block}.isdia .optbar,.isdia .cvw,.isdia .cvg,.isdia .tbar{display:none!important}
 .c-dia{display:none}.isdia .c-dia{display:block}.isdia .side .card:not(.c-dia){display:none}
-.dnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.dnav button{min-height:40px;font-weight:600;font-size:15px}
-.dsteps{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.dsteps button{min-width:38px;min-height:34px;padding:0 8px}.dsteps button.on{background:#e8590c;color:#fff;border-color:#e8590c;font-weight:700}
-.dtx{font-size:18px;line-height:1.45;color:#13212b;margin:0 0 8px}.c-dia .hint{font-size:14.5px}
+.c-dia ul{margin:4px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.4;color:#2d3a44}.c-dia li{margin:3px 0}
+#bdi{display:none}.isdia #bdi{display:inline-flex;align-items:center}
+.isdia:not(.dside){grid-template-columns:minmax(0,1fr)}.isdia:not(.dside) .side{display:none}.isdia:not(.dside) .stagew{grid-column:1/-1}
+.isdia .mixt{font-size:24px;padding-top:4px}.isdia .mixt small{font-size:19px}.eleve .isdia .mixt{font-size:28px}.eleve .isdia .mixt small{font-size:21px}
 .bcw{position:relative;margin:2px 0 8px}.bcw canvas{display:block;position:static!important;width:100%}
 .isdia .runb{display:none!important}
 </style>
@@ -165,6 +166,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
   <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
   <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bdi" title="Afficher ou masquer les instructions pour l'enseignant">ⓘ Instructions</button>
   <button id="bfs">⛶ Plein écran</button>
   <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i></i><b id="runt">En marche</b></span>
 </div>
@@ -172,11 +174,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="side">
   <section class="card c-dia">
     <h2>Diagramme de distillation</h2>
-    <div class="dnav"><button id="dprev">◀ Précédent</button><button id="dnext">Suivant ▶</button></div>
-    <div class="dsteps" id="dsteps"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button></div>
-    <p class="dtx" id="dtx"></p>
-    <p class="hint">Mélange de deux liquides : A (Teb = 100 °C) et B (Teb = 60 °C, le plus volatil). Glissez dans la colonne de 1 vers 6, puis vers le réfrigérant (7), ou cliquez sur un numéro.</p>
-    <p class="hint">Rouge : A (Teb = 100 °C) ; bleu : B (Teb = 60 °C, le plus volatil). Trait horizontal <b style="color:#e8590c">vaporisation</b> (même T) ; trait vertical <b style="color:#2b8a3e">condensation</b> (même composition).</p>
+    <p class="hint">Instructions pour l'enseignant (ce volet n'apparaît pas dans la vue élève ; « Instructions » en haut pour le masquer).</p>
+    <ul>
+      <li>Mélange de deux liquides : A (Teb = 100 °C) et B (Teb = 60 °C, le plus volatil). Rouge : A ; bleu : B.</li>
+      <li>Glisser dans la colonne du montage, de 1 (ballon) à 6 (tête de colonne), puis vers la droite jusqu'au distillat (7). On peut aussi cliquer un numéro, sur le montage ou sur le diagramme.</li>
+      <li>Trait horizontal <b style="color:#e8590c">vaporisation</b> (même T, la vapeur s'enrichit en B) ; trait vertical <b style="color:#2b8a3e">condensation</b> (même composition, T baisse).</li>
+      <li>Modèle des billes : le nombre de billes bleues correspond au pourcentage affiché à une bille près ; pendant la condensation, la vapeur continue d'arriver et le liquide s'accumule.</li>
+      <li>Valeurs relevées sur le diagramme du cours (schématique).</li>
+    </ul>
   </section>
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
@@ -241,7 +246,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='2.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='2.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -663,7 +668,7 @@ let last=performance.now(),lastP=0,DPH=0;
 /* ---------- Onglet « Diagramme de distillation » (mélange générique A / B, comme dans le cours) ---------- */
 // B est le plus volatil ; x = fraction de B. Points relevés sur le diagramme du cours : liquide (x, T) et vapeur (y, T)
 // DS : étape continue 0…7 (de k à k+1 : vaporisation si k est un liquide, condensation si k est une vapeur) ; 7 = distillat
-const DW=900,DH=760,dc=$('dc'),dctx=dc.getContext('2d');let KD=1,OXD=0,OYD=0,DIA=false,DS=1,DDRAG=false;
+const DW=1290,DH=760,dc=$('dc'),dctx=dc.getContext('2d');let KD=1,OXD=0,OYD=0,DIA=false,DS=1,DDRAG=false;
 const VAPC='#e8590c',CONDC='#2b8a3e',NS=7;   // couleurs : vaporisation (orange), condensation (vert)
 function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
   m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
@@ -690,7 +695,7 @@ const DTR=[null,'Vaporisation à 90 °C (trait horizontal) : les molécules de B
  'Condensation dans le réfrigérant : composition constante (94 % de B), le liquide recueilli est le distillat.'];
 const dTxt=()=>{const k=Math.floor(DS+1e-6),f=DS-k;return f>0.02&&k<NS?DTR[k]:DTX[Math.round(DS)]};
 const colz=w=>/^[Vv]apori/.test(w)?VAPC:/^[Cc]ondens/.test(w)?CONDC:null;
-const PX0=480,PX1=860,PY0=46,PY1=404,dX=x=>PX0+x*(PX1-PX0),dY=T=>PY1-(T-50)/53*(PY1-PY0);
+const PX0=906,PX1=1258,PY0=40,PY1=398,dX=x=>PX0+x*(PX1-PX0),dY=T=>PY1-(T-50)/53*(PY1-PY0);
 const RA=[226,30,40],RB=[20,30,220],mixC=x=>'rgb('+RA.map((a,i)=>Math.round(a+(RB[i]-a)*x)).join(',')+')';
 // état continu : point du diagramme et endroit du montage pour DS
 const DPATH=[{x:150,y:122},{x:205,y:136},{x:350,y:186},{x:372,y:200},{x:372,y:312}];
@@ -701,8 +706,7 @@ function resizeD(){const d=window.devicePixelRatio||1,r=dc.parentNode.getBoundin
   dc.style.width=r.width+'px';dc.style.height=r.height+'px';KD=Math.min(dc.width/DW,dc.height/DH);OXD=(dc.width-DW*KD)/2;OYD=(dc.height-DH*KD)/2}
 function setDia(on){DIA=on;$('app').classList.toggle('isdia',on);$('tDia').classList.toggle('on',on);if(on){$('tSim').classList.remove('on');$('tVig').classList.remove('on');resizeD()}
   else{$('tSim').classList.toggle('on',TAB==='sim');$('tVig').classList.toggle('on',TAB==='vig');resize()}diaUI()}
-function diaUI(){const t=dTxt(),h=t.split(' ').map(w=>{const c=colz(w);return c?'<b style="color:'+c+'">'+w+'</b>':w}).join(' ');if($('dtx').innerHTML!==h)$('dtx').innerHTML=h;
-  for(const b of document.querySelectorAll('#dsteps button'))b.classList.toggle('on',Math.abs(+b.dataset.k-DS)<1e-6);$('dprev').disabled=DS<=1;$('dnext').disabled=DS>=NS}
+function diaUI(){}
 function setDS(v){DS=clamp(v,1,NS);diaUI()}
 function badge(n,x,y,on,col){ctx.beginPath();ctx.arc(x,y,11,0,TAU);ctx.fillStyle=on?(col||'#13212b'):'#fff';ctx.fill();ctx.strokeStyle='#13212b';ctx.lineWidth=1.5;ctx.stroke();txt(String(n),x,y+5,{a:'center',s:14,b:1,c:on?'#fff':'#13212b'})}
 // texte sur plusieurs lignes ; « vaporisation » et « condensation » dans leur couleur
@@ -764,12 +768,19 @@ function drawDia(){{const r=dc.parentNode.getBoundingClientRect();if(Math.abs(r.
     ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(PX0-50,dY(st.T)-10,40,20,4);ctx.fill();txt(fmt(st.T,0)+' °C',PX0-30,dY(st.T)+5,{a:'center',s:12,b:1,c:'#ffe066'})}
   ctx.fillStyle='#f3f6f9';ctx.strokeStyle='#c9d3da';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(10,566,420,188,8);ctx.fill();ctx.stroke();
   wrapT(dTxt(),24,592,394,22,{s:16.5,c:'#13212b'});
-  drawBeads(446,470,446,286);ctx=sv}
+  drawBeads(452,4,396,752,890,494,368);ctx=sv}
 // --- modèle des billes (sous le diagramme) : rouge = A, bleu = B ; liquide = billes serrées, vapeur = billes espacées ---
-const NL=96,NV=30,BCOL=12;
-function pick(n,c,seed){const r=[...Array(n).keys()].sort((a,b)=>hash(a*13+seed)-hash(b*13+seed)),nb=Math.round(c*n),o=new Array(n);r.forEach((i,j)=>o[i]=j<nb);return o}   // true = B
-function drawBeads(X,Y,W,H){const ph=performance.now()/1000,st=dState();if(!st)return;
-  const bw=226,top=Y+52,bot=Y+H-4,rad=6.5,gap=bw/BCOL,lb=bot-5,bx0=X;
+const NL=408,NV=120,BCOL=34,BSET={};
+// nb billes B (true) parmi n, placées au hasard (graine) ; le nombre est exact : round(x·n)
+function pickN(n,nb,seed){const r=[...Array(n).keys()].sort((a,b)=>hash(a*13+seed)-hash(b*13+seed)),o=new Array(n);nb=clamp(nb,0,n);r.forEach((i,j)=>o[i]=j<nb);return o}
+const pick=(n,c,seed)=>pickN(n,Math.round(c*n),seed);
+// vapeur formée à l'étape k (vaporisation) ; liquide obtenu à l'étape k (condensation) = cette vapeur + celle qui continue d'arriver ;
+// les mêmes billes passent d'une étape à l'autre, et chaque ensemble a exactement le bon nombre de billes bleues
+const VSET=k=>BSET['v'+k]||(BSET['v'+k]=pick(NV,DPT[k+1].x,k+50));
+function CSET(k){if(BSET['c'+k])return BSET['c'+k];const V=VSET(k-1),nv=V.filter(Boolean).length;return BSET['c'+k]=V.concat(pickN(NL-NV,Math.round(DPT[k].x*NL)-nv,k+7))}
+const LSET=k=>k===1?(BSET.l1||(BSET.l1=pick(NL,DPT[1].x,1))):CSET(k-1);
+function drawBeads(X,Y,W,H,x0,yb1,w){const ph=performance.now()/1000,st=dState();if(!st)return;
+  const bw=W,top=Y+52,bot=Y+H-4,rad=5,gap=bw/BCOL,lb=bot-5,bx0=X;
   ctx.fillStyle='#f6f9fb';ctx.strokeStyle='#9aa7b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(bx0,top,bw,bot-top,10);ctx.fill();ctx.stroke();
   const ball=(x,y,b,a)=>{ctx.globalAlpha=a==null?1:a;ctx.fillStyle=b?'#1438d8':'#e21e28';ctx.beginPath();ctx.arc(x,y,rad,0,TAU);ctx.fill();ctx.globalAlpha=1};
   const lpos=i=>({x:bx0+gap*((i%BCOL)+0.5)+(Math.floor(i/BCOL)%2?gap*0.25:0)-gap*0.12,y:lb-rad-Math.floor(i/BCOL)*rad*1.9});
@@ -779,14 +790,13 @@ function drawBeads(X,Y,W,H){const ph=performance.now()/1000,st=dState();if(!st)r
   const head=(t1,c1,t2)=>{ctx.textAlign='left';ctx.font=F(19,1);ctx.fillStyle=c1||'#13212b';ctx.fillText(t1,X,Y+18);ctx.font=F(15);ctx.fillStyle='#33424d';ctx.fillText(t2||'',X,Y+40)};
   const tag=(s,x,y,c)=>{ctx.font=F(14,1);const w=ctx.measureText(s).width+12;ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle=c||'#9aa7b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y-14,w,20,6);ctx.fill();ctx.stroke();ctx.fillStyle='#13212b';ctx.textAlign='left';ctx.fillText(s,x+6,y+1)};
   // barres de composition + grands pourcentages, à droite des billes
-  const x0=X+bw+18,w=X+W-x0;
   const bar=(lab,c,y,on)=>{ctx.globalAlpha=on?1:0.22;ctx.textAlign='left';ctx.font=F(15,1);ctx.fillStyle='#13212b';ctx.fillText(lab,x0,y-20);
     ctx.fillStyle='#e21e28';ctx.fillRect(x0,y-14,w*(1-c),16);ctx.fillStyle='#1438d8';ctx.fillRect(x0+w*(1-c),y-14,w*c,16);
     ctx.font=F(24,1);ctx.fillStyle='#c21e28';ctx.fillText(Math.round(100*(1-c))+' % A',x0,y+26);ctx.fillStyle='#1438d8';ctx.textAlign='right';ctx.fillText(Math.round(100*c)+' % B',x0+w,y+26);ctx.globalAlpha=1};
-  const yb1=top+50,yb2=top+156,mid=(yb1+yb2)/2+16;
+  const yb2=yb1+112,mid=(yb1+yb2)/2+16;
   const k=st.k,f=st.f,a=DPT[k],b=DPT[k+1];
   if(a.l){ // vaporisation : le liquide (a.x) reste ; les billes qui passent dans la vapeur sont surtout bleues (b.x)
-    const L=pick(NL,a.x,k),V=pick(NV,b.x,k+50),nv=f*NV;
+    const L=LSET(k),V=VSET(k),nv=f*NV;
     for(let i=0;i<NL;i++){const p=lpos(i);ball(p.x,p.y,L[i])}
     for(let j=0;j<NV;j++){const u=clamp(nv-j,0,1);if(u<=0)continue;const q=vpos(j,k),x1=bx0+bw*hash(j*3+k);ball(x1+(q.x-x1)*u,lTop+(q.y-lTop)*u,V[j],0.3+0.7*u)}
     const tl=f<1e-6?['Liquide à '+fmt(a.T,0)+' °C',null,'Le mélange bout.']:f>0.999?['Liquide et vapeur à '+fmt(a.T,0)+' °C',null,'La vapeur est plus riche en B.']:['Vaporisation à '+fmt(a.T,0)+' °C',VAPC,'Le B (bleu) s\'échappe plus facilement.'];
@@ -796,7 +806,7 @@ function drawBeads(X,Y,W,H){const ph=performance.now()/1000,st=dState();if(!st)r
     if(f>0.05){ctx.globalAlpha=Math.min(1,f*3);ctx.fillStyle=VAPC;ctx.font=F(14,1);ctx.textAlign='center';ctx.fillText('↓ vaporisation : enrichie en B',x0+w/2,mid);ctx.globalAlpha=1}}
   else{ // condensation : la vapeur (a.x) se refroidit et devient liquide, même composition ;
     // la vapeur continue d'arriver et se condense à son tour : le liquide s'accumule (rien n'apparaît par magie)
-    const L=pick(NL,a.x,k+7),f1=Math.min(1,f/0.45),e=f1*f1*(3-2*f1),T=a.T+(b.T-a.T)*f,nn=f>0.45?(f-0.45)/0.55*(NL-NV):0;
+    const L=CSET(k),f1=Math.min(1,f/0.45),e=f1*f1*(3-2*f1),T=a.T+(b.T-a.T)*f,nn=f>0.45?(f-0.45)/0.55*(NL-NV):0;
     for(let j=0;j<NV;j++){const q=vpos(j,k-1),s=lpos(j);ball(q.x+(s.x-q.x)*e,q.y+(s.y-q.y)*e,L[j])}
     const ex=bx0+bw-8,ey=(vTop+vBot)/2+10;
     for(let i=0;i<nn;i++){const u=clamp(nn-i,0,1),s=lpos(NV+i),p0={x:ex,y:ey+hash(i)*24};ball(p0.x+(s.x-p0.x)*u,p0.y+(s.y-p0.y)*u,L[NV+i],0.4+0.6*u)}
@@ -861,8 +871,7 @@ $('ver').textContent='Version '+VERSION;
 function setTab(t){if(t!==TAB||!S)$('oS').checked=t==='vig';TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
   resize();$('hOn').checked=S.on;$('tSim').classList.toggle('on',t==='sim');$('tVig').classList.toggle('on',t==='vig');ui()}
 $('tSim').onclick=()=>{if(DIA)setDia(false);setTab('sim')};$('tVig').onclick=()=>{if(DIA)setDia(false);setTab('vig')};$('tDia').onclick=()=>{if(!DIA)setDia(true)};
-$('dprev').onclick=()=>setDS(Math.ceil(DS-1e-6)-1);$('dnext').onclick=()=>setDS(Math.floor(DS+1e-6)+1);
-for(const b of document.querySelectorAll('#dsteps button'))b.onclick=()=>setDS(+b.dataset.k);
+$('bdi').onclick=()=>{$('app').classList.toggle('dside');$('bdi').classList.toggle('on',$('app').classList.contains('dside'))};
 if(!/^#eleve/.test(location.hash)){const dpt=e=>{const r=dc.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OXD)/KD,y:((e.clientY-r.top)*d-OYD)/KD}};
   dc.addEventListener('pointerdown',e=>{const p=dpt(e),h=diaHit(p.x,p.y);if(h>0){setDS(h);return}if(p.x>85&&p.x<400&&p.y>95&&p.y<485){DDRAG=true;try{dc.setPointerCapture(e.pointerId)}catch(_){}setDS(dsFrom(p.x,p.y))}});
   dc.addEventListener('pointermove',e=>{if(DDRAG){const q=dpt(e);setDS(dsFrom(q.x,q.y))}});const up=()=>DDRAG=false;dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up)}
