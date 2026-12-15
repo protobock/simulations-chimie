@@ -246,7 +246,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='2.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='2.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -401,20 +401,20 @@ function joint(x,y,w,h,a,iw){ctx.save();ctx.translate(x,y);if(a)ctx.rotate(a);ct
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();for(let i=-w/2+3;i<w/2-1;i+=3){ctx.moveTo(i,-h/2+1.5);ctx.lineTo(i+1.5,h/2-1.5)}ctx.stroke();
   if(iw){ctx.fillStyle=GLIN;ctx.fillRect(-iw/2,-h/2-1,iw,h+2)}ctx.restore()}   // rodage ouvert : le passage intérieur reste libre
 // afficheur numérique (même style que l'ébullition) : titre, valeur, lignes de composition ; barre de couleur = courbe du graphique
-function dispH(title,val,n,sp){return(title?20:4)+(val!=null?26:0)+n*20+(val==null?6:0)+(sp?44:0)}
+function dispH(title,val,n,sp){return(title?20:4)+(val!=null?24:0)+n*23+(val==null?6:0)+(sp?44:0)}
 // mini graphique de la composition au cours du temps (clé k de l'historique), sous la composition
-function spark(x,y,w,h,k){const hs=S.hist,t1=Math.max(60,S.t);let mx=0;for(const q of hs)if(q[k]!=null)mx=Math.max(mx,q[k]);
+function spark(x,y,w,h,k,col){const hs=S.hist,t1=Math.max(60,S.t);let mx=0;for(const q of hs)if(q[k]!=null)mx=Math.max(mx,q[k]);
   mx=Math.max(10,Math.ceil(mx/10)*10);ctx.strokeStyle='rgba(214,230,242,.35)';ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,w,h);
   txt(mx+' %',x+3,y+10,{s:9.5,c:'#8fa3b1'});txt('0',x+3,y+h-2,{s:9.5,c:'#8fa3b1'});txt('t',x+w-8,y+h-2,{s:9.5,c:'#8fa3b1'});
-  ctx.strokeStyle='#ffe066';ctx.lineWidth=1.6;ctx.beginPath();let on=0;
+  ctx.strokeStyle=col||'#ffe066';ctx.lineWidth=2;ctx.beginPath();let on=0;
   for(const q of hs){if(q.t>S.t+1e-6)break;const v=q[k];if(v==null){on=0;continue}const px=x+q.t/t1*w,py=y+h-v/mx*h;if(on)ctx.lineTo(px,py);else ctx.moveTo(px,py);on=1}
   if(on){const v=k==='cb'?pctA(S.nA,S.nB):(S.f>=1&&S.Vb>0&&S.xdp!=null?pv(S.D>0?S.xd:S.xdp):null);if(v!=null)ctx.lineTo(x+S.t/t1*w,y+h-v/mx*h)}ctx.stroke()}
-function disp(x,y,w,title,val,subs,col,sp){const h=dispH(title,val,subs.length,sp);ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
+function disp(x,y,w,title,val,subs,col,sp,vc){const h=dispH(title,val,subs.length,sp);ctx.fillStyle='#13212b';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,5,h,[7,0,0,7]);ctx.fill();let c=y+4;
   if(title){txt(title,x+12,y+15,{s:12,c:'#b8c6cf'});c=y+20}
-  if(val!=null){txt(val,x+w-8,c+17,{a:'right',s:21,b:1,c:'#ffe066'});c+=26}
-  subs.forEach((s,i)=>txt(s,x+12,c+14+i*20,{s:15,b:1,c:'#d6e6f2'}));
-  if(sp)spark(x+12,c+subs.length*20+4,w-22,34,sp);return h}
+  if(val!=null){txt(val,x+w-8,c+16,{a:'right',s:vc?20:18,b:1,c:vc||'#fff'});c+=24}
+  subs.forEach((s,i)=>txt(s,x+12,c+16+i*23,{s:17.5,b:1,c:'#ffe066'}));
+  if(sp)spark(x+12,c+subs.length*23+4,w-22,34,sp,'#ffe066');return h}
 const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const lp=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha||.75)+')';
@@ -544,7 +544,7 @@ function drawScene(){
   // éprouvette en cours, fractions précédentes
   drawCyl(G.AX,EBOT,CYW,EH,S.fr[S.fr.length-1],true);
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-10;   // composition de ce qui sort au bout de l'allonge
-    disp(dx,dy,150,null,dr?(B?fmt(pv(S.xd),1)+' %':'eau pure'):'—',[B?cA().n:'sans Cu²⁺'],'#d98a00');
+    disp(dx,dy,150,null,dr?(B?fmt(pv(S.xd),1)+' %':'eau pure'):'—',[B?cA().n:'sans Cu²⁺'],'#d98a00',null,'#ffe066');
     seg([{x:dx,y:dy+16},{x:G.AX+6,y:G.tip}],1.2,'#13212b')}
   for(let i=0;i<S.fr.length-1;i++){const x=G.AX+40+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
   // thermomètre en tête (bulbe au niveau de la sortie latérale) et afficheur
