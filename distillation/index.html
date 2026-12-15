@@ -164,7 +164,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </section>
   <section class="card c-ob elv">
     <h2>Thermomètre</h2>
-    <div class="fl"><span style="color:#c2185b">θ en tête</span><b id="eTh"></b></div>
+    <div class="fl"><span style="color:#c2185b">T en tête</span><b id="eTh"></b></div>
     <div class="fl"><span>Distillat</span><b id="eV"></b></div>
   </section>
   <section class="card c-ob">
@@ -187,7 +187,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg"><input type="checkbox" id="oC" checked><span>Compositions</span></label>
     <label class="tg"><input type="checkbox" id="oS" checked><span>Sonde</span></label>
     <label class="tg"><input type="checkbox" id="oGr"><span>Graphique</span></label>
-    <label class="tg gro"><input type="checkbox" id="oTb"><span>Courbe θ ballon</span></label>
+    <label class="tg gro"><input type="checkbox" id="oTb"><span>Courbe T ballon</span></label>
     <label class="tg gro"><input type="checkbox" id="oTe" checked><span>Teb purs</span></label>
     <label class="tg gro" title="Superpose en gris la courbe de l'autre onglet (même mélange) pour comparer distillation simple et colonne de Vigreux"><input type="checkbox" id="oG" checked><span>Comparer simple / Vigreux</span></label>
     <label class="tg"><input type="checkbox" id="oLb" checked><span>Légendes</span></label>
@@ -200,14 +200,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 /* ---------- Données (valeurs hors tables de l'école : marquées *, sources dans docs/distillation/contexte.md) ---------- */
 // teb (°C, 1 atm), Vm volume molaire du liquide (mL/mol, 20 °C), cp (J/(mol·K)), dH enthalpie de vaporisation à teb (kJ/mol),
-// ant : constantes d'Antoine (p en mmHg, θ en °C), log10 p = A − B/(C + θ)
+// ant : constantes d'Antoine (p en mmHg, T en °C), log10 p = A − B/(C + T)
 const C={
   eau:{n:'eau',teb:100,Vm:18.07,cp:75.3,dH:40.7,ant:[8.07131,1730.63,233.426]},
   eth:{n:'éthanol',teb:78.3,Vm:58.4,cp:112,dH:38.6,ant:[8.20417,1642.89,230.3]},
@@ -279,9 +279,9 @@ function step(dt){
   const Lw=g.kL*Math.max(0,S.Tb-TAMB);
   let P=0;if(S.on&&!S.stop){if($('aOn').checked){const vm=B?S.xd*A.Vm+(1-S.xd)*B.Vm:A.Vm;P=S.Tb<Tbub-0.5||S.f<1?0.7*PMAX:Math.min(PMAX,loss+Lw+dH*DAUTO*DROP/vm)}else P=+$('sP').value}
   S.P=P;
-  if(S.Tb>=Tbub-0.5&&P>loss){S.Tb=Tbub;Vb=(P-loss)/dH}   // tolérance : la θ d'ébullition monte quand la composition change
+  if(S.Tb>=Tbub-0.5&&P>loss){S.Tb=Tbub;Vb=(P-loss)/dH}   // tolérance : la T d'ébullition monte quand la composition change
   else{S.Tb=Math.min(Tbub,S.Tb+(P-loss)/Cst*dt)}
-  // vapeur dans le col (ou la colonne) : elle se condense sur le verre froid jusqu'à ce qu'il soit chaud ; pertes kL·(θ−θamb)
+  // vapeur dans le col (ou la colonne) : elle se condense sur le verre froid jusqu'à ce qu'il soit chaud ; pertes kL·(T−Tamb)
   const Q=Vb>0?Vb*dH-Lw:-Lw;
   if(S.f<1||Q<0)S.f=clamp(S.f+Q/(g.Cp*Math.max(15,S.Tb-TAMB))*dt,0,1);
   let D=0,xd=1,R=0;
@@ -290,7 +290,7 @@ function step(dt){
   if(B&&Vb>0){const xdp=D>0?xd:solveXD(xB,50,g.Np);S.xdp=xdp;S.pr=profile(xdp,D>0?R:50,g.Np)}else{S.pr=null;S.xdp=null}
   if(D>0){S.xd=xd;let dA=Math.min(S.nA,D*xd*dt),dB=B?Math.min(S.nB,D*(1-xd)*dt):0;
     S.nA-=dA;S.nB-=dB;const dv=volOf(dA,dB);S.Dml=dv/dt;S.dist+=dv;
-    if($('wOn').checked){const fr=S.fr[S.fr.length-1],Tv=B?tDew(xd):100;fr.nA+=dA;fr.nB+=dB;   // plage de θ de la vapeur pendant la fraction
+    if($('wOn').checked){const fr=S.fr[S.fr.length-1],Tv=B?tDew(xd):100;fr.nA+=dA;fr.nB+=dB;   // plage de T de la vapeur pendant la fraction
       fr.t0=fr.t0===null?Tv:Math.min(fr.t0,Tv);fr.t1=fr.t1===null?Tv:Math.max(fr.t1,Tv);
       if(fv(fr)>=VFR){if(S.fr.length<NFR)S.fr.push(newFr());else S.stop='plein'}}
     else S.lost+=dv}
@@ -340,7 +340,7 @@ function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha|
 function capH(fr){let lo=0,hi=2;for(let i=0;i<30;i++){const h=(lo+hi)/2;if(h*h*(3-h)/4<fr)lo=h;else hi=h}return(lo+hi)/2}
 const pv=x=>{const A=cA(),B=cB();return B?100*x*A.Vm/(x*A.Vm+(1-x)*B.Vm):100};   // fraction molaire → % vol du constituant A
 const comp=x=>cB()?cA().n+' : '+fmt(pv(x),0)+' % vol':'eau pure';
-// sonde mobile : θ et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
+// sonde mobile : T et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
 function probeAt(yw){const G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
   if(hf>S.f+1e-6||S.Vb<=0&&S.f<=0)return{T:TAMB+(S.Tb-TAMB)*Math.exp(-(hf-S.f)*6),air:1};
   if(!B)return{T:100+(S.Tb-100)*u,y:1};
@@ -438,10 +438,10 @@ function drawScene(){
   const ty0=G.HY-110,tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.beginPath();ctx.roundRect(FX-10,G.HY-46,20,13,3);ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp(S.Th/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
-  // afficheur du ballon (θ et composition du mélange)
+  // afficheur du ballon (T et composition du mélange)
   const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),0)+' % vol':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
   const dbh=46+bs.length*20,dbx=62,dby=Po.y-dbh-14;disp(dbx,dby,150,'mélange (liquide)',fmt(S.Tb,1)+' °C',bs,'#2b7bd6');seg([{x:dbx+100,y:dby+dbh},Po],1.2,'#13212b');
-  // afficheur en tête : θ mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
+  // afficheur en tête : T mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
   const hs=oc&&S.f>=1&&S.Vb>0?[comp(S.xd)]:[],hh2=46+hs.length*20,bw2=FX-62-30;
   const by=Math.min(tb-hh2/2,dby-hh2-8);disp(62,by,bw2,'tête de colonne',fmt(S.Th,1)+' °C',hs,'#c2185b');
   seg([{x:62+bw2,y:by+hh2/2},{x:FX-6,y:tb}],1.2,'#13212b');ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(FX-6,tb,2,0,TAU);ctx.fill();
@@ -473,7 +473,7 @@ function drawCyl(cx,bot,w,h,fr,big){const v=fv(fr),top=bot-h-(big?18:8);
   ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;for(let i=1;i<=(big?25:5);i++){const y=bot-i/(big?25:5)*h,l=big?(i%5?5:10):5;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+l,y);ctx.stroke();if(big&&i%5===0)txt(i===25?'25 mL':String(i),cx-w/2-4,y+4,{a:'right',s:10.5,c:'#5b6b76'})}
   if(!big&&$('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),0)+' %',cx,top-4,{a:'center',s:11.5,b:1,c:'#13212b'})}
 
-/* ---------- Graphique θ en tête = f(volume distillé) ---------- */
+/* ---------- Graphique T en tête = f(volume distillé) ---------- */
 function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
   const L=54,R=w-14,T=10,B=h-30,X=v=>L+(R-L)*v/V0,TMIN=10,TMAX=120,Yt=t=>B-(B-T)*(t-TMIN)/(TMAX-TMIN);
   gx.font='12px "IBM Plex Sans",system-ui,sans-serif';gx.lineWidth=1;
@@ -484,7 +484,7 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
   for(let t=20;t<=TMAX;t+=10){gx.beginPath();gx.moveTo(L,Yt(t));gx.lineTo(R,Yt(t));gx.stroke();gx.textAlign='right';gx.fillText(String(t),L-6,Yt(t)+4)}
   for(let v=0;v<=V0;v+=25){gx.beginPath();gx.moveTo(X(v),T);gx.lineTo(X(v),B);gx.stroke();gx.textAlign='center';gx.fillText(String(v),X(v),B+15)}
   gx.textAlign='right';gx.fillText('volume distillé (mL)',R,B+28>h?h-2:B+28);
-  gx.save();gx.translate(13,(T+B)/2);gx.rotate(-Math.PI/2);gx.textAlign='center';gx.fillText('θ (°C)',0,0);gx.restore();
+  gx.save();gx.translate(13,(T+B)/2);gx.rotate(-Math.PI/2);gx.textAlign='center';gx.fillText('T (°C)',0,0);gx.restore();
   gx.strokeStyle='#8a99a6';gx.beginPath();gx.moveTo(L,T);gx.lineTo(L,B);gx.lineTo(R,B);gx.stroke();
   const m=mix();
   if($('oTe').checked){const cs=m.B?[cA(),cB()]:[cA()];gx.setLineDash([5,4]);gx.strokeStyle='#9c6b00';gx.fillStyle='#9c6b00';
@@ -497,7 +497,7 @@ function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height
   line(S.hist,'T','#c2185b');
   // légende
   gx.textAlign='left';let lx=R-250,ly=B-8-16*((gl?1:0)+($('oTb').checked?1:0));const lg=(c,s,dash)=>{gx.strokeStyle=c;gx.lineWidth=2.2;gx.setLineDash(dash||[]);gx.beginPath();gx.moveTo(lx,ly-4);gx.lineTo(lx+20,ly-4);gx.stroke();gx.setLineDash([]);gx.fillStyle='#33424d';gx.fillText(s,lx+26,ly);ly+=16};
-  lg('#c2185b','θ en tête (thermomètre)');if($('oTb').checked)lg('#2b7bd6','θ du ballon',[6,4]);if(gl)lg('#9aa7b0','θ en tête, '+gl);
+  lg('#c2185b','T en tête (thermomètre)');if($('oTb').checked)lg('#2b7bd6','T du ballon',[6,4]);if(gl)lg('#9aa7b0','T en tête, '+gl);
 }
 
 /* ---------- Panneau ---------- */
@@ -513,8 +513,8 @@ function ui(){const m=MIX[MK];
 }
 function panel(){const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
   $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
-  let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>θ en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
-    '<li>θ du ballon</li><b>'+fmt(S.Tb,1)+' °C</b><li>Volume distillé</li><b>'+fmt(S.dist,1)+' mL</b>'+
+  let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>T en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
+    '<li>T du ballon</li><b>'+fmt(S.Tb,1)+' °C</b><li>Volume distillé</li><b>'+fmt(S.dist,1)+' mL</b>'+
     '<li>Débit du distillat</li><b>'+fmt(S.Dml/DROP,1)+' goutte/s</b><li>Liquide dans le ballon</li><b>'+fmt(VL,0)+' mL</b>';
   if(oc&&B)c+='<li>Ballon : '+A.n+'</li><b>'+fmt(pctA(S.nA,S.nB),1)+' % vol</b>'+(S.D>0?'<li>Distillat : '+A.n+'</li><b>'+fmt(100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),1)+' % vol</b>':'');
   if(oc&&!B)c+='<li>Ballon : Cu²⁺</li><b>'+fmt(S.s/(VL/1000),2)+' mol/L</b>';
@@ -522,7 +522,7 @@ function panel(){const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').chec
   setH('cnt',c);
   $('eTh').textContent=fmt(S.Th,1)+' °C';$('eV').textContent=fmt(S.dist,1)+' mL';
   // fractions
-  let f='<table class="ftab"><tr><th>Fraction</th><th>V (mL)</th><th>θ en tête (°C)</th>'+(oc?'<th>'+(B?A.n+' (% vol)':'Cu²⁺')+'</th>':'')+'</tr>';
+  let f='<table class="ftab"><tr><th>Fraction</th><th>V (mL)</th><th>T en tête (°C)</th>'+(oc?'<th>'+(B?A.n+' (% vol)':'Cu²⁺')+'</th>':'')+'</tr>';
   S.fr.forEach((fr,i)=>{const v=fv(fr);if(v<0.05&&i<S.fr.length-1)return;
     f+='<tr'+(i===S.fr.length-1?' class="cur"':'')+'><td>F'+(i+1)+(i===S.fr.length-1&&!S.stop?' (en cours)':'')+'</td><td>'+fmt(v,1)+'</td><td>'+(fr.t0===null?'–':Math.round(fr.t0)===Math.round(fr.t1)?fmt(fr.t0,0):fmt(fr.t0,0)+'–'+fmt(fr.t1,0))+'</td>'+
       (oc?'<td>'+(v<0.05?'–':B?fmt(pctA(fr.nA,fr.nB),0):'aucun')+'</td>':'')+'</tr>'});
@@ -532,18 +532,18 @@ function obsText(){const m=mix(),A=cA(),B=cB(),oc=$('oC').checked,wOn=$('wOn').c
   if(S.stop==='sec')return'<b>Ballon presque sec : chauffage coupé.</b> On ne distille jamais à sec (risque de surchauffe et de casse).';
   if(S.stop==='plein')return'<b>Toutes les éprouvettes sont pleines : chauffage coupé.</b>';
   if(!S.on)return S.Tb>TAMB+1?'Chauffage éteint : le ballon refroidit.':'Allumez le chauffe-ballon pour commencer.';
-  if(S.Vb<=0)return'Le mélange chauffe (θ ballon = '+fmt(S.Tb,1)+' °C). Pas encore d\'ébullition.'+(S.Tb>TAMB+5&&+$('sP').value<75?' <b>Le chauffage est peut-être trop faible.</b>':'');
+  if(S.Vb<=0)return'Le mélange chauffe (T ballon = '+fmt(S.Tb,1)+' °C). Pas encore d\'ébullition.'+(S.Tb>TAMB+5&&+$('sP').value<75?' <b>Le chauffage est peut-être trop faible.</b>':'');
   if(S.D<=0){const Lw=GEO[TAB].kL*(S.Tb-TAMB);
     if(S.Vb*(B?A.dH:A.dH)*1000<Lw*1.02)return'Le mélange bout, mais <b>toute la vapeur se condense '+(TAB==='vig'?'dans la colonne':'dans le col')+' et retombe</b> (reflux total) : le thermomètre n\'est pas atteint. Augmentez le chauffage.';
     return'Ébullition : la vapeur monte '+(TAB==='vig'?'dans la colonne':'dans le col')+' et se condense d\'abord sur le verre froid, qui se réchauffe. Le thermomètre n\'indique pas encore la température de la vapeur.'}
   let o='';
   if(!wOn)o+='<b>Sans eau de refroidissement, la vapeur ne se condense pas : elle s\'échappe.</b> ';
-  o+='Distillation : θ en tête = '+fmt(S.Th,1)+' °C, '+fmt(S.Dml/DROP,1)+' goutte/s. ';
+  o+='Distillation : T en tête = '+fmt(S.Th,1)+' °C, '+fmt(S.Dml/DROP,1)+' goutte/s. ';
   if(!B)return o+'La température reste à <b>100 °C</b> : c\'est de l\'<b>eau pure</b> qui distille (distillat incolore). Le sulfate de cuivre, non volatil, reste dans le ballon, dont la couleur fonce.';
   const pd=100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),pb=pctA(S.nA,S.nB);
-  if(S.Th<A.teb+1.5)o+='θ proche de Teb('+A.n+') : le distillat est '+(m.vl?'<b>très riche en '+A.n+'</b> (au mieux ≈ 96 % vol : azéotrope éthanol-eau).':'<b>presque du '+A.n+' pur</b>.');
-  else if(S.Th>B.teb-1.5)o+='θ ≈ Teb('+B.n+') : il ne distille presque plus que du <b>'+B.n+'</b>'+(oc?'':'')+'.';
-  else o+='θ entre les deux Teb : le distillat est un <b>mélange</b>, plus riche en '+A.n+' que le liquide du ballon.';
+  if(S.Th<A.teb+1.5)o+='T proche de Teb('+A.n+') : le distillat est '+(m.vl?'<b>très riche en '+A.n+'</b> (au mieux ≈ 96 % vol : azéotrope éthanol-eau).':'<b>presque du '+A.n+' pur</b>.');
+  else if(S.Th>B.teb-1.5)o+='T ≈ Teb('+B.n+') : il ne distille presque plus que du <b>'+B.n+'</b>'+(oc?'':'')+'.';
+  else o+='T entre les deux Teb : le distillat est un <b>mélange</b>, plus riche en '+A.n+' que le liquide du ballon.';
   if(oc)o+=' Distillat : '+fmt(pd,0)+' % vol, ballon : '+fmt(pb,0)+' % vol.';
   if(TAB==='vig'&&S.Dml/DROP>2.5)o+=' <b>Débit trop fort : peu de reflux, la colonne sépare moins bien. Visez 1 à 2 gouttes par seconde.</b>';
   return o}
