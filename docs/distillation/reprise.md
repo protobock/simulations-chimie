@@ -2,7 +2,7 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 2.0.2)
+## Où on en est (15 décembre 2026, version 2.0.3)
 - 2.0.3 : modèle des billes dans le canevas sous le diagramme (drawBeads(446,470,446,286), DH 760), explication sous le montage, étapes de 1 à 7 (plus de « Début »), témoin « En marche » masqué dans cet onglet, volet de gauche caché en vue élève
 - 2.0.2 : point 7 (condensation dans le réfrigérant → distillat ; glisser de la tête vers la droite) ; codes couleur vaporisation (orange `VAPC`) / condensation (vert `CONDC`) sur les traits, les légendes et dans les textes (mots colorés) ; modèle des billes : étiquettes « liquide / vapeur : x % de B » dans le dessin, barres de composition et grands pourcentages, « enrichie en B » ; condensation : la vapeur continue d'arriver (billes qui entrent par le côté) et le liquide s'accumule, pour montrer que les molécules ajoutées viennent de la vapeur ; textes explicatifs agrandis (billes inchangées, demande de Pascal).
 - 2.0.1 : étape continue `DS` (0…6) : glisser dans la colonne du montage (`dsFromY`) fait passer de 1 à 2 (vaporisation : même T, composition qui change), de 2 à 3 (condensation : même composition, T qui baisse), etc. ; légendes « vaporisation » / « condensation » sur les traits ; « vaporisation » partout (plus « évaporation ») ; légende « ballon » enlevée ; loupe remplacée par un grand modèle des billes (rouge A, bleu B) dans le volet de gauche (`#bc`, `drawBeads`), aussi affiché dans la vue élève (volet réduit à cette illustration).
