@@ -204,7 +204,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.9'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -525,7 +525,7 @@ function ui(){const m=MIX[MK];
   setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
     :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 4 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
 }
-function panel(){{const sT=$('sT');sT.max=(S.snap.length-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
+function panel(){{const sT=$('sT');sT.max=((S.snap?S.snap.length:1)-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
 const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
   $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
   let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>T en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+

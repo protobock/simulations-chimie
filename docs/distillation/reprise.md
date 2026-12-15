@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.8)
+## Où on en est (15 décembre 2026, version 1.0.9)
+- 1.0.9 : correction (vue élève sans instantanés).
 Créée le 8.12.2026 (demande de Pascal : « distillation simple et distillation sur colonne Vigreux, deux onglets »). Pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).
 
 ### Fonctions
