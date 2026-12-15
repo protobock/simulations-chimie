@@ -2,7 +2,12 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.16)
+## Où on en est (15 décembre 2026, version 1.0.21)
+- 1.0.21 : groupes de réglages en couleur (Compositions violet `.gbc`, Graphique orangé `.gbg`, variables --gc/--gl/--gm) ; sous-réglages en retrait (↳), plus petits, bord pointillé, petit interrupteur.
+- 1.0.20 : sous-réglage « Mini graphiques » (oMg, activé par défaut) dans un cadre avec « Compositions » (masqué quand Compositions est désactivé : classe `nocm` posée par grUI).
+- 1.0.19 : petit curseur « Vitesse » sous celui du temps (1 s = 1 s, 2 s, 5 s, 10 s, 30 s, 1 min, 2 min ; `setSpeed` synchronise curseur et boutons de la carte Commandes).
+- 1.0.18 : « ON » en vert (demande de Pascal). Mise en production le 15.12.2026.
+- 1.0.17 : chauffe-ballon : « ON » / « OFF » (sans le mot Chauffage) ; bouton de simulation avec la symbolique du témoin (point blanc, vert « En marche » clignotant / orange « Pause ») ; témoin en haut à droite cliquable (pause / reprendre, sauf vue élève).
 - 1.0.16 : boutons du chauffe-ballon explicites : pilule « Chauffage ON/OFF » (symbole marche/arrêt) et « Pause » / « Reprendre » (orange / vert) ; bandeau de commandes élargi (FX ± 158) ; positions des boutons relatives à FX (PB, PW). Mise en production le 15.12.2026.
 - 1.0.15 : montage encore décalé à droite (FX 380), afficheurs de gauche calés à x = 62, largeur 200 ; fractions précédentes à droite de l'éprouvette (G.AX + 40).
 - 1.0.14 : vue élève sans volet de gauche (scène pleine largeur) ; montage décalé à droite (FX 290, commandes du chauffe-ballon et statif décalés), afficheurs plus larges à gauche ; réfrigérant rapproché de la tête (C1 = S0 + 40) ; reflux effectif R = (pertes + vapeur non soutirée)/(part soutirée q = 0,25·a + 0,75·g³) dès que le front passe la tête : composition et T en tête varient sans saut.
