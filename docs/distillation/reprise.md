@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 1.0.10)
+## Où on en est (15 décembre 2026, version 1.0.11)
+- 1.0.11 : défauts 5 s par seconde, sonde absente en distillation simple et présente avec Vigreux (à chaque changement d'onglet) ; curseur de temps revenu à l'ancien (simple), pas de 3 s (SNAPDT=3) ; compositions en « % » avec une décimale ; pause = animation figée (S.ph n'avance plus) ; vapeur qui avance progressivement dans la sortie latérale (S.a, capacité 120 J/K) avant d'entrer dans le réfrigérant, gouttelettes en tête de plus en plus nombreuses, front de vapeur estompé ; col de la distillation simple plus lent (Cp 90).
 - 1.0.10 (deux onglets) : chauffe-ballon avec inertie (τ 90 s) et ébullition qui démarre progressivement (rampe 120 s, nucléation avant l'ébullition) ; liquide retenu dans le col / la colonne (pris au ballon dès que la vapeur monte, rendu à l'arrêt) : la composition du ballon et de la sonde baisse dès le début ; condensation progressive en tête de réfrigérant (capacité thermique, débit ∝ g³) ; gouttelettes en tête de colonne, dans la sortie latérale et le haut du réfrigérant ; curseur de temps « Retour dans le temps » : boutons −1 min / −10 s / +10 s / +1 min, « Fin », temps / durée simulée, partie parcourue colorée, gros pouce.
 - 1.0.9 : correction (vue élève sans instantanés).
 Créée le 8.12.2026 (demande de Pascal : « distillation simple et distillation sur colonne Vigreux, deux onglets »). Pas encore en production. Aperçu : lien raw.githack figé du commit (pas d'artefact claude.ai).

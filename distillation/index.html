@@ -62,15 +62,8 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
 .cvw{flex:1;min-height:0;position:relative}
-.tbar{display:flex;align-items:center;gap:6px;padding:5px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
-.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:118px;text-align:center;font-size:15px}
-.tbar button.tj{min-width:44px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:600 13px inherit;font-family:inherit;cursor:pointer}
-.tbar button.tj:hover{background:#eef3fb}.tbar button.tj.live{background:#e5f5ea;border-color:#7cc492;color:#1d7a3c}
-.tbar input[type=range]{flex:1;height:30px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;margin:0 6px}
-.tbar input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#4a7fd0 var(--pc,0%),#d6dde8 var(--pc,0%))}
-.tbar input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#4a7fd0 var(--pc,0%),#d6dde8 var(--pc,0%))}
-.tbar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #2f63b5;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.tbar input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #2f63b5}
+.tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
+.tbar input{flex:1}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
 .eleve .tbar{display:none}
 .nogr .cvg,.nogr .gro{display:none!important}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
@@ -155,7 +148,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
     <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
-    <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="5">5 s</button><button data-s="10">10 s</button><button data-s="30">30 s</button><button data-s="60" class="on">1 min</button><button data-s="120">2 min</button></span></div>
+    <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="5" class="on">5 s</button><button data-s="10">10 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></span></div>
     <div class="acts acts1"><button id="bfr" title="Mettre une éprouvette vide sous l'allonge (nouvelle fraction)"><span class="ic">⇄</span>Changer d'éprouvette</button></div>
   </section>
   <section class="card c-ac">
@@ -204,14 +197,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
-  <div class="tbar"><span title="Revenir en arrière ou avancer dans ce qui a déjà été simulé">Retour dans le temps</span><button class="tj" data-j="-60" title="Reculer d'une minute">−1 min</button><button class="tj" data-j="-10" title="Reculer de 10 s">−10 s</button><input type="range" id="sT" min="0" max="0" step="5" value="0" aria-label="Avancer ou reculer dans le temps"><button class="tj" data-j="10" title="Avancer de 10 s">+10 s</button><button class="tj" data-j="60" title="Avancer d'une minute">+1 min</button><b id="vT"></b><button class="tj" id="tEnd" title="Revenir au dernier instant simulé">Fin ⏭</button></div>
+  <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -233,7 +226,7 @@ const MIX={
 const ORD=['cu','vin','ew','ct'];
 const V0=150,VFR=25,NFR=8,TAMB=20,PMAX=300,DROP=0.05,DAUTO=1;   // goutte ≈ 0,05 mL ; réglage automatique : 1 goutte/s
 // onglets : Np = plateaux théoriques de la colonne (en plus du ballon), kL = pertes thermiques du trajet de la vapeur (W/K), Cp = capacité thermique du verre (J/K)
-const GEO={sim:{Np:0,kL:0.12,Cp:40,Hm:0.8},vig:{Np:4,kL:0.7,Cp:130,Hm:3}};   // Hm : liquide retenu sur le verre (col / colonne, mL)
+const GEO={sim:{Np:0,kL:0.12,Cp:90,Hm:0.8},vig:{Np:4,kL:0.7,Cp:130,Hm:3}};   // Hm : liquide retenu sur le verre (col / colonne, mL)
 
 /* ---------- Équilibre liquide-vapeur (Raoult modifiée, γ de Van Laar), tabulé ---------- */
 const EQ={};let E=null;
@@ -260,7 +253,7 @@ function solveXD(xB,R,Np){const yS=eqY(xB);if(Np===0)return yS;
 function profile(xd,R,Np){const a=[];let y=xd;for(let k=0;k<Np;k++){const x=invY(y);a.push([y,x]);y=(R*x+xd)/(R+1)}return a}
 
 /* ---------- État ---------- */
-let TAB='sim',MK='vin',S,SPEED=60;const ST={};
+let TAB='sim',MK='vin',S,SPEED=5;const ST={};
 const mix=()=>MIX[S.mk],cA=()=>C[mix().A],cB=()=>mix().B?C[mix().B]:null;
 const curXV=()=>MK==='cu'?0:MIX[MK].xv||+$('sX').value;
 const volOf=(nA,nB)=>nA*C[MIX[S.mk].A].Vm+(MIX[S.mk].B?nB*C[MIX[S.mk].B].Vm:0);
@@ -269,10 +262,10 @@ const newFr=()=>({nA:0,nB:0,t0:null,t1:null});
 function reset(){const m=MIX[MK],xv=curXV();let nA,nB=0,s=0;
   if(MK==='cu'){nA=V0/C.eau.Vm;s=m.c0*V0/1000}else{nA=V0*xv/100/C[m.A].Vm;nB=V0*(1-xv/100)/C[m.B].Vm}
   E=m.B?(EQ[MK]=EQ[MK]||buildEq(MK)):null;
-  S=ST[TAB]={mk:MK,xv,t:0,P:0,Pe:0,bi:0,hA:0,hB:0,Tbb:100,g:0,ls:0,snap:[],nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
+  S=ST[TAB]={mk:MK,xv,t:0,P:0,Pe:0,bi:0,a:0,hA:0,hB:0,Tbb:100,g:0,ls:0,snap:[],nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
   rec();S.snap.push(snapStr());ui()}
 // instantanés pour le curseur de temps (toutes les SNAPDT s simulées)
-const SNAPDT=5;
+const SNAPDT=3;
 function snapStr(){const o=Object.assign({},S);delete o.hist;delete o.snap;delete o.ph;delete o.hAll;return JSON.stringify(o)}
 // on garde tout l'enregistrement (hAll) tant qu'on ne relance pas : on peut revenir en avant ; relancer efface la suite
 function goTime(v){const k=clamp(Math.round(v/SNAPDT),0,S.snap.length-1),o=JSON.parse(S.snap[k]),hAll=S.hAll||S.hist,hist=hAll.filter(h=>h.t<=o.t+1e-6),snap=S.snap,ph=S.ph;
@@ -307,12 +300,14 @@ function step(dt){
   if(S.f<1||Q<0)S.f=clamp(S.f+Q/(g.Cp*Math.max(15,S.Tb-TAMB))*dt,0,1);
   let D=0,xd=1,R=0;
   // la vapeur arrivée en tête chauffe d'abord la sortie latérale et le haut du réfrigérant (S.g : 0 → 1) : le distillat démarre progressivement
-  if(S.f>=1&&Q>0){S.g=Math.min(1,S.g+Q/(500*Math.max(15,S.Tb-TAMB))*dt);const Df=Q/dH;R=Math.min(50,(Lw/dH)/Df);xd=B?solveXD(xB,R,g.Np):1;D=Df*S.g*S.g*S.g}
-  else S.g=Math.max(0,S.g-dt/30);
+  // puis la vapeur avance dans la sortie latérale (S.a : 0 → 1) en chauffant le verre, avant d'entrer dans le réfrigérant
+  if(S.f>=1&&Q>0&&S.a<1){S.a=Math.min(1,S.a+Q/(120*Math.max(15,S.Tb-TAMB))*dt)}
+  else if(S.f>=1&&Q>0){S.g=Math.min(1,S.g+Q/(500*Math.max(15,S.Tb-TAMB))*dt);const Df=Q/dH;R=Math.min(50,(Lw/dH)/Df);xd=B?solveXD(xB,R,g.Np):1;D=Df*S.g*S.g*S.g}
+  else if(Q<=0){S.g=Math.max(0,S.g-dt/30);if(S.g<=0)S.a=Math.max(0,S.a-dt/30)}
   S.Vb=Vb;S.D=D;S.R=R;
   // liquide retenu sur le verre (film dans le col / la colonne, puis la tête et le haut du réfrigérant) : riche en constituant volatil,
   // il est pris au ballon dès que la vapeur monte ; il redescend dans le ballon quand on arrête de chauffer
-  {const capV=g.Hm*(0.15+0.85*S.f)+0.6*S.g,hV=volOf(S.hA,S.hB);
+  {const capV=g.Hm*(0.15+0.85*S.f)+0.2*S.a+0.6*S.g,hV=volOf(S.hA,S.hB);
    if(Vb>0&&hV<capV){const yh=B?(eqY(xB)+(S.xdp!=null?S.xdp:eqY(xB)))/2:1,vm=B?yh*A.Vm+(1-yh)*B.Vm:A.Vm,
       dn=Math.min((capV-hV)/vm,(Math.max(0,Q)+Lw)/dH*0.5*dt),dA=Math.min(S.nA,dn*yh),dB=B?Math.min(S.nB,dn*(1-yh)):0;S.nA-=dA;S.nB-=dB;S.hA+=dA;S.hB+=dB}
    else if(Vb<=0&&hV>0){const k=Math.min(1,dt/60);S.nA+=S.hA*k;S.nB+=S.hB*k;S.hA-=S.hA*k;S.hB-=S.hB*k}}
@@ -369,7 +364,7 @@ function liqCol(alpha){const m=mix();if(!m.col)return'rgba(205,228,242,'+(alpha|
 // hauteur d'une calotte sphérique de volume v dans une sphère de rayon r (fraction du volume total)
 function capH(fr){let lo=0,hi=2;for(let i=0;i<30;i++){const h=(lo+hi)/2;if(h*h*(3-h)/4<fr)lo=h;else hi=h}return(lo+hi)/2}
 const pv=x=>{const A=cA(),B=cB();return B?100*x*A.Vm/(x*A.Vm+(1-x)*B.Vm):100};   // fraction molaire → % vol du constituant A
-const comp=x=>cB()?cA().n+' : '+fmt(pv(x),0)+' % vol':'eau pure';
+const comp=x=>cB()?cA().n+' : '+fmt(pv(x),1)+' %':'eau pure';
 // sonde mobile : T et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
 function probeAt(yw){const G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
   if(hf>S.f+1e-6||S.Vb<=0&&S.f<=0)return{T:TAMB,air:1};   // au-dessus du front de vapeur : air et verre à la température ambiante
@@ -435,12 +430,13 @@ function drawScene(){
   tube([G.S0,G.C1],12);
   // vapeur : du ballon jusqu'au front (f), puis dans le réfrigérant si elle a atteint la tête
   const vcol='rgba(150,172,195,.42)',yF=yB-S.f*(yB-(G.HY-30));
-  if(S.f>0){seg([{x:FX,y:yB+2},{x:FX,y:yF}],18,vcol);
+  if(S.f>0){seg([{x:FX,y:yB+2},{x:FX,y:yF}],18,vcol);if(S.f<1)for(let k=1;k<=4;k++)seg([{x:FX,y:yF},{x:FX,y:yF-4*k}],18,'rgba(150,172,195,.08)');
     if(S.Vb>0&&S.f<1){ctx.fillStyle='rgba(110,165,210,.9)';for(let i=0;i<10;i++){const s=i%2?1:-1,y=yF+2+hash(i+7)*26+((ph*0.6+hash(i))%1)*6;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+3)*2),y,1.4+hash(i+5)*1.3,0,TAU);ctx.fill()}}}
   const fbD=(yB-G.HY-6)/(yB-G.HY+30);
   if(S.f>=fbD&&S.Vb>0){ctx.fillStyle='rgba(110,165,210,.9)';   // gouttelettes de condensation sur la tête (autour du thermomètre) et dans la sortie latérale
-    for(let i=0;i<9;i++){const s=i%2?1:-1,y=G.HY-26+hash(i+31)*44+((ph*0.4+hash(i+2))%1)*5;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+9)*1.5),y,1.3+hash(i+11)*1.2,0,TAU);ctx.fill()}
-    if(S.f>=1)for(let i=0;i<6;i++){const p=lp(G.S0,G.C1,0.2+hash(i+40)*0.8);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}}
+    const kh=Math.min(1,(S.f-fbD)/Math.max(0.02,1-fbD)*0.6+0.4*S.a),nh=Math.round(2+7*kh);
+    for(let i=0;i<nh;i++){const s=i%2?1:-1,y=G.HY-26+hash(i+31)*44+((ph*0.4+hash(i+2))%1)*5;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+9)*1.5),y,1.3+hash(i+11)*1.2,0,TAU);ctx.fill()}
+    if(S.f>=1)for(let i=0;i<6;i++){const p=lp(G.S0,G.C1,(0.1+hash(i+40)*0.9)*S.a);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}}
   // réfrigérant de Liebig : manchon d'eau, tube intérieur, tuyaux (l'eau froide entre par le bas)
   const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
   const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wc='rgba(140,195,240,.8)';
@@ -450,25 +446,25 @@ function drawScene(){
   if(wOn){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.4;for(let i=0;i<5;i++){const q=lp(J2,J1,((ph*0.25+i/5)%1));ctx.beginPath();ctx.moveTo(q.x+nx*11-ux/L*5,q.y+ny*11-uy/L*5);ctx.lineTo(q.x+nx*11+ux/L*5,q.y+ny*11+uy/L*5);ctx.stroke()}}
   tube([n2,h2],7,wOn?wc:GLIN);tube([n1,h1],7,wOn?wc:GLIN);
   tube([G.C1,G.C2],12);joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux),0);
-  if(S.f>=1&&S.Vb>0&&wOn){ctx.fillStyle='rgba(110,165,210,.85)';const nn=Math.round(3+7*S.g);   // gouttelettes dans le haut du réfrigérant
+  if(S.f>=1&&S.a>=1&&S.Vb>0&&wOn){ctx.fillStyle='rgba(110,165,210,.85)';const nn=Math.round(3+7*S.g);   // gouttelettes dans le haut du réfrigérant
     for(let i=0;i<nn;i++){const p=lp(G.C1,G.C2,0.02+hash(i+60)*(0.12+0.3*S.g)),sg=i%2?1:-1;ctx.beginPath();ctx.arc(p.x+nx*sg*3.5,p.y+ny*sg*3.5,1.2+hash(i+61)*1.1,0,TAU);ctx.fill()}}
   // allonge (prolonge le réfrigérant puis descend) et éprouvette
   const A1=G.A1,AL=[G.C2,A1,{x:G.AX,y:A1.y+16},{x:G.AX,y:G.tip}];
   tube(AL,10);joint(G.C2.x,G.C2.y,10,16,Math.atan2(uy,ux));
-  if(S.f>=1&&S.Vb>0){seg([G.S0,G.C1,lp(G.C1,G.C2,wOn?0.03+0.37*S.g:1)],9,vcol);if(!wOn)seg(AL,7,vcol)}
+  if(S.f>=1&&S.Vb>0){if(S.a<1)seg([G.S0,lp(G.S0,G.C1,S.a)],9,vcol);else{seg([G.S0,G.C1,lp(G.C1,G.C2,wOn?0.03*Math.min(1,S.g*8)+0.37*S.g:1)],9,vcol);if(!wOn)seg(AL,7,vcol)}}
   // gouttes de distillat dans le réfrigérant et à la sortie de l'allonge ; reflux dans la colonne
   const rate=S.Dml*SPEED/DROP;   // gouttes par seconde affichée
   if(S.D>0&&wOn){ctx.fillStyle='rgba(110,165,210,.95)';
     const nd=Math.max(1,Math.round(4*S.g));for(let i=0;i<nd;i++){const v=0.06+0.36*S.g+((ph*0.35+i/nd)%1)*(0.94-0.36*S.g),p=lp(G.C1,G.C2,v);ctx.beginPath();ctx.arc(p.x+nx*3,p.y+ny*3,2.6,0,TAU);ctx.fill()}
     if(rate>12){seg([{x:G.AX,y:G.tip},{x:G.AX,y:EBOT-5-fv(S.fr[S.fr.length-1])/VFR*EH}],2,'rgba(110,165,210,.9)')}
     else{const v=(ph*Math.max(0.6,rate))%1,y=G.tip+4+v*v*(EBOT-G.tip-10);ctx.beginPath();ctx.arc(G.AX,y,3,0,TAU);ctx.fill()}}
-  if(!wOn&&S.f>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
+  if(!wOn&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
   if(G.v&&S.f>0&&S.Vb>0){ctx.fillStyle='rgba(110,165,210,.9)';let k=0;
     for(let y=yB-22;y>G.top+12;y-=17,k++){if(y<yF)break;const s=k%2?1:-1,v=(ph*0.9+hash(k))%1;ctx.beginPath();ctx.arc(FX+s*3.5,y+3+v*14,2.1,0,TAU);ctx.fill()}}
   // éprouvette en cours, fractions précédentes
   drawCyl(G.AX,EBOT,CYW,EH,S.fr[S.fr.length-1],true);
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-20;   // composition de ce qui sort au bout de l'allonge
-    const dh=disp(dx,dy,150,'bout de l\'allonge',dr?(B?fmt(pv(S.xd),0)+' % vol':'eau pure'):'—',[dr?(B?cA().n:'sans Cu²⁺'):'pas de gouttes'],'#d98a00');
+    const dh=disp(dx,dy,150,'bout de l\'allonge',dr?(B?fmt(pv(S.xd),1)+' %':'eau pure'):'—',[dr?(B?cA().n:'sans Cu²⁺'):'pas de gouttes'],'#d98a00');
     seg([{x:dx,y:dy+16},{x:G.AX+6,y:G.tip}],1.2,'#13212b')}
   for(let i=0;i<S.fr.length-1;i++){const x=752+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
   // thermomètre en tête (bulbe au niveau de la sortie latérale) et afficheur
@@ -476,15 +472,15 @@ function drawScene(){
   ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp(S.Th/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
   // afficheur du ballon (T et composition du mélange)
-  const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),0)+' % vol':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
+  const bs=oc?[B?cA().n+' : '+fmt(pctA(S.nA,S.nB),1)+' %':'Cu²⁺ : '+fmt(S.s/(VL/1000),2)+' mol/L']:[];
   const dbh=46+bs.length*20,dbx=62,dby=Po.y-dbh-14;disp(dbx,dby,150,'mélange (liquide)',fmt(S.Tb,1)+' °C',bs,'#2b7bd6');seg([{x:dbx+100,y:dby+dbh},Po],1.2,'#13212b');
   // afficheur en tête : T mesurée au bulbe (bas du thermomètre), relié au bulbe, placé à sa hauteur si la place le permet
-  const hs=oc&&S.f>=1&&S.Vb>0?[comp(S.xd)]:[],hh2=46+hs.length*20,bw2=FX-62-30;
+  const hs=oc&&S.f>=1&&S.Vb>0?[comp(S.D>0||S.xdp==null?S.xd:S.xdp)]:[],hh2=46+hs.length*20,bw2=FX-62-30;
   const by=Math.min(tb-hh2/2,dby-hh2-8);disp(62,by,bw2,'tête de colonne',fmt(S.Th,1)+' °C',hs,'#c2185b');
   seg([{x:62+bw2,y:by+hh2/2},{x:FX-6,y:tb}],1.2,'#13212b');ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(FX-6,tb,2,0,TAU);ctx.fill();
   // sonde mobile dans le col / la colonne
   if($('oS').checked){const py=probeY(),r=probeAt(py),cy=x=>G.C1.y+(x-G.C1.x)*uy/ux,bxs=FX+78,bw=176;
-    const sub=r.air?['pas de vapeur ici']:B?['vapeur : '+fmt(pv(r.y),0)+' % vol'].concat(r.x!=null?['liquide : '+fmt(pv(r.x),0)+' % vol']:[]):['vapeur : eau pure'];
+    const sub=r.air?['pas de vapeur ici']:B?['vapeur : '+fmt(pv(r.y),1)+' %'].concat(r.x!=null?['liquide : '+fmt(pv(r.x),1)+' %']:[]):['vapeur : eau pure'];
     const bh=46+sub.length*20,byp=Math.max(py-bh/2,cy(bxs+bw)+24);
     seg([{x:FX-2,y:py},{x:FX+46,y:py}],3,'#6f7c86');ctx.fillStyle='#2b7bd6';ctx.beginPath();ctx.arc(FX+52,py,8,0,TAU);ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(FX+48,py-3);ctx.lineTo(FX+56,py-3);ctx.moveTo(FX+48,py+3);ctx.lineTo(FX+56,py+3);ctx.stroke();
@@ -548,19 +544,19 @@ function ui(){const m=MIX[MK];
   setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
     :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 4 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
 }
-function panel(){{const sT=$('sT');const mx=((S.snap?S.snap.length:1)-1)*SNAPDT;sT.max=mx;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT;sT.style.setProperty('--pc',(mx>0?100*sT.value/mx:100)+'%');$('tEnd').classList.toggle('live',S.t>=mx-SNAPDT/2)}$('vT').textContent=mmss(S.t)+' / '+mmss(Math.max(S.t,((S.snap?S.snap.length:1)-1)*SNAPDT));
+function panel(){{const sT=$('sT');sT.max=((S.snap?S.snap.length:1)-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
 const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
   $('bfr').disabled=!!S.stop||fv(S.fr[S.fr.length-1])<0.1||S.fr.length>=NFR;
   let c='<li>Temps</li><b>'+mmss(S.t)+'</b><li>T en tête (thermomètre)</li><b>'+fmt(S.Th,1)+' °C</b>'+
     '<li>T du ballon</li><b>'+fmt(S.Tb,1)+' °C</b><li>Volume distillé</li><b>'+fmt(S.dist,1)+' mL</b>'+
     '<li>Débit du distillat</li><b>'+fmt(S.Dml/DROP,1)+' goutte/s</b><li>Liquide dans le ballon</li><b>'+fmt(VL,0)+' mL</b>';
-  if(oc&&B)c+='<li>Ballon : '+A.n+'</li><b>'+fmt(pctA(S.nA,S.nB),1)+' % vol</b>'+(S.D>0?'<li>Distillat : '+A.n+'</li><b>'+fmt(100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),1)+' % vol</b>':'');
+  if(oc&&B)c+='<li>Ballon : '+A.n+'</li><b>'+fmt(pctA(S.nA,S.nB),1)+' %</b>'+(S.D>0?'<li>Distillat : '+A.n+'</li><b>'+fmt(100*S.xd*A.Vm/(S.xd*A.Vm+(1-S.xd)*B.Vm),1)+' %</b>':'');
   if(oc&&!B)c+='<li>Ballon : Cu²⁺</li><b>'+fmt(S.s/(VL/1000),2)+' mol/L</b>';
   if(S.lost>0.05)c+='<li>Vapeur perdue</li><b>'+fmt(S.lost,1)+' mL</b>';
   setH('cnt',c);
   $('eTh').textContent=fmt(S.Th,1)+' °C';$('eV').textContent=fmt(S.dist,1)+' mL';
   // fractions
-  let f='<table class="ftab"><tr><th>Fraction</th><th>V (mL)</th><th>T en tête (°C)</th>'+(oc?'<th>'+(B?A.n+' (% vol)':'Cu²⁺')+'</th>':'')+'</tr>';
+  let f='<table class="ftab"><tr><th>Fraction</th><th>V (mL)</th><th>T en tête (°C)</th>'+(oc?'<th>'+(B?A.n+' (%)':'Cu²⁺')+'</th>':'')+'</tr>';
   S.fr.forEach((fr,i)=>{const v=fv(fr);if(v<0.05&&i<S.fr.length-1)return;
     f+='<tr'+(i===S.fr.length-1?' class="cur"':'')+'><td>F'+(i+1)+(i===S.fr.length-1&&!S.stop?' (en cours)':'')+'</td><td>'+fmt(v,1)+'</td><td>'+(fr.t0===null?'–':Math.round(fr.t0)===Math.round(fr.t1)?fmt(fr.t0,0):fmt(fr.t0,0)+'–'+fmt(fr.t1,0))+'</td>'+
       (oc?'<td>'+(v<0.05?'–':B?fmt(pctA(fr.nA,fr.nB),0):'aucun')+'</td>':'')+'</tr>'});
@@ -582,14 +578,14 @@ function obsText(){const m=mix(),A=cA(),B=cB(),oc=$('oC').checked,wOn=$('wOn').c
   if(S.Th<A.teb+1.5)o+='T proche de Teb('+A.n+') : le distillat est '+(m.vl?'<b>très riche en '+A.n+'</b> (au mieux ≈ 96 % vol : azéotrope éthanol-eau).':'<b>presque du '+A.n+' pur</b>.');
   else if(S.Th>B.teb-1.5)o+='T ≈ Teb('+B.n+') : il ne distille presque plus que du <b>'+B.n+'</b>'+(oc?'':'')+'.';
   else o+='T entre les deux Teb : le distillat est un <b>mélange</b>, plus riche en '+A.n+' que le liquide du ballon.';
-  if(oc)o+=' Distillat : '+fmt(pd,0)+' % vol, ballon : '+fmt(pb,0)+' % vol.';
+  if(oc)o+=' Distillat : '+fmt(pd,1)+' %, ballon : '+fmt(pb,1)+' %.';
   if(TAB==='vig'&&S.Dml/DROP>2.5)o+=' <b>Débit trop fort : peu de reflux, la colonne sépare moins bien. Visez 1 à 2 gouttes par seconde.</b>';
   return o}
 
 /* ---------- Boucle ---------- */
 let last=performance.now(),lastP=0;
 function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1000);last=now;
-  S.ph+=fs;
+  if(!$('oPa').checked)S.ph+=fs;
   if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}}
   const pz=$('oPa').checked;if($('runb').classList.contains('pz')!==pz){$('runb').classList.toggle('pz',pz);$('runt').textContent=pz?'Pause':'En marche'}
   drawScene();if($('oGr').checked)drawGraph();if(now-lastP>200){lastP=now;panel()}
@@ -604,9 +600,6 @@ $('hOn').onchange=()=>{S.on=$('hOn').checked};
 // curseur de temps : met en pause et revient à l'instant choisi (la suite est recalculée quand on relance)
 $('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
 $('sT').addEventListener('change',()=>{TDRAG=false});
-function tJump(v){const mx=+$('sT').max;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(clamp(v,0,mx))}
-document.querySelectorAll('.tbar .tj[data-j]').forEach(b=>b.addEventListener('click',()=>tJump(S.t+(+b.dataset.j))));
-$('tEnd').addEventListener('click',()=>tJump(+$('sT').max));
 function grUI(){const off=!$('oGr').checked,st=$('stw');if(st.classList.contains('nogr')!==off){st.classList.toggle('nogr',off);resize()}}
 $('oGr').onchange=grUI;
 // commandes sur le chauffe-ballon et sonde mobile (glisser), comme la plaque de l'ébullition
@@ -630,7 +623,7 @@ $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen()
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 window.addEventListener('resize',resize);
 $('ver').textContent='Version '+VERSION;
-function setTab(t){TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
+function setTab(t){if(t!==TAB||!S)$('oS').checked=t==='vig';TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
   resize();$('hOn').checked=S.on;$('tSim').classList.toggle('on',t==='sim');$('tVig').classList.toggle('on',t==='vig');ui()}
 $('tSim').onclick=()=>setTab('sim');$('tVig').onclick=()=>setTab('vig');
 
