@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.10, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.13, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -21,6 +21,9 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.10, en production 
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.13 (22.12.2026, demande de Pascal) : à l'amorçage, le liquide descend en remplissant toute la section du tube dès le début (plus de filet le long de la paroi).
+- 1.0.12 (22.12.2026, demande de Pascal) : amorçage du siphon redessiné : le liquide atteint la crête intérieure du coude, déborde en filet le long de la paroi, puis s'épaissit jusqu'à remplir le tube (`S.sa`, `SPL.top`) ; le jet dans le ballon descend puis grossit. Fondus ramenés à 0,3 s (`FDUR`).
+- 1.0.11 (22.12.2026, demande de Pascal) : flèches, numéros, lignes des étapes et teinte de l'eau tiède en fondu d'une seconde réelle (`fade`), au lieu d'apparaître d'un coup.
 - 1.0.10 (22.12.2026, demande de Pascal) : la surface du liquide du ballon bouillonne pendant l'ébullition (`surfPts` : vagues, bosses et creux là où les bulles crèvent, fines gouttelettes), amplitude selon `S.b`.
 - 1.0.9 (22.12.2026, demande de Pascal) : branche montante du siphon remplie exactement au niveau de l'extracteur (vases communicants, tube découpé à la hauteur `yl`), aussi pendant et après le siphonnage ; même teinte que l'extracteur (`sipCol`).
 - 1.0.8 (22.12.2026, demandes de Pascal) : jet du siphon continu à travers le col du ballon ; vapeurs de la teinte du solvant pur (bleu pâle au lieu du violet).
