@@ -251,7 +251,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.10'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.11'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -599,7 +599,8 @@ function drawScene(){
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-10;   // composition de ce qui sort au bout de l'allonge
     disp(dx,dy,150,null,dr?(B?fmt(pv(S.xd),1)+' %':'eau pure'):'—',[B?cA().n:'sans Cu²⁺'],'#d98a00',null,'#ffe066');
     seg([{x:dx,y:dy+16},{x:G.AX+6,y:G.tip}],1.2,'#13212b')}
-  for(let i=0;i<S.fr.length-1;i++){const x=G.AX+40+i*30;drawCyl(x,EBOT,18,64,S.fr[i],false);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}
+  {const nf=S.fr.length-1,pas=Math.min(30,(XO+W-24-G.AX-40)/Math.max(1,nf-1));for(let i=0;i<nf;i++){const x=G.AX+40+i*pas;   // resserrées si nécessaire pour rester dans la scène
+    drawCyl(x,EBOT,18,64,S.fr[i],false,i%2);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}}
   // thermomètre en tête (bulbe au niveau de la sortie latérale) et afficheur
   const ty0=G.HY-110,tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.beginPath();ctx.roundRect(FX-10,G.HY-46,20,13,3);ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
@@ -628,17 +629,17 @@ function drawScene(){
     const mc=lp(G.C1,G.C2,0.5);txt('réfrigérant',mc.x-nx*30,mc.y-ny*30-4,{a:'center',b:1});
     txt('eau froide',e2.x+(G.v?40:-40),e2.y+4,{a:G.v?'left':'right',s:12,b:1,c:'#1c5fae'});txt('eau tiède',e1.x+38,e1.y+4,{s:12,b:1,c:'#d9480f'});
     txt('allonge',G.AX+12,G.A1.y+22,{s:12});
-    if(S.fr.length>1)txt('fractions précédentes',752,EBOT-96,{s:12})}
+    if(S.fr.length>1)txt('fractions précédentes',G.AX+30,EBOT-100.5,{s:11})}
   txt(fmt(VL,0)+' mL',FX+FR-6,FY+FR-8>ys+14?FY+FR-10:ys+14,{a:'right',s:11.5,c:'#13212b'});
 }
-function drawCyl(cx,bot,w,h,fr,big){const v=fv(fr),top=bot-h-(big?18:8);
+function drawCyl(cx,bot,w,h,fr,big,up){const v=fv(fr),top=bot-h-(big?18:8);
   ctx.fillStyle='rgba(240,247,250,.9)';ctx.fillRect(cx-w/2,top,w,bot-top);
   const lh=clamp(v/VFR,0,1)*h,fx=FC()&&v>0?fr.nA/Math.max(1e-12,fr.nA+fr.nB):null;let col=fx!=null?fcS(fx,.85):'rgba(150,198,234,.9)';
   ctx.fillStyle=col;ctx.fillRect(cx-w/2,bot-lh,w,lh);if(lh>0.5){ctx.fillStyle=fx!=null?fcS(fx,1):'#3f7fb8';ctx.fillRect(cx-w/2,bot-lh,w,1.6)}
   ctx.strokeStyle=GLASS;ctx.lineWidth=big?2:1.5;ctx.beginPath();ctx.moveTo(cx-w/2,top);ctx.lineTo(cx-w/2,bot);ctx.lineTo(cx+w/2,bot);ctx.lineTo(cx+w/2,top);ctx.stroke();
   ctx.fillStyle=GLASS;ctx.fillRect(cx-w/2-6,bot,w+12,big?5:3);
   ctx.strokeStyle='#8a99a6';ctx.lineWidth=1;for(let i=1;i<=(big?25:5);i++){const y=bot-i/(big?25:5)*h,l=big?(i%5?5:10):5;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-w/2+l,y);ctx.stroke();if(big&&i%5===0)txt(i===25?'25 mL':String(i),cx-w/2-4,y+4,{a:'right',s:10.5,c:'#5b6b76'})}
-  if(!big&&$('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),1)+' %',cx,top-4,{a:'center',s:11.5,b:1,c:'#13212b'})}
+  if(!big&&$('oC').checked&&mix().B&&v>0.05)txt(fmt(pctA(fr.nA,fr.nB),1)+' %',cx,top-(up?16:4),{a:'center',s:11.5,b:1,c:'#13212b'})}   // up : 2e rangée (une éprouvette sur deux), pour que les pourcentages ne se chevauchent pas
 
 /* ---------- Graphique T en tête = f(volume distillé) ---------- */
 function drawGraph(){const d=window.devicePixelRatio||1,w=gv.width/d,h=gv.height/d;gx.setTransform(d,0,0,d,0,0);gx.clearRect(0,0,w,h);
