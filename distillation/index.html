@@ -250,7 +250,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -426,9 +426,16 @@ function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.
   ctx.strokeStyle=GLASS;ctx.lineWidth=w+4;ctx.stroke();ctx.strokeStyle=fill||GLIN;ctx.lineWidth=w;ctx.stroke();
   if(w>=9){ctx.save();ctx.translate(-w*0.22,-w*0.22);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1.5,w*0.14);ctx.stroke();ctx.restore()}}
 function seg(pts,w,col){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
-function joint(x,y,w,h,a,iw){ctx.save();ctx.translate(x,y);if(a)ctx.rotate(a);ctx.fillStyle='rgba(205,214,220,.95)';ctx.strokeStyle=GLASS;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,2);ctx.fill();ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();for(let i=-w/2+3;i<w/2-1;i+=3){ctx.moveTo(i,-h/2+1.5);ctx.lineTo(i+1.5,h/2-1.5)}ctx.stroke();
-  if(iw){ctx.fillStyle=GLIN;ctx.fillRect(-iw/2,-h/2-1,iw,h+2)}ctx.restore()}   // rodage ouvert : le passage intérieur reste libre
+// rodages coniques comme dans le Soxhlet : zone dépolie translucide (cône, plus large du côté du col femelle) et bord renforcé du col femelle
+// repère local : axe du rodage en y, de y0 (demi-largeur w0) à y1 (demi-largeur w1)
+function ground(y0,w0,w1,y1){const tr=()=>{ctx.beginPath();ctx.moveTo(-w0,y0);ctx.lineTo(w0,y0);ctx.lineTo(w1,y1);ctx.lineTo(-w1,y1);ctx.closePath()},g=ctx.createLinearGradient(-w0,0,w0,0);
+  for(const [p,c] of [[0,'rgba(140,160,174,.78)'],[.2,'rgba(214,224,230,.62)'],[.36,'rgba(248,250,252,.66)'],[.62,'rgba(222,231,236,.55)'],[1,'rgba(140,160,174,.78)']])g.addColorStop(p,c);
+  tr();ctx.fillStyle=g;ctx.fill();ctx.save();tr();ctx.clip();const n=Math.round(Math.abs(y1-y0)*w0*0.5);for(let i=0;i<n;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.6)':'rgba(95,122,138,.28)';ctx.fillRect((hash(i+700)*2-1)*w0,y0+hash(i+900)*(y1-y0),.9,.9)}ctx.restore();
+  ctx.strokeStyle='rgba(95,122,138,.75)';ctx.lineWidth=1;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(-w1,y1);ctx.lineTo(w1,y1);ctx.stroke()}
+function rim(y,w){const g=ctx.createLinearGradient(-w-4,0,w+4,0);g.addColorStop(0,'#b9c8d2');g.addColorStop(.35,'#f6f9fb');g.addColorStop(1,'#b9c8d2');ctx.beginPath();ctx.roundRect(-w-4,y-3,2*w+8,6,3);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.stroke()}
+// joint(x, y, largeur, hauteur, angle) : rodage centré en (x, y) ; si la hauteur dépasse la largeur, l'axe du rodage suit l'axe x tourné (tubes obliques)
+function joint(x,y,w,h,a){ctx.save();ctx.translate(x,y);if(a)ctx.rotate(a);if(h>w){ctx.rotate(-Math.PI/2);[w,h]=[h,w]}
+  ground(-h/2-1,w/2,w/2-2.2,h/2+1);rim(-h/2-1,w/2-3);ctx.restore()}
 // afficheur numérique (même style que l'ébullition) : titre, valeur, lignes de composition ; barre de couleur = courbe du graphique
 function dispH(title,val,n,sp){return(title?20:4)+(val!=null?24:0)+n*23+(val==null?6:0)+(sp?44:0)}
 // mini graphique de la composition au cours du temps (clé k de l'historique), sous la composition
@@ -544,7 +551,8 @@ function drawScene(){
   tube([J1,J2],34,wOn?wc:GLIN);
   if(wOn){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.4;for(let i=0;i<5;i++){const q=lp(J2,J1,((ph*0.25+i/5)%1));ctx.beginPath();ctx.moveTo(q.x+nx*11-ux/L*5,q.y+ny*11-uy/L*5);ctx.lineTo(q.x+nx*11+ux/L*5,q.y+ny*11+uy/L*5);ctx.stroke()}}
   tube([n2,h2],7,wOn?wc:GLIN);tube([n1,h1],7,wOn?wc:GLIN);
-  tube([G.C1,G.C2],12);joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux),0);
+  tube([G.C1,G.C2],12);if(S.vb>0&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.save();ctx.beginPath();const qx=nx*4.6,qy=ny*4.6;ctx.moveTo(G.C1.x+qx,G.C1.y+qy);ctx.lineTo(G.C2.x+qx,G.C2.y+qy);ctx.lineTo(G.C2.x-qx,G.C2.y-qy);ctx.lineTo(G.C1.x-qx,G.C1.y-qy);ctx.closePath();ctx.clip();ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC);ctx.restore()}
+  joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux));
   if(S.f>=1&&S.a>=1&&S.Vb>0&&wOn){ctx.fillStyle='rgba(110,165,210,.85)';const nn=Math.round(3+7*S.g);   // gouttelettes dans le haut du réfrigérant
     for(let i=0;i<nn;i++){const p=lp(G.C1,G.C2,0.02+hash(i+60)*(0.12+0.3*S.g)),sg=i%2?1:-1;ctx.beginPath();ctx.arc(p.x+nx*sg*3.5,p.y+ny*sg*3.5,1.2+hash(i+61)*1.1,0,TAU);ctx.fill()}}
   // allonge (prolonge le réfrigérant puis descend) et éprouvette
