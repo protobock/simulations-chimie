@@ -146,6 +146,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .isdia .mixt{font-size:24px;padding-top:4px}.isdia .mixt small{font-size:19px}.eleve .isdia .mixt{font-size:28px}.eleve .isdia .mixt small{font-size:21px}
 .bcw{position:relative;margin:2px 0 8px}.bcw canvas{display:block;position:static!important;width:100%}
 .isdia .runb{display:none!important}
+#bpb{border:0;min-width:132px;min-height:46px;justify-content:center;font-size:16.5px;margin:3px}#bpb b{color:#fff;min-width:0;text-align:left}
+.tbs{flex:1}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}
 </style>
 </head>
 <body>
@@ -239,15 +241,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="diaw"><canvas id="dc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
-  <div class="tbar"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
-  <div class="tbar tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div>
+  <div class="tbar tb2"><button class="runb" id="bpb" title="Mettre en pause ou reprendre l'animation"><i></i><b id="bpt">En marche</b></button>
+    <div class="tbs"><div class="tbr"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+    <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.0'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.1'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -888,7 +891,7 @@ function loop(now){now=now||performance.now();const fs=Math.min(0.1,(now-last)/1
   if(DIA){drawDia();if(now-lastP>200){lastP=now;mixTitle()}requestAnimationFrame(loop);return}
   if(!$('oPa').checked){S.ph+=fs;DPH+=fs*Math.max(0.6,S.Dml*SPEED/DROP)}
   if(!ELEVE&&!$('oPa').checked){let dt=fs*SPEED;while(dt>1e-9){const d=Math.min(dt,0.25);step(d);dt-=d}}
-  const pz=$('oPa').checked;if($('runb').classList.contains('pz')!==pz){$('runb').classList.toggle('pz',pz);$('runt').textContent=pz?'Pause':'En marche'}
+  const pz=$('oPa').checked;if($('runb').classList.contains('pz')!==pz)for(const [b,t] of [['runb','runt'],['bpb','bpt']]){$(b).classList.toggle('pz',pz);$(t).textContent=pz?'Pause':'En marche'}
   drawScene();if($('oGr').checked)drawGraph();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop)}
 
@@ -901,7 +904,7 @@ $('hOn').onchange=()=>{S.on=$('hOn').checked};
 // curseur de temps : met en pause et revient à l'instant choisi (la suite est recalculée quand on relance)
 $('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
 $('sT').addEventListener('change',()=>{TDRAG=false});
-if(!/^#eleve/.test(location.hash)){const rb=$('runb'),tgl=()=>{const o=$('oPa');o.checked=!o.checked;o.dispatchEvent(new Event('change'))};rb.addEventListener('click',tgl);rb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tgl()}})}
+if(!/^#eleve/.test(location.hash)){const rb=$('runb'),tgl=()=>{const o=$('oPa');o.checked=!o.checked;o.dispatchEvent(new Event('change'))};rb.addEventListener('click',tgl);$('bpb').addEventListener('click',tgl);rb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tgl()}})}
 // titre : mélange séparé et températures d'ébullition des liquides (Teb hors tables marquées *)
 function mixTitle(){if(DIA){const h=DD===EWD?'Diagramme eau / éthanol <small>— <b style="color:#c21e28">eau</b> (Teb = 100,0 °C) et <b style="color:#1438d8">éthanol*</b> (Teb = 78,3 °C), en moles</small>':'Diagramme de distillation <small>— mélange de deux liquides : <b style="color:#c21e28">A</b> (Teb = 100 °C) et <b style="color:#1438d8">B</b> (Teb = 60 °C)</small>';if($('mixt').innerHTML!==h)$('mixt').innerHTML=h;return}const m=MIX[MK],tb=c=>'<b>'+c.n+(c.n==='eau'?'':'*')+'</b> (Teb = '+fmt(c.teb,1)+' °C)',A=C[m.A],B=m.B?C[m.B]:null;
   const nm=m.n+(MK==='ew'?' ('+$('sX').value+' % vol d\'éthanol)':''),h=nm+' <small>— '+(B?tb(A)+' et '+tb(B):tb(A)+' et sulfate de cuivre (non volatil)')+'</small>';
