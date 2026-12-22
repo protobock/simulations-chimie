@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 3.0.9)
+## Où on en est (15 décembre 2026, version 3.0.10)
+- 3.0.10 : pas de gouttes dans la sortie latérale ni le réfrigérant avant la vapeur : gouttelettes seulement derrière le front (`condExt`), premières gouttes qui partent du front et coulent jusqu'à l'allonge (S.g 0,12 → `GD` = 0,3), distillat recueilli seulement ensuite
 - 3.0.9 : la vapeur entre plus vite dans le réfrigérant (capacités du verre : sortie latérale 120 → 30 J/K, haut du réfrigérant 500 → 150 J/K) ; la sonde mobile descend jusqu'à mi-hauteur de la phase gazeuse du ballon (`probeAt` : T du liquide et vapeur en équilibre avec lui ; poignée hors du verre `probeX`) ; légende « eau pure » ; en fausses couleurs, bulles d'ébullition de la couleur de la vapeur du ballon
 - 3.0.8 : fausses couleurs : légende (dégradé eau pur → éthanol pur, en haut à droite), liquide du ballon coloré aussi, vapeur plus opaque (la teinte suit le % vol : vapeur de tête à 82 % = rouge carmin ; elle paraissait rosée à cause de la transparence)
 - 3.0.7 : Vigreux : mini col du ballon (tube large de yB à yB−16) où s'emboîte la colonne (rodage à yB−22) : rien ne dépasse dans le ballon ; interrupteur « Fausses couleurs » (`oFc`, désactivé par défaut, synchronisé avec la vue élève) : vapeur, gouttes (reflux, tête, réfrigérant, allonge) et distillat dans les éprouvettes colorés selon la composition, eau (ou le moins volatil) en bleu, éthanol (ou le plus volatil, A) en rouge, mélange en violet (`fcRGB` sur le % vol) ; vapeur du ballon = vapeur en équilibre avec le liquide (`yBal`), tête et réfrigérant = composition de tête (`xHead`), colonne interpolée
