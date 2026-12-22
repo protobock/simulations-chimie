@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.6 sur `dev` ; 1.0.5 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.7 sur `dev` ; 1.0.5 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.6 sur `dev` ; 1.0.
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.7 (22.12.2026, demande de Pascal) : volutes un peu moins marquées (contraste −25 %).
 - 1.0.6 (22.12.2026, demande de Pascal) : flux de vapeur montré par des volutes au lieu de points, aussi dans le ballon.
 - 1.0.5 (22.12.2026, demande de Pascal) : témoin En marche / Pause en haut à droite aussi dans la fenêtre principale, comme la distillation. En production.
 - 1.0.4 (22.12.2026, demande de Pascal) : gouttes du réfrigérant seulement sous le front de vapeur (`dropTop`), elles apparaissent à mesure qu'il monte ; nombre selon le débit. Mise en production.

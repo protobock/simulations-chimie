@@ -211,7 +211,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.7'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
@@ -320,7 +320,7 @@ function vapImage(){const a0=255*(.15+.19*Math.min(1,S.b)),p=S.ph,v=S.vp*46,e=S.
     if(u<1.4)u+=.13*Math.sin(x*.055+y*.03+p*1.1)+.08*Math.sin(y*.085-x*.05-p*1.7);u=u<0?0:u>1?1:u;u=u*u*(3-2*u);
     const q=s0-v,n0=NMAP[k],n=n0+.55*Math.sin(q*.052+n0*1.2+e)+.35*Math.sin(q*.103-n0*1.9-e*1.4),q2=q+13*Math.sin(n0*1.8+q*.021+e);
     let w1=Math.cos(n*1.45+q2*.03),w2=Math.cos(n*1.1-q2*.041+2);w1*=w1;w2*=w2;w1*=w1;w2*=w2;const g=.5+.5*Math.sin(q2*.047+n0*.8),w=w1*w1*(.35+.65*g)+.8*w2*w2*(1-g);
-    D[o]=132-20*w;D[o+1]=74-26*w;D[o+2]=200-18*w;D[o+3]=Math.min(255,a0*u*(.57+.88*w))}}
+    D[o]=132-15*w;D[o+1]=74-19*w;D[o+2]=200-13*w;D[o+3]=Math.min(255,a0*u*(.64+.66*w))}}
   vox.putImageData(VIM,0,0)}
 function vapDraw(){ctx.imageSmoothingEnabled=true;ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC)}
 // chemin du siphon (points rapprochés, coudes arrondis) ; up = longueur jusqu'au coude du haut
