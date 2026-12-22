@@ -250,7 +250,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.2'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.3'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -394,7 +394,7 @@ function geo(){const v=TAB==='vig',HY=v?40:230,a=(v?25:15)*Math.PI/180,d={x:Math
   return{v,HY,S0,C1,C2,A1,AX,tip:392,top:HY+44,yB:FTOP+2}}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
 const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
-const PB={on:FX-28,m:FX+84,k:FX+112,p:FX+140},PW={on:68},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
+const PB={on:FX-76,m:FX+40,k:FX+68,p:FX+96},PW={on:68},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
 const SNA=-2.25,SND={x:Math.cos(SNA),y:Math.sin(SNA)};    // col latéral du ballon (sonde de température du mélange)
 function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
 function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -456,14 +456,14 @@ function drawScene(){
   ctx.fillStyle='#2a3238';ctx.beginPath();ctx.ellipse(FX,FY+6,100,13,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6b7680';ctx.beginPath();ctx.arc(FX,FY,FR+10,0.06*Math.PI,0.94*Math.PI);ctx.closePath();ctx.fill();
   if(u>0){const gr=ctx.createRadialGradient(FX,FY+FR,8,FX,FY+FR,FR+22);gr.addColorStop(0,'rgba(255,'+Math.round(120-50*u)+',30,'+(0.45+0.5*u)+')');gr.addColorStop(1,'rgba(255,110,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(FX,FY,FR+10,0,Math.PI);ctx.fill()}
-  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-70,PY-18,228,36,8);ctx.fill();
+  ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-114,PY-18,228,36,8);ctx.fill();
   // bouton explicite du chauffage (marche / arrêt) ; la pause est en bas, près des curseurs
   const pill=(cx,w,bg,lab)=>{ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,PY-14,w,28,14);ctx.fill();txt(lab,cx+7,PY+4.5,{a:'center',c:'#fff',s:12,b:1})};
   pill(PB.on,PW.on,S.on?'#2f9e44':'#6b7680',S.on?'ON':'OFF');
   {const x=PB.on-PW.on/2+11;ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,PY+0.5,4.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x,PY-6);ctx.lineTo(x,PY-1);ctx.stroke()}
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
-  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+52,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
-  if($('aOn').checked)txt('auto',FX+52,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
+  txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+2,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
+  if($('aOn').checked)txt('auto',FX+2,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
   for(const [x,sg] of [[PB.m,'−'],[PB.p,'+']]){ctx.fillStyle='#5d6a74';ctx.beginPath();ctx.arc(x,PY,11,0,TAU);ctx.fill();txt(sg,x,PY+6,{a:'center',c:'#fff',s:17,b:1})}
   const kv=$('aOn').checked?(on?pw:0):sp,ka=-Math.PI*1.25+Math.PI*1.5*clamp(kv/PMAX,0,1);ctx.fillStyle='#1d252b';ctx.beginPath();ctx.arc(PB.k,PY,14,0,TAU);ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.stroke();
   ctx.strokeStyle=on?'#ff8a6a':'#e8eef2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PB.k+Math.cos(ka)*4,PY+Math.sin(ka)*4);ctx.lineTo(PB.k+Math.cos(ka)*11,PY+Math.sin(ka)*11);ctx.stroke();ctx.lineCap='butt';

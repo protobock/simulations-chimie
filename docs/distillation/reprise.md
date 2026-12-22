@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 3.0.2)
+## Où on en est (15 décembre 2026, version 3.0.3)
+- 3.0.3 : rangée de commandes du chauffe-ballon centrée sur la plaque (bandeau FX−114…FX+114 ; ON FX−76, puissance FX+2, − FX+40, bouton FX+68, + FX+96)
 - 3.0.2 : plus de bouton pause sur le chauffe-ballon (demande de Pascal) : seul le bouton ON/OFF reste, bandeau raccourci (`PB.on` = FX−28) ; la pause se fait en bas (`#bpb`), avec le témoin ou dans la carte Commandes
 - 3.0.1 : bouton marche/pause `#bpb` en bas, à gauche des curseurs Temps et Vitesse (comme le Soxhlet, demande de Pascal) ; synchronisé avec le témoin du haut et la case Pause
 - 3.0.0 : 4e onglet « Eau / éthanol » (`#tEw`, jeu de données `EWD` ; l'onglet du cours est le jeu `GEN`, renommé « Diagramme » dans la barre pour tenir sur une ligne) : `setSet` échange `TLq`, `TVp`, `DPT`, `DTX`, `DTR`, les noms (`DD.A`, `DD.B`, `deB`, `enB`, `leB`), l'axe T (`T0`, `T1`, graduations) et les décimales (`fT`) ; azéotrope marqué et encart agrandi (`drawAzeo`) avec les plateaux suivants à partir de l'étape 7 ; vue élève synchronisée (`dset`) ; boîte de texte calculée sur les textes des deux jeux
