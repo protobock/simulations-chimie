@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 3.0.5)
+## Où on en est (15 décembre 2026, version 3.0.6)
+- 3.0.6 : rodages vraiment comme le Soxhlet : tube mâle avec épaulement arrondi, cône dépoli plus haut que large, bord renforcé (`joint`) ; cols du ballon soignés : ils partent de la paroi (plus de tube qui dépasse dans le ballon), ouvertures laissées dans le contour du ballon (col principal et col latéral de la sonde)
 - 3.0.5 : la vapeur se voit dans le réfrigérant jusqu'à la zone des gouttes (image redessinée par-dessus le tube intérieur, découpée sur son passage) ; rodages dessinés comme dans le Soxhlet (`ground` : cône dépoli translucide, `rim` : bord renforcé du col femelle ; `joint` les utilise)
 - 3.0.4 : vapeur en volutes, même rendu que le Soxhlet (demande de Pascal) : image en pavés de 2 px (`vapMaps` : zones ballon / colonne / sortie latérale / réfrigérant, distance s le long du trajet et écart n au milieu du courant ; `vapImage` : densité selon le front de chaque zone `S.vb`, `S.f`, `S.a`, `S.g`, filets sinueux emportés par le courant) ; remplace les vagues du ballon et les bandes grises
 - 3.0.3 : rangée de commandes du chauffe-ballon centrée sur la plaque (bandeau FX−114…FX+114 ; ON FX−76, puissance FX+2, − FX+40, bouton FX+68, + FX+96)
