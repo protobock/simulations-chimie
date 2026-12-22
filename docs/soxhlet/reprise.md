@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.10 sur `dev` ; 1.0.9 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.10, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
