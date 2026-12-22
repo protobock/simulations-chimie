@@ -212,7 +212,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
@@ -373,6 +373,7 @@ function flask(){const ys=surf(),c=cB();
 function armPath(){const e=7.5,o=[[FX-TW,ARB+e],[ARX-e,ARB+e],[ARX-e,ARY-e],[FX-CH,ARY-e]],n=[[FX-CH,ARY+e],[ARX+e,ARY+e],[ARX+e,ARB-e],[FX-TW,ARB-e]];
   ctx.moveTo(o[0][0],o[0][1]);ctx.arcTo(o[1][0],o[1][1],o[2][0],o[2][1],23.5);ctx.arcTo(o[2][0],o[2][1],o[3][0],o[3][1],23.5);ctx.lineTo(o[3][0],o[3][1]);
   ctx.lineTo(n[0][0],n[0][1]);ctx.arcTo(n[1][0],n[1][1],n[2][0],n[2][1],8.5);ctx.arcTo(n[2][0],n[2][1],n[3][0],n[3][1],8.5);ctx.lineTo(n[3][0],n[3][1]);ctx.closePath()}
+const dropTop=()=>576+CT-(S.L-22);   // hauteur (y) du bord visible de la vapeur dans le réfrigérant
 function extractor(){const wOn=$('oW').checked,yl=yC(S.Vc),cc=cC(),lc=col(cc,.66);
   // réfrigérant droit : manchon d'eau, tube intérieur ouvert en haut
   ctx.strokeStyle=GLS;ctx.lineWidth=2.4;const wg=ctx.createLinearGradient(0,190,0,24);wg.addColorStop(0,wOn?'rgba(90,160,225,.6)':'#f4f7f9');wg.addColorStop(1,wOn?(S.D>.01?'rgba(245,190,150,.65)':'rgba(120,180,230,.5)'):'#f4f7f9');
@@ -404,8 +405,10 @@ function extractor(){const wOn=$('oW').checked,yl=yC(S.Vc),cc=cC(),lc=col(cc,.66
     ctx.fillStyle='rgba(255,255,255,'+Math.min(.75,S.q*2).toFixed(2)+')';if(S.q>.03)for(let i=0;i<7;i++){const g=((S.t*.02+i/7)%1)*SPL.t;if(g<f0)continue;const k=Math.min(P.length-1,Math.round(g/SPL.t*(P.length-1)));ctx.beginPath();ctx.arc(P[k][0],P[k][1],1.8,0,TAU);ctx.fill()}}
   else if(yl<SO+4)line(yl<SO-12?[[FX+CH+1,SO],[SX1,SO],[SX1,yl]]:[[FX+CH+1,SO],[SX1+4,SO]],8,lc,12);
   // condensation : gouttes sur la paroi du réfrigérant puis chute sur les pelures
-  if(S.D>.005&&wOn){const dc='#3f8fd2',n=Math.round(2+100*Math.min(.13,S.D));for(let i=0;i<n;i++){const u=(S.ph*.22+hash(i+60))%1,y=56+u*149;ctx.fillStyle=dc;ctx.beginPath();ctx.ellipse(FX+(i%2?8.6:-8.6),y,1.9,3,0,0,TAU);ctx.fill()}
-    const yb=Math.min(yl,304),m=S.D>.15?3:2;for(let i=0;i<m;i++){const u=(S.ph*1.1+i/m)%1;drop(FX+(i-1)*3,214+(yb-214)*u*u,3.1,dc)}}
+  // une goutte n'existe que sous le front (yv : hauteur atteinte par la vapeur visible), où elle se forme en grossissant ; débit → nombre de gouttes
+  if(S.D>.0005&&wOn){const dc='#3f8fd2',yv=dropTop(),fr=Math.min(1,S.D/.1);
+    for(let i=0;i<18;i++){const y=66+((S.ph*.22+hash(i+60))%1)*139,o=clamp(18*(.25+.75*fr)-i,0,1)*clamp((y-yv)/16,0,1);if(o<=0)continue;ctx.globalAlpha=o;ctx.fillStyle=dc;ctx.beginPath();ctx.ellipse(FX+(i%2?8.6:-8.6),y,1.9*(.5+.5*o),3*(.5+.5*o),0,0,TAU);ctx.fill()}
+    const yb=Math.min(yl,304);for(let i=0;i<3;i++){const u=(S.ph*1.1+i/3)%1,o=clamp((S.D-.012)/.03-(i===2?2.7:i),0,1);if(o<=0)continue;ctx.globalAlpha=o;drop(FX+(i-1)*3,214+(yb-214)*u*u,3.1,dc)}ctx.globalAlpha=1}
   // rodages
   ctx.strokeStyle=GLS;ctx.lineWidth=1.6;for(const [y,w] of [[8,30],[200,38],[522,40]]){box(FX-w/2,y-5,w,11,4);ctx.fillStyle='rgba(208,220,228,.88)';ctx.fill();ctx.stroke()}
   if($('oF').checked){if(S.L>330&&S.b>.03)arrow(ARX-20,430,ARX-20,330,VAPC,3.4);if(S.si){arrow(SX1-13,400,SX1-13,325,LIQC,3);arrow(SX2+15,325,SX2+15,425,LIQC,3)}

@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.3, sur `dev` (pas en production : attendre l'ordre de Pascal). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.4, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.3, sur `dev` (pas 
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.4 (22.12.2026, demande de Pascal) : gouttes du réfrigérant seulement sous le front de vapeur (`dropTop`), elles apparaissent à mesure qu'il monte ; nombre selon le débit. Mise en production.
 - 1.0.3 (22.12.2026, demande de Pascal) : progression continue de la vapeur (un seul front pour tout le montage, au lieu de remplissages par zone).
 - 1.0.2 (22.12.2026, demandes de Pascal) : siphonnage plus rapide (≈ 90 s simulées, 225 s avant), vapeurs en violet, remplissage progressif et diffus du ballon, du col et de l'extracteur, pierres à distiller (`STONE`, les bulles en partent).
 - 1.0.1 (22.12.2026, demandes de Pascal) : marche / pause et curseurs de temps et de vitesse en bas, mêmes échelles que la distillation ; ON / OFF et puissance sur le chauffe-ballon ; siphonnage progressif ; vapeur plus haute, front diffus et ondulant ; étiquettes agrandies.
