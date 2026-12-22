@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.8 sur `dev` ; 1.0.5 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.9 sur `dev` ; 1.0.5 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.8 sur `dev` ; 1.0.
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.9 (22.12.2026, demande de Pascal) : branche montante du siphon remplie exactement au niveau de l'extracteur (vases communicants, tube découpé à la hauteur `yl`), aussi pendant et après le siphonnage ; même teinte que l'extracteur (`sipCol`).
 - 1.0.8 (22.12.2026, demandes de Pascal) : jet du siphon continu à travers le col du ballon ; vapeurs de la teinte du solvant pur (bleu pâle au lieu du violet).
 - 1.0.7 (22.12.2026, demande de Pascal) : volutes un peu moins marquées (contraste −25 %).
 - 1.0.6 (22.12.2026, demande de Pascal) : flux de vapeur montré par des volutes au lieu de points, aussi dans le ballon.
