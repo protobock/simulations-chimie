@@ -251,7 +251,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.8'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.9'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -354,7 +354,7 @@ function step(dt){
   // la vapeur qui quitte la tête (q : part soutirée) augmente progressivement dès que le front passe la tête : le reste se condense en tête et reflue,
   // d'où un taux de reflux qui baisse peu à peu (composition et T en tête varient sans saut)
   const hd=S.f>=1&&Q>0;
-  if(hd){if(S.a<1)S.a=Math.min(1,S.a+Q/(120*Math.max(15,S.Tb-TAMB))*dt);else S.g=Math.min(1,S.g+Q/(500*Math.max(15,S.Tb-TAMB))*dt);
+  if(hd){if(S.a<1)S.a=Math.min(1,S.a+Q/(30*Math.max(15,S.Tb-TAMB))*dt);else S.g=Math.min(1,S.g+Q/(150*Math.max(15,S.Tb-TAMB))*dt);
     const Df=Q/dH,q=Math.max(1e-4,0.25*S.a+0.75*S.g*S.g*S.g);R=Math.min(50,(Lw/dH+Df*(1-q))/(Df*q));xd=B?solveXD(xB,R,g.Np):1;D=Df*S.g*S.g*S.g}
   else if(Q<=0){S.g=Math.max(0,S.g-dt/30);if(S.g<=0)S.a=Math.max(0,S.a-dt/30)}
   S.Vb=Vb;S.D=D;S.R=R;
@@ -471,7 +471,10 @@ const FC=()=>$('oFc').checked,xBal=()=>S.nA/Math.max(1e-9,S.nA+S.nB),xHead=()=>c
 const pv=x=>{const A=cA(),B=cB();return B?100*x*A.Vm/(x*A.Vm+(1-x)*B.Vm):100};   // fraction molaire → % vol du constituant A
 const comp=x=>cB()?cA().n+' : '+fmt(pv(x),1)+' %':'eau pure';
 // sonde mobile : T et compositions à la hauteur yw dans le col / la colonne (profil des plateaux calculé dans step)
+const surfY=()=>FY+FR-capH(clamp(volOf(S.nA,S.nB)/250,0,1))*FR;   // surface du liquide dans le ballon
 function probeAt(yw){let G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB();
+  if(yw>G.yB-6){const ys=surfY();   // dans le ballon : vapeur en équilibre avec le liquide, une fois que le front (S.vb) a atteint la sonde
+    if(S.vb<=0||S.vb<1&&ys-yw>S.vb*(ys-FY+FR))return{T:TAMB,air:1};return{T:S.Tb,y:B?eqY(xBal()):1,x:null}}
   if(hf>S.f+1e-6||S.f<=0)return{T:TAMB,air:1};   // au-dessus du front de vapeur : air et verre à la température ambiante
   if(!B)return{T:100+(S.Tb-100)*u,y:1};
   const xB=S.nA/Math.max(1e-9,S.nA+S.nB),pr=S.pr||[],n=pr.length,xd=S.xdp!=null?S.xdp:eqY(xB);
@@ -482,7 +485,8 @@ function probeAt(yw){let G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB(
   let i=1;while(i<P.length-1&&P[i].u<u)i++;const a=P[i-1],b=P[i],t=(u-a.u)/Math.max(1e-9,b.u-a.u);
   const li=a.x==null?b.x:b.x==null?a.x:a.x+(b.x-a.x)*t;
   return{T:a.T+(b.T-a.T)*t,y:a.y+(b.y-a.y)*t,x:n?li:null}}
-const probeY=()=>{const G=geo();return S.py!=null?clamp(S.py,G.HY+12,G.yB-6):(G.yB+G.top)/2};
+const probeY=()=>{const G=geo();return S.py!=null?clamp(S.py,G.HY+12,S.py>G.yB-6?(surfY()+FTOP)/2:G.yB):(G.yB+G.top)/2};   // au plus bas : mi-hauteur de la phase gazeuse du ballon
+const probeX=y=>FX+Math.max(52,y>FTOP?Math.sqrt(Math.max(0,FR*FR-(y-FY)*(y-FY)))+20:0);   // poignée de la sonde : hors du verre
 
 function drawScene(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX-XO*K,OY-YO*K);
@@ -518,7 +522,8 @@ function drawScene(){
   for(let x=FX-FR;x<=FX+FR;x+=6)ctx.lineTo(x,ys+(boil?1.4*S.bi*Math.sin(x/9+ph*9):0));ctx.lineTo(FX+FR,FY+FR+2);ctx.closePath();ctx.fill();
   ctx.fillStyle='#8c8f8a';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(FX-22+i*11,FY+FR-5-(i%2)*2,3+(i%3),0,TAU);ctx.fill()}
   if(!boil&&hh>6&&S.Tb>S.Tbb-8){const n=Math.round(6*(S.Tb-S.Tbb+8)/8);ctx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<n;i++){const v=(ph*0.5+hash(i+20))%1;ctx.beginPath();ctx.arc(FX-40+hash(i+4)*80,FY+FR-5-v*Math.min(18,hh-4),1.1,0,TAU);ctx.fill()}}
-  if(boil&&hh>6){const n=Math.max(1,Math.round(Math.min(34,S.Vb*6000)));ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle='rgba(90,110,125,.5)';ctx.lineWidth=0.8;
+  if(boil&&hh>6){const n=Math.max(1,Math.round(Math.min(34,S.Vb*6000)));ctx.fillStyle=FC()?fcS(yBal(),.95):'rgba(255,255,255,.85)';ctx.strokeStyle=FC()?'rgba(255,255,255,.85)':'rgba(90,110,125,.5)';   // bulles = vapeur : même couleur que la vapeur du ballon
+    ctx.lineWidth=0.8;
     for(let i=0;i<n;i++){const v=(ph*(0.8+hash(i)*0.6)+hash(i+50))%1,x=FX-34+hash(i+9)*68+Math.sin(ph*5+i)*3,y=FY+FR-6-v*(hh-6),r=1.5+v*3*hash(i+3);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.stroke()}}
   ctx.restore();
   ctx.strokeStyle=GLASS;ctx.lineWidth=2.5;{const sa=SNA+TAU,g=0.13;ctx.beginPath();ctx.arc(FX,FY,FR,-Math.PI/2+0.18,sa-g);ctx.stroke();ctx.beginPath();ctx.arc(FX,FY,FR,sa+g,-Math.PI/2-0.18+TAU);ctx.stroke()}   // ouvertures des deux cols
@@ -586,7 +591,7 @@ function drawScene(){
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#c9d3da';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(lx-8,ly-4,lw+16,50,7);ctx.fill();ctx.stroke();
     txt('Fausses couleurs (composition)',lx,ly+9,{s:11.5,b:1,c:'#33424d'});const g=ctx.createLinearGradient(lx,0,lx+lw,0);g.addColorStop(0,fcS(0,1));g.addColorStop(1,'rgba('+FCR.join(',')+',1)');
     if(B){ctx.fillStyle=g;ctx.fillRect(lx,ly+15,lw,11)}else{ctx.fillStyle=fcS(0,1);ctx.fillRect(lx,ly+15,lw,11)}
-    txt(B?nB+' pur':'eau',lx,ly+40,{s:11.5,b:1,c:'rgb('+FCB.join(',')+')'});if(B){txt('mélange',lx+lw/2,ly+40,{a:'center',s:11,c:'#6a4a8a'});txt(nR+' pur',lx+lw,ly+40,{a:'right',s:11.5,b:1,c:'rgb('+FCR.join(',')+')'})}}
+    txt(B?nB+(nB==='eau'?' pure':' pur'):'eau',lx,ly+40,{s:11.5,b:1,c:'rgb('+FCB.join(',')+')'});if(B){txt('mélange',lx+lw/2,ly+40,{a:'center',s:11,c:'#6a4a8a'});txt(nR+' pur',lx+lw,ly+40,{a:'right',s:11.5,b:1,c:'rgb('+FCR.join(',')+')'})}}
   // éprouvette en cours, fractions précédentes
   drawCyl(G.AX,EBOT,CYW,EH,S.fr[S.fr.length-1],true);
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-10;   // composition de ce qui sort au bout de l'allonge
@@ -607,15 +612,15 @@ function drawScene(){
   if(ot||oc){disp(62,by,bw2,'tête de colonne',ot?fmt(S.Th,1)+' °C':null,hs,'#c2185b',spk?'ch':null);
   seg([{x:62+bw2,y:by+hh2/2},{x:FX-6,y:tb}],1.2,'#13212b')}ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(FX-6,tb,2,0,TAU);ctx.fill();
   // sonde mobile dans le col / la colonne
-  if($('oS').checked){const py=probeY(),r=probeAt(py),cy=x=>G.C1.y+(x-G.C1.x)*uy/ux,bxs=FX+78,bw=176;
+  if($('oS').checked){const py=probeY(),r=probeAt(py),cy=x=>G.C1.y+(x-G.C1.x)*uy/ux,hx=probeX(py),bxs=hx+26,bw=176;
     const sub=!oc?[]:B?['vapeur : '+(r.air?'—':fmt(pv(r.y),1)+' %')].concat(G.v?['liquide : '+(r.air||r.x==null?'—':fmt(pv(r.x),1)+' %')]:[]):['vapeur : '+(r.air?'—':'eau pure')];
-    const Tp=S.pT!=null?S.pT:r.T,bh=dispH(1,ot?1:null,sub.length),byp=Math.max(py-bh/2,cy(bxs+bw)+24);
-    seg([{x:FX-2,y:py},{x:FX+46,y:py}],3,'#6f7c86');ctx.fillStyle='#2b7bd6';ctx.beginPath();ctx.arc(FX+52,py,8,0,TAU);ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(FX+48,py-3);ctx.lineTo(FX+56,py-3);ctx.moveTo(FX+48,py+3);ctx.lineTo(FX+56,py+3);ctx.stroke();
-    seg([{x:FX+60,y:py},{x:bxs,y:byp+bh/2}],1.2,'#13212b');disp(bxs,byp,bw,'sonde'+(B&&oc?' ('+cA().n+')':''),ot?fmt(Tp,1)+' °C':null,sub,'#0f9d8a')}
+    const Tp=S.pT!=null?S.pT:r.T,bh=dispH(1,ot?1:null,sub.length),byp=Math.max(py-bh/2,cy(bxs+bw)+24,!G.v&&py>yB?e2.y+14:0);   // sonde dans le ballon (distillation simple) : sous l'arrivée d'eau froide
+    seg([{x:FX-2,y:py},{x:hx-6,y:py}],3,'#6f7c86');ctx.fillStyle='#2b7bd6';ctx.beginPath();ctx.arc(hx,py,8,0,TAU);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx-4,py-3);ctx.lineTo(hx+4,py-3);ctx.moveTo(hx-4,py+3);ctx.lineTo(hx+4,py+3);ctx.stroke();
+    seg([{x:hx+8,y:py},{x:bxs,y:byp+bh/2}],1.2,'#13212b');disp(bxs,byp,bw,'sonde'+(B&&oc?' ('+cA().n+')':''),ot?fmt(Tp,1)+' °C':null,sub,'#0f9d8a')}
   if(lb){
     txt('chauffe-ballon',FX+118,FY+100,{b:1});
-    txt('ballon',FX+26,FY-34,{b:1});
+    {const py=$('oS').checked?probeY():0,dn=py>yB;txt('ballon',dn?FX+10:FX+26,dn?py+16:FY-34,{b:1})}   // sous la sonde si elle est dans le ballon
     txt('thermomètre',FX+10,ty0+8,{b:1});
     if(G.v){txt('colonne',FX-20,G.top+40,{a:'right',b:1});txt('de Vigreux',FX-20,G.top+55,{a:'right',b:1})}
     const mc=lp(G.C1,G.C2,0.5);txt('réfrigérant',mc.x-nx*30,mc.y-ny*30-4,{a:'center',b:1});
@@ -957,7 +962,7 @@ $('oGr').onchange=grUI;$('oC').addEventListener('change',grUI);
 const wp=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K+XO,y:((e.clientY-r.top)*d-OY)/K+YO}};
 function setPw(v){v=clamp(Math.round(v/10)*10,30,300);$('aOn').checked=false;$('aOn').dispatchEvent(new Event('change'));$('sP').value=v;ui()}
 function hitC(x,y){for(const k of ['on'])if(Math.abs(x-PB[k])<PW[k]/2&&Math.abs(y-PY)<15)return k;for(const k of ['m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?16:13))return k;
-  if($('oS').checked){const py=probeY();if(Math.abs(y-py)<14&&x>FX-14&&x<FX+64)return 'pr'}return null}
+  if($('oS').checked){const py=probeY();if(Math.abs(y-py)<14&&x>FX-14&&x<probeX(py)+12)return 'pr'}return null}
 if(!/^#eleve/.test(location.hash)){let drag=null;
   cv.addEventListener('pointerdown',e=>{const p=wp(e),h=hitC(p.x,p.y);if(!h)return;e.preventDefault();
     if(h==='on'){$('hOn').checked=!$('hOn').checked;$('hOn').dispatchEvent(new Event('change'))}
