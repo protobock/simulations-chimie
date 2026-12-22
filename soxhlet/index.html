@@ -211,7 +211,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
@@ -224,15 +224,15 @@ const SV=[
  {n:'éthanol',de:"d'éthanol",f:'C₂H₅OH',Teb:78.3,rho:0.789,cp:2.44,Hv:841,P0:120,Rv:{ar:40,co:95}},
  {n:'cyclohexane',de:'de cyclohexane',f:'C₆H₁₂',Teb:80.7,rho:0.779,cp:1.84,Hv:356,P0:70,Rv:{ar:30,co:45}}];
 const SP=['ar','co'],SPN={ar:'arômes',co:'colorants'};
-const VF=500,VB0=250,VS=60,VR=5.2;   // mL : ballon, solvant au départ, volume qui amorce le siphon, volume qui reste sous la sortie du siphon
+const VF=500,VB0=250,VS=60,VR=5.2,VT=10;   // mL : ballon, solvant au départ, volume qui amorce le siphon, volume qui reste sous la sortie du siphon, contenu du tube du siphon
 const KD=1/110;                      // vitesse de passage des pelures vers le solvant (1/s, illustratif)
 // vapeur : un seul front, repéré par sa distance L (px) depuis la surface du ballon le long du trajet ballon → col → bras latéral → extracteur → réfrigérant ;
 // densité en un point à la distance s (voir sMap) : 0 au-delà du front, 1 à FDV px derrière lui
 const LV0=-20,FDV=95,LVC=752,LVO=905,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};   // LVC : front stabilisé par la condensation ; LVO : sans eau froide (sort par le haut)
 const dens=s=>sst(0,FDV,S.L-s);
 let SVI=0,SPEED=30,STEP=0,PAUSE=false,FF=false,S;
-function reset(){const s=SV[SVI];FF=false;S={t:0,ph:0,on:false,P:0,Pc:s.P0,T:TAMB,Tc:TAMB,Vb:VB0,Vc:0,L:LV0,si:false,n:0,D:0,b:0,lost:0,ev:0,dry:false,sa:0,sz:0,vp:0,Tv:TAMB,q:0,ls:0,
-  ms:{ar:1,co:1},mc:{ar:0,co:0},mb:{ar:0,co:0},hist:[{n:0,ar:0,co:0,t:0}]};S.snap=[snapStr()];if($('sP')){$('sP').value=s.P0;ui();panel()}}
+function reset(){const s=SV[SVI];FF=false;S={t:0,ph:0,on:false,P:0,Pc:s.P0,T:TAMB,Tc:TAMB,Vb:VB0,Vc:0,L:LV0,si:false,n:0,D:0,b:0,lost:0,ev:0,dry:false,sa:0,sz:0,vs:0,j:0,vp:0,Tv:TAMB,q:0,ls:0,
+  ms:{ar:1,co:1},mc:{ar:0,co:0},mb:{ar:0,co:0},mt:{ar:0,co:0},hist:[{n:0,ar:0,co:0,t:0}]};S.snap=[snapStr()];if($('sP')){$('sP').value=s.P0;ui();panel()}}
 // instantanés pour le curseur de temps (comme la distillation) : tout est gardé (hAll) tant qu'on ne relance pas ; relancer efface la suite
 const SNAPDT=3;let TDRAG=false;const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
 function snapStr(){const o=Object.assign({},S);delete o.hist;delete o.snap;delete o.ph;delete o.hAll;return JSON.stringify(o)}
@@ -258,15 +258,16 @@ function step(dt){const s=SV[SVI];if(S.ev)return;cut();S.t+=dt;
   // extraction : retour vers l'équilibre de partage entre pelures et solvant de l'extracteur
   if(S.Vc>0.5){const wet=clamp(S.Vc/VS,0.12,1);for(const k of SP){const M=S.ms[k]+S.mc[k],e=M*s.Rv[k]/(s.Rv[k]+S.Vc);S.ms[k]+=(e-S.ms[k])*(1-Math.exp(-KD*wet*dt));S.mc[k]=M-S.ms[k]}}
   // siphon : amorcé quand le niveau atteint le coude, désamorcé quand l'air entre
-  // le liquide passe d'abord le coude (sa), le débit augmente peu à peu, diminue quand le niveau baisse, puis le tube se vide (sz)
-  if(!S.si&&S.Vc>=VS){S.si=true;S.sa=S.sz=S.q=0;S.n++;FF=false}
-  if(S.si){const run=S.sz===0;if(S.sa<1)S.sa=Math.min(1,S.sa+dt*Math.max(1/32,S.D/6));
-    const qt=run&&S.sa>=1?S.D+Math.max(0.12,1.35*clamp((S.Vc-VR)/18,0,1)):0;S.q+=(qt-S.q)*(1-Math.exp(-dt/(run?9:7)));
-    if(run&&S.q>0){const v=Math.min(S.Vc-VR,S.q*dt),r=v/S.Vc,Cb=S.Vb*s.rho*s.cp+150,cv1=v*s.rho*s.cp;
-      for(const k of SP){const m=S.mc[k]*r;S.mc[k]-=m;S.mb[k]+=m}
-      S.T=(S.T*Cb+S.Tc*cv1)/(Cb+cv1);S.Vc-=v;S.Vb+=v;
-      if(S.Vc<=VR+0.4){S.sz=1e-6;S.hist.push({n:S.n,ar:S.mb.ar,co:S.mb.co,t:S.t})}}
-    else if(!run){S.sz=Math.min(1,S.sz+dt/22);if(S.sz>=1){S.si=false;S.q=0}}}
+  // le liquide passe d'abord le coude et remplit le tube (vs mL, sa = vs/VT) : ce volume sort de l'extracteur, dont le niveau baisse aussitôt ;
+  // tube plein, il coule dans le ballon (jet : j) ; le débit augmente peu à peu, diminue quand le niveau baisse, puis le tube se vide (sz)
+  if(!S.si&&S.Vc>=VS){S.si=true;S.sa=S.sz=S.q=S.vs=S.j=0;S.n++;FF=false}
+  if(S.si){const toB=v=>{if(v<=0)return;const r=Math.min(1,v/S.vs),Cb=S.Vb*s.rho*s.cp+150,cv1=v*s.rho*s.cp;for(const k of SP){const m=S.mt[k]*r;S.mt[k]-=m;S.mb[k]+=m}
+      S.T=(S.T*Cb+S.Tc*cv1)/(Cb+cv1);S.vs-=v;S.Vb+=v};
+    if(S.sz===0){if(S.sa<1)S.q=S.D+.05+.35*S.sa;else{S.j=Math.min(1,S.j+dt/6);S.q+=(S.D+Math.max(0.12,1.35*clamp((S.Vc-VR)/18,0,1))-S.q)*(1-Math.exp(-dt/9))}
+      const v=Math.min(S.Vc-VR,S.q*dt),r=v/S.Vc;for(const k of SP){const m=S.mc[k]*r;S.mc[k]-=m;S.mt[k]+=m}
+      S.Vc-=v;S.vs+=v;toB(S.vs-VT);S.sa=S.vs>=VT-1e-9?1:S.vs/VT;
+      if(S.Vc<=VR+0.4)S.sz=1e-6}
+    else{S.q*=Math.exp(-dt/7);S.sz=Math.min(1,S.sz+dt/22);toB(S.vs-VT*(1-sst(0,1,S.sz)));if(S.sz>=1){toB(S.vs);S.vs=0;S.si=false;S.q=0;S.hist.push({n:S.n,ar:S.mb.ar,co:S.mb.co,t:S.t})}}}
   if(S.t>=S.ls+SNAPDT-1e-6){S.ls=S.t;S.snap.push(snapStr())}}
 // étapes en cours (numéros affichés)
 function active(){if(S.ev)return [];const a=[];if(S.b>0.03)a.push(1);if(S.L>125&&S.b>0.03)a.push(2);if(S.D>0.005&&$('oW').checked)a.push(3);
@@ -399,7 +400,7 @@ function flask(){const ys=surf(),c=cB(),b=S.ev?(S.Vb>1?.6:0):S.b,BU=bubbles(ys,b
     ctx.beginPath();ctx.moveTo(-14,y-1);ctx.bezierCurveTo(-14,y-6,-8,y-4,-8,y-8);ctx.bezierCurveTo(-8,y-11,-15,y-10,-15,y-15);ctx.quadraticCurveTo(-15,y-21,-9,y-21);ctx.lineTo(9,y-21);ctx.quadraticCurveTo(15,y-21,15,y-15);ctx.bezierCurveTo(15,y-10,8,y-11,8,y-8);ctx.bezierCurveTo(8,y-4,14,y-6,14,y-1);ctx.closePath();
     ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=GLS;ctx.lineWidth=1.8;ctx.stroke();rim(y,16)}ctx.restore();
   // retour du siphon : jet d'un seul tenant, de la sortie du siphon à la surface, par-dessus le col et le rodage
-  if(S.si&&S.sa>=1&&S.q>.01){const w=Math.min(6.5,1.5*sst(0,.12,S.q)+S.q*4.5),h=S.sz>0?1:sst(0,.45,S.q);ctx.fillStyle=sipCol();box(FX+7-w,SB-3,w,(ys-SB+4)*h,Math.min(w/2,2));ctx.fill()}
+  if(S.si&&S.sa>=1&&S.q>.01){const w=Math.min(6.5,1.5*S.j+S.q*4.5),h=S.sz>0?1:S.j*S.j;ctx.fillStyle=sipCol();box(FX+7-w,SB-3,w,(ys-SB+4)*h,Math.min(w/2,2));ctx.fill()}
   ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(FX-46,FY-28,7,20,.6,0,TAU);ctx.fill()}
 // contour intérieur du bras latéral (pour découper la vapeur)
 function armPath(){const e=7.5,o=[[FX-TW,ARB+e],[ARX-e,ARB+e],[ARX-e,ARY-e],[FX-CH,ARY-e]],n=[[FX-CH,ARY+e],[ARX+e,ARY+e],[ARX+e,ARB-e],[FX-TW,ARB-e]];
@@ -433,15 +434,15 @@ function extractor(){const wOn=$('oW').checked,yl=yC(S.Vc),cc=cC(),lc=col(cc,.66
   const sc=sipCol();
   // amorçage : le liquide passe la crête puis descend en remplissant toute la section du tube ; di, dq = position du front sur la paroi intérieure / extérieure
   // (au départ surface horizontale au ras de la crête, perpendiculaire au tube dès la sortie du coude) ; ye = niveau dans la branche montante
-  const ye=S.si?Math.max(yl,SY+4):yl;
-  if(S.si&&S.sa<1){const dc=SPL.top,d0=dc-18.8,di=dc+(SPL.t-dc)*Math.pow(S.sa,1.3),dq=di-12.6*(1-sst(dc,dc+SX2-SX1-5,di)),I=[],O=[];
+  const ye=S.si?SY+4:yl;   // siphon amorcé : la branche montante reste pleine même si le niveau baisse dans l'extracteur
+  if(S.si&&S.sa<1){const dc=SPL.top,d0=dc-18.8,di=dc+(SPL.t-dc)*S.sa,dq=di-12.6*(1-sst(dc,dc+SX2-SX1-5,di)),I=[],O=[];
     for(let i=0;i<SPT.length;i++){const d=SPL.d[i];if(d<d0)continue;if(d<di)I.push(spAt(d,4));if(d<dq)O.push(spAt(d,-4))}
     const a=spAt(di,4),b=spAt(dq,-4);I.push(a);O.push(b);path(I.concat(O.reverse()),true);ctx.fillStyle=sc;ctx.fill();
     ctx.strokeStyle='rgba(50,80,100,.65)';ctx.lineWidth=1.6;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
   // siphon plein, puis l'air entre et le tube se vide
   if(S.si&&S.sa>=1){const P=SPT,f0=S.sz>0?SPL.t*S.sz*S.sz*(3-2*S.sz):0;ctx.strokeStyle=sc;ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();let on=0;
     for(let i=0;i<P.length;i++){if(SPL.d[i]<f0)continue;on?ctx.lineTo(P[i][0],P[i][1]):ctx.moveTo(P[i][0],P[i][1]);on=1}ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,'+Math.min(.75,S.q*2).toFixed(2)+')';if(S.q>.03)for(let i=0;i<7;i++){const g=((S.t*.02+i/7)%1)*SPL.t;if(g<f0)continue;const k=Math.min(P.length-1,Math.round(g/SPL.t*(P.length-1)));ctx.beginPath();ctx.arc(P[k][0],P[k][1],1.8,0,TAU);ctx.fill()}}
+    ctx.fillStyle='rgba(255,255,255,'+(Math.min(.75,S.q*2)*S.j).toFixed(2)+')';if(S.q>.03)for(let i=0;i<7;i++){const g=((S.t*.02+i/7)%1)*SPL.t;if(g<f0)continue;const k=Math.min(P.length-1,Math.round(g/SPL.t*(P.length-1)));ctx.beginPath();ctx.arc(P[k][0],P[k][1],1.8,0,TAU);ctx.fill()}}
   // branche montante du siphon : vases communicants, donc toujours remplie jusqu'au niveau de l'extracteur (aussi pendant et juste après le siphonnage)
   if(yl<SO+4){const yt=S.si&&S.sa<1?ye:yl;ctx.save();ctx.beginPath();ctx.moveTo(FX+CH,SO+4);ctx.arcTo(SX1+4,SO+4,SX1+4,SY,16);ctx.lineTo(SX1+4,SY+12);ctx.arc(SX1+12,SY+12,8,Math.PI,1.5*Math.PI);ctx.lineTo(SX1+12,SY-4);ctx.arc(SX1+12,SY+12,16,1.5*Math.PI,Math.PI,true);ctx.arcTo(SX1-4,SO-4,FX+CH,SO-4,8);ctx.lineTo(FX+CH,SO-4);ctx.closePath();ctx.clip();
     ctx.fillStyle=sc;ctx.fillRect(FX+CH,yt,SX1+12-FX-CH,SO+4-yt);if(!S.si){ctx.strokeStyle='rgba(50,80,100,.65)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(FX+CH,yt);ctx.lineTo(SX1+12,yt);ctx.stroke()}ctx.restore()}
