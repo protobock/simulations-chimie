@@ -140,7 +140,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .runb i{width:10px;height:10px;border-radius:50%;background:#fff}.runb:not(.pz) i{animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.25}}
 .eleve .runb{margin-left:auto;font-size:19px;min-height:42px}
-.rel{display:none}.eleve .rel{display:inline-flex}
 #bpb{border:0;min-width:132px;min-height:46px;justify-content:center;font-size:16.5px;margin:3px}#bpb b{color:#fff;min-width:0;text-align:left}
 .tbs{flex:1}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}
 </style>
@@ -164,7 +163,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
   <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
   <button id="bfs">⛶ Plein écran</button>
-  <span class="runb rel" id="runb"><i></i><b id="runt">En marche</b></span>
+  <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i></i><b id="runt">En marche</b></span>
 </div>
 
 <div class="side">
@@ -212,7 +211,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
@@ -484,6 +483,7 @@ $('bon').onclick=heat;$('bff').onclick=()=>{FF=!FF;if(FF){S.on=true;PAUSE=false}
 $('bev').onclick=()=>{cut();S.on=false;S.P=0;FF=false;S.ev=S.Vb;PAUSE=false;ui()};
 $('breset').onclick=()=>reset();$('sP').oninput=()=>{S.Pc=+$('sP').value;ui()};
 const tgl=()=>{PAUSE=!PAUSE;ui()};$('bpb').onclick=tgl;
+if(!/^#eleve/.test(location.hash)){$('runb').addEventListener('click',tgl);$('runb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tgl()}})}   // témoin en haut à droite, comme la distillation
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 const SPV=[1,2,5,10,30,60,120],spLab=v=>'1 s = '+(v<60?v+' s':v/60+' min');
 function setSpeed(v){SPEED=v;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',+c.dataset.s===v);$('sV').value=SPV.indexOf(v);$('vV').textContent=spLab(v)}
