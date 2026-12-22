@@ -251,7 +251,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.7'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.8'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -406,7 +406,7 @@ function vapMaps(G){const key=TAB;if(VKEY===key)return;VKEY=key;const yB=G.yB,dS
       else{const c=pr(x,y,G.C1,G.C2,dC);if(c.t>=0&&c.t<=dC&&Math.abs(c.q)<=4.6){z=4;sv=c.t;nv=c.q/4.5}}}
     VZ[k]=z;VS[k]=sv;VN[k]=nv}}
 // densité selon la distance au front de chaque zone (bord diffus et ondulant) ; volutes = filets plus denses, sinueux, emportés par le courant
-function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRGB(xHead()):null,Lc=G.yB+2-(G.HY-30),D=VIM.data,a0=255*((fc?.24:.15)+.19*Math.min(1,S.bi||0)),v=ph*23,e=ph*.22,FD=22,
+function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRGB(xHead()):null,Lc=G.yB+2-(G.HY-30),D=VIM.data,a0=255*((fc?.5:.15)+(fc?.25:.19)*Math.min(1,S.bi||0)),v=ph*23,e=ph*.22,FD=22,
     Lb=S.vb>=1?1e9:S.vb*(ys-FY+FR),Lf=S.vb>=1?S.f*(G.yB+2-(G.HY-30))+(S.f>=1?40:0):-1,La=S.f>=1&&S.Vb>0?(S.a>=1?1e9:S.a*VLN.a):-1,
     Lg=S.f>=1&&S.a>=1&&S.Vb>0?(wOn?(0.03*Math.min(1,S.g*8)+0.37*S.g):1)*VLN.c:-1,off={1:0,2:ys-G.yB,3:ys-G.yB+G.yB+2-(G.HY-30),4:0};off[4]=off[3]+VLN.a;
   for(let k=0,n=VNX*VNY;k<n;k++){const z=VZ[k],o=k*4;if(!z){D[o+3]=0;continue}
@@ -417,7 +417,7 @@ function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRG
     const q=s0+off[z]-v,n0=VN[k],nn=n0+.55*Math.sin(q*.052+n0*1.2+e)+.35*Math.sin(q*.103-n0*1.9-e*1.4),q2=q+13*Math.sin(n0*1.8+q*.021+e);
     let w1=Math.cos(nn*1.45+q2*.03),w2=Math.cos(nn*1.1-q2*.041+2);w1*=w1;w2*=w2;w1*=w1;w2*=w2;const g=.5+.5*Math.sin(q2*.047+n0*.8),w=w1*w1*(.35+.65*g)+.8*w2*w2*(1-g);
     if(fc){const c=z===1?c1:z===2?null:c3;let r,gg,bb;if(c){r=c[0];gg=c[1];bb=c[2]}else{const t=clamp(s0/Lc,0,1);r=c1[0]+(c3[0]-c1[0])*t;gg=c1[1]+(c3[1]-c1[1])*t;bb=c1[2]+(c3[2]-c1[2])*t}
-      D[o]=r*(1-.25*w);D[o+1]=gg*(1-.25*w);D[o+2]=bb*(1-.25*w)}
+      D[o]=r*(1-.2*w);D[o+1]=gg*(1-.2*w);D[o+2]=bb*(1-.2*w)}
     else{D[o]=74-22*w;D[o+1]=160-24*w;D[o+2]=218-12*w}D[o+3]=Math.min(255,a0*u*(.64+.66*w))}
   vox.putImageData(VIM,0,0)}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
@@ -514,7 +514,7 @@ function drawScene(){
   tube([{x:Fs.x-1.5*SND.x,y:Fs.y-1.5*SND.y},Ne],15,null,'butt');joint(Ne.x,Ne.y,20,9,SNA+Math.PI/2);
   ctx.save();ctx.beginPath();ctx.arc(FX,FY,FR,0,TAU);const fg=ctx.createRadialGradient(FX-25,FY-30,8,FX,FY,FR);fg.addColorStop(0,'rgba(255,255,255,.97)');fg.addColorStop(1,'rgba(228,239,245,.95)');ctx.fillStyle=fg;ctx.fill();ctx.clip();
   const VL=volOf(S.nA,S.nB),hh=capH(clamp(VL/250,0,1))*FR,ys=FY+FR-hh,boil=S.Vb>0;
-  ctx.fillStyle=liqCol();ctx.beginPath();ctx.moveTo(FX-FR,FY+FR+2);ctx.lineTo(FX-FR,ys);
+  ctx.fillStyle=FC()?fcS(cB()?xBal():1,.8):liqCol();ctx.beginPath();ctx.moveTo(FX-FR,FY+FR+2);ctx.lineTo(FX-FR,ys);
   for(let x=FX-FR;x<=FX+FR;x+=6)ctx.lineTo(x,ys+(boil?1.4*S.bi*Math.sin(x/9+ph*9):0));ctx.lineTo(FX+FR,FY+FR+2);ctx.closePath();ctx.fill();
   ctx.fillStyle='#8c8f8a';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(FX-22+i*11,FY+FR-5-(i%2)*2,3+(i%3),0,TAU);ctx.fill()}
   if(!boil&&hh>6&&S.Tb>S.Tbb-8){const n=Math.round(6*(S.Tb-S.Tbb+8)/8);ctx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<n;i++){const v=(ph*0.5+hash(i+20))%1;ctx.beginPath();ctx.arc(FX-40+hash(i+4)*80,FY+FR-5-v*Math.min(18,hh-4),1.1,0,TAU);ctx.fill()}}
@@ -582,6 +582,11 @@ function drawScene(){
   if(!wOn&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.fillStyle='rgba(170,185,200,.35)';for(let i=0;i<6;i++){const v=(ph*0.5+i/6)%1;ctx.beginPath();ctx.arc(G.AX+10+v*40+Math.sin(ph*3+i)*6,G.tip-v*70,6+v*12,0,TAU);ctx.fill()}}
   if(G.v&&S.f>0&&S.Vb>0){ctx.fillStyle='rgba(110,165,210,.9)';let k=0;const fc=FC(),xa=fc?yBal():0,xb=fc?xHead():0;
     for(let y=yB-22;y>G.top+12;y-=17,k++){if(y<yF)break;if(fc)ctx.fillStyle=fcS(xa+(xb-xa)*clamp((yB-y)/(yB-G.top),0,1),.9);const s=k%2?1:-1,v=(ph*0.9+hash(k))%1;ctx.beginPath();ctx.arc(FX+s*3.5,y+3+v*14,2.1,0,TAU);ctx.fill()}}
+  if(FC()){const B=cB(),A=cA(),lx=XO+W-222,ly=14,lw=200,nR=B?(A.n==='eau'?B.n:A.n):'—',nB=B?(A.n==='eau'?A.n:B.n):'eau';   // légende des fausses couleurs
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#c9d3da';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(lx-8,ly-4,lw+16,50,7);ctx.fill();ctx.stroke();
+    txt('Fausses couleurs (composition)',lx,ly+9,{s:11.5,b:1,c:'#33424d'});const g=ctx.createLinearGradient(lx,0,lx+lw,0);g.addColorStop(0,fcS(0,1));g.addColorStop(1,'rgba('+FCR.join(',')+',1)');
+    if(B){ctx.fillStyle=g;ctx.fillRect(lx,ly+15,lw,11)}else{ctx.fillStyle=fcS(0,1);ctx.fillRect(lx,ly+15,lw,11)}
+    txt(B?nB+' pur':'eau',lx,ly+40,{s:11.5,b:1,c:'rgb('+FCB.join(',')+')'});if(B){txt('mélange',lx+lw/2,ly+40,{a:'center',s:11,c:'#6a4a8a'});txt(nR+' pur',lx+lw,ly+40,{a:'right',s:11.5,b:1,c:'rgb('+FCR.join(',')+')'})}}
   // éprouvette en cours, fractions précédentes
   drawCyl(G.AX,EBOT,CYW,EH,S.fr[S.fr.length-1],true);
   if(oc){const dr=S.D>0&&wOn,dx=G.AX+18,dy=G.tip-10;   // composition de ce qui sort au bout de l'allonge

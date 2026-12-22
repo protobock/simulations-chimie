@@ -2,7 +2,8 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 3.0.7)
+## Où on en est (15 décembre 2026, version 3.0.8)
+- 3.0.8 : fausses couleurs : légende (dégradé eau pur → éthanol pur, en haut à droite), liquide du ballon coloré aussi, vapeur plus opaque (la teinte suit le % vol : vapeur de tête à 82 % = rouge carmin ; elle paraissait rosée à cause de la transparence)
 - 3.0.7 : Vigreux : mini col du ballon (tube large de yB à yB−16) où s'emboîte la colonne (rodage à yB−22) : rien ne dépasse dans le ballon ; interrupteur « Fausses couleurs » (`oFc`, désactivé par défaut, synchronisé avec la vue élève) : vapeur, gouttes (reflux, tête, réfrigérant, allonge) et distillat dans les éprouvettes colorés selon la composition, eau (ou le moins volatil) en bleu, éthanol (ou le plus volatil, A) en rouge, mélange en violet (`fcRGB` sur le % vol) ; vapeur du ballon = vapeur en équilibre avec le liquide (`yBal`), tête et réfrigérant = composition de tête (`xHead`), colonne interpolée
 - 3.0.6 : rodages vraiment comme le Soxhlet : tube mâle avec épaulement arrondi, cône dépoli plus haut que large, bord renforcé (`joint`) ; cols du ballon soignés : ils partent de la paroi (plus de tube qui dépasse dans le ballon), ouvertures laissées dans le contour du ballon (col principal et col latéral de la sonde)
 - 3.0.5 : la vapeur se voit dans le réfrigérant jusqu'à la zone des gouttes (image redessinée par-dessus le tube intérieur, découpée sur son passage) ; rodages dessinés comme dans le Soxhlet (`ground` : cône dépoli translucide, `rim` : bord renforcé du col femelle ; `joint` les utilise)
