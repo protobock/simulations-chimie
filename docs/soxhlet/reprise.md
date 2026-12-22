@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.14, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.15, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.14, en production 
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.15 (22.12.2026, demande de Pascal) : le liquide qui remplit le tube du siphon (`VT` = 10 mL, `S.vs`, solutés `S.mt`) sort de l'extracteur : le niveau baisse dès que le liquide passe la crête, plus d'attente de l'arrivée dans le ballon.
 - 1.0.14 (22.12.2026, demande de Pascal) : rodages coniques (`ground`, `rim`, `malePath` ; cotes `NK`, `CJ`, `TJ`) : cône mâle évasé dans un col femelle à bord renforcé, zone dépolie translucide (grain, pas de stries : on croirait un pas de vis), bouchon de verre rodé, bout du réfrigérant en biseau d'où tombent les gouttes.
 - 1.0.13 (22.12.2026, demande de Pascal) : à l'amorçage, le liquide descend en remplissant toute la section du tube dès le début (plus de filet le long de la paroi).
 - 1.0.12 (22.12.2026, demande de Pascal) : amorçage du siphon redessiné : le liquide atteint la crête intérieure du coude, déborde en filet le long de la paroi, puis s'épaissit jusqu'à remplir le tube (`S.sa`, `SPL.top`) ; le jet dans le ballon descend puis grossit. Fondus ramenés à 0,3 s (`FDUR`).
