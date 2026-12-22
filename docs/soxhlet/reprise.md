@@ -1,16 +1,16 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.5, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.6 sur `dev` ; 1.0.5 en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
 - `step(dt)` (pas ≤ 0,5 s) : chauffage avec inertie, pertes 0,35 W/K, ébullition, vapeur qui chauffe le verre puis se condense ; partage pelures / solvant (reste à l'équilibre Rv/(Rv+V)) ; siphon progressif : amorcé à `VS` = 60 mL, le liquide passe le coude (`sa`), débit `q` croissant puis décroissant (toujours > débit condensé, sinon il ne se désamorce pas), fin vers `VR` = 5,2 mL, puis le tube se vide (`sz`) ; mélange thermique au retour dans le ballon.
 - Sans eau de refroidissement : vapeur perdue ; chauffage coupé sous 60 mL.
 - `advance(rs)` : temps réel → temps simulé (`SPEED`, × 8 avec « Siphonnage ») ; évaporation finale `S.ev`.
-- Dessin : tubes en deux passes (contours puis intérieurs, raccords ouverts) ; `ARM` bras de vapeur, `SIP` / `SPT` siphon, `VPT` chemin de la vapeur. Monde 1120×752.
+- Dessin : tubes en deux passes (contours puis intérieurs, raccords ouverts) ; `ARM` bras de vapeur, `SIP` / `SPT` siphon. Monde 1120×752.
 - Commandes du chauffe-ballon (`PB`, `hitC`) : ON / OFF, −, bouton tournant (glisser, molette), +. En marche / Pause : bouton `#bpb` en bas, à gauche des curseurs (demande de Pascal, pas sur le chauffe-ballon ni dans la carte Commandes) ; témoin `#runb` en haut à droite, dans la fenêtre principale (cliquable) et dans la vue élève.
 - Curseur de temps (`#sT`, instantanés toutes les `SNAPDT` = 3 s, `goTime`, `S.hAll`) et de vitesse (`#sV`, 1 s … 2 min) comme la distillation ; revenir en arrière met en pause, relancer efface la suite. L'évaporation finale est hors du temps simulé : reculer le curseur remet le montage.
-- Vapeur (1.0.3) : un seul front `S.L` = distance parcourue (px) depuis le ballon le long du trajet ballon → col → bras latéral → extracteur → réfrigérant. `sAt(x,y)` donne la distance de chaque point (continue d'une zone à l'autre, tabulée dans `SMAP`, pavés de 2 px) ; densité = marche adoucie sur `FDV` px derrière le front, ondulée (`vapImage`), dessinée en une image découpée par le verre. Avance ∝ puissance / section ; la condensation croît (`g`) à mesure que le front entre dans le réfrigérant et le stabilise à `LVC` (hauteur des plus hautes gouttes) ; sans eau froide, il va jusqu'à `LVO` (sortie). T de la vapeur (`Tv`) et de l'extracteur (`Tc`) suivent la densité locale. Couleur violette (demande de Pascal : l'orange ressemblait au jaune du citron).
+- Vapeur (1.0.3) : un seul front `S.L` = distance parcourue (px) depuis le ballon le long du trajet ballon → col → bras latéral → extracteur → réfrigérant. `sAt(x,y)` donne la distance de chaque point (continue d'une zone à l'autre, tabulée dans `SMAP`, pavés de 2 px) ; densité = marche adoucie sur `FDV` px derrière le front, ondulée (`vapImage`), dessinée en une image découpée par le verre. Avance ∝ puissance / section ; la condensation croît (`g`) à mesure que le front entre dans le réfrigérant et le stabilise à `LVC` (hauteur des plus hautes gouttes) ; sans eau froide, il va jusqu'à `LVO` (sortie). T de la vapeur (`Tv`) et de l'extracteur (`Tc`) suivent la densité locale. Flux : volutes (filets plus denses et sinueux) calculées dans le repère du courant (distance `SMAP`, écart latéral `NMAP`), emportées à la vitesse `S.vp` (nulle sans ébullition), y compris dans le ballon ; pas de points (Pascal : on croit que c'est du liquide). Couleur violette (demande de Pascal : l'orange ressemblait au jaune du citron).
 - Interrupteurs : Étiquettes, Températures, Étapes (numéros 1 à 5), Flèches, Quantités, Graphique, Explications (les trois derniers désactivés au départ).
 - Vue élève (25 images/s, pointeur) et écriture à la main : blocs communs copiés de l'extraction.
 
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.5, en production d
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.6 (22.12.2026, demande de Pascal) : flux de vapeur montré par des volutes au lieu de points, aussi dans le ballon.
 - 1.0.5 (22.12.2026, demande de Pascal) : témoin En marche / Pause en haut à droite aussi dans la fenêtre principale, comme la distillation. En production.
 - 1.0.4 (22.12.2026, demande de Pascal) : gouttes du réfrigérant seulement sous le front de vapeur (`dropTop`), elles apparaissent à mesure qu'il monte ; nombre selon le débit. Mise en production.
 - 1.0.3 (22.12.2026, demande de Pascal) : progression continue de la vapeur (un seul front pour tout le montage, au lieu de remplissages par zone).

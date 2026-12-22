@@ -211,7 +211,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
-const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.6'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
@@ -231,7 +231,7 @@ const KD=1/110;                      // vitesse de passage des pelures vers le s
 const LV0=-20,FDV=95,LVC=752,LVO=905,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};   // LVC : front stabilisé par la condensation ; LVO : sans eau froide (sort par le haut)
 const dens=s=>sst(0,FDV,S.L-s);
 let SVI=0,SPEED=30,STEP=0,PAUSE=false,FF=false,S;
-function reset(){const s=SV[SVI];FF=false;S={t:0,ph:0,on:false,P:0,Pc:s.P0,T:TAMB,Tc:TAMB,Vb:VB0,Vc:0,L:LV0,si:false,n:0,D:0,b:0,lost:0,ev:0,dry:false,sa:0,sz:0,Tv:TAMB,q:0,ls:0,
+function reset(){const s=SV[SVI];FF=false;S={t:0,ph:0,on:false,P:0,Pc:s.P0,T:TAMB,Tc:TAMB,Vb:VB0,Vc:0,L:LV0,si:false,n:0,D:0,b:0,lost:0,ev:0,dry:false,sa:0,sz:0,vp:0,Tv:TAMB,q:0,ls:0,
   ms:{ar:1,co:1},mc:{ar:0,co:0},mb:{ar:0,co:0},hist:[{n:0,ar:0,co:0,t:0}]};S.snap=[snapStr()];if($('sP')){$('sP').value=s.P0;ui();panel()}}
 // instantanés pour le curseur de temps (comme la distillation) : tout est gardé (hAll) tant qu'on ne relance pas ; relancer efface la suite
 const SNAPDT=3;let TDRAG=false;const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
@@ -296,13 +296,6 @@ const surf=()=>FY+FR-capH(clamp(S.Vb/VF,0,.95))*FR;
 const CT=226,CB=432,CH=41,ARX=FX-112,ARY=250,ARB=494,SY=290,SX1=FX+70,SX2=FX+96,SO=418,SB=464,TW=12;
 const yC=V=>CB-2-V*2.34;       // niveau du liquide dans l'extracteur (60 mL → coude du siphon)
 const ARM=[[FX,ARB],[ARX,ARB],[ARX,ARY],[FX-CH+6,ARY]],SIP=[[FX+CH-4,SO],[SX1,SO],[SX1,SY],[SX2,SY],[SX2,SB],[FX,SB]];
-// chemin de la vapeur, paramétré par sa longueur
-const VP0=[[FX,FY-20],[FX,ARB],[ARX,ARB],[ARX,ARY],[FX-14,ARY],[FX,222],[FX,2]];
-// angles arrondis (courbes de Bézier) puis points rapprochés
-const VPT=(()=>{const o=[],P=VP0,add=(x,y)=>{const l=o[o.length-1];if(!l){o.push([x,y]);return}const d=Math.hypot(x-l[0],y-l[1]),n=Math.max(1,Math.round(d/3));for(let i=1;i<=n;i++)o.push([l[0]+(x-l[0])*i/n,l[1]+(y-l[1])*i/n])};add(...P[0]);
-  for(let i=1;i<P.length-1;i++){const p=P[i],q=[P[i-1],P[i+1]].map(e=>{const d=Math.hypot(e[0]-p[0],e[1]-p[1]),k=Math.min(14,d/2)/d;return [p[0]+(e[0]-p[0])*k,p[1]+(e[1]-p[1])*k]});
-    add(...q[0]);for(let j=1;j<=6;j++){const t=j/6,u=1-t;add(u*u*q[0][0]+2*u*t*p[0]+t*t*q[1][0],u*u*q[0][1]+2*u*t*p[1]+t*t*q[1][1])}}add(...P[P.length-1]);return o})();
-const VL=VPT.slice(1).map((p,i)=>Math.hypot(p[0]-VPT[i][0],p[1]-VPT[i][1])),VLT=VL.reduce((a,b)=>a+b,0);
 // distance s de chaque point au ballon le long du trajet (pavés de 2 px), continue d'une zone à l'autre
 const VX0=300,VY0=0,VC=2,VNX=110,VNY=345;
 function sAt(x,y){if(y>=500&&!(y<=510&&x<FX-TW-2)||Math.abs(x-FX)<=TW+3&&y>=CB-1)return FY-y;
@@ -310,16 +303,26 @@ function sAt(x,y){if(y>=500&&!(y<=510&&x<FX-TW-2)||Math.abs(x-FX)<=TW+3&&y>=CB-1
   if(y<CB&&x>=FX-CH-1)return 543+.7*Math.hypot(x-FX+CH,y-ARY);
   if(y>470)return 116+FX-x+ARB-y;if(y<270)return 472+x-ARX+ARY-y;
   return 228+ARB-y+(ARX-x)*(1-2*(ARB-y)/(ARB-ARY))}
-const SMAP=new Float32Array(VNX*VNY);for(let j=0;j<VNY;j++)for(let i=0;i<VNX;i++)SMAP[j*VNX+i]=sAt(VX0+(i+.5)*VC,VY0+(j+.5)*VC);
+// écart n au milieu du courant (≈ −1…1 dans un tube, plus dans le ballon et l'extracteur) : les volutes suivent les parois et convergent vers le col
+function nAt(x,y){const d=x-FX;if(y>=500&&!(y<=510&&x<FX-TW-2)||Math.abs(d)<=TW+3&&y>=CB-1){const h=y>FY?FR:Math.sqrt(Math.max(0,FR*FR-(y-FY)*(y-FY))),w=Math.max(y<536?13:19,h);return d/w*Math.min(4.2,w/13)}
+  if(y<CT)return d/11;
+  if(y<CB&&x>=FX-CH-1){const X=x-FX+CH+14,Y=y-ARY;return Math.atan2(Y,X)*Math.hypot(X,Y)/14}
+  return Math.max(ARX-x,y>372?y-ARB:ARY-y)/8}
+// dans le verre (avec une marge, le découpage se fait au dessin) ?
+function inGlass(x,y){const d=x-FX;if(Math.abs(d)<=CH+3&&y>=CT-3&&y<=CB+3||Math.abs(d)<=14&&y<CT||Math.abs(d)<=23&&y>=CB&&y<560||Math.hypot(d,y-FY)<=FR+4)return true;
+  if(x>=ARX-12&&x<=FX&&y>=ARY-12&&y<=ARB+12)return x<=ARX+12||y<=ARY+12||y>=ARB-12;
+  return d<0&&y>505&&y<FY&&Math.abs((d+FY-y)*.707)<32}
+const SMAP=new Float32Array(VNX*VNY),NMAP=new Float32Array(VNX*VNY);for(let j=0;j<VNY;j++)for(let i=0;i<VNX;i++){const x=VX0+(i+.5)*VC,y=VY0+(j+.5)*VC,k=j*VNX+i;SMAP[k]=inGlass(x,y)?sAt(x,y):1e9;NMAP[k]=nAt(x,y)}
 const VOC=document.createElement('canvas');VOC.width=VNX;VOC.height=VNY;const vox=VOC.getContext('2d'),VIM=vox.createImageData(VNX,VNY);
-// image de la vapeur : densité selon la distance au front, bord diffus et ondulant, légers nuages qui avancent
-function vapImage(){const a0=255*(.15+.19*Math.min(1,S.b)),p=S.ph,D=VIM.data;for(let j=0,k=0;j<VNY;j++){const y=VY0+j*VC;for(let i=0;i<VNX;i++,k++){const x=VX0+i*VC,s0=SMAP[k],o=k*4;
+// image de la vapeur : densité selon la distance au front, bord diffus et ondulant ; volutes = filets plus denses, sinueux, emportés par le courant (S.vp) et qui se déforment
+function vapImage(){const a0=255*(.15+.19*Math.min(1,S.b)),p=S.ph,v=S.vp*46,e=S.vp*.45,D=VIM.data;for(let j=0,k=0;j<VNY;j++){const y=VY0+j*VC;for(let i=0;i<VNX;i++,k++){const x=VX0+i*VC,s0=SMAP[k],o=k*4;
     let u=(S.L-s0)/FDV;if(u<=-.3){D[o+3]=0;continue}
     if(u<1.4)u+=.13*Math.sin(x*.055+y*.03+p*1.1)+.08*Math.sin(y*.085-x*.05-p*1.7);u=u<0?0:u>1?1:u;u=u*u*(3-2*u);
-    D[o]=140;D[o+1]=82;D[o+2]=205;D[o+3]=a0*u*(1+.13*Math.sin(s0*.05-p*2.2+x*.03))}}
+    const q=s0-v,n0=NMAP[k],n=n0+.55*Math.sin(q*.052+n0*1.2+e)+.35*Math.sin(q*.103-n0*1.9-e*1.4),q2=q+13*Math.sin(n0*1.8+q*.021+e);
+    let w1=Math.cos(n*1.45+q2*.03),w2=Math.cos(n*1.1-q2*.041+2);w1*=w1;w2*=w2;w1*=w1;w2*=w2;const g=.5+.5*Math.sin(q2*.047+n0*.8),w=w1*w1*(.35+.65*g)+.8*w2*w2*(1-g);
+    D[o]=132-20*w;D[o+1]=74-26*w;D[o+2]=200-18*w;D[o+3]=Math.min(255,a0*u*(.57+.88*w))}}
   vox.putImageData(VIM,0,0)}
 function vapDraw(){ctx.imageSmoothingEnabled=true;ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC)}
-function along(P,Ls,u){let d=u;for(let i=0;i<Ls.length;i++){if(d<=Ls[i]||i===Ls.length-1){const t=Math.min(1,d/Ls[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t]}d-=Ls[i]}}
 // chemin du siphon (points rapprochés, coudes arrondis) ; up = longueur jusqu'au coude du haut
 const SPT=(()=>{const o=[],arc=(cx,cy,r,a0,a1)=>{for(let j=1;j<=10;j++){const a=a0+(a1-a0)*j/10;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}},lin=(x,y)=>{const l=o[o.length-1],n=Math.max(1,Math.round(Math.hypot(x-l[0],y-l[1])/3));for(let i=1;i<=n;i++)o.push([l[0]+(x-l[0])*i/n,l[1]+(y-l[1])*i/n])},R=12,q=Math.PI/2;
   o.push([FX+CH+1,SO]);lin(SX1-R,SO);arc(SX1-R,SO-R,R,q,0);lin(SX1,SY+R);o.up=o.length;arc(SX1+R,SY+R,R,Math.PI,1.5*Math.PI);lin(SX2-R,SY);arc(SX2-R,SY+R,R,-q,0);lin(SX2,SB-R);arc(SX2-R,SB-R,R,0,q);lin(FX+5,SB);return o})();
@@ -387,8 +390,6 @@ function extractor(){const wOn=$('oW').checked,yl=yC(S.Vc),cc=cC(),lc=col(cc,.66
   if(S.L>LV0){ctx.save();vapImage();const yb=Math.min(yl,CB-2);
     for(const f of [()=>{ctx.rect(FX-TW,CB+1,2*TW,100)},()=>armPath(),()=>{ctx.rect(FX-11,4,22,CT-2)},()=>{ctx.roundRect(FX-CH,CT,2*CH,CB-CT,20)}].entries()){ctx.save();ctx.beginPath();f[1]();ctx.clip();
       if(f[0]===3){ctx.beginPath();ctx.rect(FX-CH,CT+2,2*CH,yb-CT-2);ctx.clip()}vapDraw();ctx.restore()}
-    // particules : vitesse régulière sur tout le trajet, visibles seulement derrière le front
-    if(S.b>.03)for(let i=0;i<46;i++){const l=((S.ph*.1+i/46)%1)*(VLT-(wOn?48:0)),p=along(VPT,VL,l),o=dens(l+20)*Math.min(1,l/40,(VLT-(wOn?48:0)-l)/60)*Math.min(1,S.b*2);if(o<.03)continue;ctx.fillStyle='rgba(112,52,180,'+(.5*o).toFixed(3)+')';ctx.beginPath();ctx.arc(p[0]+(hash(i)-.5)*9,p[1]+(hash(i+9)-.5)*9,2.1,0,TAU);ctx.fill()}
     if(!wOn&&S.L>LVO-70&&S.b>.03)for(let i=0;i<9;i++){const u=(S.ph*.4+i/9)%1;ctx.fillStyle='rgba(140,82,205,'+.3*(1-u)+')';ctx.beginPath();ctx.arc(FX+Math.sin(i*3+u*3)*10*u,8-u*8,4+7*u,0,TAU);ctx.fill()}
     ctx.restore()}
   // cartouche et pelures, puis liquide
@@ -465,7 +466,7 @@ function obsText(){const s=SV[SVI],L=[],X=$('oX').checked,pc=v=>fmt(100*v,0)+' %
 function panel(){if(ELEVE)return;{const T=$('sT');T.max=(S.snap.length-1)*SNAPDT;if(!TDRAG)T.value=Math.round(S.t/SNAPDT)*SNAPDT;$('vT').textContent=mmss(S.t)}setH('obs',obsText());if($('oQ').checked){const p=v=>fmt(100*v,0)+' %';setH('tq','<tr><th></th><th>pelures</th><th>extracteur</th><th>ballon</th></tr>'+SP.map(k=>'<tr><td>'+SPN[k]+'</td><td>'+p(S.ms[k])+'</td><td>'+(S.ev?'—':p(S.mc[k]))+'</td><td><b>'+p(S.mb[k])+'</b></td></tr>').join(''))}ui()}
 
 /* ---------- Boucle ---------- */
-function advance(rs){const sp=SPEED*(FF?8:1);S.ph+=rs*(SPEED<30?.6:1);if(S.ev){S.Vb=Math.max(0,S.Vb-S.ev*rs/6);return}
+function advance(rs){const sp=SPEED*(FF?8:1);S.vp+=rs*Math.min(1,S.b*1.3)*(SPEED<30?.6:1);S.ph+=rs*(SPEED<30?.6:1);if(S.ev){S.Vb=Math.max(0,S.Vb-S.ev*rs/6);return}
   let d=rs*sp;while(d>1e-9){const h=Math.min(.5,d);step(h);d-=h}}
 let last=performance.now(),lastP=0,lastE=0;
 function loop(now){now=now||performance.now();const fs=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
