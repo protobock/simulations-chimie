@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extracteur de Soxhlet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même langage visuel que les autres simulations : blanc, encre bleu-nuit, accent magenta, IBM Plex Sans. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--mute:#5b6b76;--line:#d9e1e6;--panel:#f3f6f8;--acc:#c2185b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-size:15px;color:var(--ink);min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:20px;height:20px;border:1.5px solid #8a99a6;border-radius:4px;background:#fff;cursor:pointer}
+input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,#3d6a96;border-color:#3d6a96}
+input[type=range]{width:100%;margin:2px 0;accent-color:#3d6a96;height:26px;cursor:pointer}
+input[type=range]:disabled{opacity:.45;cursor:default}
+
+.app{display:grid;grid-template-columns:clamp(290px,24vw,360px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:100vh;height:100dvh;padding:10px max(1.5vw,10px)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.2vw,30px);line-height:1.1;margin:0 12px 0 0}
+.tabs{display:flex;margin-right:auto}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0;border-left:none}
+.tabs button.on{background:#f6d0de;border-color:#c2185b}
+.top .ver{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px}
+.top button{min-height:36px;border-radius:10px;font-size:14.5px}
+.seg{display:flex}.seg button{border-radius:0;font-weight:600;min-height:34px;font-size:14px;padding:0 9px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:none}
+.seg button.on,.grid2 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 button{min-height:34px;font-size:13.5px;padding:2px 6px;line-height:1.2}
+
+.side{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.c-ac{border-left:5px solid #c2185b;background:#fdf2f6}
+.c-ob{border-left:5px solid #d98a00;background:#fff8e6}
+.c-mo{border-left:5px solid #2b7bd6;background:#f1f7fe}
+.row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:3px 0;cursor:pointer}
+.sl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;margin-top:4px}
+.sl b{font-variant-numeric:tabular-nums}
+.sub{font-weight:700;font-size:14px;margin:6px 0 2px}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
+.cnt{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;color:#3d4a55;font-variant-numeric:tabular-nums}
+.cnt b{text-align:right;color:var(--ink)}
+#obs{margin:6px 0 0;font-size:14.5px;line-height:1.36}
+#obs b{color:#7a4a00}
+.pf{margin:0;font-size:14px;line-height:1.4}
+.ftab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ftab th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:0 4px 2px 0}
+.ftab td{padding:1px 4px 1px 0;border-top:1px solid #d7e3ef}
+.ftab td:not(:first-child),.ftab th:not(:first-child){text-align:right}
+.ftab tr.cur td{font-weight:700}
+
+.stagew{position:relative;min-height:0;border:2px solid #aebac3;border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.optbar{display:flex;gap:6px 11px;flex-wrap:wrap;align-items:center;padding:5px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.optbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.optbar .spd{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.cvw{flex:1;min-height:0;position:relative}
+.cvg{height:31%;min-height:130px;position:relative;border-top:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top button.on{background:#f6d0de;border-color:#c2185b}
+/* vue élève : réglages, options et boutons masqués, rien de cliquable */
+.eleve .c-ac,.eleve .optbar,.eleve .top button,.eleve .tabs,.eleve #ver{display:none!important}
+.eleve .side,.eleve .stagew{pointer-events:none}
+.elv{display:none}.eleve .elv{display:block}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:clamp(22px,2.3vw,34px);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eptr{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff1f3d;box-shadow:0 0 0 4px rgba(255,31,61,.3),0 0 16px 6px rgba(255,31,61,.55);pointer-events:none}
+#belfs{position:fixed;right:10px;bottom:10px;z-index:50;background:#f6d0de;border-color:#c2185b;font-weight:600}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:auto}.stagew{height:85vh}.cr{flex-wrap:wrap}}
+/* écriture à la main (reprise du titrage 2.0.0) */
+#ink{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:55;pointer-events:none;touch-action:none}#ink.on{pointer-events:auto;cursor:crosshair}
+#inkb{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:62;display:flex;gap:5px;align-items:center;padding:5px 8px;background:#fff;border:2px solid #2b4f73;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#inkb[hidden]{display:none}#inkb.bas{top:auto;bottom:6px}
+#inkb button{min-height:40px;padding:0 10px;font-size:15px;white-space:nowrap}#inkb [data-c]:not([data-c="-1"]){width:40px;padding:0;background:var(--k);border:3px solid #fff;box-shadow:0 0 0 1px #aebac3}
+#inkb [data-c]:not([data-c="-1"]).sel{box-shadow:0 0 0 3px #13212b}#inkb .sel{background:#dbe6f1;font-weight:700;border-color:#2b4f73}#inkb .inkl{font-size:20px;color:#2b4f73;padding:0 2px}
+#inkb button:disabled{opacity:.4;cursor:default}.top #bink.on{background:#2b4f73;color:#fff;border-color:#2b4f73;font-weight:700}#binkx[hidden]{display:none}
+.eleve #bink,.eleve #binkx,.eleve #inkb{display:none!important}
+.grid2 button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.grid5 button{min-height:34px;font-size:14.5px;padding:0 2px;font-weight:600}
+.grid5 button.on{background:#f6d0de;border-color:#c2185b}
+.grid5 button.no{opacity:.35;cursor:not-allowed}
+#salt{margin:6px 0 2px;font-size:14px;line-height:1.35}
+#salt b{font-size:16px}
+.big{display:flex;gap:6px;margin-top:8px}.big button{flex:1;min-height:46px;font-size:16.5px;font-weight:700;border-width:2px;border-radius:10px}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#bstir{background:#fff;}.big.b2 button{min-height:40px;font-size:15px;border-width:1.5px;background:#fff;color:#13212b;border-color:#8a99a6}
+#bstir{background:#fff;border-color:#2b4f73;color:#2b4f73}#bstir.on{background:#2b4f73;color:#fff}
+.btns{display:flex;gap:6px;margin-top:6px}.btns button{flex:1;font-size:14px}
+#bag.on{background:#dbe6f1;border-color:#2b4f73}
+.optbar button.mini{min-height:28px;padding:0 8px;font-size:13px}
+.cvw canvas{cursor:default}
+.eleve .side{display:none}.eleve .app{grid-template-columns:minmax(0,1fr)!important}
+/* Disposition commune : options en haut (interrupteurs), commandes en tête du volet de gauche */
+.optbar{gap:6px 6px;padding:6px 10px}
+.tg{position:relative;display:inline-flex;cursor:pointer}.tg input,.ct input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tg span{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px 0 7px;border:1.5px solid #c3ced7;border-radius:999px;background:#fff;color:#3d4a55;font-size:13.5px;white-space:nowrap;user-select:none}
+.tg span:before{content:"";flex:none;width:26px;height:15px;border-radius:8px;background:#c3ced7;box-shadow:inset 0 0 0 0 #fff;transition:background .12s}
+.tg span:after{content:"";position:absolute;left:10px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;transition:left .12s}
+.tg input:checked+span{background:#e3edf7;border-color:#2b4f73;color:#13212b;font-weight:600}
+.tg input:checked+span:before{background:#2b4f73}.tg input:checked+span:after{left:22px}
+.tg input:focus-visible+span,.ct input:focus-visible+span{outline:2px solid #2b7bd6;outline-offset:2px}
+.cmd{border-left:5px solid #2b4f73;background:#f2f6fa}
+.cr{display:flex;gap:6px;align-items:center;margin-top:6px}.cr:first-of-type{margin-top:2px}
+.cr>button,.cr>.ct{flex:1}
+.cmd button,.ct span{min-height:38px;padding:2px 6px;border:1.5px solid #8a99a6;border-radius:10px;background:#fff;color:#13212b;font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap}
+.cmd .cbig{flex:1.5;min-height:46px;font-size:16.5px;border-width:2px}
+.cl{font-size:13px;color:var(--mute);font-weight:600}
+.cseg{display:flex;flex:1}.cseg button{flex:1;min-height:32px;border-radius:0;font-size:14px}.cseg button+button{border-left:none}
+.cseg button:first-child{border-radius:8px 0 0 8px}.cseg button:last-child{border-radius:0 8px 8px 0}.cseg button.on{background:#f6d0de;border-color:#c2185b}
+.ct{display:block;cursor:pointer;position:relative}.ct span{display:flex;align-items:center;justify-content:center;user-select:none}
+.ct input:checked+span{background:#2b4f73;border-color:#2b4f73;color:#fff}
+.cmd button:disabled{opacity:.4;cursor:default}
+.eleve .cmd{display:none!important}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.grid3 button{min-height:40px;font-size:13.5px;padding:2px 4px;line-height:1.15;font-weight:600}
+.grid3 button small,.grid2 button small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+.grid3 button.on{background:#f6d0de;border-color:#c2185b}
+.grid2 button{font-weight:600}
+#bstir.on{background:#2b4f73;color:#fff;border-color:#2b4f73}
+#bplay{background:#e3f4e6;border-color:#2e7d32;color:#1b5e20}#bplay.on{background:#fff3d6;border-color:#c77700;color:#7a4a00}
+#obs i{color:#2b4f73;font-style:normal;font-weight:600}
+#cmas[hidden],#csol[hidden]{display:none}
+.zo{display:none}.tabg .zo{display:inline-flex}
+.ftab td:first-child{text-align:left}
+#bon.on{background:#fde3d8;border-color:#c0392b;color:#8a1c10}#bff.on{background:#f6d0de;border-color:#c2185b}
+.tgr{margin-top:4px}.c-ac .grid2 button{min-height:44px}
+</style>
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="inkb" hidden role="toolbar" aria-label="Écriture à la main"><span class="inkl">✎</span>
+<button data-c="0" style="--k:#d0021b" title="Rouge"></button><button data-c="1" style="--k:#1f5fd1" title="Bleu"></button><button data-c="2" style="--k:#13212b" title="Noir"></button><button data-c="3" style="--k:#118a3c" title="Vert"></button>
+<button data-w="0" class="iw" title="Trait fin">fin</button><button data-w="1" class="iw" title="Trait épais">épais</button>
+<button data-c="-1" title="Gomme : effacer les traits touchés">⌫ Gomme</button><button id="inku" title="Annuler le dernier trait">↶</button><button id="inkx" title="Tout effacer">✕ Tout</button>
+<button id="inkmv" title="Déplacer cette barre en haut / en bas">⇅</button><button id="inkok" class="on" title="Revenir à la simulation (les traits restent ; Échap)">✓ Terminer</button></div>
+<div id="eptr" hidden></div>
+<button id="belfs" hidden>⛶ Plein écran (cliquer)</button>
+<main class="app" id="app">
+<div class="top">
+  <h1>Extracteur de Soxhlet<span class="ver" id="ver"></span></h1>
+  <span style="margin-right:auto"></span>
+  <button id="bink" title="Écrire ou dessiner à la main (stylet, doigt ou souris) par-dessus la simulation ; les traits suivent le contenu quelle que soit la taille de l'écran, et s'affichent aussi dans la vue élève">✎ Écrire</button>
+  <button id="binkx" hidden title="Effacer tout ce qui a été écrit à la main">✕ Effacer l'écriture</button>
+  <button id="bel" title="Ouvre une 2e fenêtre à mettre sur le projecteur : elle montre la simulation sans réglages et suit tout ce que vous faites ici">Vue élève ↗</button>
+  <button id="belp" hidden title="Mettre la fenêtre élève en plein écran (sur le projecteur si possible)">⛶ Plein écran élève</button>
+  <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
+  <button id="bfs">⛶ Plein écran</button>
+</div>
+
+<div class="side">
+  <section class="card cmd" aria-label="Commandes">
+    <h2>Commandes</h2>
+    <div class="cr"><button id="bplay" class="cbig" title="Mettre en pause ou reprendre l'animation">⏸ Pause</button><button id="bstep" title="Avancer d'une image, en pause">▶| 1 image</button></div>
+    <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="10">10 s</button><button data-s="30" class="on">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></span></div>
+    <div class="cr"><button id="bon" title="Allumer ou éteindre le chauffe-ballon (aussi sur la scène)">🔥 Chauffer</button><button id="bff" title="Avancer rapidement jusqu'au début du prochain siphonnage">⏭ Siphonnage</button></div>
+    <div class="cr"><button id="bev" title="Enlever l'extracteur et évaporer le solvant du ballon sous pression réduite (temps accéléré)">♨ Évaporer le solvant</button></div>
+    <div class="cr"><button id="breset" title="Recommencer avec des pelures et du solvant neufs">↺ Recommencer</button></div>
+  </section>
+  <section class="card c-ac">
+    <h2>Solvant (250 mL)</h2>
+    <div class="grid2" id="gv"></div>
+    <p class="hint">Changer de solvant recommence l'expérience.</p>
+    <div class="sl"><span>Puissance du chauffage</span><b id="vP"></b></div>
+    <input type="range" id="sP" min="50" max="200" step="10" aria-label="Puissance du chauffage">
+    <label class="tg tgr"><input type="checkbox" id="oW" checked><span>Eau de refroidissement</span></label>
+  </section>
+  <section class="card c-ob">
+    <h2>Observations</h2>
+    <p id="obs"></p>
+  </section>
+  <section class="card c-mo" id="cq" hidden>
+    <h2>Où sont les substances ?</h2>
+    <table class="ftab" id="tq"></table>
+    <p class="hint">En % de la quantité contenue dans les pelures au départ. Modèle illustratif*.</p>
+  </section>
+</div>
+
+<div class="stagew">
+  <div class="optbar">
+    <label class="tg"><input type="checkbox" id="oLb" checked><span>Étiquettes</span></label>
+    <label class="tg"><input type="checkbox" id="oT" checked><span>Températures</span></label>
+    <label class="tg"><input type="checkbox" id="oE" checked><span>Étapes</span></label>
+    <label class="tg"><input type="checkbox" id="oF" checked><span>Flèches</span></label>
+    <label class="tg"><input type="checkbox" id="oQ"><span>Quantités</span></label>
+    <label class="tg" title="Pourcentage extrait dans le ballon après chaque siphonnage, comparé à une macération unique"><input type="checkbox" id="oG"><span>Graphique</span></label>
+    <label class="tg"><input type="checkbox" id="oX"><span>Explications</span></label>
+  </div>
+  <div class="cvw"><canvas id="sc"></canvas></div>
+</div>
+</main>
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
+const VERSION='1.0.0'; // à incrémenter à chaque commit sur dev
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,TAMB=20;
+const W=1120,H=752,FX=440,FY=610,FR=76;      // monde ; FX : axe du montage ; ballon (centre FY, rayon FR)
+
+/* ---------- Données (toutes hors tables de l'école : *, voir docs/soxhlet/contexte.md) ---------- */
+// Teb (°C), rho (g/mL), cp (J/g/K), Hv (J/g) ; P0 : puissance par défaut (W)
+// Rv (mL) : partage pelures / solvant à l'équilibre : part restant dans les pelures = Rv/(Rv+V) ; ar = arômes, co = colorants (valeurs illustratives)
+const SV=[
+ {n:'éthanol',de:"d'éthanol",f:'C₂H₅OH',Teb:78.3,rho:0.789,cp:2.44,Hv:841,P0:120,Rv:{ar:40,co:95}},
+ {n:'cyclohexane',de:'de cyclohexane',f:'C₆H₁₂',Teb:80.7,rho:0.779,cp:1.84,Hv:356,P0:70,Rv:{ar:30,co:45}}];
+const SP=['ar','co'],SPN={ar:'arômes',co:'colorants'};
+const VF=500,VB0=250,VS=60,VR=5.2;   // mL : ballon, solvant au départ, volume qui amorce le siphon, volume qui reste sous la sortie du siphon
+const KD=1/110;                      // vitesse de passage des pelures vers le solvant (1/s, illustratif)
+let SVI=0,SPEED=30,STEP=0,PAUSE=false,FF=false,S;
+function reset(){const s=SV[SVI];FF=false;S={t:0,ph:0,on:false,P:0,Pc:s.P0,T:TAMB,Tc:TAMB,Vb:VB0,Vc:0,f:0,si:false,n:0,D:0,b:0,lost:0,ev:0,dry:false,
+  ms:{ar:1,co:1},mc:{ar:0,co:0},mb:{ar:0,co:0},hist:[{n:0,ar:0,co:0}]};if($('sP')){$('sP').value=s.P0;ui();panel()}}
+function step(dt){const s=SV[SVI];S.t+=dt;
+  if(S.ev)return;
+  if(S.Vb<60&&S.on){S.on=false;S.dry=true}
+  S.P+=((S.on?S.Pc:0)-S.P)*(1-Math.exp(-dt/45));                       // inertie du chauffe-ballon
+  const C=S.Vb*s.rho*s.cp+150,net=S.P-0.35*(S.T-TAMB);let q=0;          // pertes du ballon
+  S.T+=net*dt/C;if(S.T>s.Teb){q=(S.T-s.Teb)*C/dt;S.T=s.Teb}
+  S.b+=((q>0?clamp(q/60,0.15,1):0)-S.b)*(1-Math.exp(-dt/12));
+  // la vapeur chauffe d'abord le verre du bras latéral et le haut de l'extracteur (front f), puis se condense dans le réfrigérant
+  let D=0;if(q>0){if(S.f<1){S.f=Math.min(1,S.f+q*dt/9000)}else D=q/(s.Hv*s.rho)}else S.f=Math.max(0,S.f-dt/(S.P>20?900:240));
+  S.D+=(D-S.D)*(1-Math.exp(-dt/10));
+  if(D>0){const v=Math.min(S.Vb,D*dt);S.Vb-=v;if($('oW').checked)S.Vc+=v;else S.lost+=v}
+  S.Tc+=((S.f>=1||q>0&&S.f>.6?s.Teb-18:TAMB)-S.Tc)*(1-Math.exp(-dt/(S.f>=1?200:900)));
+  // extraction : retour vers l'équilibre de partage entre pelures et solvant de l'extracteur
+  if(S.Vc>0.5){const wet=clamp(S.Vc/VS,0.12,1);for(const k of SP){const M=S.ms[k]+S.mc[k],e=M*s.Rv[k]/(s.Rv[k]+S.Vc);S.ms[k]+=(e-S.ms[k])*(1-Math.exp(-KD*wet*dt));S.mc[k]=M-S.ms[k]}}
+  // siphon : amorcé quand le niveau atteint le coude, désamorcé quand l'air entre
+  if(!S.si&&S.Vc>=VS){S.si=true;S.n++;FF=false}
+  if(S.si){const v=Math.min(S.Vc-VR,0.8*dt),r=v/S.Vc,Cb=S.Vb*s.rho*s.cp+150,cv1=v*s.rho*s.cp;
+    for(const k of SP){const m=S.mc[k]*r;S.mc[k]-=m;S.mb[k]+=m}
+    S.T=(S.T*Cb+S.Tc*cv1)/(Cb+cv1);S.Vc-=v;S.Vb+=v;
+    if(S.Vc<=VR+0.02){S.si=false;S.hist.push({n:S.n,ar:S.mb.ar,co:S.mb.co})}}}
+// étapes en cours (numéros affichés)
+function active(){if(S.ev)return [];const a=[];if(S.b>0.03)a.push(1);if(S.f>0.02&&S.b>0.03)a.push(2);if(S.D>0.005&&$('oW').checked)a.push(3);
+  if(S.Vc>0.5&&!S.si)a.push(4);if(S.si)a.push(5);return a}
+const mac=k=>VB0/(VB0+SV[SVI].Rv[k]);   // macération unique dans tout le solvant, à l'équilibre
+
+/* ---------- Dessin ---------- */
+const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0;
+if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){if(Array.isArray(r))r=r[0];this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+function resize(){const d=window.devicePixelRatio||1,r=cv.parentNode.getBoundingClientRect();
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=cv.height-H*K}
+function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||15)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#13212b';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+const GLS='#5f7a8a',GLIN='#f3f8fb',VAPC='#e07b00',CONDC='#2b8a3e',LIQC='#1c5fae';
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function box(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function poly(P,r){ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++)ctx.arcTo(P[i][0],P[i][1],P[i+1][0],P[i+1][1],r);const e=P[P.length-1];ctx.lineTo(e[0],e[1])}
+function line(P,w,c,r){poly(P,r||0);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.lineCap='butt';ctx.lineJoin='round';ctx.stroke()}
+function arrow(x1,y1,x2,y2,c,w){w=w||3;const a=Math.atan2(y2-y1,x2-x1),h=w*3.6;ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));ctx.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));ctx.fill()}
+// couleur d'une solution : c = part des colorants par mL
+function col(c,al){const t=[2,22,165].map(e=>Math.pow(10,-e*c)),b=[214,233,246];const m=1-t[2];
+  return 'rgba('+[0,1,2].map(i=>Math.round((b[i]+(([255,240,235][i])-b[i])*Math.min(1,m*1.6))*t[i])).join(',')+','+((al||0.62)+0.25*m).toFixed(3)+')'}
+const cB=()=>S.mb.co/Math.max(8,S.Vb),cC=()=>S.mc.co/Math.max(3,S.Vc);
+function capH(fr){let lo=0,hi=2;for(let i=0;i<26;i++){const h=(lo+hi)/2;if(h*h*(3-h)/4<fr)lo=h;else hi=h}return(lo+hi)/2}
+const surf=()=>FY+FR-capH(clamp(S.Vb/VF,0,.95))*FR;
+// géométrie de l'extracteur (d'après le schéma de Pascal : bras de vapeur à gauche, siphon à droite)
+const CT=226,CB=432,CH=41,ARX=FX-112,ARY=250,ARB=494,SY=290,SX1=FX+70,SX2=FX+96,SO=418,SB=464,TW=12;
+const yC=V=>CB-2-V*2.34;       // niveau du liquide dans l'extracteur (60 mL → coude du siphon)
+const ARM=[[FX,ARB],[ARX,ARB],[ARX,ARY],[FX-CH+6,ARY]],SIP=[[FX+CH-4,SO],[SX1,SO],[SX1,SY],[SX2,SY],[SX2,SB],[FX,SB]];
+// chemin de la vapeur, paramétré par sa longueur
+const VPT=[[FX,540],[FX,ARB],[ARX,ARB],[ARX,ARY],[FX-24,ARY],[FX,232],[FX,120]];
+const VL=VPT.slice(1).map((p,i)=>Math.hypot(p[0]-VPT[i][0],p[1]-VPT[i][1])),VLT=VL.reduce((a,b)=>a+b,0);
+function along(P,Ls,u){let d=u;for(let i=0;i<Ls.length;i++){if(d<=Ls[i]||i===Ls.length-1){const t=Math.min(1,d/Ls[i]);return [P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t]}d-=Ls[i]}}
+// pelures : lamelles courbes au hasard (tirage fixe)
+const PEEL=[];for(let i=0;i<44;i++)PEEL.push({x:FX+(hash(i)-.5)*40,y:312+(i/44)*102+hash(i+90)*8,a:(hash(i+200)-.5)*2.6,l:10+hash(i+300)*7,k:(hash(i+400)-.5)*10});
+function peels(){const f=S.ms.co,A=[246,196,18],B=[236,224,184],c='rgb('+A.map((a,i)=>Math.round(B[i]+(a-B[i])*f)).join(',')+')';ctx.lineCap='round';
+  for(const p of PEEL){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.beginPath();ctx.moveTo(-p.l,1.8);ctx.quadraticCurveTo(0,p.k+1.8,p.l,1.8);ctx.strokeStyle='#fbf6e2';ctx.lineWidth=6;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-p.l,0);ctx.quadraticCurveTo(0,p.k,p.l,0);ctx.strokeStyle='rgba(150,115,20,.55)';ctx.lineWidth=5.4;ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=4.2;ctx.stroke();ctx.restore()}}
+function thimble(){ctx.beginPath();ctx.moveTo(FX-29,266);ctx.lineTo(FX-29,396);ctx.arc(FX,396,29,Math.PI,0,true);ctx.lineTo(FX+29,266)}
+function drop(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.beginPath();ctx.moveTo(x-r*.85,y-r*.5);ctx.lineTo(x,y-r*2.2);ctx.lineTo(x+r*.85,y-r*.5);ctx.fill()}
+function disp(x,y,w,title,val,c,to){ctx.strokeStyle='#13212b';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+w,y+23);ctx.lineTo(to[0],to[1]);ctx.stroke();ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(to[0],to[1],2.6,0,TAU);ctx.fill();
+  box(x,y,w,47,7);ctx.fill();ctx.fillStyle=c;ctx.fillRect(x,y+5,5,37);txt(title,x+13,y+17,{s:13,c:'#c4d0d8'});txt(val,x+w-9,y+38,{a:'right',s:19,b:1,c:'#fff'})}
+function lab(s,x,y,to,a){ctx.strokeStyle='#13212b';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(a==='right'?x+5:x-5,y-5);ctx.lineTo(to[0],to[1]);ctx.stroke();ctx.fillStyle='#13212b';ctx.beginPath();ctx.arc(to[0],to[1],2.6,0,TAU);ctx.fill();txt(s,x,y,{a:a||'left',b:1,s:15.5})}
+const HB={x:FX-96,y:700,w:86,h:30};   // bouton marche / arrêt sur le chauffe-ballon
+function heater(){const u=clamp(S.P/200,0,1);ctx.fillStyle='#e6ecef';ctx.fillRect(0,742,W,10);
+  const g=ctx.createLinearGradient(0,FY,0,742);g.addColorStop(0,'#5a6670');g.addColorStop(1,'#3a434b');ctx.fillStyle=g;box(FX-112,FY+18,224,724-FY,12);ctx.fill();
+  ctx.fillStyle='#2a3238';ctx.beginPath();ctx.ellipse(FX,FY+20,100,12,0,0,TAU);ctx.fill();ctx.fillStyle='#6b7680';ctx.beginPath();ctx.arc(FX,FY,FR+8,.08*Math.PI,.92*Math.PI);ctx.closePath();ctx.fill();
+  if(u>.02){ctx.fillStyle='rgba(255,'+Math.round(130-50*u)+',40,'+(.25+.65*u)+')';ctx.beginPath();ctx.arc(FX,FY,FR+7,.1*Math.PI,.9*Math.PI);ctx.arc(FX,FY,FR,.9*Math.PI,.1*Math.PI,true);ctx.fill()}
+  if(S.ev)return;
+  box(HB.x,HB.y,HB.w,HB.h,15);ctx.fillStyle=S.on?'#2f9e44':'#8a969e';ctx.fill();txt(S.on?'ON':'OFF',HB.x+HB.w/2,HB.y+21,{a:'center',b:1,s:16,c:'#fff'});
+  txt(Math.round(S.Pc)+' W',FX+50,HB.y+21,{a:'center',b:1,s:16,c:S.on?'#ffd0c4':'#c9d3da'})}
+function flask(){const ys=surf(),c=cB();
+  const neck=()=>{ctx.beginPath();ctx.rect(FX-19,520,38,30);ctx.save();ctx.translate(FX,FY);ctx.rotate(-Math.PI/4*1.05);ctx.rect(-15,-FR-26,30,36);ctx.restore()};
+  ctx.strokeStyle=GLS;ctx.lineWidth=5;neck();ctx.stroke();ctx.beginPath();ctx.arc(FX,FY,FR,0,TAU);ctx.stroke();ctx.fillStyle=GLIN;neck();ctx.fill();ctx.beginPath();ctx.arc(FX,FY,FR,0,TAU);ctx.fill();
+  // bouchon du col latéral
+  ctx.save();ctx.translate(FX,FY);ctx.rotate(-Math.PI/4*1.05);ctx.fillStyle='#8fa0ab';ctx.strokeStyle=GLS;ctx.lineWidth=1.5;box(-18,-FR-34,36,11,3);ctx.fill();ctx.stroke();box(-13,-FR-48,26,14,4);ctx.fill();ctx.stroke();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.arc(FX,FY,FR-1,0,TAU);ctx.clip();
+  if(!S.ev&&S.b>.02){const a=.2*Math.min(1,S.b+S.f);ctx.fillStyle='rgba(224,123,0,'+a+')';ctx.fillRect(FX-FR,FY-FR,2*FR,ys-FY+FR)}
+  if(S.Vb>.5){ctx.fillStyle=col(c,.7);ctx.fillRect(FX-FR,ys,2*FR,FR*2);ctx.strokeStyle='rgba(50,80,100,.6)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(FX-FR,ys);ctx.lineTo(FX+FR,ys);ctx.stroke()}
+  if(S.ev&&S.Vb<30){const m=S.mb.co;ctx.fillStyle='rgba(226,150,10,'+(.25+.7*m)*(1-S.Vb/30)+')';ctx.beginPath();ctx.arc(FX,FY,FR,0,TAU);ctx.clip();ctx.fillRect(FX-FR,FY+FR-4-9*(S.mb.ar+m)/2,2*FR,20)}
+  // bulles
+  const b=S.ev?(S.Vb>1?.6:0):S.b;if(b>.02){const n=Math.round(6+22*b);for(let i=0;i<n;i++){const u=(S.ph*(.55+.5*hash(i))+hash(i+50))%1,y=FY+FR-6-(FY+FR-6-ys)*u,x=FX+(hash(i+20)-.5)*70*(.6+.4*u)+Math.sin(u*9+i)*2;
+    ctx.beginPath();ctx.arc(x,y,1.6+4*u*(.5+hash(i+7)*.6),0,TAU);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();ctx.strokeStyle='rgba(70,100,120,.6)';ctx.lineWidth=1;ctx.stroke()}}
+  // retour du siphon : jet jusqu'à la surface
+  if(S.si){ctx.fillStyle=col(cC(),.8);ctx.fillRect(FX+3,530,5,ys-530)}
+  ctx.restore();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(FX-46,FY-28,7,20,.6,0,TAU);ctx.fill()}
+function extractor(){const wOn=$('oW').checked,yl=yC(S.Vc),cc=cC(),lc=col(cc,.66);
+  // réfrigérant droit : manchon d'eau, tube intérieur ouvert en haut
+  ctx.strokeStyle=GLS;ctx.lineWidth=2.4;const wg=ctx.createLinearGradient(0,190,0,24);wg.addColorStop(0,wOn?'rgba(90,160,225,.6)':'#f4f7f9');wg.addColorStop(1,wOn?(S.D>.01?'rgba(245,190,150,.65)':'rgba(120,180,230,.5)'):'#f4f7f9');
+  for(const [y,sd] of [[168,-1],[42,1]]){ctx.fillStyle=wOn?(sd<0?'#9cc6ec':S.D>.01?'#f3cbb0':'#b4d4ef'):'#f4f7f9';ctx.beginPath();ctx.rect(sd<0?FX-52:FX+27,y-5,25,10);ctx.fill();ctx.stroke()}
+  box(FX-29,22,58,170,13);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle=wg;ctx.fill();ctx.stroke();
+  // passe 1 : contours ; passe 2 : intérieurs (les raccords restent ouverts)
+  const cham=()=>box(FX-CH,CT,2*CH,CB-CT,20);
+  line(ARM,20,GLS,16);line(SIP,13,GLS,12);ctx.fillStyle=ctx.strokeStyle=GLS;ctx.lineWidth=5;ctx.fillRect(FX-TW-2.5,CB,2*TW+5,96);cham();ctx.stroke();ctx.fillRect(FX-13.5,10,27,CT-4);
+  ctx.fillStyle=GLIN;cham();ctx.fill();ctx.fillRect(FX-11,8,22,CT-2);line(ARM,15,GLIN,16);line(SIP,8,GLIN,12);ctx.fillRect(FX-TW,CB+2,2*TW,96);
+  ctx.fillStyle=GLS;ctx.fillRect(FX-TW-3,CB-2,2*TW+6,2.8);             // fond fermé de l'extracteur
+  // vapeur : du ballon au réfrigérant
+  if(S.f>.01&&S.P>5){const L=S.f*VLT*(wOn?1:1.16),a=.12+.2*Math.min(1,S.b);ctx.save();
+    const Q=[VPT[0]];let d=L;for(let i=0;i<VL.length&&d>0;i++){const t=Math.min(1,d/VL[i]);Q.push([VPT[i][0]+(VPT[i+1][0]-VPT[i][0])*t,VPT[i][1]+(VPT[i+1][1]-VPT[i][1])*t]);d-=VL[i]}
+    line(Q,14,'rgba(224,123,0,'+a+')',14);
+    if(S.f>.8){const e=clamp((S.f-.8)*5,0,1);ctx.save();cham();ctx.clip();ctx.fillStyle='rgba(224,123,0,'+a*.6*e+')';ctx.fillRect(FX-CH,CT,2*CH,Math.min(yl,CB)-CT);ctx.restore()}
+    if(S.b>.03)for(let i=0;i<34;i++){const p=along(VPT,VL,((S.ph*.13+i/34)%1)*L);ctx.fillStyle='rgba(214,110,0,.5)';ctx.beginPath();ctx.arc(p[0]+(hash(i)-.5)*9,p[1]+(hash(i+9)-.5)*9,2.1,0,TAU);ctx.fill()}
+    if(!wOn&&S.f>=1&&S.b>.03)for(let i=0;i<9;i++){const u=(S.ph*.4+i/9)%1;ctx.fillStyle='rgba(224,123,0,'+.3*(1-u)+')';ctx.beginPath();ctx.arc(FX+Math.sin(i*3+u*3)*10*u,8-u*8,4+7*u,0,TAU);ctx.fill()}
+    ctx.restore()}
+  // cartouche et pelures, puis liquide
+  thimble();ctx.fillStyle='rgba(255,253,246,.9)';ctx.fill();ctx.save();thimble();ctx.clip();peels();ctx.restore();
+  if(S.Vc>.3){ctx.save();cham();ctx.clip();ctx.fillStyle=lc.replace(/[\d.]+\)$/,m=>(parseFloat(m)*.72).toFixed(3)+')');ctx.fillRect(FX-CH,yl,2*CH,CB-yl);ctx.strokeStyle='rgba(50,80,100,.65)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(FX-CH,yl);ctx.lineTo(FX+CH,yl);ctx.stroke();ctx.restore()}
+  thimble();ctx.strokeStyle='#a9875a';ctx.lineWidth=2.6;ctx.setLineDash([5,2.5]);ctx.stroke();ctx.setLineDash([]);
+  // liquide dans le siphon : même niveau que dans l'extracteur (vases communicants), plein pendant le siphonnage
+  if(S.si){line([[FX+CH+1,SO]].concat(SIP.slice(1,5),[[FX+5,SB]]),8,lc,12);ctx.fillStyle=lc;ctx.fillRect(FX+2,SB-4,6,70);
+    ctx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<7;i++){const P=SIP.slice(1),Ls=P.slice(1).map((p,j)=>Math.hypot(p[0]-P[j][0],p[1]-P[j][1])),p=along(P,Ls,((S.ph*.45+i/7)%1)*Ls.reduce((a,b)=>a+b));ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,TAU);ctx.fill()}}
+  else if(yl<SO+4)line(yl<SO-12?[[FX+CH+1,SO],[SX1,SO],[SX1,yl]]:[[FX+CH+1,SO],[SX1+4,SO]],8,lc,12);
+  // condensation : gouttes sur la paroi du réfrigérant puis chute sur les pelures
+  if(S.D>.005&&wOn){const dc='#3f8fd2',n=Math.round(5+30*Math.min(.3,S.D));for(let i=0;i<n;i++){const u=(S.ph*.22+hash(i+60))%1,y=60+u*145;ctx.fillStyle=dc;ctx.beginPath();ctx.ellipse(FX+(i%2?8.6:-8.6),y,1.9,3,0,0,TAU);ctx.fill()}
+    const yb=Math.min(yl,304),m=S.D>.15?3:2;for(let i=0;i<m;i++){const u=(S.ph*1.1+i/m)%1;drop(FX+(i-1)*3,214+(yb-214)*u*u,3.1,dc)}}
+  // rodages
+  ctx.strokeStyle=GLS;ctx.lineWidth=1.6;for(const [y,w] of [[8,30],[200,38],[522,40]]){box(FX-w/2,y-5,w,11,4);ctx.fillStyle='rgba(208,220,228,.88)';ctx.fill();ctx.stroke()}
+  if($('oF').checked){if(S.f>.3&&S.b>.03)arrow(ARX-20,430,ARX-20,330,VAPC,3.4);if(S.si){arrow(SX1-13,400,SX1-13,325,LIQC,3);arrow(SX2+15,325,SX2+15,425,LIQC,3)}
+    if(wOn){arrow(FX-98,168,FX-60,168,LIQC,3);arrow(FX+60,42,FX+98,42,'#d9480f',3)}}
+}
+const STP=[['Ébullition','le solvant s\'évapore du ballon, seul',VAPC],['Montée de la vapeur','par le bras latéral',VAPC],['Condensation','dans le réfrigérant : solvant pur',CONDC],['Extraction','l\'extracteur se remplit, le solvant dissout',LIQC],['Siphonnage','la solution retourne dans le ballon',LIQC]];
+function badge(n,x,y,on,c){ctx.beginPath();ctx.arc(x,y,12,0,TAU);ctx.fillStyle=on?c:'#fff';ctx.fill();ctx.strokeStyle=on?c:'#9aa8b2';ctx.lineWidth=1.8;ctx.stroke();txt(''+n,x,y+5.3,{a:'center',b:1,s:15,c:on?'#fff':'#6a7883'})}
+function steps(){const A=active(),x=800,y0=16;txt('Siphonnages : '+S.n,x+278,y0+17,{a:'right',s:17,b:1});txt('Un cycle',x,y0+17,{s:17,b:1});
+  STP.forEach((s,i)=>{const y=y0+30+i*43,on=A.includes(i+1);if(on){box(x-6,y,292,40,9);ctx.fillStyle=i<2?'#fdf0dd':i===2?'#e6f4e9':'#e5effa';ctx.fill()}
+    badge(i+1,x+12,y+20,on,s[2]);txt(s[0],x+33,y+17,{b:1,s:15,c:on?'#13212b':'#5b6b76'});txt(s[1],x+33,y+33,{s:12.6,c:on?'#33424d':'#7b8993'})});
+  [[1,FX+FR+20,FY-6],[2,ARX-20,ARY+40],[3,FX-46,96],[4,FX-CH-19,380],[5,SX2+22,SY-4]].forEach(b=>badge(b[0],b[1],b[2],A.includes(b[0]),STP[b[0]-1][2]))}
+function graph(){const x=840,y=$('oE').checked?304:60,w=250,h=230,N=Math.max(8,S.n+1),X=n=>x+n/N*w,Y=v=>y+h-v*h;txt('Extrait dans le ballon (%)',x-32,y-16,{b:1,s:15});
+  ctx.strokeStyle='#dbe3e8';ctx.lineWidth=1;for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(x,Y(i/4));ctx.lineTo(x+w,Y(i/4));ctx.stroke();txt(''+i*25,x-6,Y(i/4)+4,{a:'right',s:12.5,c:'#5b6b76'})}
+  const st=N>16?5:N>10?2:1;for(let n=0;n<=N;n+=st)txt(''+n,X(n),y+h+16,{a:'center',s:12.5,c:'#5b6b76'});txt('nombre de siphonnages',x+w,y+h+32,{a:'right',s:13,c:'#33424d'});
+  ctx.strokeStyle='#13212b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.stroke();
+  const C={ar:'#2f9e44',co:'#e09000'};SP.forEach((k,i)=>{ctx.strokeStyle=C[k];ctx.setLineDash([6,4]);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,Y(mac(k)));ctx.lineTo(x+w,Y(mac(k)));ctx.stroke();ctx.setLineDash([]);
+    ctx.lineWidth=2.6;ctx.beginPath();S.hist.forEach((p,j)=>j?ctx.lineTo(X(p.n),Y(p[k])):ctx.moveTo(X(p.n),Y(p[k])));ctx.stroke();ctx.fillStyle=C[k];S.hist.forEach(p=>{ctx.beginPath();ctx.arc(X(p.n),Y(p[k]),3.6,0,TAU);ctx.fill()});
+    ctx.fillRect(x-32+i*96,y+h+43,16,4);txt(SPN[k],x-11+i*96,y+h+50,{s:13.5,b:1})});
+  txt('- - -  une seule macération dans 250 mL',x-32,y+h+70,{s:13,c:'#33424d'})}
+function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX,OY);const s=SV[SVI],lb=$('oLb').checked;
+  heater();if(!S.ev)extractor();flask();
+  if(S.ev){box(FX-20,515,40,12,4);ctx.fillStyle='#8fa0ab';ctx.fill();txt(S.Vb>1?'Extracteur enlevé : évaporation du solvant…':'Extrait de pelures de citron',FX,440,{a:'center',b:1,s:22});
+    txt(S.Vb>1?'(sous pression réduite, temps accéléré)':'arômes et colorants, sans solvant',FX,466,{a:'center',s:16,c:'#5b6b76'})}
+  else{if($('oE').checked)steps();
+    if($('oT').checked){disp(40,205,142,'vapeur',S.f>=1?fmt(s.Teb,0)+' °C':'—','#e07b00',[ARX-7,262]);disp(40,350,142,'extracteur',S.Vc>.5?fmt(S.Tc,0)+' °C':'—','#1c5fae',[FX-CH+4,405]);disp(40,560,142,'ballon',fmt(S.T,0)+' °C','#c2185b',[FX-FR+14,Math.max(surf()+14,FY+4)])}
+    if(lb){lab('réfrigérant',FX+72,112,[FX+20,107]);txt('eau froide',FX-104,173,{a:'right',s:14,b:1,c:LIQC});txt('eau tiède',FX+104,47,{s:14,b:1,c:'#d9480f'});
+      lab('siphon',SX2+22,345,[SX2,340]);lab('pelures de citron',SX2+22,388,[FX+12,383]);txt('dans une cartouche poreuse',SX2+22,406,{s:13,c:'#33424d'});lab('extracteur',SX2+22,445,[FX+CH-4,427]);
+      txt('vapeur du',ARX-31,332,{a:'right',s:14,b:1,c:VAPC});txt('solvant',ARX-31,349,{a:'right',s:14,b:1,c:VAPC})}}
+  if(lb){lab(S.ev&&S.Vb<1?'extrait':(cB()>2e-4?'solution : ':'')+s.n,FX+122,FY+42,[FX+48,S.ev&&S.Vb<1?FY+FR-6:FY+36]);if(S.Vb>1)txt(fmt(S.Vb,0)+' mL',FX+122,FY+60,{s:13.5,c:'#33424d'});txt('chauffe-ballon',FX+122,720,{b:1,s:15.5})}
+  if($('oG').checked)graph();
+  if(S.dry&&!S.ev)txt('Trop peu de solvant dans le ballon : chauffage coupé',W-16,728,{a:'right',b:1,s:15,c:'#b3261e'})}
+
+/* ---------- Volet ---------- */
+const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
+function ui(){if(ELEVE)return;$('gv').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===SVI));$('vP').textContent=S.Pc+' W';
+  $('bon').textContent=S.on?'■ Arrêter':'🔥 Chauffer';$('bon').classList.toggle('on',S.on);$('bon').disabled=!!S.ev||S.dry;$('sP').disabled=!!S.ev;
+  $('bff').disabled=!!S.ev||S.dry||!$('oW').checked||S.si;$('bff').classList.toggle('on',FF);$('bev').disabled=!!S.ev||S.n<1||S.si;
+  $('bplay').textContent=PAUSE?'▶ Reprendre':'⏸ Pause';$('bplay').classList.toggle('on',!PAUSE);$('cq').hidden=!$('oQ').checked}
+function obsText(){const s=SV[SVI],L=[],X=$('oX').checked,pc=v=>fmt(100*v,0)+' %';
+  if(S.ev){L.push(S.Vb>1?'Le solvant s\'évapore du ballon.':'Il reste un extrait <b>jaune et odorant</b> au fond du ballon.');
+    if(X)L.push('<i>Explication</i> : le solvant bout bien plus bas que les constituants des arômes (limonène : 176 °C*). Une petite partie des arômes peut quand même partir avec lui.');return L.join('<br>')}
+  if(S.dry)L.push('<b>Il manque du solvant</b> : le chauffage est coupé.');
+  if(!$('oW').checked&&S.D>.005)L.push('<b>Sans eau froide, la vapeur s\'échappe</b> par le haut du réfrigérant (solvant inflammable !).');
+  if(S.lost>1)L.push('Solvant perdu : '+fmt(S.lost,0)+' mL.');
+  if(!S.on&&S.b<.02&&!S.n)L.push('Allumer le chauffe-ballon pour commencer.');
+  else if(S.si)L.push('Le niveau a atteint le haut du siphon : <b>l\'extracteur se vide</b> d\'un coup dans le ballon.');
+  else if(S.b<.03)L.push(S.on?'Le liquide du ballon chauffe.':'Chauffage arrêté.');
+  else if(S.f<1)L.push('Le solvant bout ; la vapeur monte par le bras latéral.');
+  else if($('oW').checked)L.push('Le solvant condensé, incolore, tombe goutte à goutte sur les pelures. L\'extracteur se remplit ('+fmt(S.Vc,0)+' mL).');
+  if(S.n){L.push('Siphonnages : <b>'+S.n+'</b>. Le liquide du ballon est de plus en plus jaune, les pelures de plus en plus pâles.');
+    if(S.ms.co<.06)L.push('La solution de l\'extracteur est presque incolore : <b>l\'extraction est terminée</b>.')}
+  if(X){L.push('<i>Explication</i> :');L.push('– Seul le solvant s\'évapore du ballon ; les substances extraites y restent et s\'accumulent.');L.push('– À chaque cycle, les pelures reçoivent du <b>solvant pur</b> : l\'extraction continue, avec toujours les mêmes 250 mL.');
+    if(S.n)L.push('– Dans le ballon : '+pc(S.mb.ar)+' des arômes et '+pc(S.mb.co)+' des colorants. Une seule macération dans 250 mL : '+pc(mac('ar'))+' et '+pc(mac('co'))+' au mieux*.')}
+  return L.join('<br>')}
+function panel(){if(ELEVE)return;setH('obs',obsText());if($('oQ').checked){const p=v=>fmt(100*v,0)+' %';setH('tq','<tr><th></th><th>pelures</th><th>extracteur</th><th>ballon</th></tr>'+SP.map(k=>'<tr><td>'+SPN[k]+'</td><td>'+p(S.ms[k])+'</td><td>'+(S.ev?'—':p(S.mc[k]))+'</td><td><b>'+p(S.mb[k])+'</b></td></tr>').join(''))}ui()}
+
+/* ---------- Boucle ---------- */
+function advance(rs){const sp=SPEED*(FF?8:1);S.ph+=rs*(SPEED<30?.6:1);if(S.ev){S.Vb=Math.max(0,S.Vb-S.ev*rs/6);return}
+  let d=rs*sp;while(d>1e-9){const h=Math.min(.5,d);step(h);d-=h}}
+let last=performance.now(),lastP=0,lastE=0;
+function loop(now){now=now||performance.now();const fs=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  if(!ELEVE){if(STEP){advance(.1);STEP=0}else if(!PAUSE)advance(fs)}
+  drawScene();if(now-lastE>=40){lastE=now;elSend()}   // vue élève : 25 images/s (règle commune)
+  if(now-lastP>200){lastP=now;panel()}
+  requestAnimationFrame(loop)}
+
+/* ---------- Événements ---------- */
+$('gv').innerHTML=SV.map(v=>'<button>'+v.n[0].toUpperCase()+v.n.slice(1)+'<small>'+v.f+' · T<sub>éb</sub> '+fmt(v.Teb,1)+' °C*</small></button>').join('');
+$('gv').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{SVI=i;reset()});
+const heat=()=>{if(S.ev||S.dry)return;S.on=!S.on;if(!S.on)FF=false;ui()};
+$('bon').onclick=heat;$('bff').onclick=()=>{FF=!FF;if(FF){S.on=true;PAUSE=false}ui()};
+$('bev').onclick=()=>{S.on=false;S.P=0;FF=false;S.ev=S.Vb;PAUSE=false;ui()};
+$('breset').onclick=()=>reset();$('sP').oninput=()=>{S.Pc=+$('sP').value;ui()};
+$('bplay').onclick=()=>{PAUSE=!PAUSE;ui()};$('bstep').onclick=()=>{STEP=1;PAUSE=true;ui()};
+$('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
+for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
+['oW','oQ','oX'].forEach(id=>$(id).addEventListener('change',()=>{if(!$('oW').checked)FF=false;ui();panel()}));
+window.addEventListener('resize',resize);
+$('ver').textContent='Version '+VERSION;
+const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
+const onHB=e=>{const p=wpt(e);return !S.ev&&p.x>=HB.x&&p.x<=HB.x+HB.w&&p.y>=HB.y-4&&p.y<=HB.y+HB.h+4};
+cv.addEventListener('click',e=>{if(!ELEVE&&onHB(e))heat()});cv.addEventListener('pointermove',e=>{cv.style.cursor=!ELEVE&&onHB(e)?'pointer':'default'});
+
+/* ---------- Vue élève (2e fenêtre pour le projecteur ; synchro 25 images/s et pointeur, règle commune) ---------- */
+const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,elSend=()=>{};
+if(ELEVE)document.documentElement.classList.add('eleve');
+function showPtr(v){const d=$('eptr');let q=null,r;
+  if(v&&v.z==='s'){r=cv.getBoundingClientRect();const dp=window.devicePixelRatio||1;q=[r.left+(OX+v.x*K)/dp,r.top+(OY+v.y*K)/dp]}
+  d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
+const CBX=['oLb','oT','oE','oF','oQ','oG','oX','oW'];
+let PTR=null;
+function elState(){return JSON.stringify({sv:SVI,cb:CBX.map(id=>$(id).checked),ptr:PTR,S})}
+function elApply(d){CBX.forEach((id,i)=>$(id).checked=d.cb[i]);SVI=d.sv;S=d.S;showPtr(d.ptr)}
+if(!ELEVE){
+  const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
+    if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};
+  $('bel').onclick=async()=>{if(EW&&!EW.closed){try{EW.close()}catch(e){}EW=null;elUI();return}let ft='popup,width=1280,height=760';
+    try{if(window.getScreenDetails){const D=await getScreenDetails();const sc=D.screens.find(x=>x!==D.currentScreen);if(sc)ft=`popup,fullscreen,left=${sc.availLeft},top=${sc.availTop},width=${sc.availWidth},height=${sc.availHeight}`}}catch(e){}
+    EW=window.open(location.href.split('#')[0]+'#eleve','soxhlet-eleve',ft);elUI()};
+  $('belp').onclick=()=>{if(!EW||EW.closed)return;try{EW.postMessage({dsFS:1},{targetOrigin:location.origin==='null'?'*':location.origin,delegate:'fullscreen'})}catch(e){try{EW.postMessage({dsFS:1},'*')}catch(e2){}}};
+  $('belf').onclick=()=>{elFz=!elFz;elUI()};
+  elSend=()=>{if(EW&&!EW.closed&&!elFz)try{EW.postMessage({ds:elState()},'*')}catch(e){}};
+  const inR=(r,x,y)=>r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  document.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(inR(r,e.clientX,e.clientY)){const p=wpt(e);PTR={z:'s',x:p.x,y:p.y}}else PTR=null});
+  document.addEventListener('pointerleave',()=>PTR=null);
+  window.addEventListener('message',e=>{if(e.data==='soxhlet-eleve:hi'&&e.source){EW=e.source;elUI()}});
+  setInterval(elUI,1000);
+}else{
+  window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data)return;
+    try{if(e.data.dsFS)goFs();else if(typeof e.data.ds==='string')elApply(JSON.parse(e.data.ds))}catch(err){}});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('soxhlet-eleve:hi','*')}catch(e){}};hi();setInterval(hi,2000);
+  let SD=null;try{navigator.permissions.query({name:'window-management'}).then(q=>{if(q.state==='granted'&&window.getScreenDetails)getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{})}catch(e){}
+  var goFs=()=>{if(document.fullscreenElement)return;const de=document.documentElement;let o;if(SD){const sc=SD.screens.find(x=>!x.isPrimary);if(sc)o={screen:sc}}
+    const p=o?de.requestFullscreen(o):de.requestFullscreen();if(p&&p.catch)p.catch(()=>{if(o)de.requestFullscreen().catch(()=>{})})};
+  document.addEventListener('click',goFs);
+  const b=$('belfs');b.hidden=false;document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement});
+  if(!window.opener)b.textContent='Vue élève : ouvrez-la avec le bouton « Vue élève ↗ » de la simulation.';
+}
+reset();resize();requestAnimationFrame(loop);
+window.__S=()=>S;window.__el=()=>elState();window.__elA=x=>elApply(JSON.parse(x));window.__run=sec=>{for(let i=0;i<sec*2;i++)step(.5)};window.__adv=advance; // pour les tests
+// repères de l'écriture à la main (voir plus bas)
+const INKZ={sc:()=>({el:cv,k:'',tf:()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return {ox:r.left+OX/d,oy:r.top+OY/d,sx:K/d,sy:K/d}}}),r:[],h:['.side'],ew:()=>EW,fz:()=>elFz};
+// ---- écriture à la main (reprise du titrage 2.0.0, même barre et mêmes gestes) ----
+// Chaque trait est ancré dans le repère du contenu sous le centre de son cadre, pas en pixels d'écran, pour rester au même
+// endroit quelle que soit la taille de la fenêtre (maître, vue élève) ; repères décrits par INKZ (propre à la simulation) :
+// s = scène (coordonnées du monde, onglet k) ; r = élément de INKZ.r (fractions largeur / hauteur, grands traits) ;
+// R = petit trait sur un élément de INKZ.r (centre en fractions, forme en 1/1000 de sa hauteur) ;
+// h = élément HTML sous INKZ.h (chemin) en unités de sa taille de police ; v = reste de la fenêtre (fractions).
+var INK=[],INKC=null,INKON=false;const INKCOL=['#d0021b','#1f5fd1','#13212b','#118a3c'],INKW=[3,7];
+const inkIn=(r,x,y)=>r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+function inkFr(x,y){const s=INKZ.sc();if(s&&inkIn(s.el.getBoundingClientRect(),x,y))return {z:'s',k:s.k};
+  for(const sel of INKZ.r){const e=document.querySelector(sel);if(e&&inkIn(e.getBoundingClientRect(),x,y))return {z:'r',s:sel}}
+  for(const sel of INKZ.h){const R0=document.querySelector(sel),b=R0&&R0.getBoundingClientRect();if(!b||!inkIn(b,x,y))continue;
+    $('ink').style.pointerEvents='none';let t=document.elementFromPoint(x,y);$('ink').style.pointerEvents='';
+    if(t&&t.closest&&t.closest('svg')&&R0.contains(t))t=t.closest('svg');if(!t||!R0.contains(t))t=R0;
+    while(t!==R0&&!t.getBoundingClientRect().width)t=t.parentElement;
+    const p=[];for(let n=t;n!==R0;n=n.parentElement)p.unshift([...n.parentElement.children].indexOf(n));return {z:'h',s:sel,p}}
+  return {z:'v'}}
+// repère → transformation écran {ox,oy,sx,sy} (x écran = ox + sx·x local), null si le contenu n'est pas affiché
+function inkTf(f){
+  if(f.z==='v')return {ox:0,oy:0,sx:innerWidth,sy:innerHeight};
+  if(f.z==='s'){const s=INKZ.sc();return s&&s.k===f.k&&s.el.getBoundingClientRect().width?s.tf():null}
+  if(f.z==='r'||f.z==='R'){const e=document.querySelector(f.s),b=e&&e.getBoundingClientRect();if(!b||!b.width)return null;
+    if(f.z==='r')return {ox:b.left,oy:b.top,sx:b.width,sy:b.height};const k=b.height/1000;return {ox:b.left+f.a*b.width,oy:b.top+f.b*b.height,sx:k,sy:k}}
+  if(f.z==='h'){let n=document.querySelector(f.s);for(const i of f.p)n=n&&n.children[i];if(!n)return null;const b=n.getBoundingClientRect();if(!b.width&&!b.height)return null;
+    const fs=parseFloat(getComputedStyle(n).fontSize)||16;return {ox:b.left,oy:b.top,sx:fs,sy:fs}}
+  return null}
+const inkK=()=>Math.max(.7,Math.min(2.5,Math.min(innerWidth/1366,innerHeight/768)));
+var inkRq=0;function inkReq(){if(!inkRq)inkRq=requestAnimationFrame(inkDraw)}
+function inkDraw(){inkRq=0;const c=$('ink'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin='round';const k=inkK();
+  for(const s of INKC?INK.concat([INKC]):INK){const t=inkTf(s.f);s.q=null;if(!t||!s.p.length)continue;const p=s.p,q=[];
+    for(let i=0;i<p.length;i+=2)q.push(t.ox+t.sx*p[i],t.oy+t.sy*p[i+1]);s.q=q;
+    g.strokeStyle=INKCOL[s.c]||INKCOL[0];g.lineWidth=INKW[s.w]*k;g.beginPath();g.moveTo(q[0],q[1]);
+    if(q.length===2)g.lineTo(q[0]+.01,q[1]);
+    for(let i=2;i<q.length-2;i+=2)g.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);
+    if(q.length>2)g.lineTo(q[q.length-2],q[q.length-1]);g.stroke()}
+  if(!ELEVE)inkUI()}
+addEventListener('resize',inkReq);document.addEventListener('scroll',inkReq,true);document.addEventListener('fullscreenchange',inkReq);
+setInterval(()=>{if(INK.length||INKC)inkReq()},250); // suit les changements de mise en page (onglet, volet, cartes)
+const inkPack=s=>({f:s.f,c:s.c,w:s.w,p:s.p});
+// vue élève : tous les traits à chaque changement (et toutes les 5 s, nouvelle fenêtre, dévoilement), le trait en cours au plus toutes les 40 ms
+let inkV=0,inkSV=-1,inkSW=null,inkST=0;
+function inkSend(cur){if(ELEVE)return;const w=INKZ.ew();if(!w||w.closed||INKZ.fz())return;
+  try{w.postMessage({inkEl:JSON.stringify(cur?{c:INKC&&inkPack(INKC)}:{a:INK.map(inkPack)})},'*');if(!cur){inkSV=inkV;inkSW=w;inkST=Date.now()}}catch(e){}}
+if(ELEVE)addEventListener('message',e=>{if(e.source!==window.opener||!e.data||typeof e.data.inkEl!=='string')return;
+  try{const v=JSON.parse(e.data.inkEl);if(v.a){INK=v.a;INKC=null}else INKC=v.c||null;inkReq()}catch(_){}});
+else setInterval(()=>{const w=INKZ.ew();if(w&&!w.closed&&(w!==inkSW||inkSV!==inkV||Date.now()-inkST>5000))inkSend()},500);
+function inkUI(){const n=INK.length;$('binkx').hidden=!n||INKON;$('bink').classList.toggle('on',INKON);$('inkb').hidden=!INKON;$('ink').classList.toggle('on',INKON);
+  $('inku').disabled=$('inkx').disabled=!n;
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.classList.toggle('sel',INKT===+b.dataset.c));
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.classList.toggle('sel',INKS===+b.dataset.w))}
+let INKT=0,INKS=0,INKP=null,INKPEN=false,INKSt=0;
+function inkSet(on){INKON=on;if(!on)INKC=INKP=null;inkUI();inkReq()}
+function inkChg(){inkV++;inkUI();inkReq();inkSend()}
+function inkErase(x,y){const r=12*inkK(),n=INK.length;INK=INK.filter(s=>{const q=s.q;if(!q)return true;
+    for(let i=0;i<q.length;i+=2)if(Math.hypot(q[i]-x,q[i+1]-y)<r+INKW[s.w]*inkK()/2)return false;
+    for(let i=2;i<q.length;i+=2){const ax=q[i-2],ay=q[i-1],bx=q[i]-ax,by=q[i+1]-ay,L=bx*bx+by*by||1,u=Math.max(0,Math.min(1,((x-ax)*bx+(y-ay)*by)/L));if(Math.hypot(ax+u*bx-x,ay+u*by-y)<r)return false}return true});
+  if(INK.length!==n)inkChg()}
+if(!ELEVE){const c=$('ink');
+  const loc=(x,y)=>{const t=INKC&&inkTf(INKC.f);return t&&[+((x-t.ox)/t.sx).toFixed(4),+((y-t.oy)/t.sy).toFixed(4)]};
+  c.addEventListener('pointerdown',e=>{if(!INKON||INKP!==null)return;if(e.pointerType==='pen')INKPEN=true;else if(e.pointerType==='touch'&&INKPEN)return; // paume ignorée quand on écrit au stylet
+    e.preventDefault();INKP=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const er=INKT<0||(e.buttons&32);if(er){INKC=null;INKP={id:e.pointerId,er:1};inkErase(e.clientX,e.clientY);return}
+    INKC={f:inkFr(e.clientX,e.clientY),c:INKT,w:INKS,p:[]};const q=loc(e.clientX,e.clientY);if(!q){INKC=null;INKP=null;return}INKC.p.push(...q);INKP={id:e.pointerId};inkReq()});
+  c.addEventListener('pointermove',e=>{if(!INKP||INKP.id!==e.pointerId)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(INKP.er){for(const v of evs.length?evs:[e])inkErase(v.clientX,v.clientY);return}
+    const p=INKC.p;for(const v of evs.length?evs:[e]){const q=loc(v.clientX,v.clientY);if(!q)continue;const t=inkTf(INKC.f),n=p.length;
+      if(Math.hypot((q[0]-p[n-2])*t.sx,(q[1]-p[n-1])*t.sy)>=1.5)p.push(...q)}
+    inkReq();const now=performance.now();if(now-INKSt>40){INKSt=now;inkSend(true)}});
+  // trait fini : ré-ancré dans le repère du contenu au centre de son cadre (ex. cercle autour d'un objet → suit l'objet)
+  const reanc=s=>{const t=inkTf(s.f);if(!t)return;const p=s.p;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const X=[],Y=[];
+    for(let i=0;i<p.length;i+=2){const x=t.ox+t.sx*p[i],y=t.oy+t.sy*p[i+1];X.push(x);Y.push(y);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    let f=inkFr((x0+x1)/2,(y0+y1)/2);
+    // petit trait sur un graphique (lettre, cercle, croix) : forme gardée ; grand trait : chaque point en fractions (suit les axes)
+    if(f.z==='r'){const g=inkTf(f);if(Math.max(x1-x0,y1-y0)<.25*Math.min(g.sx,g.sy))
+      f={z:'R',s:f.s,a:+(((x0+x1)/2-g.ox)/g.sx).toFixed(4),b:+(((y0+y1)/2-g.oy)/g.sy).toFixed(4)}}
+    const u=inkTf(f);if(!u)return;s.f=f;s.p=[];X.forEach((x,i)=>s.p.push(+((x-u.ox)/u.sx).toFixed(4),+((Y[i]-u.oy)/u.sy).toFixed(4)))};
+  const end=e=>{if(!INKP||INKP.id!==e.pointerId)return;if(INKC){reanc(INKC);INK.push(INKC);INKC=null;inkSend(true)}INKP=null;inkChg()};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  $('bink').onclick=()=>inkSet(!INKON);$('inkok').onclick=()=>inkSet(false);
+  $('binkx').onclick=$('inkx').onclick=()=>{INK=[];inkChg()};$('inku').onclick=()=>{INK.pop();inkChg()};
+  $('inkmv').onclick=()=>$('inkb').classList.toggle('bas');
+  document.querySelectorAll('#inkb [data-c]').forEach(b=>b.onclick=()=>{INKT=+b.dataset.c;inkUI()});
+  document.querySelectorAll('#inkb [data-w]').forEach(b=>b.onclick=()=>{INKS=+b.dataset.w;if(INKT<0)INKT=0;inkUI()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INKON)inkSet(false)});inkUI()}
+</script>
+</body>
+</html>

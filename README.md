@@ -18,6 +18,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`ebullition/`](ebullition/) | L'ébullition de l'eau : formation d'une bulle, du bécher aux molécules (évaporation, condensation, pression de vapeur, rayures du fond), air dissous, palier de température, pression extérieure | utilisable |
 | [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | utilisable |
 | [`extraction/`](extraction/) | Extraction solide-liquide : mélange de solides (iode, sable, sel, sulfate de cuivre), solvant (eau, cyclohexane, éthanol), agitation, filtration, évaporation, extractions successives ; gros plan semi-micro de la dissolution | en développement |
+| [`soxhlet/`](soxhlet/) | Extracteur de Soxhlet : arômes et colorants de pelures de citron, solvant (éthanol, cyclohexane), cycles de siphonnage, comparaison avec une macération, évaporation du solvant | en développement |
 
 ## Utilisation en classe
 
