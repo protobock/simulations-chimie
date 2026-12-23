@@ -6,13 +6,13 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.22 | `docs/dilution/` |
-| `savon/` | utilisable, en production (1.0.16) ; 1.0.18 sur dev | 1.0.18 | `docs/savon/` |
+| `savon/` | utilisable, en production (1.0.16) ; 1.0.19 sur dev | 1.0.19 | `docs/savon/` |
 | `chateau-eau/` | utilisable, en production (1.0.14) ; 1.0.16 sur dev | 1.0.16 | `docs/chateau-eau/` |
 | `tamisage/` | utilisable, en production | 1.0.16 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.14 | `docs/centrifugation/` |
 | `ebullition/` | utilisable, en production (1.0.16) ; 1.0.19 sur dev | 1.0.20 | `docs/ebullition/` |
 | `distillation/` | en production (3.0.11) ; 3.0.14 sur dev | 3.0.14 | `docs/distillation/` |
-| `dissolution/` | utilisable, en production (1.0.14) ; 1.0.16 sur dev | 1.0.16 | `docs/dissolution/` |
+| `dissolution/` | utilisable, en production (1.0.14) ; 1.0.17 sur dev | 1.0.17 | `docs/dissolution/` |
 | `extraction/` | en développement (dev) | 1.0.3 | `docs/extraction/` |
 | `soxhlet/` | utilisable, en production (1.0.15) ; 1.0.16 sur dev | 1.0.16 | `docs/soxhlet/` |
 | `chromatographie/` | en développement (dev) | 1.0.2 | `docs/chromatographie/` |

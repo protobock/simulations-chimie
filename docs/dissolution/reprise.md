@@ -17,6 +17,7 @@ Fichier : `dissolution/index.html` (un seul fichier). Version 1.0.13, en product
 - Tests : `__M()` modèle, `__step(n)` pas de 1/120 s.
 
 ## Historique
+- 1.0.17 (23.12.2026, demande de Pascal) : chronologie plus fine : un instant toutes les 0,1 s au lieu de 0,5 s (`DRL.dt`, `ms` = 40 ms réelles au moins entre deux instants, donc 0,2 s environ à × 4), jusqu'à 1500 instants avant d'en garder un sur deux (`DRL.nm`) ; temps affiché au dixième ; eau enregistrée dans un `Float32Array` (`wPack` / `wUnpack`) pour limiter la mémoire.
 - 1.0.16 (23.12.2026, demande de Pascal) : barre du bas marche / pause, Temps, Vitesse (bloc commun `DRL` / `tlTick` / `tlGo`, `docs/contexte.md`), synchronisée avec la carte Commandes ; reculer met en pause, relancer recalcule la suite ; temps = `M.t` − `S.t0`.
 - 1.0.15 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » au lieu de « ▶ Démarrer / ⏸ Pause ».
 - 1.0.14 (12.12.2026, demande de Pascal) : loupe active, un clic sur la scène hors du cercle visé et hors de la vue 3D désactive la loupe (avant : la zone visée y sautait).

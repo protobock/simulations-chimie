@@ -191,7 +191,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.19'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -896,9 +896,9 @@ function moveL(p){const P=TAB==='lav'?LP:LPB;P.x=Math.max(0,Math.min(W,p.x+LD.dx
 $('oLo').onchange=()=>{cv.style.cursor=$('oLo').checked?'grab':''};
 $('ver').textContent='Version '+VERSION;
 
-const mmssT=t=>{t=Math.floor(t+1e-6);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
+const mmssT=t=>{t=Math.floor(t*10+1e-6)/10;return Math.floor(t/60)+' min '+(t%60).toFixed(1).padStart(4,'0').replace('.',',')+' s'};
 let SPEED=1,ACC=0;   // un pas = 1/60 s à la vitesse × 1
-const DRL={k:()=>TAB==='lav'?'':null,t:()=>S.t/60,dt:.5,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[.5,1,2,4],sl:v=>'× '+(v===.5?'½':v),ss:v=>{SPEED=v},tx:mmssT,
+const DRL={k:()=>TAB==='lav'?'':null,t:()=>S.t/60,dt:.1,nm:1500,ms:40,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[.5,1,2,4],sl:v=>'× '+(v===.5?'½':v),ss:v=>{SPEED=v},tx:mmssT,
   get:()=>copie(S),set:o=>{S=o;LW.key='';upd()}};
 /* ---------- Barre du bas : marche / pause, temps, vitesse (bloc commun, docs/contexte.md) ----------
    DRL (propre à la simulation) : k() clé de la chronologie (onglet ; null = pas de curseur de temps), t() temps, dt écart entre instantanés,
@@ -912,13 +912,13 @@ var TLS={},TDRAG=false,TREAL=0,TUI=0;   // par clé : s = instantanés [{t,o}], 
 function tlGet(){const k=DRL.k();return k===null?null:TLS[k]||(TLS[k]={s:[],dt:DRL.dt,bk:null})}
 function tlNew(){if(TLS){const L=tlGet();if(L){L.s=[];L.dt=DRL.dt;L.bk=null}}}   // après « Recommencer »
 function tlPut(L){const t=DRL.t(),s=L.s;while(s.length&&s[s.length-1].t>=t-1e-6)s.pop();s.push({t,o:DRL.get()});
-  if(s.length>300){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
+  if(s.length>(DRL.nm||300)){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus DRL.nm (300) instantanés : on en garde un sur deux
 function tlTick(now){if(ELEVE)return;const L=tlGet(),pz=DRL.pz();
   if($('bpb').classList.contains('pz')!==pz){$('bpb').classList.toggle('pz',pz);$('bpt').textContent=pz?'Pause':'En marche'}
   if($('rT').hidden!==!L){$('rT').hidden=!L;$('rT').style.display=L?'':'none'}if(!L)return;
   const t=DRL.t();if(L.bk!==null&&t>L.bk+1e-6){L.s=L.s.filter(q=>q.t<=L.bk+1e-6);L.bk=null}   // relancé : la suite est recalculée
   const e=L.s.length?L.s[L.s.length-1].t:-1;
-  if(L.bk===null&&(!L.s.length||t>=e+L.dt-1e-6&&now-TREAL>=80)){TREAL=now;tlPut(L)}
+  if(L.bk===null&&(!L.s.length||t>=e+L.dt-1e-6&&now-TREAL>=(DRL.ms||80))){TREAL=now;tlPut(L)}
   if(now-TUI>=100&&!TDRAG){TUI=now;$('sT').max=Math.max(t,L.s[L.s.length-1].t);$('sT').value=t;$('vT').textContent=DRL.tx(t)}}
 function tlGo(v){const L=tlGet();if(!L||!L.s.length)return;if(!DRL.pz())DRL.tg();if(L.bk===null)tlPut(L);   // garde aussi l'instant présent
   let b=L.s[0];for(const q of L.s)if(Math.abs(q.t-v)<Math.abs(b.t-v))b=q;DRL.set(copie(b.o));L.bk=b.t;$('vT').textContent=DRL.tx(b.t)}
