@@ -101,6 +101,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .cmd .acts{margin-top:6px}
 .ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
 .tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
+/* bouton marche / pause commun à toutes les simulations (docs/contexte.md) : vert + triangle clignotant « En marche », orange + deux traits « Pause » */
+.ri{display:inline-block;box-sizing:border-box;flex:none;width:12px;height:14px;border-style:solid;border-color:transparent transparent transparent #fff;border-width:7px 0 7px 12px;animation:blk 1s infinite}
+.pz .ri,.ct input:checked+span .ri{border-color:#fff;border-width:0 4px;animation:none}
+@keyframes blk{50%{opacity:.2}}
+.ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
+.ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
+.ct.run b,#bplay b{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -127,7 +134,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="side">
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
-    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><label class="ct run" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="ri"></i><b class="pz0">En marche</b><b class="pz1">Pause</b></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
     <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="0.0833">5 min</button><button data-s="0.5" class="on">30 min</button><button data-s="2">2 h</button></span></div>
   </section>
   <section class="card c-ac">
@@ -178,7 +185,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.15'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;

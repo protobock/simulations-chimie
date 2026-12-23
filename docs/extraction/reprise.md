@@ -1,6 +1,6 @@
 # Extraction solide-liquide — reprise
 
-Fichier : `extraction/index.html` (un seul fichier). Version 1.0.1, sur `dev` (pas en production). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
+Fichier : `extraction/index.html` (un seul fichier). Version 1.0.2, sur `dev` (pas en production). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
 
 ## Demande de Pascal (13.12.2026)
 Extraction solide-liquide, échelle macroscopique seulement. Choix du solvant (au moins eau et cyclohexane) et des solides (iode, sable, sel, sulfate de cuivre).
@@ -23,5 +23,6 @@ Extraction solide-liquide, échelle macroscopique seulement. Choix du solvant (a
 - Tests : `__run(s)` avance de s secondes, `__act('pour'|'stir'|'filt'|'evap'|'res')`, `__V()`, `__P()`, `__el()` / `__elA()` (état élève).
 
 ## Historique
+- 1.0.2 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » au lieu de « ⏸ Pause / ▶ Reprendre ».
 - 1.0.1 (13.12.2026, demande de Pascal) : onglet « Gros plan » (échelle semi-micro) de la dissolution.
 - 1.0.0 (13.12.2026) : première version.

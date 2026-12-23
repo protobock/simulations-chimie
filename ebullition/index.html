@@ -110,6 +110,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .cmd .acts{margin-top:6px}
 .ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
 .tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
+/* bouton marche / pause commun à toutes les simulations (docs/contexte.md) : vert + triangle clignotant « En marche », orange + deux traits « Pause » */
+.ri{display:inline-block;box-sizing:border-box;flex:none;width:12px;height:14px;border-style:solid;border-color:transparent transparent transparent #fff;border-width:7px 0 7px 12px;animation:blk 1s infinite}
+.pz .ri,.ct input:checked+span .ri{border-color:#fff;border-width:0 4px;animation:none}
+@keyframes blk{50%{opacity:.2}}
+.ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
+.ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
+.ct.run b,#bplay b{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -136,14 +143,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="side">
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
-    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><label class="ct run" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="ri"></i><b class="pz0">En marche</b><b class="pz1">Pause</b></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
     <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="1">1 s</button><button data-s="10" class="on">10 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button></span></div>
   </section>
   <section class="card c-ac">
     <h2>Réglages</h2>
-    <label class="tg tgr"><input type="checkbox" id="hOn"><span>Plaque chauffante allumée</span></label>
-    <div class="sl"><span>Puissance</span><b id="vP"></b></div>
-    <input type="range" id="sP" min="100" max="1000" step="50" value="600" aria-label="Puissance de la plaque chauffante">
+    <div class="sl"><span>Puissance de la plaque</span><b id="vP"></b></div>
+    <input type="range" id="sP" min="0" max="1000" step="50" value="600" aria-label="Puissance de la plaque chauffante">
     <hr>
     <div class="sub">Pression extérieure</div>
     <div class="grid2" id="pres"></div>
@@ -182,7 +188,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.17'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -224,8 +230,8 @@ function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;retur
     G.push({x,y,a:r()*TAU,p1:r()*TAU,p2:r()*TAU,p3:r()*TAU,f1:.6+r()*.6,f2:.7+r()*.6,f3:.5+r()*.8,cr:1})}
   for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const d=Math.hypot(G[i].x-G[j].x,G[i].y-G[j].y);if(d<SP*1.2)NB.push([i,j,r()*TAU,.3+r()*.5])}})();
 
-function reset(){const P=pext();
-  S={t:0,T:TAMB,Tw:TAMB,m:M0,c:sat(TAMB,P),on:$('hOn').checked,ev:0,dc:0,hist:[[0,TAMB,TAMB]],
+function reset(){const P=pext();$('oPa').checked=true;   // la plaque est toujours allumée : on part en pause
+  S={t:0,T:TAMB,Tw:TAMB,m:M0,c:sat(TAMB,P),on:true,ev:0,dc:0,hist:[[0,TAMB,TAMB]],
     si:[],vb:[],ab:[],mi:[],sp:[],chant:0};
   // sites de nucléation (rayures) : rayon de la rayure (µm) ; le site 0 est sous la loupe
   const r=rng(3),xs=[230,112,350,170,290,140,320,200,260,95,370];
@@ -247,7 +253,7 @@ function step(dt){const P=pext(),Tb=tebOf(P),pw=S.on?+$('sP').value:0,Cth=S.m*CW
   S.Tw+=(tw-S.Tw)*Math.min(1,dt/3);
   // air dissous : se dégage quand il dépasse la solubilité (plus vite à l'ébullition)
   const ex=S.c-sat(S.T,P);if(ex>0)S.c-=ex*dt/90;if(S.T>=Tb-0.3)S.c-=S.c*dt/30;if(S.c<0)S.c=0;
-  if(S.m<60&&S.on){S.on=false;$('hOn').checked=false;S.stop=1}
+  if(S.m<60&&S.on){S.on=false;S.stop=1}
   S.t+=dt;if(S.t-lastH>=2){lastH=S.t;S.hist.push([+S.t.toFixed(1),+S.T.toFixed(2),+S.Tw.toFixed(2)])}}
 
 /* ---------- Gros plan : la bulle de la rayure sous la loupe (temps réel ralenti) ---------- */
@@ -545,18 +551,22 @@ function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex S
 function lbl(s,x,y,tx,ty,o){o=o||{};ctx.strokeStyle=o.lc||'#5b6b76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
   ctx.font=(o.s||12.5)+'px "IBM Plex Sans",system-ui,sans-serif';const w=ctx.measureText(s).width,a=o.a||'left',x0=a==='left'?x+3:a==='right'?x-w-3:x-w/2;
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x0-3,y-12,w+6,16);txt(s,x0,y,{s:o.s||12.5,c:o.c})}
-const GLASS='#7f939f',PB={on:62,m:312,k:352,p:392};
+const GLASS='#7f939f',PW={on:70},PB={on:80,m:312,k:352,p:392};
+// bouton marche / pause sur l'appareil : même aspect que les autres (triangle clignotant / deux traits)
+function runBtn(cx,cy,w,h,s,pz){const r=s*.42,tw=s*(pz?2.95:4.9),x=cx-(tw+s*1.15)/2+r*.85;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';
+  if(pz){ctx.fillRect(x-r*.85,cy-r,r*.62,2*r);ctx.fillRect(x+r*.25,cy-r,r*.62,2*r)}
+  else{ctx.globalAlpha=.6+.4*Math.cos(performance.now()/1000*TAU);ctx.beginPath();ctx.moveTo(x-r*.7,cy-r);ctx.lineTo(x+r,cy);ctx.lineTo(x-r*.7,cy+r);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+  txt(pz?'Pause':'En marche',x+r*.85+s*.4+tw/2,cy+s*.36,{a:'center',c:'#fff',s,b:1})}
 function drawMacro(){const P=pext(),Tb=tebOf(P),sy=surfY(),pw=S.on?+$('sP').value:0,lb=$('oLb').checked;
   // plaque chauffante
   ctx.fillStyle='#4a5560';ctx.beginPath();ctx.roundRect(36,BBOT+8,388,44,8);ctx.fill();
   const u=pw/PMAX;ctx.fillStyle=pw?'rgba(230,'+Math.round(90-50*u)+',30,'+(0.35+0.6*u)+')':'#6b7680';ctx.fillRect(48,BBOT+8,364,7);
-  // commandes sur la plaque (1.0.7) : interrupteur, −, bouton tournant, +
-  const PY=BBOT+31,on=S.on,sp=+$('sP').value;
-  ctx.fillStyle=on?'#e5533d':'#6b7680';ctx.beginPath();ctx.arc(PB.on,PY,13,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(PB.on,PY,6.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(PB.on,PY-9);ctx.lineTo(PB.on,PY-2);ctx.stroke();
-  txt('plaque chauffante',165,PY+5,{a:'center',c:'#e8eef2',s:13});txt(sp+' W',262,PY+6,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:15,b:1});
+  // commandes sur la plaque (1.0.7) : marche / pause, −, bouton tournant, +
+  const PY=BBOT+31,on=pw>0,sp=+$('sP').value;
+  runBtn(PB.on,PY,PW.on,20,10,$('oPa').checked);
+  txt('plaque chauffante',175,PY+5,{a:'center',c:'#e8eef2',s:13});txt(sp+' W',262,PY+6,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:15,b:1});
   for(const [x,sg] of [[PB.m,'−'],[PB.p,'+']]){ctx.fillStyle='#5d6a74';ctx.beginPath();ctx.arc(x,PY,12,0,TAU);ctx.fill();txt(sg,x,PY+6,{a:'center',c:'#fff',s:18,b:1})}
-  const ka=-Math.PI*1.25+Math.PI*1.5*(sp-100)/900;ctx.fillStyle='#2f3840';ctx.beginPath();ctx.arc(PB.k,PY,15,0,TAU);ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.stroke();
+  const ka=-Math.PI*1.25+Math.PI*1.5*sp/1000;ctx.fillStyle='#2f3840';ctx.beginPath();ctx.arc(PB.k,PY,15,0,TAU);ctx.fill();ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.5;ctx.stroke();
   ctx.strokeStyle=on?'#ff8a6a':'#e8eef2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(PB.k+Math.cos(ka)*4,PY+Math.sin(ka)*4);ctx.lineTo(PB.k+Math.cos(ka)*12,PY+Math.sin(ka)*12);ctx.stroke();ctx.lineCap='butt';
   // eau
   const t=performance.now()/1000,boil=S.vb.length>3;
@@ -674,11 +684,12 @@ const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
 const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
 function ui(){for(const b of $('pres').children)b.classList.toggle('on',b.dataset.k===PK);$('vP').textContent=$('sP').value+' W';
   setH('pri',VIEW==='surf'?'Quand l\'eau bout, une bulle de vapeur arrive à la surface : elle soulève une fine <b>pellicule d\'eau</b> qui s\'amincit puis éclate en <b>gouttelettes d\'eau liquide</b> (éclaboussures) ; la vapeur d\'eau (molécules H₂O entières) quitte le bécher et le trou se referme.':'Une bulle de vapeur ne contient ni air, ni H₂, ni O₂ : ce sont des <b>molécules d\'eau entières</b> passées à l\'état gazeux. Les molécules les plus rapides quittent le liquide (évaporation), d\'autres y reviennent (condensation). La bulle ne grossit que si la <b>pression de la vapeur</b> dépasse la pression qui l\'écrase (atmosphère + eau + tension superficielle) : c\'est le cas quand T ≥ T éb. Elle naît dans une rayure du fond qui garde un peu de gaz.')}
-function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on;
-  if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec).';
+function obsText(){const P=pext(),Tb=tebOf(P),ex=S.c-sat(S.Tw,P),act=S.vb.length>0||S.si.some(s=>s.r>0.05),pw=S.on&&+$('sP').value>0;
+  if(S.t<=0&&$('oPa').checked)return 'Prêt : cliquer sur « Pause » (sur la plaque ou en haut à gauche) pour mettre en marche.';
+  if(S.stop&&!pw)return 'Plaque éteinte : il ne reste presque plus d\'eau (on ne chauffe jamais un récipient à sec). « Recommencer » remet de l\'eau.';
   if(S.T>Tb-0.3&&act)return pw?'<b>Ébullition</b> : des bulles de vapeur naissent au fond, grossissent en montant et éclatent à la surface. La température reste constante à T éb = '+fmt(Tb,1)+' °C : l\'énergie fournie sert à vaporiser l\'eau.'
     :'L\'eau est plus chaude que sa température d\'ébullition à cette pression : elle bout en se refroidissant jusqu\'à '+fmt(Tb,1)+' °C.';
-  if(act&&S.T<Tb-0.3)return 'Au fond, l\'eau dépasse T éb : des <b>bulles de vapeur</b> naissent, mais elles se <b>recondensent</b> en montant dans l\'eau plus froide (bruit de l\'eau qui « chante » avant de bouillir).';
+  if(pw&&act&&S.T<Tb-0.3)return 'Au fond, l\'eau dépasse T éb : des <b>bulles de vapeur</b> naissent, mais elles se <b>recondensent</b> en montant dans l\'eau plus froide (bruit de l\'eau qui « chante » avant de bouillir).';
   if(CRV()&&ex>0.02&&S.ab.length)return 'Des <b>petites bulles</b> apparaissent sur le fond et les parois : c\'est l\'<b>air dissous</b>, moins soluble dans l\'eau chaude, qui se dégage. Ce n\'est pas encore l\'ébullition.';
   if(!pw&&S.T<TAMB+2)return 'Eau à température ambiante. Allumer la plaque chauffante.';
   if(!pw)return 'Plaque éteinte : l\'eau refroidit lentement.';
@@ -699,19 +710,18 @@ $('pres').innerHTML=PRES.map(p=>'<button data-k="'+p.k+'">'+p.n+'<small>'+fmtP(p
 for(const b of $('pres').children)b.onclick=()=>{PK=b.dataset.k;ui()};
 $('sP').oninput=()=>ui();
 $('vF').onclick=()=>setView('fond');$('vS').onclick=()=>setView('surf');
-$('hOn').onchange=()=>{S.on=$('hOn').checked;S.stop=0};
-// commandes directement sur la plaque : clic sur l'interrupteur, − / +, bouton à tourner (glisser) ou molette
-function setPw(v){v=clamp(Math.round(v/50)*50,100,1000);if(v!==+$('sP').value){$('sP').value=v;ui()}}
-function plateHit(x,y){const PY=BBOT+31;for(const k of ['on','m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?20:17))return k;return null}
+// commandes directement sur la plaque : marche / pause, − / +, bouton à tourner (glisser) ou molette
+function setPw(v){v=clamp(Math.round(v/50)*50,0,1000);if(v!==+$('sP').value){$('sP').value=v;ui()}}
+function plateHit(x,y){const PY=BBOT+31;if(Math.abs(x-PB.on)<PW.on/2+2&&Math.abs(y-PY)<15)return 'on';for(const k of ['m','k','p'])if(Math.hypot(x-PB[k],y-PY)<(k==='k'?20:17))return k;return null}
 {let drag=null;const wp=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
   cv.addEventListener('pointerdown',e=>{if(ELEVE)return;const p=wp(e),h=plateHit(p.x,p.y);if(!h)return;e.preventDefault();
-    if(h==='on'){$('hOn').checked=!$('hOn').checked;$('hOn').dispatchEvent(new Event('change'))}
+    if(h==='on'){$('oPa').checked=!$('oPa').checked}
     else if(h==='m')setPw(+$('sP').value-50);else if(h==='p')setPw(+$('sP').value+50);
     else{drag={x:p.x,y:p.y,v:+$('sP').value};try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
   cv.addEventListener('pointermove',e=>{const p=wp(e);if(drag){setPw(drag.v+((p.x-drag.x)-(p.y-drag.y))*2.5);return}cv.style.cursor=plateHit(p.x,p.y)?'pointer':''});
   const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{const p=wp(e);if(plateHit(p.x,p.y)!=='k')return;e.preventDefault();setPw(+$('sP').value+(e.deltaY<0?50:-50))},{passive:false})}
-$('breset').onclick=()=>{$('hOn').checked=false;reset()};
+$('breset').onclick=()=>{reset()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 window.addEventListener('resize',resize);
@@ -725,7 +735,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['hOn','oF','oH','oRy','oCt','oBg','oEv','oPr','oLb','oPa'];
+const CBX=['oF','oH','oRy','oCt','oBg','oEv','oPr','oLb','oPa'];
 let elHK='',PTR=null,elGV=-1;
 const rnd=(k,v)=>typeof v==='number'?Math.round(v*100)/100:v;
 function elState(){const st=Object.assign({},S);delete st.hist;const hk=S.hist.length+':'+S.hist[0][0];let hist;if(hk!==elHK){elHK=hk;hist=S.hist}

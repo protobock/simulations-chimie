@@ -6,6 +6,7 @@ Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau qui bout. Échelle macro et surtout échelle micro »). En production depuis le 9.12.2026 (1.0.5, copie des fichiers sur main, sans la distillation). Aperçu : lien raw.githack figé du commit.
 
 ### Fonctions
+- 1.0.18 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » ; plus d'interrupteur de plaque (`hOn` supprimé) : plaque toujours allumée, ouverture et « Recommencer » en pause, petit bouton marche / pause sur la plaque (`runBtn`, `PB.on`, `PW`) ; puissance de 0 à 1000 W (0 W = laisser refroidir, ébullition sous vide sans chauffer) ; plaque coupée s'il ne reste presque plus d'eau, jusqu'à « Recommencer ».
 - 1.0.17 (Pascal, 15.12.2026) : température notée T partout (plus de θ), voir docs/contexte.md.
 - 1.0.16 (Pascal : « des colonnes de molécules qui se déplacent verticalement, pas bon ») : plus de colonnes. Chaque site vidé (pellicule, jet) est comblé par une chaîne (`pathS` : plus court chemin à coûts aléatoires, par les voisins `ADJ` occupés, vers le bord `BND` : dessous ou côtés, le liquide continuant hors de vue) ; chaque molécule de la chaîne avance d'UNE place (`fillS`, départ décalé de 0–0,06 s), une molécule entre par le bord. Chaînes d'un même tour disjointes ; les sites encore bloqués attendent dans `MS.pv` (nouvel essai toutes les 0,08 s, `pendS`). Gouttelette : `landS` pousse une chaîne d'une place vers le bord (fantôme `MS.gh` qui sort). Le reste de 1.0.15 (sites fixes, `MS.oc`, `MS.an`, entrée progressive de la bulle) est inchangé.
 - 1.0.15 (Pascal, 12.12.2026, « reprendre proprement », remplace les puits / sources de 1.0.12–1.0.14 qui laissaient des trous) : sites fixes `GS` regroupés en colonnes zigzag `COLS` ; `MS.oc` = 1 occupé, 0 vide, 2 pris par la pellicule. Pellicule rompue / jet : sites vidés puis `colFix` tasse chaque colonne vers le haut d'un seul mouvement (`ANT` = 0,4 s, décalage `MS.an[i]` = [dx, dy, dangle, t] qui décroît), nouvelles molécules entrant par le bas hors de vue. Gouttelette qui retombe : `landS` prend le haut de la colonne la plus proche et la pousse vers le bas (la dernière sort par le bas, fantômes `MS.gh`). Plus de positions GS envoyées à la vue élève (tout est dans `MS`). Saccade à l'entrée de la bulle : rayon de la déformation multiplié par easeO((MY1+r+8−y)/r) pendant la montée. Mesure : écart max au plus proche voisin ≈ 22 px au repos, 21–31 px juste après l'éclatement (test t13).
@@ -36,7 +37,7 @@ Créée le 9.12.2026 (demande de Pascal : « formation d'une bulle dans de l'eau
 
 ### Contrôles de référence (600 W, 1013 hPa)
 - Bulles d'air vers 40–60 °C ; bulles de vapeur au fond qui se recondensent dès T ≈ 94 °C ; ébullition à 100,0 °C après ≈ 4 min 30 s ; palier, ≈ 0,22 g/s vaporisés.
-- Pompe à vide (100 hPa) sur de l'eau à 80 °C, plaque éteinte : ébullition brusque, T descend à 45,8 °C.
+- Pompe à vide (100 hPa) sur de l'eau à 80 °C, puissance 0 W : ébullition brusque, T descend à 45,8 °C.
 
 ## Idées / à faire
 - Retours de Pascal sur la 1.0.0.

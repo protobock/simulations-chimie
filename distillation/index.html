@@ -71,8 +71,6 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
 .runb{cursor:pointer;user-select:none}.eleve .runb{cursor:default}
 .runb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}
-.runb i{width:10px;height:10px;border-radius:50%;background:#fff}.runb:not(.pz) i{animation:blk 1s infinite}
-@keyframes blk{50%{opacity:.25}}
 .eleve .runb{margin-left:auto;font-size:19px;min-height:42px}
 .acts{display:grid;grid-template-columns:1fr;gap:5px}
 .acts button{min-height:42px;font-weight:600;box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3;display:flex;align-items:center;gap:6px;font-size:14.5px;line-height:1.15}
@@ -148,6 +146,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .isdia .runb{display:none!important}
 #bpb{border:0;min-width:132px;min-height:46px;justify-content:center;font-size:16.5px;margin:3px}#bpb b{color:#fff;min-width:0;text-align:left}
 .tbs{flex:1}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}
+/* bouton marche / pause commun à toutes les simulations (docs/contexte.md) : vert + triangle clignotant « En marche », orange + deux traits « Pause » */
+.ri{display:inline-block;box-sizing:border-box;flex:none;width:12px;height:14px;border-style:solid;border-color:transparent transparent transparent #fff;border-width:7px 0 7px 12px;animation:blk 1s infinite}
+.pz .ri,.ct input:checked+span .ri{border-color:#fff;border-width:0 4px;animation:none}
+@keyframes blk{50%{opacity:.2}}
+.ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
+.ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
+.ct.run b,#bplay b{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -170,7 +175,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
   <button id="bdi" title="Afficher ou masquer les instructions pour l'enseignant">ⓘ Instructions</button>
   <button id="bfs">⛶ Plein écran</button>
-  <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i></i><b id="runt">En marche</b></span>
+  <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i class="ri"></i><b id="runt">En marche</b></span>
 </div>
 
 <div class="side">
@@ -188,7 +193,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </section>
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
-    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><label class="ct run" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="ri"></i><b class="pz0">En marche</b><b class="pz1">Pause</b></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
     <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="5" class="on">5 s</button><button data-s="10">10 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></span></div>
     <div class="acts acts1"><button id="bfr" title="Mettre une éprouvette vide sous l'allonge (nouvelle fraction)"><span class="ic">⇄</span>Changer d'éprouvette</button></div>
   </section>
@@ -241,7 +246,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="diaw"><canvas id="dc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
-  <div class="tbar tb2"><button class="runb" id="bpb" title="Mettre en pause ou reprendre l'animation"><i></i><b id="bpt">En marche</b></button>
+  <div class="tbar tb2"><button class="runb" id="bpb" title="Mettre en pause ou reprendre l'animation"><i class="ri"></i><b id="bpt">En marche</b></button>
     <div class="tbs"><div class="tbr"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
     <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
@@ -250,7 +255,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.13'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -422,7 +427,7 @@ function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRG
   vox.putImageData(VIM,0,0)}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
 const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
-const PB={on:FX-67,m:FX+40,k:FX+68,p:FX+96},PW={on:86},PY=527;   // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
+const PB={on:FX-67,m:FX+40,k:FX+68,p:FX+96},PW={on:70},PY=527;   // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
 const SNA=-2.25,SND={x:Math.cos(SNA),y:Math.sin(SNA)};    // col latéral du ballon (sonde de température du mélange)
 function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
 function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -489,6 +494,11 @@ function probeAt(yw){let G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB(
 const probeY=()=>{const G=geo();return S.py!=null?clamp(S.py,G.HY+12,S.py>G.yB-6?(surfY()+FTOP)/2:G.yB):(G.yB+G.top)/2};   // au plus bas : mi-hauteur de la phase gazeuse du ballon
 const probeX=y=>FX+Math.max(52,y>FTOP?Math.sqrt(Math.max(0,FR*FR-(y-FY)*(y-FY)))+20:0);   // poignée de la sonde : hors du verre
 
+// bouton marche / pause sur l'appareil : même aspect que les autres (triangle clignotant / deux traits)
+function runBtn(cx,cy,w,h,s,pz){const r=s*.42,tw=s*(pz?2.95:4.9),x=cx-(tw+s*1.15)/2+r*.85;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';
+  if(pz){ctx.fillRect(x-r*.85,cy-r,r*.62,2*r);ctx.fillRect(x+r*.25,cy-r,r*.62,2*r)}
+  else{ctx.globalAlpha=.6+.4*Math.cos(performance.now()/1000*TAU);ctx.beginPath();ctx.moveTo(x-r*.7,cy-r);ctx.lineTo(x+r,cy);ctx.lineTo(x-r*.7,cy+r);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+  txt(pz?'Pause':'En marche',x+r*.85+s*.4+tw/2,cy+s*.36,{a:'center',c:'#fff',s,b:1})}
 function drawScene(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX-XO*K,OY-YO*K);
   const G=geo(),lb=$('oLb').checked,on=!S.stop,pw=S.P||0,u=on?clamp(pw/PMAX,0,1):0,ph=S.ph,oc=$('oC').checked,B=cB();
@@ -505,9 +515,7 @@ function drawScene(){
   if(u>0){const gr=ctx.createRadialGradient(FX,FY+FR,8,FX,FY+FR,FR+22);gr.addColorStop(0,'rgba(255,'+Math.round(120-50*u)+',30,'+(0.45+0.5*u)+')');gr.addColorStop(1,'rgba(255,110,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(FX,FY,FR+10,0,Math.PI);ctx.fill()}
   ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-114,PY-18,228,36,8);ctx.fill();
   // bouton marche / pause (le chauffage est toujours allumé), mêmes couleurs que le témoin du haut
-  {const pz=$('oPa').checked,x=PB.on-PW.on/2+13;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.roundRect(PB.on-PW.on/2,PY-14,PW.on,28,14);ctx.fill();ctx.fillStyle='#fff';
-    if(pz){ctx.fillRect(x-4,PY-5,3,10);ctx.fillRect(x+1,PY-5,3,10)}else{ctx.beginPath();ctx.moveTo(x-3,PY-5.5);ctx.lineTo(x+5,PY);ctx.lineTo(x-3,PY+5.5);ctx.closePath();ctx.fill()}
-    txt(pz?'Pause':'En marche',x+(pz?31:38),PY+4.5,{a:'center',c:'#fff',s:12,b:1})}
+  runBtn(PB.on,PY,PW.on,20,10,$('oPa').checked);
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
   txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+2,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
   if($('aOn').checked)txt('auto',FX+2,PY+15,{a:'center',c:'#9fb0bb',s:9.5});

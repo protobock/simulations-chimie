@@ -8,6 +8,7 @@ Production du 9 décembre 2026 : toutes les simulations sauf la distillation (co
 Version 1.0.13 de `chateau-eau/index.html` en production (9 décembre 2026) (https://simulations.truan.ch/chateau-eau/).
 
 ### Fonctions
+- 1.0.15 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » ; la case « Pompe en marche » reste.
 - 1.0.14 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : Pause, Recommencer, vitesse (1 s = …) ; options du haut en interrupteurs (`label.tg`) ; cases du volet en interrupteurs (`label.tg.tgr`). Ids inchangés.
 - 1.0.13 (Pascal : en journée type, les tirets vers les consommateurs changeaient de sens et de vitesse) : la phase des tirets n'est plus `S.ph × facteur(débit)` (qui reculait quand le débit baissait) mais une phase cumulée par flux (`FPH`, clés 'in', 'out', 'ovf', 't0'–'t2'), avancée de débit × 1,6 px/s à chaque image ; vitesse apparente proportionnelle au débit, toujours dans le sens de l'écoulement.
 - 1.0.12 (Pascal) : vue élève synchronisée 25 fois par seconde (40 ms ; l'historique du graphique n'est renvoyé que s'il change, clé `elHK`) ; carte « Débits » en grand (pompe en vert, demande en orange, `.elv`, seulement chez l'élève) ; pointeur du maître (`PTR`) : scène en coordonnées du monde, graphique et cartes en fractions de leur boîte, point rouge lumineux `#eptr` chez l'élève (`showPtr`).
