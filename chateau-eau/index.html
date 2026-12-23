@@ -101,6 +101,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .cmd .acts{margin-top:6px}
 .ct i{font-style:normal}.cmd .acts button{white-space:normal;text-align:left}
 .tgr span:after{left:2px}.tgr input:checked+span:after{left:13px}
+/* bouton marche / pause commun à toutes les simulations (docs/contexte.md) : vert + triangle clignotant « En marche », orange + deux traits « Pause » */
+.ri{display:inline-block;box-sizing:border-box;flex:none;width:12px;height:14px;border-style:solid;border-color:transparent transparent transparent #fff;border-width:7px 0 7px 12px;animation:blk 1s infinite}
+.pz .ri,.ct input:checked+span .ri{border-color:#fff;border-width:0 4px;animation:none}
+@keyframes blk{50%{opacity:.2}}
+.ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
+.ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
+.ct.run b,#bplay b{color:inherit;font-weight:700}
+/* barre du bas : marche / pause, temps, vitesse (docs/contexte.md, bloc commun) */
+.tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
+.tbar input{flex:1;min-width:60px}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}.eleve .tbar{display:none}
+.tbs{flex:1;min-width:0}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}.tbv input{flex:0 1 260px}.tbv b{text-align:left}
+#bpb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;min-width:132px;min-height:46px;margin:3px;border-radius:10px;font-size:16.5px;background:#2f9e44;color:#fff;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
+#bpb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}#bpb b{color:#fff;font-weight:700;min-width:0;text-align:left}
+.cvg[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -127,7 +141,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div class="side">
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
-    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><label class="ct run" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="ri"></i><b class="pz0">En marche</b><b class="pz1">Pause</b></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
     <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="0.0833">5 min</button><button data-s="0.5" class="on">30 min</button><button data-s="2">2 h</button></span></div>
   </section>
   <section class="card c-ac">
@@ -169,16 +183,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg"><input type="checkbox" id="oLv" checked><span>Ligne du niveau</span></label>
     <label class="tg"><input type="checkbox" id="oPr" checked><span>Pressions aux robinets</span></label>
     <label class="tg"><input type="checkbox" id="oLb" checked><span>Légendes</span></label>
+    <label class="tg" title="Débits et niveau au cours du temps, sous le schéma"><input type="checkbox" id="oG"><span>Graphique</span></label>
       </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
-  <div class="cvg"><canvas id="gr"></canvas></div>
+  <div class="cvg" id="cvg" hidden><canvas id="gr"></canvas></div>
+  <div class="tbar"><button id="bpb" title="Mettre en pause ou reprendre l'animation"><i class="ri"></i><b id="bpt">En marche</b></button>
+    <div class="tbs"><div class="tbr" id="rT"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="any" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+    <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="1" step="1" value="0" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
 </main>
 
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.14'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.16'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2;
@@ -207,7 +225,7 @@ const PN=(()=>{let s=0;for(let i=0;i<2400;i++)s+=prof0(i/100);return s/2400})();
 const prof=h=>prof0(((h%24)+24)%24)/PN;
 
 let S,MODE='const',SPEED=0.5;const ST={};
-function reset(){S=ST[TAB]={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record()}
+function reset(){S=ST[TAB]={t:0,V:0.5*VMAX,run:true,qin:0,qd:0,qout:0,ovf:0,hist:[],tr:0,ph:0,flow:[0,0,0]};record();tlNew()}
 const lvl=()=>S.V/AREA, zs=()=>ZB+lvl();
 function demand(t){const q=+$('sQd').value;return MODE==='jour'?q*prof(t):q}
 function step(dt){
@@ -220,7 +238,7 @@ function step(dt){
   S.V=V;S.qin=qin;S.qd=qd;S.qout=qout;S.ovf=ovf;S.t+=dt;
   if(S.t>=S.tr+0.1)record();
 }
-function record(){S.tr=S.t;S.hist.push({t:S.t,qin:S.qin,qd:S.qd,qout:S.qout,h:lvl()});if(S.hist.length>400)S.hist.shift()}
+function record(){S.tr=S.t;S.hist.push({t:S.t,qin:S.qin,qd:S.qd,qout:S.qout,h:lvl()});if(S.hist.length>3000)S.hist.shift()}
 const short=()=>S.qout<S.qd-0.01;
 
 /* ---------- Scène (monde logique 1000 × 520 ; 11 px par mètre) ---------- */
@@ -425,7 +443,7 @@ function drawGraph(){
     for(let v=0;v<=max+1e-9;v+=step){const y=top+ph-v/max*ph;gx.beginPath();gx.moveTo(L,y);gx.lineTo(R,y);gx.stroke();gx.fillText(String(v),L-6,y)}
     gx.strokeStyle='#8a99a6';gx.strokeRect(L,top,R-L,ph);
     gx.save();gx.translate(12,top+ph/2);gx.rotate(-Math.PI/2);gx.textAlign='center';gx.fillStyle='#3d4a55';gx.font='600 12px "IBM Plex Sans",system-ui,sans-serif';gx.fillText(lab+' ('+unit+')',0,0);gx.restore();gx.font='12px "IBM Plex Sans",system-ui,sans-serif'};
-  const qmax=Math.max(60,Math.ceil(Math.max(...S.hist.map(p=>Math.max(p.qin,p.qd)))/20)*20);
+  const qmax=Math.max(60,Math.ceil(Math.max(...S.hist.slice(-400).map(p=>Math.max(p.qin,p.qd)))/20)*20);
   panel(T1,qmax,20,'Débits','m³/h');panel(T2,HT,2,'Niveau','m');
   // heures
   gx.textAlign='center';gx.textBaseline='top';gx.fillStyle='#5b6b76';
@@ -481,7 +499,7 @@ function loop(now){
   const tot=S.qout;S.flow=[tot*0.4,tot*0.35,tot*0.25];
   // tirets : vitesse proportionnelle au débit (sans plafond trop bas), avancés seulement quand le temps tourne
   if(ELEVE||!$('oPa').checked){const adv=(k,q)=>{FPH[k]=((FPH[k]||0)+fs*q*1.6)%1e6};adv('in',S.qin);adv('out',S.qout);adv('ovf',S.ovf);S.flow.forEach((q,i)=>adv('t'+i,q))}
-  drawScene();drawGraph();if(now-lastP>200){lastP=now;panel()}
+  tlTick(now);drawScene();if($('oG').checked)drawGraph();if(now-lastP>200){lastP=now;panel()}
   requestAnimationFrame(loop);
 }
 
@@ -489,8 +507,8 @@ function loop(now){
 $('breset').onclick=reset;
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 for(const b of $('mode').children)b.onclick=()=>{MODE=b.dataset.m;for(const c of $('mode').children)c.classList.toggle('on',c===b)};
-for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 window.addEventListener('resize',resize);
+function gfx(){if($('cvg').hidden===$('oG').checked){$('cvg').hidden=!$('oG').checked;resize()}}$('oG').addEventListener('change',gfx);   // graphique masqué par défaut (demande de Pascal)
 for(const cb of document.querySelectorAll('input[type=checkbox]')){const lb=cb.parentNode,sync=()=>lb.classList.toggle('on',cb.checked);cb.addEventListener('change',sync);sync()}
 $('sQp').oninput=$('sQd').oninput=()=>panel();
 let MD=false;
@@ -504,6 +522,41 @@ $('ver').textContent='Version '+VERSION;
 function setTab(t){TAB=t;ZB=t==='jura'?516:30;TAPS=t==='jura'?TAPS2:TAPS1;S=ST[t];if(!S)reset();
   $('tTour').classList.toggle('on',t==='tour');$('tJura').classList.toggle('on',t==='jura');$('app').classList.toggle('jura',t==='jura')}
 $('tTour').onclick=()=>setTab('tour');$('tJura').onclick=()=>setTab('jura');
+const DRL={k:()=>TAB,t:()=>S.t,dt:.25,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[1/12,1/6,.25,.5,1,2],sl:v=>'1 s = '+(v<1?Math.round(v*60)+' min':v+' h'),ss:v=>{SPEED=v},
+  tx:t=>{const m=Math.floor(t*60+1e-6);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'},
+  get:()=>({S:Object.assign({},S,{hist:S.hist.slice(),flow:S.flow.slice()}),mo:MODE,qp:$('sQp').value,qd:$('sQd').value,po:$('pOn').checked,pa:$('pAuto').checked}),   // réglages de cet instant compris
+  set:o=>{S=ST[TAB]=o.S;MODE=o.mo;for(const c of $('mode').children)c.classList.toggle('on',c.dataset.m===MODE);$('sQp').value=o.qp;$('sQd').value=o.qd;
+    for(const [id,v] of [['pOn',o.po],['pAuto',o.pa]])if($(id).checked!==v){$(id).checked=v;$(id).dispatchEvent(new Event('change'))}panel()}};
+/* ---------- Barre du bas : marche / pause, temps, vitesse (bloc commun, docs/contexte.md) ----------
+   DRL (propre à la simulation) : k() clé de la chronologie (onglet ; null = pas de curseur de temps), t() temps, dt écart entre instantanés,
+   get() / set(o) état à garder / à remettre, pz() pause ?, tg() bascule la pause, sp vitesses, sl(v) texte de la vitesse, tx(t) texte du temps, ss(v) pose la vitesse */
+function copie(o,m){   // copie profonde qui garde les références partagées et circulaires (structuredClone manque dans OpenBoard)
+  if(o===null||typeof o!=='object')return o;m=m||new Map();let c=m.get(o);if(c)return c;
+  if(ArrayBuffer.isView(o)){c=o.slice();m.set(o,c);return c}
+  if(Array.isArray(o)){c=new Array(o.length);m.set(o,c);for(let i=0;i<o.length;i++)c[i]=copie(o[i],m);return c}
+  c={};m.set(o,c);for(const k in o)c[k]=copie(o[k],m);return c}
+var TLS={},TDRAG=false,TREAL=0,TUI=0;   // par clé : s = instantanés [{t,o}], dt, bk = instant où l'on est revenu (la suite est gardée tant qu'on ne relance pas)
+function tlGet(){const k=DRL.k();return k===null?null:TLS[k]||(TLS[k]={s:[],dt:DRL.dt,bk:null})}
+function tlNew(){if(TLS){const L=tlGet();if(L){L.s=[];L.dt=DRL.dt;L.bk=null}}}   // après « Recommencer »
+function tlPut(L){const t=DRL.t(),s=L.s;while(s.length&&s[s.length-1].t>=t-1e-6)s.pop();s.push({t,o:DRL.get()});
+  if(s.length>300){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
+function tlTick(now){if(ELEVE)return;const L=tlGet(),pz=DRL.pz();
+  if($('bpb').classList.contains('pz')!==pz){$('bpb').classList.toggle('pz',pz);$('bpt').textContent=pz?'Pause':'En marche'}
+  if($('rT').hidden!==!L){$('rT').hidden=!L;$('rT').style.display=L?'':'none'}if(!L)return;
+  const t=DRL.t();if(L.bk!==null&&t>L.bk+1e-6){L.s=L.s.filter(q=>q.t<=L.bk+1e-6);L.bk=null}   // relancé : la suite est recalculée
+  const e=L.s.length?L.s[L.s.length-1].t:-1;
+  if(L.bk===null&&(!L.s.length||t>=e+L.dt-1e-6&&now-TREAL>=80)){TREAL=now;tlPut(L)}
+  if(now-TUI>=100&&!TDRAG){TUI=now;$('sT').max=Math.max(t,L.s[L.s.length-1].t);$('sT').value=t;$('vT').textContent=DRL.tx(t)}}
+function tlGo(v){const L=tlGet();if(!L||!L.s.length)return;if(!DRL.pz())DRL.tg();if(L.bk===null)tlPut(L);   // garde aussi l'instant présent
+  let b=L.s[0];for(const q of L.s)if(Math.abs(q.t-v)<Math.abs(b.t-v))b=q;DRL.set(copie(b.o));L.bk=b.t;$('vT').textContent=DRL.tx(b.t)}
+function setSpeed(v){DRL.ss(v);let b=0;DRL.sp.forEach((s,i)=>{if(Math.abs(s-v)<Math.abs(DRL.sp[b]-v))b=i});$('sV').value=b;$('vV').textContent=DRL.sl(DRL.sp[b]);
+  if($('spd'))for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',Math.abs(c.dataset.s-v)<.001)}
+$('bpb').onclick=()=>DRL.tg();
+$('sT').addEventListener('input',()=>{TDRAG=true;tlGo(+$('sT').value)});$('sT').addEventListener('change',()=>{TDRAG=false});
+$('sV').max=DRL.sp.length-1;$('sV').addEventListener('input',()=>setSpeed(DRL.sp[+$('sV').value]));
+if($('spd'))for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>setSpeed(+b.dataset.s);
+setSpeed(SPEED);
+
 /* ---------- Vue élève (2e fenêtre pour le projecteur, même principe que le titrage) ---------- */
 // #eleve : réglages et commandes masqués ; la fenêtre maître envoie son état (postMessage, marche aussi en file://).
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false;
@@ -513,11 +566,11 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['pOn','pAuto','oLv','oPr','oLb','oPa'];
+const CBX=['pOn','pAuto','oLv','oPr','oLb','oPa','oG'];
 let elHK='',PTR=null;
-function elState(){const st=Object.assign({},S);delete st.hist;const hk=TAB+S.hist.length+':'+(S.hist.length?S.hist[S.hist.length-1].t:0);let hist;if(hk!==elHK){elHK=hk;hist=S.hist}
+function elState(){const st=Object.assign({},S);delete st.hist;const hk=TAB+S.hist.length+':'+(S.hist.length?S.hist[S.hist.length-1].t:0);let hist;if(hk!==elHK){elHK=hk;hist=S.hist.slice(-260)}
   return JSON.stringify({tab:TAB,S:st,hist,ptr:PTR,mode:MODE,mz:MZ,mxj:MXJ,qp:$('sQp').value,qd:$('sQd').value,cb:CBX.map(id=>$(id).checked)})}
-function elApply(d){if(d.tab!==TAB)setTab(d.tab);const ph=S?S.ph:0,oh=S?S.hist:[];S=ST[TAB]=d.S;S.ph=ph;S.hist=d.hist||oh;showPtr(d.ptr);MODE=d.mode;MZ=d.mz;MXJ=d.mxj;$('sQp').value=d.qp;$('sQd').value=d.qd;CBX.forEach((id,i)=>$(id).checked=d.cb[i])}
+function elApply(d){if(d.tab!==TAB)setTab(d.tab);const ph=S?S.ph:0,oh=S?S.hist:[];S=ST[TAB]=d.S;S.ph=ph;S.hist=d.hist||oh;showPtr(d.ptr);MODE=d.mode;MZ=d.mz;MXJ=d.mxj;$('sQp').value=d.qp;$('sQd').value=d.qd;CBX.forEach((id,i)=>$(id).checked=d.cb[i]);gfx()}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
     if(!on)elFz=false;$('belf').textContent=elFz?'▶ Dévoiler':'❄ Figer';$('belf').classList.toggle('on',elFz)};

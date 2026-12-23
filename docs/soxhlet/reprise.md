@@ -1,6 +1,6 @@
 # Extracteur de Soxhlet — reprise
 
-Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.15, en production depuis le 22.12.2026 (seule, avec sa carte d'accueil).
+Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.16, en production depuis le 23.12.2026.
 
 ## Organisation du code
 - État `S` : T du ballon et de l'extracteur, volumes `Vb` / `Vc` / perdu `lost`, front de vapeur `L`, débit condensé `D`, siphon `si`, nombre `n`, parts (0…1) des arômes `ar` et colorants `co` dans les pelures `ms`, l'extracteur `mc`, le ballon `mb` ; `hist` = ballon après chaque siphonnage.
@@ -8,7 +8,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.15, en production 
 - Sans eau de refroidissement : vapeur perdue ; chauffage coupé sous 60 mL.
 - `advance(rs)` : temps réel → temps simulé (`SPEED`, × 8 avec « Siphonnage ») ; évaporation finale `S.ev`.
 - Dessin : tubes en deux passes (contours puis intérieurs, raccords ouverts) ; `ARM` bras de vapeur, `SIP` / `SPT` siphon. Monde 1120×752.
-- Commandes du chauffe-ballon (`PB`, `hitC`) : ON / OFF, −, bouton tournant (glisser, molette), +. En marche / Pause : bouton `#bpb` en bas, à gauche des curseurs (demande de Pascal, pas sur le chauffe-ballon ni dans la carte Commandes) ; témoin `#runb` en haut à droite, dans la fenêtre principale (cliquable) et dans la vue élève.
+- Commandes du chauffe-ballon (`PB`, `hitC`) : marche / pause, −, bouton tournant (glisser, molette), +. En marche / Pause : bouton `#bpb` en bas, à gauche des curseurs (demande de Pascal, pas dans la carte Commandes ; aussi en petit sur le chauffe-ballon depuis 1.0.16) ; témoin `#runb` en haut à droite, dans la fenêtre principale (cliquable) et dans la vue élève.
 - Curseur de temps (`#sT`, instantanés toutes les `SNAPDT` = 3 s, `goTime`, `S.hAll`) et de vitesse (`#sV`, 1 s … 2 min) comme la distillation ; revenir en arrière met en pause, relancer efface la suite. L'évaporation finale est hors du temps simulé : reculer le curseur remet le montage.
 - Vapeur (1.0.3) : un seul front `S.L` = distance parcourue (px) depuis le ballon le long du trajet ballon → col → bras latéral → extracteur → réfrigérant. `sAt(x,y)` donne la distance de chaque point (continue d'une zone à l'autre, tabulée dans `SMAP`, pavés de 2 px) ; densité = marche adoucie sur `FDV` px derrière le front, ondulée (`vapImage`), dessinée en une image découpée par le verre. Avance ∝ puissance / section ; la condensation croît (`g`) à mesure que le front entre dans le réfrigérant et le stabilise à `LVC` (hauteur des plus hautes gouttes) ; sans eau froide, il va jusqu'à `LVO` (sortie). T de la vapeur (`Tv`) et de l'extracteur (`Tc`) suivent la densité locale. Flux : volutes (filets plus denses et sinueux) calculées dans le repère du courant (distance `SMAP`, écart latéral `NMAP`), emportées à la vitesse `S.vp` (nulle sans ébullition), y compris dans le ballon ; pas de points (Pascal : on croit que c'est du liquide). Couleur : bleu pâle du solvant pur (demande de Pascal ; ni orange, trop proche du citron, ni jaune : les substances extraites restent dans le ballon).
 - Interrupteurs : Étiquettes, Températures, Étapes (numéros 1 à 5), Flèches, Quantités, Graphique, Explications (les trois derniers désactivés au départ).
@@ -21,6 +21,7 @@ Fichier : `soxhlet/index.html` (un seul fichier). Version 1.0.15, en production 
 - Tests : `__S()`, `__run(s)` (secondes simulées), `__adv(s)`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.16 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » ; plus de ON / OFF ni de bouton « Chauffer » : chauffage toujours allumé (`S.on` ne sert plus qu'au manque de solvant et à l'évaporation), ouverture et « Recommencer » en pause, petit bouton marche / pause sur le chauffe-ballon (`runBtn`).
 - 1.0.15 (22.12.2026, demande de Pascal) : le liquide qui remplit le tube du siphon (`VT` = 10 mL, `S.vs`, solutés `S.mt`) sort de l'extracteur : le niveau baisse dès que le liquide passe la crête, plus d'attente de l'arrivée dans le ballon.
 - 1.0.14 (22.12.2026, demande de Pascal) : rodages coniques (`ground`, `rim`, `malePath` ; cotes `NK`, `CJ`, `TJ`) : cône mâle évasé dans un col femelle à bord renforcé, zone dépolie translucide (grain, pas de stries : on croirait un pas de vis), bouchon de verre rodé, bout du réfrigérant en biseau d'où tombent les gouttes.
 - 1.0.13 (22.12.2026, demande de Pascal) : à l'amorçage, le liquide descend en remplissant toute la section du tube dès le début (plus de filet le long de la paroi).

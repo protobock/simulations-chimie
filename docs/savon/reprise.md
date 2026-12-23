@@ -8,6 +8,9 @@ Production du 9 décembre 2026 : toutes les simulations sauf la distillation (co
 Version 1.0.14 de `savon/index.html` en production (9 décembre 2026) (https://simulations.truan.ch/savon/).
 
 ### Fonctions
+- 1.0.19 (23.12.2026, demande de Pascal) : chronologie plus fine : un instant toutes les 0,1 s au lieu de 0,5 s (`DRL.dt`, `ms` = 40 ms réelles au moins entre deux instants, donc 0,2 s environ à × 4), jusqu'à 1500 instants avant d'en garder un sur deux (`DRL.nm`) ; temps affiché au dixième.
+- 1.0.18 (23.12.2026, demande de Pascal) : barre du bas marche / pause, Temps, Vitesse (bloc commun `DRL` / `tlTick` / `tlGo`, `docs/contexte.md`), synchronisée avec la carte Commandes ; reculer met en pause, relancer recalcule la suite ; vitesse × ½ à × 4 (`SPEED`, `ACC`, nouveau) ; onglet Bulle : vitesse seulement.
+- 1.0.17 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause ».
 - 1.0.16 (12.12.2026, demande de Pascal) : loupe active, un clic sur la scène à plus de `LR`+30 du centre de la loupe la désactive (avant : la loupe y sautait) ; dans le cercle, on la glisse.
 - 1.0.15 (Pascal, 12.12.2026, disposition commune, voir docs/contexte.md) : carte « Commandes » (`section.card.cmd`) en tête du volet de gauche : Pause, Loupe, actions (Ajouter du savon…) et Recommencer (onglet Action lavante) ; options du haut en interrupteurs (`label.tg`). Ids inchangés.
 - 1.0.14 : ions Na⁺ affichés par défaut (case cochée).

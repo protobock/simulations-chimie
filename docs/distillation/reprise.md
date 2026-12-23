@@ -2,7 +2,10 @@
 
 Partie commune (branches, versions, tests, publication) : `docs/reprise.md`.
 
-## Où on en est (15 décembre 2026, version 3.0.11)
+## Où on en est (23 décembre 2026, version 3.0.14)
+- 3.0.14 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » ; bouton du chauffe-ballon plus petit (`runBtn`, 70 × 20 au lieu de 86 × 28).
+- 3.0.13 : on voit à travers le rodage entre la tête de colonne et le réfrigérant : il est dessiné avant l'image de vapeur, redessinée depuis le début du rodage (Q) avec les gouttelettes de la sortie latérale (`latD`)
+- 3.0.12 : colonne de Vigreux plus longue, 5 plateaux au lieu de 4 (`GEO.vig` : Np 5, kL 0,8, Cp 150, Hm 3,6) ; ballon plus petit (FR 74 → 62, FY 436) dans les deux onglets, monde Vigreux −90…560 et simple 125…560 ; flèches de l'eau des deux côtés du tube intérieur du réfrigérant ; volutes environ 25 % moins opaques ; plus d'interrupteur de chauffage (`hOn` et `S.on` supprimés, chauffage toujours allumé sauf `S.stop`) : à sa place sur la plaque, bouton En marche / Pause (`PB.on`, agit sur `oPa`) ; `reset()` met en pause (ouverture, Recommencer, changement de mélange)
 - 3.0.11 : pourcentages des fractions sur deux rangées alternées (plus de chevauchement), éprouvettes resserrées si besoin pour que F7 reste dans la scène (distillation simple)
 - 3.0.10 : pas de gouttes dans la sortie latérale ni le réfrigérant avant la vapeur : gouttelettes seulement derrière le front (`condExt`), premières gouttes qui partent du front et coulent jusqu'à l'allonge (S.g 0,12 → `GD` = 0,3), distillat recueilli seulement ensuite
 - 3.0.9 : la vapeur entre plus vite dans le réfrigérant (capacités du verre : sortie latérale 120 → 30 J/K, haut du réfrigérant 500 → 150 J/K) ; la sonde mobile descend jusqu'à mi-hauteur de la phase gazeuse du ballon (`probeAt` : T du liquide et vapeur en équilibre avec lui ; poignée hors du verre `probeX`) ; légende « eau pure » ; en fausses couleurs, bulles d'ébullition de la couleur de la vapeur du ballon

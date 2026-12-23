@@ -71,8 +71,6 @@ hr{border:none;border-top:1px solid #ecd3dc;margin:6px 0}
 .runb{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;font-weight:700;font-size:15.5px;color:#fff;background:#2f9e44;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
 .runb{cursor:pointer;user-select:none}.eleve .runb{cursor:default}
 .runb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}
-.runb i{width:10px;height:10px;border-radius:50%;background:#fff}.runb:not(.pz) i{animation:blk 1s infinite}
-@keyframes blk{50%{opacity:.25}}
 .eleve .runb{margin-left:auto;font-size:19px;min-height:42px}
 .acts{display:grid;grid-template-columns:1fr;gap:5px}
 .acts button{min-height:42px;font-weight:600;box-shadow:0 2px 0 #c7d0d6;border-color:#aebac3;display:flex;align-items:center;gap:6px;font-size:14.5px;line-height:1.15}
@@ -148,6 +146,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .isdia .runb{display:none!important}
 #bpb{border:0;min-width:132px;min-height:46px;justify-content:center;font-size:16.5px;margin:3px}#bpb b{color:#fff;min-width:0;text-align:left}
 .tbs{flex:1}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}
+/* bouton marche / pause commun à toutes les simulations (docs/contexte.md) : vert + triangle clignotant « En marche », orange + deux traits « Pause » */
+.ri{display:inline-block;box-sizing:border-box;flex:none;width:12px;height:14px;border-style:solid;border-color:transparent transparent transparent #fff;border-width:7px 0 7px 12px;animation:blk 1s infinite}
+.pz .ri,.ct input:checked+span .ri{border-color:#fff;border-width:0 4px;animation:none}
+@keyframes blk{50%{opacity:.2}}
+.ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
+.ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
+.ct.run b,#bplay b{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -170,7 +175,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="belf" hidden title="Figer la vue élève pendant que vous préparez la suite">❄ Figer</button>
   <button id="bdi" title="Afficher ou masquer les instructions pour l'enseignant">ⓘ Instructions</button>
   <button id="bfs">⛶ Plein écran</button>
-  <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i></i><b id="runt">En marche</b></span>
+  <span class="runb" id="runb" role="button" tabindex="0" title="État de l'animation (cliquer pour mettre en pause ou reprendre)"><i class="ri"></i><b id="runt">En marche</b></span>
 </div>
 
 <div class="side">
@@ -188,7 +193,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   </section>
   <section class="card cmd" aria-label="Commandes">
     <h2>Commandes</h2>
-    <div class="cr"><label class="ct" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="pz0">⏸ Pause</i><i class="pz1">▶ Reprendre</i></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
+    <div class="cr"><label class="ct run" title="Mettre en pause ou reprendre l'animation"><input type="checkbox" id="oPa"><span><i class="ri"></i><b class="pz0">En marche</b><b class="pz1">Pause</b></span></label><button id="breset" title="Tout remettre au début">↺ Recommencer</button></div>
     <div class="cr"><span class="cl">1 s =</span><span class="cseg" id="spd"><button data-s="5" class="on">5 s</button><button data-s="10">10 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></span></div>
     <div class="acts acts1"><button id="bfr" title="Mettre une éprouvette vide sous l'allonge (nouvelle fraction)"><span class="ic">⇄</span>Changer d'éprouvette</button></div>
   </section>
@@ -200,7 +205,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <input type="range" id="sX" min="10" max="80" step="5" value="40" aria-label="Proportion du constituant le plus volatil"></div>
     <p class="hint" id="xlock" hidden>Recommencer pour changer le mélange.</p>
     <hr>
-    <label class="tg tgr"><input type="checkbox" id="hOn"><span>Chauffe-ballon allumé</span></label>
     <label class="tg tgr"><input type="checkbox" id="aOn"><span>Réglage automatique (≈ 1 goutte/s)</span></label>
     <div class="sl"><span>Puissance</span><b id="vP"></b></div>
     <input type="range" id="sP" min="30" max="300" step="10" value="150" aria-label="Puissance de chauffe">
@@ -242,7 +246,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <div class="cvw"><canvas id="sc"></canvas></div>
   <div class="diaw"><canvas id="dc"></canvas></div>
   <div class="cvg"><canvas id="gr"></canvas></div>
-  <div class="tbar tb2"><button class="runb" id="bpb" title="Mettre en pause ou reprendre l'animation"><i></i><b id="bpt">En marche</b></button>
+  <div class="tbar tb2"><button class="runb" id="bpb" title="Mettre en pause ou reprendre l'animation"><i class="ri"></i><b id="bpt">En marche</b></button>
     <div class="tbs"><div class="tbr"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="3" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
     <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="6" step="1" value="2" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
@@ -251,7 +255,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.11'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.14'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -273,7 +277,7 @@ const MIX={
 const ORD=['cu','vin','ew','ct'];
 const V0=150,VFR=25,NFR=8,TAMB=20,PMAX=300,DROP=0.05,DAUTO=1;   // goutte ≈ 0,05 mL ; réglage automatique : 1 goutte/s
 // onglets : Np = plateaux théoriques de la colonne (en plus du ballon), kL = pertes thermiques du trajet de la vapeur (W/K), Cp = capacité thermique du verre (J/K)
-const GEO={sim:{Np:0,kL:0.12,Cp:90,Hm:0.8},vig:{Np:4,kL:0.7,Cp:130,Hm:3}};   // Hm : liquide retenu sur le verre (col / colonne, mL)
+const GEO={sim:{Np:0,kL:0.12,Cp:90,Hm:0.8},vig:{Np:5,kL:0.8,Cp:150,Hm:3.6}};   // Hm : liquide retenu sur le verre (col / colonne, mL)
 
 /* ---------- Équilibre liquide-vapeur (Raoult modifiée, γ de Van Laar), tabulé ---------- */
 const EQ={};let E=null;
@@ -309,14 +313,15 @@ const newFr=()=>({nA:0,nB:0,t0:null,t1:null});
 function reset(){const m=MIX[MK],xv=curXV();let nA,nB=0,s=0;
   if(MK==='cu'){nA=V0/C.eau.Vm;s=m.c0*V0/1000}else{nA=V0*xv/100/C[m.A].Vm;nB=V0*(1-xv/100)/C[m.B].Vm}
   E=m.B?(EQ[MK]=EQ[MK]||buildEq(MK)):null;
-  S=ST[TAB]={mk:MK,xv,t:0,P:0,Pe:0,bi:0,a:0,vb:0,pT:null,hA:0,hB:0,Tbb:100,g:0,ls:0,snap:[],nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:'',on:false};
+  S=ST[TAB]={mk:MK,xv,t:0,P:0,Pe:0,bi:0,a:0,vb:0,pT:null,hA:0,hB:0,Tbb:100,g:0,ls:0,snap:[],nA,nB,nA0:nA,s,Tb:TAMB,Th:TAMB,f:0,Vb:0,D:0,Dml:0,xd:1,R:0,fr:[newFr()],lost:0,dist:0,hist:[],ph:0,stop:''};
+  if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}   // le chauffage est toujours allumé : on part en pause
   rec();S.snap.push(snapStr());ui()}
 // instantanés pour le curseur de temps (toutes les SNAPDT s simulées)
 const SNAPDT=3;
 function snapStr(){const o=Object.assign({},S);delete o.hist;delete o.snap;delete o.ph;delete o.hAll;return JSON.stringify(o)}
 // on garde tout l'enregistrement (hAll) tant qu'on ne relance pas : on peut revenir en avant ; relancer efface la suite
 function goTime(v){const k=clamp(Math.round(v/SNAPDT),0,S.snap.length-1),o=JSON.parse(S.snap[k]),hAll=S.hAll||S.hist,hist=hAll.filter(h=>h.t<=o.t+1e-6),snap=S.snap,ph=S.ph;
-  S=ST[TAB]=Object.assign(o,{hist,snap,ph,hAll});if(!hist.length)rec();$('hOn').checked=S.on;$('hOn').dispatchEvent(new Event('change'))}
+  S=ST[TAB]=Object.assign(o,{hist,snap,ph,hAll});if(!hist.length)rec();}
 function fv(fr){return volOf(fr.nA,fr.nB)}
 function rec(){const h=S.hist,l=h[h.length-1];
   if(l&&Math.abs(S.dist-l.v)<0.25&&Math.abs(S.Th-l.T)<0.4&&Math.abs(S.Tb-l.b)<0.4&&S.t-l.t<20)return;
@@ -327,7 +332,7 @@ function step(dt){
   if(S.hAll){S.hAll=null;S.snap.length=Math.min(S.snap.length,Math.round(S.t/SNAPDT)+1)}
   const m=mix(),A=cA(),B=cB(),g=GEO[TAB];
   const VL=volOf(S.nA,S.nB);
-  if(S.on&&!S.stop&&VL<8)S.stop='sec';
+  if(!S.stop&&VL<8)S.stop='sec';
   const xB=B?S.nA/Math.max(1e-9,S.nA+S.nB):1;
   const Tbub=B?tBub(xB):100+0.512*2*S.s/(S.nA*0.01802);   // ébullioscopie (i ≈ 2) pour la solution aqueuse
   const Cst=S.nA*A.cp+(B?S.nB*B.cp:0)+150;                // liquide + verre et chauffe-ballon
@@ -335,7 +340,7 @@ function step(dt){
   let Vb=0,dH=A.dH*1000;
   if(B){const yS=eqY(xB);dH=(yS*A.dH+(1-yS)*B.dH)*1000}
   const Lw=g.kL*Math.max(0,S.Tb-TAMB);
-  let P=0;if(S.on&&!S.stop){if($('aOn').checked){const vm=B?S.xd*A.Vm+(1-S.xd)*B.Vm:A.Vm;P=S.Tb<Tbub-0.5||S.f<1?0.7*PMAX:Math.min(PMAX,loss+Lw+dH*DAUTO*DROP/vm)}else P=+$('sP').value}
+  let P=0;if(!S.stop){if($('aOn').checked){const vm=B?S.xd*A.Vm+(1-S.xd)*B.Vm:A.Vm;P=S.Tb<Tbub-0.5||S.f<1?0.7*PMAX:Math.min(PMAX,loss+Lw+dH*DAUTO*DROP/vm)}else P=+$('sP').value}
   S.P=P;S.Tbb=Tbub;
   // inertie du chauffe-ballon : la puissance transmise suit la consigne avec ≈ 1,5 min de retard
   S.Pe+=(P-S.Pe)*(1-Math.exp(-dt/90));const Pe=S.Pe;
@@ -382,20 +387,20 @@ function step(dt){
 }
 
 /* ---------- Scène (monde logique 1000 × 560) ---------- */
-const W=890,XO=60,FX=380,FY=420,FR=74,FTOP=FY-Math.sqrt(FR*FR-13*13);
-const cv=$('sc');let ctx=cv.getContext('2d');let K=1,OX=0,OY=0,H=640,YO=-80;   // hauteur du monde : Vigreux −80…560, simple 110…560
+const W=890,XO=60,FX=380,FY=436,FR=62,FTOP=FY-Math.sqrt(FR*FR-13*13);
+const cv=$('sc');let ctx=cv.getContext('2d');let K=1,OX=0,OY=0,H=650,YO=-90;   // hauteur du monde : Vigreux −90…560, simple 125…560
 const gv=$('gr'),gx=gv.getContext('2d');
 if(!ctx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
-function resize(){const d=window.devicePixelRatio||1;H=TAB==='vig'?640:450;YO=560-H;let r=cv.parentNode.getBoundingClientRect();
+function resize(){const d=window.devicePixelRatio||1;H=TAB==='vig'?650:435;YO=560-H;let r=cv.parentNode.getBoundingClientRect();
   cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);K=Math.min(r.width/W,r.height/H)*d;OX=(cv.width-W*K)/2;OY=(cv.height-H*K)/2;
   r=gv.parentNode.getBoundingClientRect();gv.width=Math.round(r.width*d);gv.height=Math.round(r.height*d)}
 // sortie latérale, réfrigérant et début de l'allonge alignés sur une même droite (pente propre à chaque onglet)
-function geo(){const v=TAB==='vig',HY=v?40:230,a=(v?25:15)*Math.PI/180,d={x:Math.cos(a),y:Math.sin(a)},S0={x:FX+10,y:HY+4};
+function geo(){const v=TAB==='vig',HY=v?6:250,a=(v?25:15)*Math.PI/180,d={x:Math.cos(a),y:Math.sin(a)},S0={x:FX+10,y:HY+4};
   const at=(p,l)=>({x:p.x+d.x*l,y:p.y+d.y*l}),C1=at(S0,40),C2=at(C1,290),A1=at(C2,24),AX=A1.x+10;
   return{v,HY,S0,C1,C2,A1,AX,tip:392,top:HY+44,yB:FTOP+2}}
 // --- vapeur en volutes (même rendu que le Soxhlet) : image en pavés de 2 px ; pour chaque pavé : zone (1 ballon, 2 col/colonne, 3 sortie latérale,
 // 4 réfrigérant), distance s le long du trajet depuis le début de la zone, écart n au milieu du courant ; cartes refaites quand l'onglet change
-const VX0=300,VY0=20,VC=2,VNX=200,VNY=242,VZ=new Uint8Array(VNX*VNY),VS=new Float32Array(VNX*VNY),VN=new Float32Array(VNX*VNY),VLN={};let VKEY='';
+const VX0=300,VY0=-30,VC=2,VNX=200,VNY=266,VZ=new Uint8Array(VNX*VNY),VS=new Float32Array(VNX*VNY),VN=new Float32Array(VNX*VNY),VLN={};let VKEY='';
 const VOC=document.createElement('canvas');VOC.width=VNX;VOC.height=VNY;const vox=VOC.getContext('2d'),VIM=vox.createImageData(VNX,VNY);
 function vapMaps(G){const key=TAB;if(VKEY===key)return;VKEY=key;const yB=G.yB,dS=Math.hypot(G.C1.x-G.S0.x,G.C1.y-G.S0.y),dC=Math.hypot(G.C2.x-G.C1.x,G.C2.y-G.C1.y);VLN.a=dS;VLN.c=dC;
   const pr=(x,y,A,B,L)=>{const ux=(B.x-A.x)/L,uy=(B.y-A.y)/L,t=(x-A.x)*ux+(y-A.y)*uy,q=-(x-A.x)*uy+(y-A.y)*ux;return{t,q}};
@@ -406,7 +411,7 @@ function vapMaps(G){const key=TAB;if(VKEY===key)return;VKEY=key;const yB=G.yB,dS
       else{const c=pr(x,y,G.C1,G.C2,dC);if(c.t>=0&&c.t<=dC&&Math.abs(c.q)<=4.6){z=4;sv=c.t;nv=c.q/4.5}}}
     VZ[k]=z;VS[k]=sv;VN[k]=nv}}
 // densité selon la distance au front de chaque zone (bord diffus et ondulant) ; volutes = filets plus denses, sinueux, emportés par le courant
-function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRGB(xHead()):null,Lc=G.yB+2-(G.HY-30),D=VIM.data,a0=255*((fc?.5:.15)+(fc?.25:.19)*Math.min(1,S.bi||0)),v=ph*23,e=ph*.22,FD=22,
+function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRGB(xHead()):null,Lc=G.yB+2-(G.HY-30),D=VIM.data,a0=255*((fc?.38:.11)+(fc?.19:.14)*Math.min(1,S.bi||0)),v=ph*23,e=ph*.22,FD=22,
     Lb=S.vb>=1?1e9:S.vb*(ys-FY+FR),Lf=S.vb>=1?S.f*(G.yB+2-(G.HY-30))+(S.f>=1?40:0):-1,La=S.f>=1&&S.Vb>0?(S.a>=1?1e9:S.a*VLN.a):-1,
     Lg=S.f>=1&&S.a>=1&&S.Vb>0?(wOn?condExt():1)*VLN.c:-1,off={1:0,2:ys-G.yB,3:ys-G.yB+G.yB+2-(G.HY-30),4:0};off[4]=off[3]+VLN.a;
   for(let k=0,n=VNX*VNY;k<n;k++){const z=VZ[k],o=k*4;if(!z){D[o+3]=0;continue}
@@ -422,7 +427,7 @@ function vapImage(G,ys,wOn,ph){const fc=FC(),c1=fc?fcRGB(yBal()):null,c3=fc?fcRG
   vox.putImageData(VIM,0,0)}
 const EBOT=546,EH=120,CYW=30;                     // éprouvette de 25 mL sous l'allonge
 const GLASS='#7f939f',GLIN='rgba(236,244,249,.9)';
-const PB={on:FX-76,m:FX+40,k:FX+68,p:FX+96},PW={on:68},PY=527;   // pl : rappel du bouton pause / reprendre               // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
+const PB={on:FX-67,m:FX+40,k:FX+68,p:FX+96},PW={on:70},PY=527;   // commandes sur le chauffe-ballon (comme la plaque de l'ébullition)
 const SNA=-2.25,SND={x:Math.cos(SNA),y:Math.sin(SNA)};    // col latéral du ballon (sonde de température du mélange)
 function txt(s,x,y,o){o=o||{};ctx.font=(o.b?'600 ':'')+(o.s||13)+'px "IBM Plex Sans",system-ui,sans-serif';ctx.fillStyle=o.c||'#33424d';ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
 function tube(pts,w,fill,cap){ctx.lineCap=cap||'round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
@@ -489,25 +494,28 @@ function probeAt(yw){let G=geo(),u=clamp((yw-G.HY)/(G.yB-G.HY),0,1),hf=1-u,B=cB(
 const probeY=()=>{const G=geo();return S.py!=null?clamp(S.py,G.HY+12,S.py>G.yB-6?(surfY()+FTOP)/2:G.yB):(G.yB+G.top)/2};   // au plus bas : mi-hauteur de la phase gazeuse du ballon
 const probeX=y=>FX+Math.max(52,y>FTOP?Math.sqrt(Math.max(0,FR*FR-(y-FY)*(y-FY)))+20:0);   // poignée de la sonde : hors du verre
 
+// bouton marche / pause sur l'appareil : même aspect que les autres (triangle clignotant / deux traits)
+function runBtn(cx,cy,w,h,s,pz){const r=s*.42,tw=s*(pz?2.95:4.9),x=cx-(tw+s*1.15)/2+r*.85;ctx.fillStyle=pz?'#e8590c':'#2f9e44';ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();ctx.fillStyle='#fff';
+  if(pz){ctx.fillRect(x-r*.85,cy-r,r*.62,2*r);ctx.fillRect(x+r*.25,cy-r,r*.62,2*r)}
+  else{ctx.globalAlpha=.6+.4*Math.cos(performance.now()/1000*TAU);ctx.beginPath();ctx.moveTo(x-r*.7,cy-r);ctx.lineTo(x+r,cy);ctx.lineTo(x-r*.7,cy+r);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+  txt(pz?'Pause':'En marche',x+r*.85+s*.4+tw/2,cy+s*.36,{a:'center',c:'#fff',s,b:1})}
 function drawScene(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(K,0,0,K,OX-XO*K,OY-YO*K);
-  const G=geo(),lb=$('oLb').checked,on=S.on&&!S.stop,pw=S.P||0,u=on?clamp(pw/PMAX,0,1):0,ph=S.ph,oc=$('oC').checked,B=cB();
+  const G=geo(),lb=$('oLb').checked,on=!S.stop,pw=S.P||0,u=on?clamp(pw/PMAX,0,1):0,ph=S.ph,oc=$('oC').checked,B=cB();
   const yB=G.yB,wOn=$('wOn').checked;
   // paillasse et statif
   const bg=ctx.createLinearGradient(0,548,0,560);bg.addColorStop(0,'#dfe6ea');bg.addColorStop(1,'#eef2f4');ctx.fillStyle=bg;ctx.fillRect(XO,548,W,12);
-  ctx.fillStyle='#aeb9c1';ctx.fillRect(234,G.v?-40:120,7,428+(G.v?160:0));ctx.fillStyle='#8f9ba4';ctx.beginPath();ctx.roundRect(212,538,120,10,3);ctx.fill();
+  ctx.fillStyle='#aeb9c1';{const y0=G.v?-60:135;ctx.fillRect(234,y0,7,548-y0)};ctx.fillStyle='#8f9ba4';ctx.beginPath();ctx.roundRect(212,538,120,10,3);ctx.fill();
   const clampAt=y=>{ctx.fillStyle='#98a5ae';ctx.fillRect(238,y-3,FX-16-238,6);ctx.fillStyle='#6f7c86';ctx.beginPath();ctx.roundRect(FX-18,y-7,8,14,2);ctx.fill();ctx.beginPath();ctx.roundRect(234,y-7,12,14,2);ctx.fill()};
   clampAt(G.v?(G.top+yB)/2-40:G.HY-20);
-  // chauffe-ballon : corps, cuvette chauffante, commandes (interrupteur, −, bouton tournant, +)
+  // chauffe-ballon : corps, cuvette chauffante, commandes (marche / pause, −, bouton tournant, +)
   const mg=ctx.createLinearGradient(0,FY,0,548);mg.addColorStop(0,'#5a6670');mg.addColorStop(1,'#3a434b');ctx.fillStyle=mg;ctx.beginPath();ctx.roundRect(FX-110,FY+4,220,544-FY-4,12);ctx.fill();
-  ctx.fillStyle='#2a3238';ctx.beginPath();ctx.ellipse(FX,FY+6,100,13,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#2a3238';ctx.beginPath();ctx.ellipse(FX,FY+6,FR+28,12,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6b7680';ctx.beginPath();ctx.arc(FX,FY,FR+10,0.06*Math.PI,0.94*Math.PI);ctx.closePath();ctx.fill();
   if(u>0){const gr=ctx.createRadialGradient(FX,FY+FR,8,FX,FY+FR,FR+22);gr.addColorStop(0,'rgba(255,'+Math.round(120-50*u)+',30,'+(0.45+0.5*u)+')');gr.addColorStop(1,'rgba(255,110,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(FX,FY,FR+10,0,Math.PI);ctx.fill()}
   ctx.fillStyle='#2f3840';ctx.beginPath();ctx.roundRect(FX-114,PY-18,228,36,8);ctx.fill();
-  // bouton explicite du chauffage (marche / arrêt) ; la pause est en bas, près des curseurs
-  const pill=(cx,w,bg,lab)=>{ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,PY-14,w,28,14);ctx.fill();txt(lab,cx+7,PY+4.5,{a:'center',c:'#fff',s:12,b:1})};
-  pill(PB.on,PW.on,S.on?'#2f9e44':'#6b7680',S.on?'ON':'OFF');
-  {const x=PB.on-PW.on/2+11;ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,PY+0.5,4.5,-Math.PI/2+0.7,-Math.PI/2-0.7+TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x,PY-6);ctx.lineTo(x,PY-1);ctx.stroke()}
+  // bouton marche / pause (le chauffage est toujours allumé), mêmes couleurs que le témoin du haut
+  runBtn(PB.on,PY,PW.on,20,10,$('oPa').checked);
   const sp=$('aOn').checked?Math.round(on?pw:0):+$('sP').value;
   txt(($('aOn').checked?(on?Math.round(pw):0):sp)+' W',FX+2,PY+5,{a:'center',c:on?'#ffd0c4':'#c9d3da',s:14.5,b:1});
   if($('aOn').checked)txt('auto',FX+2,PY+15,{a:'center',c:'#9fb0bb',s:9.5});
@@ -530,7 +538,7 @@ function drawScene(){
   ctx.strokeStyle=GLASS;ctx.lineWidth=2.5;{const sa=SNA+TAU,g=0.13;ctx.beginPath();ctx.arc(FX,FY,FR,-Math.PI/2+0.18,sa-g);ctx.stroke();ctx.beginPath();ctx.arc(FX,FY,FR,sa+g,-Math.PI/2-0.18+TAU);ctx.stroke()}   // ouvertures des deux cols
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(FX,FY,FR-9,-2.0,-1.75);ctx.stroke();
   // sonde de température du mélange (col latéral)
-  const Pt={x:FX-SND.x*44,y:FY-SND.y*44},Po={x:Ne.x+16*SND.x,y:Ne.y+16*SND.y};
+  const Pt={x:FX-SND.x*32,y:FY-SND.y*32},Po={x:Ne.x+16*SND.x,y:Ne.y+16*SND.y};
   seg([Po,Pt],4.5,'#9aa7b0');seg([Po,Pt],2,'#e8eef2');ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(Pt.x,Pt.y,3.5,0,TAU);ctx.fill();
   ctx.fillStyle='#5b6670';ctx.beginPath();ctx.arc(Po.x,Po.y,4,0,TAU);ctx.fill();
   // col du ballon, colonne de Vigreux, tête de distillation
@@ -547,12 +555,13 @@ function drawScene(){
   if(S.f>0){
     if(S.Vb>0&&S.f<1){ctx.fillStyle=FC()?fcS(yBal(),.9):'rgba(110,165,210,.9)';const Lr=Math.min(140,yB-yF);   // condensation au front : les gouttes se forment puis redescendent le long du verre
       for(let i=0;i<10;i++){const s=i%2?1:-1,v=(ph*0.3+hash(i))%1,y=yF+3+v*Lr;ctx.globalAlpha=1-v*0.7;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+3)*2),y,1.4+hash(i+5)*1.3,0,TAU);ctx.fill()}ctx.globalAlpha=1}}
-  const fbD=(yB-G.HY-6)/(yB-G.HY+30);
+  const fbD=(yB-G.HY-6)/(yB-G.HY+30),latD=()=>{if(S.f<1||S.Vb<=0)return;ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.9)';   // gouttelettes de la sortie latérale
+    for(let i=0;i<6;i++){const v=0.1+hash(i+40)*0.9;if(S.a<1&&v>S.a-0.25)continue;const p=lp(G.S0,G.C1,v);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}};
   if(S.f>=fbD&&S.Vb>0){ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.9)';   // gouttelettes de condensation sur la tête (autour du thermomètre) et dans la sortie latérale
     const kh=Math.min(1,(S.f-fbD)/Math.max(0.02,1-fbD)*0.6+0.4*S.a),nh=Math.round(2+7*kh);
     for(let i=0;i<nh;i++){const s=i%2?1:-1,y=G.HY-26+hash(i+31)*44+((ph*0.4+hash(i+2))%1)*5;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+9)*1.5),y,1.3+hash(i+11)*1.2,0,TAU);ctx.fill()}
     for(let i=0;i<Math.round(1+4*kh);i++){const v=(ph*0.25+hash(i+70))%1,y=G.HY-24+v*90;ctx.globalAlpha=1-v*0.6;ctx.beginPath();ctx.arc(FX+(i%2?1:-1)*8.5,y,1.8,0,TAU);ctx.fill()}ctx.globalAlpha=1;   // reflux : gouttes qui redescendent
-    if(S.f>=1)for(let i=0;i<6;i++){const v=0.1+hash(i+40)*0.9;if(S.a<1&&v>S.a-0.25)continue;const p=lp(G.S0,G.C1,v);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}}
+    latD()}
   // réfrigérant de Liebig : manchon d'eau, tube intérieur, tuyaux (l'eau froide entre par le bas)
   const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
   const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wc='rgba(140,195,240,.8)';
@@ -565,10 +574,13 @@ function drawScene(){
     ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-11*Math.cos(a)+6*Math.sin(a),y1-11*Math.sin(a)-6*Math.cos(a));ctx.lineTo(x1-11*Math.cos(a)-6*Math.sin(a),y1-11*Math.sin(a)+6*Math.cos(a));ctx.closePath();ctx.fill()};
   if(wOn){arrow(e2.x+30*hd,e2.y,e2.x+8*hd,e2.y,'#1c5fae');arrow(e1.x+8,e1.y,e1.x+30,e1.y,'#d9480f')}
   tube([J1,J2],34,wOn?wc:GLIN);
-  if(wOn){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.4;for(let i=0;i<5;i++){const q=lp(J2,J1,((ph*0.25+i/5)%1));ctx.beginPath();ctx.moveTo(q.x+nx*11-ux/L*5,q.y+ny*11-uy/L*5);ctx.lineTo(q.x+nx*11+ux/L*5,q.y+ny*11+uy/L*5);ctx.stroke()}}
+  if(wOn){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.lineJoin='round';const ex=ux/L,ey=uy/L;   // flèches de l'eau, de part et d'autre du tube intérieur, du bas vers le haut
+    for(const sd of [1,-1])for(let i=0;i<5;i++){const w=(ph*0.25+(i+(sd<0?.5:0))/5)%1,q=lp(J2,J1,0.05+0.9*w),x=q.x+nx*12*sd,y=q.y+ny*12*sd;ctx.globalAlpha=Math.min(1,w*10,(1-w)*10);
+      ctx.beginPath();ctx.moveTo(x+ex*7,y+ey*7);ctx.lineTo(x-ex*7,y-ey*7);ctx.moveTo(x-ex*3+nx*3,y-ey*3+ny*3);ctx.lineTo(x-ex*7,y-ey*7);ctx.lineTo(x-ex*3-nx*3,y-ey*3-ny*3);ctx.stroke()}ctx.globalAlpha=1;ctx.lineCap='butt'}
   tube([n2,h2],7,wOn?wc:GLIN);tube([n1,h1],7,wOn?wc:GLIN);
-  tube([G.C1,G.C2],12);if(S.vb>0&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.save();ctx.beginPath();const qx=nx*4.6,qy=ny*4.6;ctx.moveTo(G.C1.x+qx,G.C1.y+qy);ctx.lineTo(G.C2.x+qx,G.C2.y+qy);ctx.lineTo(G.C2.x-qx,G.C2.y-qy);ctx.lineTo(G.C1.x-qx,G.C1.y-qy);ctx.closePath();ctx.clip();ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC);ctx.restore()}
-  joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux));
+  tube([G.C1,G.C2],12);joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux));
+  if(S.vb>0&&S.f>=1&&S.Vb>0){const Q={x:G.C1.x-ux/L*21.5,y:G.C1.y-uy/L*21.5};   // vapeur et gouttelettes vues à travers le rodage (recouvert depuis Q) et dans le tube intérieur
+    ctx.save();ctx.beginPath();const qx=nx*4.6,qy=ny*4.6;ctx.moveTo(Q.x+qx,Q.y+qy);ctx.lineTo(G.C2.x+qx,G.C2.y+qy);ctx.lineTo(G.C2.x-qx,G.C2.y-qy);ctx.lineTo(Q.x-qx,Q.y-qy);ctx.closePath();ctx.clip();ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC);latD();ctx.restore()}
   if(S.f>=1&&S.a>=1&&S.Vb>0&&wOn){ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.85)';const ex=condExt();   // gouttelettes dans le haut du réfrigérant : elles se forment en grossissant, seulement là où la vapeur est arrivée
     for(let i=0;i<10;i++){const v=0.02+0.34*hash(i+60),o=clamp((ex-0.04-v)/0.05,0,1);if(o<=0)continue;const p=lp(G.C1,G.C2,v),sg=i%2?1:-1;ctx.beginPath();ctx.arc(p.x+nx*sg*3.5,p.y+ny*sg*3.5,(1.2+hash(i+61)*1.1)*o,0,TAU);ctx.fill()}}
   // allonge (prolonge le réfrigérant puis descend) et éprouvette
@@ -602,7 +614,7 @@ function drawScene(){
   {const nf=S.fr.length-1,pas=Math.min(30,(XO+W-24-G.AX-40)/Math.max(1,nf-1));for(let i=0;i<nf;i++){const x=G.AX+40+i*pas;   // resserrées si nécessaire pour rester dans la scène
     drawCyl(x,EBOT,18,64,S.fr[i],false,i%2);txt('F'+(i+1),x,EBOT+12,{a:'center',s:11,b:1})}}
   // thermomètre en tête (bulbe au niveau de la sortie latérale) et afficheur
-  const ty0=G.HY-110,tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.beginPath();ctx.roundRect(FX-10,G.HY-46,20,13,3);ctx.fill();
+  const ty0=G.HY-(G.v?92:110),tb=G.HY+6;ctx.fillStyle='#5b6670';ctx.beginPath();ctx.roundRect(FX-10,G.HY-46,20,13,3);ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle=GLASS;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(FX-4,ty0,8,tb-ty0,4);ctx.fill();ctx.stroke();
   ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(FX,tb,5,0,TAU);ctx.fill();const tl=clamp(S.Th/130,0,1)*(tb-ty0-14);ctx.fillRect(FX-1.6,tb-4-tl,3.2,tl+4);
   // afficheur du ballon (T et composition du mélange)
@@ -622,15 +634,15 @@ function drawScene(){
     ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx-4,py-3);ctx.lineTo(hx+4,py-3);ctx.moveTo(hx-4,py+3);ctx.lineTo(hx+4,py+3);ctx.stroke();
     seg([{x:hx+8,y:py},{x:bxs,y:byp+bh/2}],1.2,'#13212b');disp(bxs,byp,bw,'sonde'+(B&&oc?' ('+cA().n+')':''),ot?fmt(Tp,1)+' °C':null,sub,'#0f9d8a')}
   if(lb){
-    txt('chauffe-ballon',FX+118,FY+100,{b:1});
+    txt('chauffe-ballon',FX+118,524,{b:1});
     {const py=$('oS').checked?probeY():0,dn=py>yB;txt('ballon',dn?FX+10:FX+26,dn?py+16:FY-34,{b:1})}   // sous la sonde si elle est dans le ballon
     txt('thermomètre',FX+10,ty0+8,{b:1});
     if(G.v){txt('colonne',FX-20,G.top+40,{a:'right',b:1});txt('de Vigreux',FX-20,G.top+55,{a:'right',b:1})}
     const mc=lp(G.C1,G.C2,0.5);txt('réfrigérant',mc.x-nx*30,mc.y-ny*30-4,{a:'center',b:1});
-    txt('eau froide',e2.x+(G.v?40:-40),e2.y+4,{a:G.v?'left':'right',s:12,b:1,c:'#1c5fae'});txt('eau tiède',e1.x+38,e1.y+4,{s:12,b:1,c:'#d9480f'});
+    txt('eau froide',e2.x+(G.v?22:-40),e2.y+(G.v?21:4),{a:'right',s:12,b:1,c:'#1c5fae'});txt('eau tiède',e1.x+38,e1.y+4,{s:12,b:1,c:'#d9480f'});
     txt('allonge',G.AX+12,G.A1.y+22,{s:12});
     if(S.fr.length>1)txt('fractions précédentes',G.AX+30,EBOT-100.5,{s:11})}
-  txt(fmt(VL,0)+' mL',FX+FR-6,FY+FR-8>ys+14?FY+FR-10:ys+14,{a:'right',s:11.5,c:'#13212b'});
+  {const y=Math.min(ys+17,FY+FR-14);txt(fmt(VL,0)+' mL',FX-Math.sqrt(Math.max(0,FR*FR-(y-FY)*(y-FY)))+8,y,{s:11.5,b:1,c:'#13212b'})}   // à gauche, sous la surface : hors de la sonde
 }
 function drawCyl(cx,bot,w,h,fr,big,up){const v=fv(fr),top=bot-h-(big?18:8);
   ctx.fillStyle='rgba(240,247,250,.9)';ctx.fillRect(cx-w/2,top,w,bot-top);
@@ -677,7 +689,7 @@ function ui(){const m=MIX[MK];
   const started=S&&(S.t>0&&(S.Tb>TAMB+0.5||S.dist>0));$('sX').disabled=started;$('xlock').hidden=!started||$('xbox').hidden;
   $('vX').textContent=$('sX').value+' % vol';const au=$('aOn').checked;$('sP').disabled=au;$('vP').textContent=au?(S&&S.P>0?Math.round(S.P)+' W (auto)':'auto'):$('sP').value+' W';
   setH('pri',TAB==='sim'?'<b>Distillation simple.</b> Le liquide bout ; la vapeur, plus riche en constituant le plus volatil (Teb la plus basse), est condensée dans le réfrigérant. Une seule vaporisation : on sépare bien un liquide d\'un solide dissous, mais mal deux liquides dont les Teb sont proches.'
-    :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 4 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
+    :'<b>Colonne de Vigreux.</b> Dans la colonne, une partie de la vapeur se condense sur les pointes de verre et retombe (reflux) ; ce liquide est revaporisé par la vapeur chaude qui monte. Chaque condensation-vaporisation enrichit la vapeur en constituant le plus volatil (ici ≈ 5 « plateaux théoriques »). Chauffer doucement : plus de reflux, meilleure séparation.');
 }
 function panel(){mixTitle();{const sT=$('sT');sT.max=((S.snap?S.snap.length:1)-1)*SNAPDT;if(!TDRAG)sT.value=Math.round(S.t/SNAPDT)*SNAPDT}$('vT').textContent=mmss(S.t);
 const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
@@ -700,7 +712,7 @@ const m=mix(),A=cA(),B=cB(),VL=volOf(S.nA,S.nB),oc=$('oC').checked;
 function obsText(){const m=mix(),A=cA(),B=cB(),oc=$('oC').checked,wOn=$('wOn').checked;
   if(S.stop==='sec')return'<b>Ballon presque sec : chauffage coupé.</b> On ne distille jamais à sec (risque de surchauffe et de casse).';
   if(S.stop==='plein')return'<b>Toutes les éprouvettes sont pleines : chauffage coupé.</b>';
-  if(!S.on)return S.Tb>TAMB+1?'Chauffage éteint : le ballon refroidit.':'Allumez le chauffe-ballon pour commencer.';
+  if(S.t<=0&&$('oPa').checked)return'Prêt : cliquez sur « Pause » (sur le chauffe-ballon ou en bas) pour mettre en marche.';
   if(S.Vb<=0)return'Le mélange chauffe (T ballon = '+fmt(S.Tb,1)+' °C). Pas encore d\'ébullition.'+(S.Tb>TAMB+5&&+$('sP').value<75?' <b>Le chauffage est peut-être trop faible.</b>':'');
   if(S.D<=0){const Lw=GEO[TAB].kL*(S.Tb-TAMB);
     if(S.Vb*(B?A.dH:A.dH)*1000<Lw*1.02)return'Le mélange bout, mais <b>toute la vapeur se condense '+(TAB==='vig'?'dans la colonne':'dans le col')+' et retombe</b> (reflux total) : le thermomètre n\'est pas atteint. Augmentez le chauffage.';
@@ -950,7 +962,6 @@ $('mixes').innerHTML=ORD.map(k=>'<button data-k="'+k+'">'+MIX[k].n+'</button>').
 for(const b of $('mixes').children)b.onclick=()=>{MK=b.dataset.k;reset()};
 $('sX').oninput=()=>{$('vX').textContent=$('sX').value+' % vol';reset()};
 $('sP').oninput=$('aOn').onchange=()=>ui();
-$('hOn').onchange=()=>{S.on=$('hOn').checked};
 // curseur de temps : met en pause et revient à l'instant choisi (la suite est recalculée quand on relance)
 $('sT').addEventListener('input',()=>{TDRAG=true;if(!$('oPa').checked){$('oPa').checked=true;$('oPa').dispatchEvent(new Event('change'))}goTime(+$('sT').value);$('vT').textContent=mmss(S.t)});
 $('sT').addEventListener('change',()=>{TDRAG=false});
@@ -968,7 +979,7 @@ function hitC(x,y){for(const k of ['on'])if(Math.abs(x-PB[k])<PW[k]/2&&Math.abs(
   if($('oS').checked){const py=probeY();if(Math.abs(y-py)<14&&x>FX-14&&x<probeX(py)+12)return 'pr'}return null}
 if(!/^#eleve/.test(location.hash)){let drag=null;
   cv.addEventListener('pointerdown',e=>{const p=wp(e),h=hitC(p.x,p.y);if(!h)return;e.preventDefault();
-    if(h==='on'){$('hOn').checked=!$('hOn').checked;$('hOn').dispatchEvent(new Event('change'))}
+    if(h==='on'){const o=$('oPa');o.checked=!o.checked;o.dispatchEvent(new Event('change'))}
     else if(h==='m')setPw(+$('sP').value-10);else if(h==='p')setPw(+$('sP').value+10);
     else{drag={k:h,x:p.x,y:p.y,v:$('aOn').checked?Math.round((S.P||+$('sP').value)/10)*10:+$('sP').value};cv.setPointerCapture(e.pointerId)}});
   cv.addEventListener('pointermove',e=>{const p=wp(e);if(drag){if(drag.k==='pr'){S.py=p.y;S.pT=probeAt(probeY()).T}else setPw(drag.v+((p.x-drag.x)-(p.y-drag.y))*1.5);return}
@@ -976,7 +987,7 @@ if(!/^#eleve/.test(location.hash)){let drag=null;
   const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{const p=wp(e);if(hitC(p.x,p.y)!=='k')return;e.preventDefault();setPw(+$('sP').value+(e.deltaY<0?10:-10))},{passive:false})}
 $('bfr').onclick=()=>{if(fv(S.fr[S.fr.length-1])>=0.1&&S.fr.length<NFR&&!S.stop)S.fr.push(newFr())};
-$('breset').onclick=()=>{$('hOn').checked=false;reset()};
+$('breset').onclick=()=>{reset()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
 const SPV=[1,2,5,10,30,60,120],spLab=v=>'1 s = '+(v<60?v+' s':v/60+' min');
 function setSpeed(v){SPEED=v;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',+c.dataset.s===v);const k=SPV.indexOf(v);if(k>=0)$('sV').value=k;$('vV').textContent=spLab(v)}
@@ -985,7 +996,7 @@ $('sV').addEventListener('input',()=>setSpeed(SPV[+$('sV').value]));setSpeed(SPE
 window.addEventListener('resize',()=>{resize();if(DIA)resizeD()});
 $('ver').textContent='Version '+VERSION;
 function setTab(t){if(t!==TAB||!S)$('oS').checked=t==='vig';TAB=t;S=ST[t];if(!S||S.mk!==MK||S.xv!==curXV())reset();else E=MIX[S.mk].B?EQ[S.mk]:null;
-  resize();$('hOn').checked=S.on;$('tSim').classList.toggle('on',t==='sim');$('tVig').classList.toggle('on',t==='vig');ui()}
+  resize();$('tSim').classList.toggle('on',t==='sim');$('tVig').classList.toggle('on',t==='vig');ui()}
 $('tSim').onclick=()=>{if(DIA)setDia(false);setTab('sim')};$('tVig').onclick=()=>{if(DIA)setDia(false);setTab('vig')};$('tDia').onclick=()=>{if(!DIA||DD!==GEN)setDia(true,'gen')};$('tEw').onclick=()=>{if(!DIA||DD!==EWD)setDia(true,'ew')};$('tSim').addEventListener('click',()=>$('tEw').classList.remove('on'));$('tVig').addEventListener('click',()=>$('tEw').classList.remove('on'));
 $('bdi').onclick=()=>{$('app').classList.toggle('dside');$('bdi').classList.toggle('on',$('app').classList.contains('dside'))};
 if(!/^#eleve/.test(location.hash)){const dpt=e=>{const r=dc.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OXD)/KD,y:((e.clientY-r.top)*d-OYD)/KD}};
@@ -1001,7 +1012,7 @@ function showPtr(v){const d=$('eptr');let q=null,r;
   else if(v&&v.z==='g'){r=gv.getBoundingClientRect();q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   else if(v&&v.z==='c'){const c=document.querySelectorAll('.card')[v.i];r=c&&c.getBoundingClientRect();if(r&&r.width)q=[r.left+v.a*r.width,r.top+v.b*r.height]}
   d.hidden=!q;if(q){d.style.left=q[0]+'px';d.style.top=q[1]+'px'}}
-const CBX=['hOn','aOn','wOn','oT','oC','oMg','oS','oGr','oTb','oTe','oG','oLb','oPa','oFc'];
+const CBX=['aOn','wOn','oT','oC','oMg','oS','oGr','oTb','oTe','oG','oLb','oPa','oFc'];
 let elHK='',elOK='',PTR=null;
 function elState(){const st=Object.assign({},S);delete st.hist;delete st.ph;delete st.snap;delete st.hAll;const hk=TAB+S.hist.length+':'+S.t;let hist,oh;if(hk!==elHK){elHK=hk;hist=S.hist}
   const O=ST[TAB==='sim'?'vig':'sim'],ok=O?O.mk+O.xv+':'+O.hist.length+':'+O.t:'';if(ok!==elOK){elOK=ok;oh=O?{mk:O.mk,xv:O.xv,t:O.t,hist:O.hist}:null}
