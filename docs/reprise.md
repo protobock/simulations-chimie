@@ -11,7 +11,7 @@
 | `tamisage/` | utilisable, en production | 1.0.16 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.14 | `docs/centrifugation/` |
 | `ebullition/` | utilisable, en production (1.0.16) ; 1.0.17 sur dev | 1.0.17 | `docs/ebullition/` |
-| `distillation/` | en production (3.0.11) ; 3.0.12 sur dev | 3.0.12 | `docs/distillation/` |
+| `distillation/` | en production (3.0.11) ; 3.0.13 sur dev | 3.0.13 | `docs/distillation/` |
 | `dissolution/` | utilisable, en production | 1.0.14 | `docs/dissolution/` |
 | `extraction/` | en développement (dev) | 1.0.1 | `docs/extraction/` |
 | `soxhlet/` | utilisable, en production | 1.0.15 | `docs/soxhlet/` |

@@ -250,7 +250,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='3.0.12'; // à incrémenter à chaque commit sur dev
+const VERSION='3.0.13'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);let TDRAG=false;
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -547,12 +547,13 @@ function drawScene(){
   if(S.f>0){
     if(S.Vb>0&&S.f<1){ctx.fillStyle=FC()?fcS(yBal(),.9):'rgba(110,165,210,.9)';const Lr=Math.min(140,yB-yF);   // condensation au front : les gouttes se forment puis redescendent le long du verre
       for(let i=0;i<10;i++){const s=i%2?1:-1,v=(ph*0.3+hash(i))%1,y=yF+3+v*Lr;ctx.globalAlpha=1-v*0.7;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+3)*2),y,1.4+hash(i+5)*1.3,0,TAU);ctx.fill()}ctx.globalAlpha=1}}
-  const fbD=(yB-G.HY-6)/(yB-G.HY+30);
+  const fbD=(yB-G.HY-6)/(yB-G.HY+30),latD=()=>{if(S.f<1||S.Vb<=0)return;ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.9)';   // gouttelettes de la sortie latérale
+    for(let i=0;i<6;i++){const v=0.1+hash(i+40)*0.9;if(S.a<1&&v>S.a-0.25)continue;const p=lp(G.S0,G.C1,v);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}};
   if(S.f>=fbD&&S.Vb>0){ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.9)';   // gouttelettes de condensation sur la tête (autour du thermomètre) et dans la sortie latérale
     const kh=Math.min(1,(S.f-fbD)/Math.max(0.02,1-fbD)*0.6+0.4*S.a),nh=Math.round(2+7*kh);
     for(let i=0;i<nh;i++){const s=i%2?1:-1,y=G.HY-26+hash(i+31)*44+((ph*0.4+hash(i+2))%1)*5;ctx.beginPath();ctx.arc(FX+s*(8.5-hash(i+9)*1.5),y,1.3+hash(i+11)*1.2,0,TAU);ctx.fill()}
     for(let i=0;i<Math.round(1+4*kh);i++){const v=(ph*0.25+hash(i+70))%1,y=G.HY-24+v*90;ctx.globalAlpha=1-v*0.6;ctx.beginPath();ctx.arc(FX+(i%2?1:-1)*8.5,y,1.8,0,TAU);ctx.fill()}ctx.globalAlpha=1;   // reflux : gouttes qui redescendent
-    if(S.f>=1)for(let i=0;i<6;i++){const v=0.1+hash(i+40)*0.9;if(S.a<1&&v>S.a-0.25)continue;const p=lp(G.S0,G.C1,v);ctx.beginPath();ctx.arc(p.x+(hash(i+41)-0.5)*3,p.y+3.5,1.2+hash(i+42),0,TAU);ctx.fill()}}
+    latD()}
   // réfrigérant de Liebig : manchon d'eau, tube intérieur, tuyaux (l'eau froide entre par le bas)
   const ux=(G.C2.x-G.C1.x),uy=(G.C2.y-G.C1.y),L=Math.hypot(ux,uy),nx=-uy/L,ny=ux/L;
   const J1=lp(G.C1,G.C2,0.1),J2=lp(G.C1,G.C2,0.92),wc='rgba(140,195,240,.8)';
@@ -569,8 +570,9 @@ function drawScene(){
     for(const sd of [1,-1])for(let i=0;i<5;i++){const w=(ph*0.25+(i+(sd<0?.5:0))/5)%1,q=lp(J2,J1,0.05+0.9*w),x=q.x+nx*12*sd,y=q.y+ny*12*sd;ctx.globalAlpha=Math.min(1,w*10,(1-w)*10);
       ctx.beginPath();ctx.moveTo(x+ex*7,y+ey*7);ctx.lineTo(x-ex*7,y-ey*7);ctx.moveTo(x-ex*3+nx*3,y-ey*3+ny*3);ctx.lineTo(x-ex*7,y-ey*7);ctx.lineTo(x-ex*3-nx*3,y-ey*3-ny*3);ctx.stroke()}ctx.globalAlpha=1;ctx.lineCap='butt'}
   tube([n2,h2],7,wOn?wc:GLIN);tube([n1,h1],7,wOn?wc:GLIN);
-  tube([G.C1,G.C2],12);if(S.vb>0&&S.f>=1&&S.a>=1&&S.Vb>0){ctx.save();ctx.beginPath();const qx=nx*4.6,qy=ny*4.6;ctx.moveTo(G.C1.x+qx,G.C1.y+qy);ctx.lineTo(G.C2.x+qx,G.C2.y+qy);ctx.lineTo(G.C2.x-qx,G.C2.y-qy);ctx.lineTo(G.C1.x-qx,G.C1.y-qy);ctx.closePath();ctx.clip();ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC);ctx.restore()}
-  joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux));
+  tube([G.C1,G.C2],12);joint(G.C1.x,G.C1.y,10,16,Math.atan2(uy,ux));
+  if(S.vb>0&&S.f>=1&&S.Vb>0){const Q={x:G.C1.x-ux/L*21.5,y:G.C1.y-uy/L*21.5};   // vapeur et gouttelettes vues à travers le rodage (recouvert depuis Q) et dans le tube intérieur
+    ctx.save();ctx.beginPath();const qx=nx*4.6,qy=ny*4.6;ctx.moveTo(Q.x+qx,Q.y+qy);ctx.lineTo(G.C2.x+qx,G.C2.y+qy);ctx.lineTo(G.C2.x-qx,G.C2.y-qy);ctx.lineTo(Q.x-qx,Q.y-qy);ctx.closePath();ctx.clip();ctx.drawImage(VOC,VX0,VY0,VNX*VC,VNY*VC);latD();ctx.restore()}
   if(S.f>=1&&S.a>=1&&S.Vb>0&&wOn){ctx.fillStyle=FC()?fcS(xHead(),.9):'rgba(110,165,210,.85)';const ex=condExt();   // gouttelettes dans le haut du réfrigérant : elles se forment en grossissant, seulement là où la vapeur est arrivée
     for(let i=0;i<10;i++){const v=0.02+0.34*hash(i+60),o=clamp((ex-0.04-v)/0.05,0,1);if(o<=0)continue;const p=lp(G.C1,G.C2,v),sg=i%2?1:-1;ctx.beginPath();ctx.arc(p.x+nx*sg*3.5,p.y+ny*sg*3.5,(1.2+hash(i+61)*1.1)*o,0,TAU);ctx.fill()}}
   // allonge (prolonge le réfrigérant puis descend) et éprouvette
