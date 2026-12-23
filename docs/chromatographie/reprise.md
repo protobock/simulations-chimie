@@ -1,6 +1,6 @@
 # Chromatographie sur papier — reprise
 
-Fichier : `chromatographie/index.html` (un seul fichier). Version 1.0.1, sur `dev` (pas en production). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
+Fichier : `chromatographie/index.html` (un seul fichier). Version 1.0.2, sur `dev` (pas en production). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
 
 ## Organisation du code
 - Données : `ELU` (Rf par % d'éthanol, `tr` = traînée), `xEt` (fraction de molécules d'éthanol).
@@ -16,5 +16,6 @@ Fichier : `chromatographie/index.html` (un seul fichier). Version 1.0.1, sur `de
 - Tests : `__run(s)`, `__S()`, `__M()`, `__links()`, `__el()` / `__elA()`.
 
 ## Historique
+- 1.0.2 (23.12.2026, demande de Pascal) : barre du bas marche / pause, Temps, Vitesse (bloc commun `DRL` / `tlTick` / `tlGo`, `docs/contexte.md`), synchronisée avec la carte Commandes ; reculer met en pause, relancer recalcule la suite ; temps = `S.c`, continue après l'arrivée du front.
 - 1.0.1 (23.12.2026, demande de Pascal) : bouton marche / pause commun (`.ri`, `docs/contexte.md`) : vert, triangle clignotant, « En marche » ; orange, deux traits, « Pause » au lieu de « ▶ Démarrer / ⏸ Pause ».
 - 1.0.0 (23.12.2026) : première version.

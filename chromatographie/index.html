@@ -127,6 +127,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
 .ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
 .ct.run b,#bplay b{color:inherit;font-weight:700}
+/* barre du bas : marche / pause, temps, vitesse (docs/contexte.md, bloc commun) */
+.tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
+.tbar input{flex:1;min-width:60px}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}.eleve .tbar{display:none}
+.tbs{flex:1;min-width:0}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}.tbv input{flex:0 1 260px}.tbv b{text-align:left}
+#bpb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;min-width:132px;min-height:46px;margin:3px;border-radius:10px;font-size:16.5px;background:#2f9e44;color:#fff;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
+#bpb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}#bpb b{color:#fff;font-weight:700;min-width:0;text-align:left}
 </style>
 </head>
 <body>
@@ -185,13 +191,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <label class="tg" title="Distances mesurées et rapports frontaux"><input type="checkbox" id="oRf" checked><span>Rf</span></label>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
+  <div class="tbar"><button id="bpb" title="Mettre en pause ou reprendre l'animation"><i class="ri"></i><b id="bpt">En marche</b></button>
+    <div class="tbs"><div class="tbr" id="rT"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="any" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+    <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="1" step="1" value="0" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
 </main>
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
 
-const VERSION='1.0.1'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.2'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -302,8 +311,8 @@ function links(m){const p=[],e=[];
       if(b)e.push({k:d.k,h:b,g:G,w})}}}
   return {p,e}}
 
-function reset(){S={ph:'prep',t:0,f:-1.9};M=newMic()}
-function step(dt){if(S.ph==='prep')S.ph='run';stepMac(dt);if(S.f>=0)stepMic(M,dt)}
+function reset(){S={ph:'prep',t:0,f:-1.9,c:0};M=newMic();tlNew()}   // c : temps du curseur (continue après l'arrivée du front)
+function step(dt){S.c+=dt;if(S.ph==='prep')S.ph='run';stepMac(dt);if(S.f>=0)stepMic(M,dt)}
 
 /* ---------- Dessin ---------- */
 const cv=$('sc'),ctx=cv.getContext('2d');let K=1,OX=0,OY=0,PXS=1,TAB='a';
@@ -428,7 +437,7 @@ let SPEED=1,last=performance.now(),lastP=0,lastE=0,STEP=0;
 function run(s){const n=Math.max(1,Math.round(s*100));for(let i=0;i<n;i++)step(s/n)}
 function loop(now){now=now||performance.now();const fs=Math.min(0.05,(now-last)/1000);last=now;
   if(!ELEVE){if(STEP){run(STEP);STEP=0}else if(!$('oPa').checked&&fs>0)run(fs*SPEED)}
-  drawScene();if(now-lastE>=38){lastE=now;elSend()}   // vue élève : 25 images/s
+  tlTick(now);drawScene();if(now-lastE>=38){lastE=now;elSend()}   // vue élève : 25 images/s
   if(now-lastP>200){lastP=now;if(!ELEVE)panel()}
   requestAnimationFrame(loop)}
 
@@ -441,12 +450,44 @@ $('breset').onclick=restart;$('oTe').addEventListener('change',()=>{if(!ELEVE)re
 $('bplay').onclick=()=>{$('oPa').checked=!$('oPa').checked;bigUI()};
 $('bstep').onclick=()=>{STEP=0.1;$('oPa').checked=true;if(S.ph==='prep')S.ph='run';bigUI()};
 $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen()};
-for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>{SPEED=+b.dataset.s;for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',c===b)};
 function setTab(t){TAB=t;for(const c of $('tabs').querySelectorAll('button'))c.classList.toggle('on',c.dataset.t===t);resize()}
 for(const b of $('tabs').querySelectorAll('button'))b.onclick=()=>setTab(b.dataset.t);
 window.addEventListener('resize',resize);
 $('ver').textContent='Version '+VERSION;
 const wpt=e=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX)/K,y:((e.clientY-r.top)*d-OY)/K}};
+
+const mmssT=t=>{t=Math.floor(t+1e-6);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
+const DRL={k:()=>'',t:()=>S.c,dt:.5,pz:()=>$('oPa').checked,tg:()=>$('bplay').click(),sp:[.5,1,2,4],sl:v=>'× '+(v===.5?'½':v),ss:v=>{SPEED=v},tx:mmssT,
+  get:()=>copie({S,M}),set:o=>{S=o.S;M=o.M;panel()}};
+/* ---------- Barre du bas : marche / pause, temps, vitesse (bloc commun, docs/contexte.md) ----------
+   DRL (propre à la simulation) : k() clé de la chronologie (onglet ; null = pas de curseur de temps), t() temps, dt écart entre instantanés,
+   get() / set(o) état à garder / à remettre, pz() pause ?, tg() bascule la pause, sp vitesses, sl(v) texte de la vitesse, tx(t) texte du temps, ss(v) pose la vitesse */
+function copie(o,m){   // copie profonde qui garde les références partagées et circulaires (structuredClone manque dans OpenBoard)
+  if(o===null||typeof o!=='object')return o;m=m||new Map();let c=m.get(o);if(c)return c;
+  if(ArrayBuffer.isView(o)){c=o.slice();m.set(o,c);return c}
+  if(Array.isArray(o)){c=new Array(o.length);m.set(o,c);for(let i=0;i<o.length;i++)c[i]=copie(o[i],m);return c}
+  c={};m.set(o,c);for(const k in o)c[k]=copie(o[k],m);return c}
+var TLS={},TDRAG=false,TREAL=0,TUI=0;   // par clé : s = instantanés [{t,o}], dt, bk = instant où l'on est revenu (la suite est gardée tant qu'on ne relance pas)
+function tlGet(){const k=DRL.k();return k===null?null:TLS[k]||(TLS[k]={s:[],dt:DRL.dt,bk:null})}
+function tlNew(){if(TLS){const L=tlGet();if(L){L.s=[];L.dt=DRL.dt;L.bk=null}}}   // après « Recommencer »
+function tlPut(L){const t=DRL.t(),s=L.s;while(s.length&&s[s.length-1].t>=t-1e-6)s.pop();s.push({t,o:DRL.get()});
+  if(s.length>300){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
+function tlTick(now){if(ELEVE)return;const L=tlGet(),pz=DRL.pz();
+  if($('bpb').classList.contains('pz')!==pz){$('bpb').classList.toggle('pz',pz);$('bpt').textContent=pz?'Pause':'En marche'}
+  if($('rT').hidden!==!L){$('rT').hidden=!L;$('rT').style.display=L?'':'none'}if(!L)return;
+  const t=DRL.t();if(L.bk!==null&&t>L.bk+1e-6){L.s=L.s.filter(q=>q.t<=L.bk+1e-6);L.bk=null}   // relancé : la suite est recalculée
+  const e=L.s.length?L.s[L.s.length-1].t:-1;
+  if(L.bk===null&&(!L.s.length||t>=e+L.dt-1e-6&&now-TREAL>=80)){TREAL=now;tlPut(L)}
+  if(now-TUI>=100&&!TDRAG){TUI=now;$('sT').max=Math.max(t,L.s[L.s.length-1].t);$('sT').value=t;$('vT').textContent=DRL.tx(t)}}
+function tlGo(v){const L=tlGet();if(!L||!L.s.length)return;if(!DRL.pz())DRL.tg();if(L.bk===null)tlPut(L);   // garde aussi l'instant présent
+  let b=L.s[0];for(const q of L.s)if(Math.abs(q.t-v)<Math.abs(b.t-v))b=q;DRL.set(copie(b.o));L.bk=b.t;$('vT').textContent=DRL.tx(b.t)}
+function setSpeed(v){DRL.ss(v);let b=0;DRL.sp.forEach((s,i)=>{if(Math.abs(s-v)<Math.abs(DRL.sp[b]-v))b=i});$('sV').value=b;$('vV').textContent=DRL.sl(DRL.sp[b]);
+  if($('spd'))for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',Math.abs(c.dataset.s-v)<.001)}
+$('bpb').onclick=()=>DRL.tg();
+$('sT').addEventListener('input',()=>{TDRAG=true;tlGo(+$('sT').value)});$('sT').addEventListener('change',()=>{TDRAG=false});
+$('sV').max=DRL.sp.length-1;$('sV').addEventListener('input',()=>setSpeed(DRL.sp[+$('sV').value]));
+if($('spd'))for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>setSpeed(+b.dataset.s);
+setSpeed(SPEED);
 
 /* ---------- Vue élève (2e fenêtre pour le projecteur ; synchro 25 images/s et pointeur, règle commune) ---------- */
 const ELEVE=/^#eleve/.test(location.hash);let EW=null,elFz=false,elSend=()=>{};

@@ -103,6 +103,12 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 .ct.run span,#bplay{display:flex;align-items:center;justify-content:center;gap:7px;background:#2f9e44;border-color:#2b8a3e;color:#fff}
 .ct.run input:checked+span,#bplay.pz{background:#e8590c;border-color:#d9480f;color:#fff}
 .ct.run b,#bplay b{color:inherit;font-weight:700}
+/* barre du bas : marche / pause, temps, vitesse (docs/contexte.md, bloc commun) */
+.tbar{display:flex;align-items:center;gap:12px;padding:4px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--mute)}
+.tbar input{flex:1;min-width:60px;accent-color:#3d6a96}.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}.eleve .tbar{display:none}
+.tbs{flex:1;min-width:0}.tbr{display:flex;align-items:center;gap:12px}.tbr>span{width:54px}.tbv input{flex:0 1 260px}.tbv b{text-align:left}
+#bpb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;min-width:132px;min-height:46px;margin:3px;border-radius:10px;font-size:16.5px;background:#2f9e44;color:#fff;box-shadow:0 0 0 3px rgba(47,158,68,.25)}
+#bpb.pz{background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.3)}#bpb b{color:#fff;font-weight:700;min-width:0;text-align:left}
 </style>
 </head>
 <body>
@@ -175,6 +181,9 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
     <span class="rd" id="rd">Vue à l'échelle des molécules (schématique)</span>
   </div>
   <div class="cvw"><canvas id="sc"></canvas></div>
+  <div class="tbar"><button id="bpb" title="Mettre en pause ou reprendre l'animation"><i class="ri"></i><b id="bpt">En marche</b></button>
+    <div class="tbs"><div class="tbr" id="rT"><span>Temps</span><input type="range" id="sT" min="0" max="0" step="any" value="0" aria-label="Avancer ou reculer dans le temps"><b id="vT"></b></div>
+    <div class="tbr tbv"><span>Vitesse</span><input type="range" id="sV" min="0" max="1" step="1" value="0" aria-label="Vitesse de la simulation"><b id="vV"></b></div></div></div>
 </div>
 </main>
 
@@ -182,7 +191,7 @@ button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#belf.on{back
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.17'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.18'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 
 /* ---------- Monde (coordonnées logiques 1000 × 640) ---------- */
@@ -201,7 +210,7 @@ function reset(){
      detached:false,rinsed:false,shook:false,msg:'start'};
   for(let x=SURF_STEP;x<W-SURF_STEP/2;x+=SURF_STEP)S.surf.push({k:'surf',x,m:null});
   S.oils.push(makeOil(500,FAB,STAIN_R,'stain'));
-  upd();
+  upd();tlNew();
 }
 function makeOil(x,y,r,kind){
   const o={k:'oil',kind,x,y,r,vx:0,vy:0,slots:[]};
@@ -800,7 +809,7 @@ function drawLoupe(){
 }
 function lab(t,x,y,c,al){ctx.textAlign=al||'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)}
 let TAB='lav',BT=0;
-function loop(){if(!ELEVE&&!$('oPa').checked){if(TAB==='lav'){step();S.mol.forEach(sm);S.na.forEach(sm);S.ca.forEach(sm)}else{BT++;BM.forEach(sm);BN.forEach(sm)}}TAB==='lav'?draw():drawBubble();if(!ELEVE)elSend();requestAnimationFrame(loop)}
+function loop(){if(!ELEVE&&!$('oPa').checked)for(ACC+=SPEED;ACC>=1;ACC--){if(TAB==='lav'){step();S.mol.forEach(sm);S.na.forEach(sm);S.ca.forEach(sm)}else{BT++;BM.forEach(sm);BN.forEach(sm)}}tlTick(performance.now());TAB==='lav'?draw():drawBubble();if(!ELEVE)elSend();requestAnimationFrame(loop)}
 function setTab(t){TAB=t;$('tLav').classList.toggle('on',t==='lav');$('tBul').classList.toggle('on',t==='bul');document.querySelector('.app').classList.toggle('bul',t==='bul');
   $('rd').textContent=t==='lav'?"Vue à l'échelle des molécules (schématique)":"Bulle et gros plan sur le film (schématique)";resize()}
 
@@ -886,6 +895,40 @@ cv.addEventListener('pointerup',()=>LD=null);cv.addEventListener('pointercancel'
 function moveL(p){const P=TAB==='lav'?LP:LPB;P.x=Math.max(0,Math.min(W,p.x+LD.dx));P.y=Math.max(0,Math.min(H,p.y+LD.dy))}
 $('oLo').onchange=()=>{cv.style.cursor=$('oLo').checked?'grab':''};
 $('ver').textContent='Version '+VERSION;
+
+const mmssT=t=>{t=Math.floor(t+1e-6);return Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'};
+let SPEED=1,ACC=0;   // un pas = 1/60 s à la vitesse × 1
+const DRL={k:()=>TAB==='lav'?'':null,t:()=>S.t/60,dt:.5,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[.5,1,2,4],sl:v=>'× '+(v===.5?'½':v),ss:v=>{SPEED=v},tx:mmssT,
+  get:()=>copie(S),set:o=>{S=o;LW.key='';upd()}};
+/* ---------- Barre du bas : marche / pause, temps, vitesse (bloc commun, docs/contexte.md) ----------
+   DRL (propre à la simulation) : k() clé de la chronologie (onglet ; null = pas de curseur de temps), t() temps, dt écart entre instantanés,
+   get() / set(o) état à garder / à remettre, pz() pause ?, tg() bascule la pause, sp vitesses, sl(v) texte de la vitesse, tx(t) texte du temps, ss(v) pose la vitesse */
+function copie(o,m){   // copie profonde qui garde les références partagées et circulaires (structuredClone manque dans OpenBoard)
+  if(o===null||typeof o!=='object')return o;m=m||new Map();let c=m.get(o);if(c)return c;
+  if(ArrayBuffer.isView(o)){c=o.slice();m.set(o,c);return c}
+  if(Array.isArray(o)){c=new Array(o.length);m.set(o,c);for(let i=0;i<o.length;i++)c[i]=copie(o[i],m);return c}
+  c={};m.set(o,c);for(const k in o)c[k]=copie(o[k],m);return c}
+var TLS={},TDRAG=false,TREAL=0,TUI=0;   // par clé : s = instantanés [{t,o}], dt, bk = instant où l'on est revenu (la suite est gardée tant qu'on ne relance pas)
+function tlGet(){const k=DRL.k();return k===null?null:TLS[k]||(TLS[k]={s:[],dt:DRL.dt,bk:null})}
+function tlNew(){if(TLS){const L=tlGet();if(L){L.s=[];L.dt=DRL.dt;L.bk=null}}}   // après « Recommencer »
+function tlPut(L){const t=DRL.t(),s=L.s;while(s.length&&s[s.length-1].t>=t-1e-6)s.pop();s.push({t,o:DRL.get()});
+  if(s.length>300){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
+function tlTick(now){if(ELEVE)return;const L=tlGet(),pz=DRL.pz();
+  if($('bpb').classList.contains('pz')!==pz){$('bpb').classList.toggle('pz',pz);$('bpt').textContent=pz?'Pause':'En marche'}
+  if($('rT').hidden!==!L){$('rT').hidden=!L;$('rT').style.display=L?'':'none'}if(!L)return;
+  const t=DRL.t();if(L.bk!==null&&t>L.bk+1e-6){L.s=L.s.filter(q=>q.t<=L.bk+1e-6);L.bk=null}   // relancé : la suite est recalculée
+  const e=L.s.length?L.s[L.s.length-1].t:-1;
+  if(L.bk===null&&(!L.s.length||t>=e+L.dt-1e-6&&now-TREAL>=80)){TREAL=now;tlPut(L)}
+  if(now-TUI>=100&&!TDRAG){TUI=now;$('sT').max=Math.max(t,L.s[L.s.length-1].t);$('sT').value=t;$('vT').textContent=DRL.tx(t)}}
+function tlGo(v){const L=tlGet();if(!L||!L.s.length)return;if(!DRL.pz())DRL.tg();if(L.bk===null)tlPut(L);   // garde aussi l'instant présent
+  let b=L.s[0];for(const q of L.s)if(Math.abs(q.t-v)<Math.abs(b.t-v))b=q;DRL.set(copie(b.o));L.bk=b.t;$('vT').textContent=DRL.tx(b.t)}
+function setSpeed(v){DRL.ss(v);let b=0;DRL.sp.forEach((s,i)=>{if(Math.abs(s-v)<Math.abs(DRL.sp[b]-v))b=i});$('sV').value=b;$('vV').textContent=DRL.sl(DRL.sp[b]);
+  if($('spd'))for(const c of $('spd').querySelectorAll('button'))c.classList.toggle('on',Math.abs(c.dataset.s-v)<.001)}
+$('bpb').onclick=()=>DRL.tg();
+$('sT').addEventListener('input',()=>{TDRAG=true;tlGo(+$('sT').value)});$('sT').addEventListener('change',()=>{TDRAG=false});
+$('sV').max=DRL.sp.length-1;$('sV').addEventListener('input',()=>setSpeed(DRL.sp[+$('sV').value]));
+if($('spd'))for(const b of $('spd').querySelectorAll('button'))b.onclick=()=>setSpeed(+b.dataset.s);
+setSpeed(SPEED);
 
 /* ---------- Vue élève (1.0.8, repris du titrage) ----------
    Maître : EW = fenêtre élève ; elSend() envoie l'état à dessiner (positions arrondies) à chaque image.

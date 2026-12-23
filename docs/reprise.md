@@ -6,16 +6,16 @@
 |---|---|---|---|
 | `titrage-acide-base/` | utilisable en classe, en production | 2.0.5 | `docs/titrage-acide-base/` |
 | `dilution/` | utilisable, en production | 1.0.22 | `docs/dilution/` |
-| `savon/` | utilisable, en production (1.0.16) ; 1.0.17 sur dev | 1.0.17 | `docs/savon/` |
-| `chateau-eau/` | utilisable, en production (1.0.14) ; 1.0.15 sur dev | 1.0.15 | `docs/chateau-eau/` |
+| `savon/` | utilisable, en production (1.0.16) ; 1.0.18 sur dev | 1.0.18 | `docs/savon/` |
+| `chateau-eau/` | utilisable, en production (1.0.14) ; 1.0.16 sur dev | 1.0.16 | `docs/chateau-eau/` |
 | `tamisage/` | utilisable, en production | 1.0.16 | `docs/tamisage/` |
 | `centrifugation/` | utilisable, en production | 1.0.14 | `docs/centrifugation/` |
-| `ebullition/` | utilisable, en production (1.0.16) ; 1.0.18 sur dev | 1.0.18 | `docs/ebullition/` |
+| `ebullition/` | utilisable, en production (1.0.16) ; 1.0.19 sur dev | 1.0.19 | `docs/ebullition/` |
 | `distillation/` | en production (3.0.11) ; 3.0.14 sur dev | 3.0.14 | `docs/distillation/` |
-| `dissolution/` | utilisable, en production (1.0.14) ; 1.0.15 sur dev | 1.0.15 | `docs/dissolution/` |
-| `extraction/` | en développement (dev) | 1.0.2 | `docs/extraction/` |
+| `dissolution/` | utilisable, en production (1.0.14) ; 1.0.16 sur dev | 1.0.16 | `docs/dissolution/` |
+| `extraction/` | en développement (dev) | 1.0.3 | `docs/extraction/` |
 | `soxhlet/` | utilisable, en production (1.0.15) ; 1.0.16 sur dev | 1.0.16 | `docs/soxhlet/` |
-| `chromatographie/` | en développement (dev) | 1.0.1 | `docs/chromatographie/` |
+| `chromatographie/` | en développement (dev) | 1.0.2 | `docs/chromatographie/` |
 
 Page d'accueil `index.html` : une carte par simulation (`<div class="card">` : icône SVG en ligne `.ico`, lien `a.open` (nouvel onglet) qui couvre toute la carte, puis `<details class="more">` fermé par défaut : « Détails » montre la description et le bouton `a.dl` « Télécharger » avec `download="<dossier>.html"`). Sous les cartes : section « Mode d'emploi » repliée (`<details class="aide">`, liste `dl`) : ouvrir, hors ligne, vue élève, écrire (limites), stylet et deux écrans, plein écran, données ; à tenir à jour si ces fonctions changent. Pas de mention d'OpenBoard sur l'accueil (Pascal, 9.12.2026). Site : https://simulations.truan.ch/
 
