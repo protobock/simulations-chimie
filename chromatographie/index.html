@@ -145,6 +145,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .gsub .tg input:checked+span:after{left:15px}
 .gco{--gc:#8a3b00;--gl:#fff6ee;--gm:#ffe3cc}.gbox.off .gsub{display:none}
 .sco{display:inline-flex!important;align-items:center;gap:5px!important;font-size:11.5px;color:#4a5560;margin:0 6px 0 3px}.sco input{width:84px;height:20px;margin:0;accent-color:#8a3b00}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.grid4 button,.gridf button{min-height:34px;font-size:13.5px;font-weight:600;padding:2px 3px;line-height:1.15}.grid4 button.on,.gridf button.on{background:#f6d0de;border-color:#c2185b}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.h2b{margin-top:9px!important}
+.gridf{display:grid;grid-template-columns:1fr 1fr;gap:5px}.gridf button:last-child{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -177,10 +180,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <input type="checkbox" id="oPa" checked hidden>
   </section>
   <section class="card c-ac">
-    <h2>Éluant : éthanol + eau</h2>
-    <div class="sub">Éthanol (% en volume)</div>
-    <div class="grid3" id="ge"></div>
-    <label class="tg tgr" title="Déposer aussi le jaune seul et le bleu seul, à gauche et à droite du vert"><input type="checkbox" id="oTe"><span>Témoins jaune et bleu</span></label>
+    <h2>Stylo</h2>
+    <div class="grid4" id="gs"></div>
+    <h2 class="h2b">Éluant</h2>
+    <div class="gridf" id="gf"></div>
+    <p class="hint" id="hf" hidden>Rouge : Rf connu seulement avec l'eau salée.</p>
+    <div id="gp"><div class="sub" id="gpt"></div><div class="grid3" id="ge"></div></div>
+    <label class="tg tgr" title="Déposer aussi chaque colorant seul, à côté du mélange"><input type="checkbox" id="oTe"><span>Témoins (colorants seuls)</span></label>
   </section>
   <section class="card c-ob">
     <h2>Observations</h2>
@@ -212,19 +218,29 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
 
-const VERSION='1.0.3'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 /* ---------- Données (*hors tables de l'école, source dans docs/chromatographie/contexte.md) ---------- */
-// *Rf mesurés sur papier Whatman 1 CHR : j = tartrazine (E102), b = bleu brillant FCF (E133) ; tr = traînée signalée par l'auteur
-const ELU=[{p:50,j:0.80,b:1.00,tr:0},{p:60,j:0.71,b:0.98,tr:0},{p:70,j:0.52,b:0.92,tr:0},{p:80,j:0.25,b:0.80,tr:0.8},{p:90,j:0.09,b:0.60,tr:1},{p:100,j:0,b:0,tr:0}];
-let EI=2;
-// proportion de molécules d'éthanol (masses volumiques 0,789 et 0,998 g/mL, masses molaires 46,07 et 18,02 g/mol)
-const xEt=p=>{const e=p*0.789/46.07,w=(100-p)*0.998/18.02;return e/(e+w)};
-const eluTxt=()=>{const p=ELU[EI].p;return p===100?'éthanol pur':p+' % éthanol, '+(100-p)+' % eau'};
-const YCOL='#f2c500',BCOL='#1f6fd6';
+// *Rf mesurés sur papier : j = jaune (tartrazine, E102), b = bleu (bleu brillant FCF, E133), r = rouge (rouge allura, E129) ; tr = traînée signalée par l'auteur
+// n(p) : texte de l'éluant ; M, ro : masse molaire (g/mol) et *masse volumique (g/mL) de l'alcool ; e : type de molécule dessiné
+const FAM={
+ e:{b:'Éthanol + eau',a:'éthanol',M:46.07,ro:0.789,e:1,L:[{p:50,j:0.80,b:1.00,tr:0},{p:60,j:0.71,b:0.98,tr:0},{p:70,j:0.52,b:0.92,tr:0},{p:80,j:0.25,b:0.80,tr:0.8},{p:90,j:0.09,b:0.60,tr:1},{p:100,j:0,b:0,tr:0}]},
+ p:{b:'Propan-1-ol + eau',a:'propan-1-ol',M:60.10,ro:0.803,e:2,L:[{p:50,j:0.62,b:0.81,tr:0},{p:60,j:0.50,b:0.78,tr:0},{p:70,j:0.24,b:0.61,tr:0},{p:80,j:0.07,b:0.35,tr:0},{p:90,j:0.04,b:0.19,tr:0.8},{p:100,j:0,b:0,tr:0}]},
+ s:{b:'Eau salée (NaCℓ 2 %)',L:[{p:0,r:0.09,j:0.26,b:0.73,tr:0}]}};
+const COL={j:{n:'jaune',c:'#f2c500',ed:'#8a6a00',ic:'#6b5200',tx:'#8a6a00',tj:'#d9ab00',A:[0.02,0.13,2.0]},b:{n:'bleu',c:'#1f6fd6',ed:'#0f3f82',ic:'#dbe9fb',tx:'#1a5cb0',tj:'#1f6fd6',A:[2.1,0.62,0.07]},
+ r:{n:'rouge',c:'#d63a5a',ed:'#7d1023',ic:'#ffe3e8',tx:'#a81534',tj:'#d63a5a',A:[0.05,1.45,1.2]}};
+// stylos : k = colorants, q = quantité déposée
+const STY=[{n:'vert',k:'jb',c:'#1b7a34',q:1},{n:'violet',k:'rb',c:'#6b3fa0',q:0.6},{n:'orange',k:'rj',c:'#e8720c',q:0.85},{n:'brun',k:'rjb',c:'#6b4226',q:0.55}];
+let FI='e',EI=2,PI=0;
+const elu=()=>FAM[FI].L[EI],sty=()=>STY[PI],kin=()=>sty().k.split('');
+const byRf=()=>kin().sort((a,b)=>elu()[b]-elu()[a]);   // colorants du plus rapide au plus lent
+// proportion de molécules d'alcool dans l'éluant
+const xAl=()=>{const F=FAM[FI];if(!F.M)return 0;const p=elu().p,e=p*F.ro/F.M,w=(100-p)*0.998/18.02;return e/(e+w)};
+const eluTxt=()=>{const F=FAM[FI],p=elu().p;return FI==='s'?'eau salée (2 % NaCℓ)':p===100?F.a+' pur':p+' % '+F.a+', '+(100-p)+' % eau'};
+const et=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];
 
 /* ---------- Petits outils ---------- */
 let gs=null;function gauss(){if(gs!==null){const g=gs;gs=null;return g}let u,v,s;do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v}while(!s||s>=1);s=Math.sqrt(-2*Math.log(s)/s);gs=v*s;return u*s}
@@ -239,49 +255,52 @@ const FEND=8,TLOW=1,T8=60,DW=81/T8;                 // front arrêté à 8 cm du
 let S=null;const RES={};
 const lift=()=>S.ph==='prep'?70:70*(1-clamp(S.t/TLOW,0,1))**2;
 const frontAt=t=>t<=TLOW?-1.9:Math.min(FEND,Math.sqrt(DW*(t-TLOW))-1);
-const dJ=()=>ELU[EI].j*Math.max(0,S.f),dB=()=>ELU[EI].b*Math.max(0,S.f);
+const dK=k=>elu()[k]*Math.max(0,S.f);
 function stepMac(dt){if(S.ph!=='run')return;S.t+=dt;S.f=frontAt(S.t);
-  if(S.f>=FEND){S.ph='fin';RES[ELU[EI].p]=1}}
+  if(S.f>=FEND){S.ph='fin';const e=elu(),q=RES[FI+e.p]=RES[FI+e.p]||{t:eluTxt(),f:FI,p:e.p};for(const k of kin())q[k]=e[k]}}
 
 /* ---------- Vue micro : modèle (monde 600 × 712, fenêtre YT–YB) ---------- */
 // Une molécule de colorant est soit fixée au papier (immobile), soit dissoute (avance avec l'éluant).
 // Elle change d'état de sorte que son trajet reste, en moyenne, Rf × le trajet de l'éluant.
 const YT=46,YB=632,ZM=0.65,ZW=UW/ZM,ZH=(YB-YT)/ZM;     // fenêtre à l'écran ; échelle du dessin des molécules ; monde des molécules ZW × ZH
-const CH=[[62,ZW/2-52],[ZW/2+52,ZW-62]],PIT=40;       // deux canaux entre trois fibres : faces gauche et droite ; pas des unités glucose
+const CH=[[62,ZW-62]],PIT=40;                          // espace entre deux fibres : faces gauche et droite ; pas des unités glucose
 const Y0=ZH-98,SPAN=Y0-90,LEAD=80,EPC=SPAN/8;         // ligne de départ, trajet de l'éluant pendant toute l'élution (8 cm), avance du front dessiné, unités par cm
 const RO=11,RHD=5.6,HA=52.25*Math.PI/180,LOHD=11.1,RC=11.5; // eau comme dans la dissolution ; RC : groupe CH₂ / CH₃
 const RG=14,GI=9;                                   // groupe chargé du colorant, écart ajouté pour voir les liaisons
 // colorants : c = cercles du squelette [u,v,r], g = groupes chargés [u,v]
-const DY={j:{c:[[-40,0,17],[-14,0,14],[12,0,16],[40,0,17]],g:[[-68,0,'SO₃⁻'],[68,0,'SO₃⁻'],[14,30,'COO⁻']]},
+const DY={r:{c:[[-40,0,17],[-14,0,14],[14,0,17],[38,0,17]],g:[[-68,0,'SO₃⁻'],[68,0,'SO₃⁻']]},
+ j:{c:[[-40,0,17],[-14,0,14],[12,0,16],[40,0,17]],g:[[-68,0,'SO₃⁻'],[68,0,'SO₃⁻'],[14,30,'COO⁻']]},
  b:{c:[[0,0,15]].concat(...[0,1,2].map(k=>{const a=k*TAU/3;return [[24*Math.cos(a),24*Math.sin(a),15]]})),g:[0,1,2].map(k=>{const a=k*TAU/3;return [52*Math.cos(a),52*Math.sin(a),'SO₃⁻']})}};
 let M=null;
 const loc=(d,u,v)=>{const c=Math.cos(d.a),s=Math.sin(d.a);return [d.x+u*c-v*s,d.y+u*s+v*c]};
-const wallX=d=>{const o=d.k==='j'?17+GI+3:52+RG+GI,c=CH[d.c];return d.w?c[1]-o:c[0]+o};
-function wallA(d){if(d.k==='j')return d.w?Math.PI/2:-Math.PI/2;                 // molécule plate, à plat le long de la fibre, COO⁻ vers l'éluant
+const wallX=d=>{const o=d.k!=='b'?17+GI+3:52+RG+GI,c=CH[d.c];return d.w?c[1]-o:c[0]+o};
+function wallA(d){if(d.k!=='b')return d.w?Math.PI/2:-Math.PI/2;                 // molécule plate, à plat le long de la fibre, COO⁻ vers l'éluant
   const t=d.w?0:Math.PI;let b=0,m=9;for(let k=0;k<3;k++){const a=t-k*TAU/3,e=Math.abs(adiff(d.a,a));if(e<m){m=e;b=a}}return b} // molécule en hélice : un seul bras touche
-function newDye(k,c,w){const d={k,c,w,y:Y0,x:0,a:k==='j'?0:rnd(0,TAU),s:'A',q:0,d:0,ph:rnd(0,TAU),dl:rnd(6,20),ln:0};d.x=wallX(d);d.a=wallA(d);return d}
-// eau : e = 0 ; éthanol : e = 1 ; a = direction O → milieu (H, H) ou (H, CH₂)
-const ats=w=>{const c=Math.cos,s=Math.sin,a1=w.a+HA,a2=w.a-HA;
-  return w.e?{h:[[w.x+LOHD*c(a1),w.y+LOHD*s(a1)]],c:[[w.x+15*c(a2),w.y+15*s(a2)],[w.x+15*c(a2)+15*c(w.a+.25),w.y+15*s(a2)+15*s(w.a+.25)]]}
+function newDye(k,c,w){const d={k,c,w,y:Y0,x:0,a:k!=='b'?0:rnd(0,TAU),s:'A',q:0,d:0,ph:rnd(0,TAU),dl:rnd(6,20),ln:0};d.x=wallX(d);d.a=wallA(d);return d}
+// eau : e = 0 ; éthanol : 1 ; propan-1-ol : 2 ; Na⁺ : 4 ; Cℓ⁻ : 5 (rayons 102 et 181 pm à l'échelle de l'eau) ; a = direction O → milieu (H, H) ou (H, CH₂)
+const ats=w=>{const c=Math.cos,s=Math.sin,a1=w.a+HA,a2=w.a-HA;if(w.e>3)return {h:[],c:[]};
+  const C=[];if(w.e){let x=w.x,y=w.y;for(let i=0;i<=w.e;i++){const a=i%2?w.a+.25:a2;x+=15*c(a);y+=15*s(a);C.push([x,y])}}
+  return w.e?{h:[[w.x+LOHD*c(a1),w.y+LOHD*s(a1)]],c:C}
     :{h:[[w.x+LOHD*c(a1),w.y+LOHD*s(a1)],[w.x+LOHD*c(a2),w.y+LOHD*s(a2)]],c:[]}};
 function newMic(){const m={d:[],w:[],E:0,t:0,f:-1.9,h:0};
-  [['j',0,0],['b',0,1],['b',1,0],['j',1,1]].forEach(a=>m.d.push(newDye(...a)));   // tous sur la ligne de départ
-  const x=xEt(ELU[EI].p),wd=CH[0][1]-CH[0][0],PE=ZH+170,n=Math.round((wd*PE-2*5500)/(x*1650+(1-x)*820)),col=Math.ceil(Math.sqrt(n*wd/PE)),row=Math.ceil(n/col),yf=frontY(m);m.h=PE;
-  for(const c of [0,1]){const ne=Math.round(n*x),id=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[id[i],id[j]]=[id[j],id[i]]}
+  // une molécule de chaque colorant, toutes sur la ligne de départ : les deux plus lentes contre les fibres, la troisième posée à côté
+  const o=byRf().reverse();o.forEach((k,i)=>{const d=newDye(k,0,i%2);if(i===2){d.x=CH[0][0]+165;d.s='P'}m.d.push(d)});
+  const F=FAM[FI],x=xAl(),sa=F.e===2?2250:1650,wd=CH[0][1]-CH[0][0],PE=ZH+170,n=Math.round(1.1*(wd*PE-2*5500)/(x*sa+(1-x)*820)),col=Math.ceil(Math.sqrt(n*wd/PE)),row=Math.ceil(n/col),yf=frontY(m);m.h=PE;
+  for(const c of [0]){const ni=FI==='s'?Math.round(n*0.0063):0,ne=Math.round(n*x),id=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[id[i],id[j]]=[id[j],id[i]]}
     id.forEach((t,i)=>{const q=i%col,r=Math.floor(i/col);   // tout l'éluant attend sous la fenêtre : il y entre par le bas
-      m.w.push({c,x:CH[c][0]+(q+.5+(r%2?.2:-.2))*wd/col,y:yf+(r+.5)*PE/row,vx:0,vy:0,a:rnd(0,TAU),om:0,e:t<ne?1:0})})}
+      m.w.push({c,x:CH[c][0]+(q+.5+(r%2?.2:-.2))*wd/col,y:yf+(r+.5)*PE/row,vx:0,vy:0,a:rnd(0,TAU),om:0,e:t<ne?F.e:t<ni?4:t<2*ni?5:0})})}
   for(let i=0;i<60;i++)eluStep(m,1/100,0,1);
   return m}
 const frontY=m=>Y0-LEAD-m.f*EPC;   // front de l'éluant dans la vue micro, synchronisé avec le front de la vue macro
 const CELL=44,key=(x,y)=>(Math.floor(x/CELL)+20)*1000+Math.floor(y/CELL)+50;
 function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,LIM=all?1e9:ZH+90,ws=m.w,n=ws.length,F=new Float64Array(n*2),Tq=new Float64Array(n),C=[],G=new Map();
   const add=(i,x,y,r)=>{const k=key(x,y);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(C.length);C.push([i,x,y,r])};
-  ws.forEach((w,i)=>{if(w.y>LIM)return;add(i,w.x,w.y,RO+1.5);for(const c of ats(w).c)add(i,c[0],c[1],RC+0.5)});const nc=C.length;
+  ws.forEach((w,i)=>{if(w.y>LIM)return;add(i,w.x,w.y,w.e===4?9:w.e===5?15:RO+1.5);for(const c of ats(w).c)add(i,c[0],c[1],RC+0.5)});const nc=C.length;
   const push=(i,x,y,fx,fy)=>{F[i*2]+=fx;F[i*2+1]+=fy;Tq[i]+=((x-ws[i].x)*fy-(y-ws[i].y)*fx)*0.02};
   for(let p=0;p<nc;p++){const [i,x,y,r]=C[p],gx=Math.floor(x/CELL)+20,gy=Math.floor(y/CELL)+50;
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=G.get((gx+a)*1000+gy+b);if(l)for(const q of l){if(q<=p||C[q][0]===i)continue;const o=C[q],dx=o[1]-x,dy=o[2]-y,d=Math.hypot(dx,dy)||.01,dm=r+o[3];
       if(d<dm){const f=800*(dm-d)/d;push(i,x,y,-f*dx,-f*dy);push(o[0],o[1],o[2],f*dx,f*dy)}
-      else if(d<dm+16){const f=9*(dm+16-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy;F[o[0]*2]+=f*dx;F[o[0]*2+1]+=f*dy}}}   // faible répulsion : l'éluant remplit tout l'espace
+      else if(d<dm+16){const f=16*(dm+16-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy;F[o[0]*2]+=f*dx;F[o[0]*2+1]+=f*dy}}}   // faible répulsion : l'éluant remplit tout l'espace
     const [L,R]=CH[ws[i].c];if(x<L+r)push(i,x,y,900*(L+r-x),0);else if(x>R-r)push(i,x,y,-900*(x-R+r),0);
     if(y<yf+r)push(i,x,y,0,900*(yf+r-y));else if(y>yb-r)push(i,x,y,0,-900*(y-yb+r))}
   // colorants : ils repoussent l'éluant au contact ; leurs groupes chargés (−) attirent les H (δ+), l'eau plus fortement que l'éthanol
@@ -290,8 +309,8 @@ function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,LIM=all?1e9:ZH+90,ws=m
     const rep=(x,y,r)=>near(x,y,r+16,q=>{const c=C[q],dx=c[1]-x,dy=c[2]-y,e=Math.hypot(dx,dy)||.01,dm=r+c[3];if(e<dm){const f=900*(dm-e)/e;push(c[0],c[1],c[2],f*dx,f*dy)}});
     for(const c of D.c)rep(...loc(d,c[0],c[1]),c[2]+2);
     for(const g of D.g){const [x,y]=loc(d,g[0],g[1]);rep(x,y,RG+GI);
-      near(x,y,58,q=>{const i=C[q][0],w=ws[i];if(C[q][1]!==w.x||C[q][2]!==w.y)return;const dx=x-w.x,dy=y-w.y,e=Math.hypot(dx,dy);if(e>58||e<1)return;
-        const t=Math.atan2(dy,dx),k=w.e?0.5:1,s=w.e||Math.abs(adiff(w.a+HA,t))<Math.abs(adiff(w.a-HA,t))?HA:-HA;
+      near(x,y,58,q=>{const i=C[q][0],w=ws[i];if(w.e>3||C[q][1]!==w.x||C[q][2]!==w.y)return;const dx=x-w.x,dy=y-w.y,e=Math.hypot(dx,dy);if(e>58||e<1)return;
+        const t=Math.atan2(dy,dx),k=w.e?1/(1+w.e):1,s=w.e||Math.abs(adiff(w.a+HA,t))<Math.abs(adiff(w.a-HA,t))?HA:-HA;
         Tq[i]+=40*k*Math.sin(adiff(w.a+s,t));if(e>RG+GI+RO+2){F[i*2]+=160*k*dx/e;F[i*2+1]+=160*k*dy/e}})}}
   const g=6,vT=30,wT=1.5,nz=Math.sqrt(2*g*dt);
   for(let i=0;i<n;i++){const w=ws[i];if(w.y>LIM){w.y-=u*dt;continue}w.vx+=(F[i*2]-g*w.vx)*dt+vT*nz*gauss();w.vy+=(F[i*2+1]-g*w.vy)*dt+vT*nz*gauss();
@@ -300,13 +319,13 @@ function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,LIM=all?1e9:ZH+90,ws=m
     w.om=clamp(w.om+(Tq[i]-g*w.om)*dt+wT*nz*gauss(),-20,20);w.a+=w.om*dt}}
 const smo=q=>q*q*(3-2*q);
 function stepMic(m,dt){m.t+=dt;const f=S.f,u=(f-m.f)*EPC/dt;m.f=f;eluStep(m,dt,u);
-  const E=Math.max(0,f)*EPC,dE=E-m.E,e=ELU[EI];m.E=E;   // dE : trajet de l'éluant pendant dt (nul quand l'expérience est arrêtée)
-  for(const d of m.d){const R=e[d.k],ex=d.d-R*m.E,mid=(CH[d.c][0]+CH[d.c][1])/2;let vf=0;
-    if(d.s==='A'){d.x+=(wallX(d)-d.x)*Math.min(1,dt*8);d.a=wallA(d)+0.03*Math.sin(m.t*3+d.ph);if(R>0&&dE>0&&ex<-d.dl){d.s='R';d.q=0;d.ln=mid+rnd(-45,45);d.dl=rnd(6,20)}}
+  const E=Math.max(0,f)*EPC,dE=E-m.E,e=elu();m.E=E;   // dE : trajet de l'éluant pendant dt (nul quand l'expérience est arrêtée)
+  for(const d of m.d){const R=e[d.k],ex=d.d-R*m.E,fr=w=>!m.d.some(b=>b!==d&&b.w===w&&(b.s==='A'||b.s==='T')&&Math.abs(b.y-d.y)<(d.k==='b'||b.k==='b'?142:168)),lane=()=>d.w?CH[0][1]-rnd(130,200):CH[0][0]+rnd(130,200);let vf=0;
+    if(d.s==='A'){d.x+=(wallX(d)-d.x)*Math.min(1,dt*8);d.a=wallA(d)+0.03*Math.sin(m.t*3+d.ph);if(R>0&&dE>0&&ex<-d.dl){d.s='R';d.q=0;d.ln=lane();d.dl=rnd(6,20)}}
+    else if(d.s==='P'){if(R>0&&dE>0&&m.E>8){d.s='R';d.q=0;d.ln=CH[0][0]+rnd(170,230)}}
     else if(d.s==='R'){d.q=Math.min(1,d.q+dt/0.7);vf=smo(d.q);d.x+=(d.ln-d.x)*dt*2.2*vf;if(d.q>=1)d.s='D'}
     else if(d.s==='D'){vf=1;d.x+=(d.ln-d.x)*dt*1.2+7*Math.sqrt(dt)*gauss();d.a+=0.4*Math.sqrt(dt)*gauss();
-      if(R<0.995&&dE>0&&ex>d.dl){const o=d.x<mid?[0,1]:[1,0],ok=w=>!m.d.some(b=>b!==d&&b.c===d.c&&b.w===w&&(b.s==='A'||b.s==='T')&&Math.abs(b.y-d.y)<165);
-        const w=o.find(ok);if(w!==undefined){d.s='T';d.w=w;d.q=0}}}
+      if(R<0.995&&dE>0&&ex>d.dl){if(fr(d.w)){d.s='T';d.q=0}else vf=R}}   // fibre déjà occupée : il attend
     else{d.q=Math.min(1,d.q+dt/0.8);vf=1-smo(d.q);const v=Math.min(1,dt*(2+9*d.q));d.x+=(wallX(d)-d.x)*v;d.a+=adiff(d.a,wallA(d))*v;if(d.q>=1){d.s='A';d.dl=rnd(6,20)}}
     if(d.s==='D'||d.s==='R')for(const b of m.d){if(b===d||b.c!==d.c)continue;const dx=d.x-b.x,dy=d.y-b.y,r=Math.hypot(dx,dy)||1;if(r<118)d.x+=(118-r)*1.1*dt*dx/r}
     if(d.s==='D')d.x=clamp(d.x,CH[d.c][0]+50,CH[d.c][1]-50);
@@ -316,7 +335,7 @@ function stepMic(m,dt){m.t+=dt;const f=S.f,u=(f-m.f)*EPC/dt;m.f=f;eluStep(m,dt,u
 const OHY=[];for(let y=-20;y<ZH+30;y+=PIT)OHY.push(y);
 function links(m){const p=[],e=[];
   for(const d of m.d){const D=DY[d.k];
-    if(d.k==='j'&&d.s==='A'){const s=d.w?1:-1,x=CH[d.c][d.w]+s*3;for(const y of OHY)if(Math.abs(y-d.y)<50)p.push({k:'j',h:[x,y],g:[x-s*(GI+6+RG-1),y]})}   // le corps plat touche aussi la fibre
+    if(d.k!=='b'&&d.s==='A'){const s=d.w?1:-1,x=CH[d.c][d.w]+s*3;for(const y of OHY)if(Math.abs(y-d.y)<50)p.push({k:d.k,h:[x,y],g:[x-s*(GI+6+RG-1),y]})}   // le corps plat touche aussi la fibre
     for(const g of D.g){const G=loc(d,g[0],g[1]);
     const c=[];for(const x of [CH[d.c][0]-3,CH[d.c][1]+3])if(Math.abs(G[0]-x)<48)for(const y of OHY){const l=Math.hypot(G[0]-x,G[1]-y);if(l<44)c.push([l,[x,y]])}
     c.sort((a,b)=>a[0]-b[0]);for(const q of c.slice(0,2))p.push({k:d.k,h:q[1],g:G});
@@ -349,10 +368,12 @@ const line=(x0,y0,x1,y1,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath()
 
 // papier : absorption des deux colorants calculée point par point (le vert = superposition du jaune et du bleu)
 const PI2=document.createElement('canvas');PI2.width=PA.w/2;PI2.height=(PA.y1-PA.y0)/2;const pg=PI2.getContext('2d');let PKEY='';
-const spots=()=>$('oTe').checked?[[45,1,0],[90,1,1],[135,0,1]]:[[90,1,1]];  // [x, jaune, bleu]
-function paperImg(){const k=[S.f.toFixed(3),EI,$('oTe').checked].join();if(k===PKEY)return;PKEY=k;const w=PI2.width,h=PI2.height,im=pg.createImageData(w,h),D=im.data,f=Math.max(0,S.f),tr=ELU[EI].tr;
+// dépôts : [x, colorants] ; avec les témoins, chaque colorant seul à côté du mélange (centre mx())
+const spots=()=>{const K=sty().k;if(!$('oTe').checked)return [[90,K]];return K.length===2?[[45,K[0]],[90,K],[135,K[1]]]:[[27,K[0]],[69,K[1]],[111,K],[153,K[2]]]};
+const mx=()=>spots().find(q=>q[1]===sty().k)[0];
+function paperImg(){const k=[S.f.toFixed(3),FI,EI,PI,$('oTe').checked].join();if(k===PKEY)return;PKEY=k;const w=PI2.width,h=PI2.height,im=pg.createImageData(w,h),D=im.data,f=Math.max(0,S.f),tr=elu().tr;
   const yf=YO-PA.y0-S.f*CM,s0=7,L=[];
-  for(const [x,j,b] of spots())for(const [on,d,A] of [[j,dJ(),[0.02,0.13,2.0]],[b,dB(),[2.1,0.62,0.07]]])if(on){const q=d*CM,sx=s0+0.022*q,sy=s0+0.045*q,sb=sy*(1+tr*Math.min(1,q/60)*0.9);L.push({x,y:YO-PA.y0-q,sx,sy,sb,A,c:1.5*s0*s0/(sx*(sy+sb)/2)*(q>5?1.6:1)})}
+  for(const [x,ks] of spots())for(const k of ks){const A=COL[k].A,q=dK(k)*CM,sx=s0+0.022*q,sy=s0+0.045*q,sb=sy*(1+tr*Math.min(1,q/60)*0.9);L.push({x,y:YO-PA.y0-q,sx,sy,sb,A,c:1.5*sty().q*s0*s0/(sx*(sy+sb)/2)*(q>5?1.6/Math.sqrt(sty().q):1)})}
   for(let r=0;r<h;r++){const Y=r*2+1,wet=Y>yf;for(let c=0;c<w;c++){const X=c*2+1;let a0=0,a1=0,a2=0;
     if(wet||f===0)for(const l of L){const u=(X-l.x)/l.sx,dy=Y-l.y,v=dy/(dy>0?l.sb:l.sy),e=u*u+v*v;if(e<14){const k=l.c*Math.exp(-e/2);a0+=k*l.A[0];a1+=k*l.A[1];a2+=k*l.A[2]}}
     const n=((c*7919+r*104729)%13)/13*3,i=(r*w+c)*4,B=wet?[229,236,240]:[252,251,246];D[i]=(B[0]-n)*Math.exp(-a0);D[i+1]=(B[1]-n)*Math.exp(-a1);D[i+2]=(B[2]-n)*Math.exp(-a2);D[i+3]=255}}
@@ -366,43 +387,44 @@ function drawMacro(){const up=lift(),y0=PA.y0-up,x0=PA.x,x1=PA.x+PA.w,b={x0:36,x
   ctx.drawImage(PI2,x0,y0,PA.w,PA.y1-PA.y0);ctx.strokeStyle='#c4c2b6';ctx.lineWidth=1;ctx.strokeRect(x0,y0,PA.w,PA.y1-PA.y0);
   ctx.lineCap='round';line(22,y0+4,418,y0+4,'#a9b8c2',9);line(24,y0+2,416,y0+2,'#dfe8ee',3);
   const yo=YO-up;line(x0+8,yo,x1-8,yo,'#7d868c',1.3);
-  if($('oTe').checked)['jaune','vert','bleu'].forEach((s,i)=>txt(s,x0+45*(i+1),yo+26,{s:14,a:'center',c:'#5b6b76'}));
+  if($('oTe').checked)spots().forEach(q=>txt(q[1].length>1?sty().n:COL[q[1]].n,x0+q[0],yo+26,{s:14,a:'center',c:'#5b6b76'}));
   const yf=YO-S.f*CM;if(S.f>0&&S.ph!=='prep'){ctx.setLineDash(S.ph==='fin'?[]:[5,4]);line(x0+4,yf,x1-4,yf,S.ph==='fin'?'#7d868c':'#6fa8c7',1.4);ctx.setLineDash([])}
   // éluant devant le bas du papier, puis verre
   if(up<30){ctx.fillStyle='rgba(190,222,240,.45)';ctx.fillRect(b.x0+4,YL,b.x1-b.x0-8,b.y1-YL-6)}
   line(b.x0+4,YL,b.x1-4,YL,'#8dbbd4',2);
   ctx.strokeStyle='#8fa3b0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x0-7,b.y0);ctx.quadraticCurveTo(b.x0+1,b.y0+2,b.x0+1,b.y0+14);ctx.lineTo(b.x0+1,b.y1-14);ctx.quadraticCurveTo(b.x0+1,b.y1,b.x0+15,b.y1);ctx.lineTo(b.x1-15,b.y1);ctx.quadraticCurveTo(b.x1-1,b.y1,b.x1-1,b.y1-14);ctx.lineTo(b.x1-1,b.y0+14);ctx.quadraticCurveTo(b.x1-1,b.y0+2,b.x1+7,b.y0);ctx.stroke();
   txt('éluant',b.x1-14,b.y1-24,{s:15,a:'right',c:'#3f7391'});
-  if(S.ph==='prep'){pen(x0+90,yo);txt('stylo vert',x0+205,yo-128,{s:16,b:1,c:'#1b7a34'})}
+  if(S.ph==='prep'){pen(x0+mx(),yo);txt('stylo '+sty().n,x0+mx()+115,yo-128,{s:16,b:1,c:sty().c})}
   else if(S.f<0)txt('ligne de départ',x1+12,yo+5,{s:14,c:'#5b6b76'});
   else if($('oRf').checked)ruler(x1+14);
   else if(S.f>0.6)txt('front de l\'éluant',x1+10,yf+5,{s:15,c:'#3f7391'});
-  if(TAB==='a'){ctx.strokeStyle='#2b4f73';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x0+90,yo,17,0,TAU);ctx.stroke()}}
-function pen(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(0.72);ctx.fillStyle='#1b7a34';ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(3,-2);ctx.lineTo(6,-16);ctx.lineTo(-6,-16);ctx.fill();
+  if(TAB==='a'){ctx.strokeStyle='#2b4f73';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x0+mx(),yo,17,0,TAU);ctx.stroke()}}
+function pen(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(0.72);const pc=sty().c;ctx.fillStyle=pc;ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(3,-2);ctx.lineTo(6,-16);ctx.lineTo(-6,-16);ctx.fill();
   ctx.fillStyle='#e8edf0';ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-6,-16);ctx.lineTo(6,-16);ctx.lineTo(12,-36);ctx.lineTo(-12,-36);ctx.closePath();ctx.fill();ctx.stroke();
-  const g=ctx.createLinearGradient(-12,0,12,0);g.addColorStop(0,'#1f8f3f');g.addColorStop(.35,'#5cc47a');g.addColorStop(1,'#14602a');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-12,-165,24,129,5);ctx.fill();ctx.restore()}
+  const g=ctx.createLinearGradient(-12,0,12,0);g.addColorStop(0,pc);g.addColorStop(.35,mix(pc,255,.4));g.addColorStop(1,mix(pc,0,.3));ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-12,-165,24,129,5);ctx.fill();ctx.restore()}
 function ruler(x){const f=S.f,Y=c=>YO-c*CM;line(x,Y(0),x,Y(FEND),'#5b6b76',1.5);
   for(let c=0;c<=FEND;c++){line(x,Y(c),x+8,Y(c),'#5b6b76',1.5);if(c<FEND)line(x,Y(c+.5),x+5,Y(c+.5),'#9aa7b0',1)}
-  if(f<0.4||f*ELU[EI].j>0.8)txt('0 cm',x+12,Y(0)+17,{s:13,c:'#5b6b76'});if(f<0.4)return;
-  const e=ELU[EI],it=[{y:Y(f),c:'#3f7391',a:'front : '+fmt(f,1)+' cm',b:''},{y:Y(dB()),c:'#1a5cb0',a:'bleu : '+fmt(dB(),1)+' cm',b:'Rf = '+fmt(e.b,2)},{y:Y(dJ()),c:'#8a6a00',a:'jaune : '+fmt(dJ(),1)+' cm',b:'Rf = '+fmt(e.j,2)}];
+  const e=elu(),ks=byRf();if(f<0.4||f*e[ks[ks.length-1]]>0.8)txt('0 cm',x+12,Y(0)+17,{s:13,c:'#5b6b76'});if(f<0.4)return;
+  const it=[{y:Y(f),c:'#3f7391',a:'front : '+fmt(f,1)+' cm',b:''}].concat(ks.map(k=>({y:Y(dK(k)),c:COL[k].tx,a:COL[k].n+' : '+fmt(dK(k),1)+' cm',b:'Rf = '+fmt(e[k],2)})));
   // étiquettes écartées si nécessaire (celle du front reste en haut)
-  let p=-1e9;for(const t of it){t.l=Math.max(t.y,p);p=t.l+(t.b?44:27)}const ex=Math.max(0,it[2].l-(YO-4));if(ex){let q=1e9;for(let i=2;i>=0;i--){it[i].l=Math.min(it[i].l,i===2?YO-4:q-(it[i].b?44:27));q=it[i].l}}
+  let p=-1e9;for(const t of it){t.l=Math.max(t.y,p);p=t.l+(t.b?44:27)}let q=YO-4;for(let i=it.length-1;i>=0;i--){it[i].l=Math.min(it[i].l,q);q=it[i].l-(i&&it[i-1].b?44:27)}
   for(const t of it){line(x+9,t.y,x+19,t.l,t.c,1.8);txt(t.a,x+23,t.l+5,{s:16,b:1,c:t.c});if(t.b)txt(t.b,x+23,t.l+23,{s:16,b:1,c:t.c})}}
 
 function hexa(x,y,r,rot,fill,st){ctx.beginPath();for(let k=0;k<6;k++){const a=rot+k*TAU/6;ctx[k?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=st;ctx.lineWidth=1.8;ctx.stroke()}
-function fond(){ctx.fillStyle='#efe3cd';for(const [a,b] of [[0,CH[0][0]-14],[CH[0][1]+14,CH[1][0]-14],[CH[1][1]+14,ZW]])ctx.fillRect(a,0,b-a,ZH)}
-function face(F,sx,inn){const X=v=>F+sx*v;
+function fond(){ctx.fillStyle='#efe3cd';for(const [a,b] of [[0,CH[0][0]-14],[CH[0][1]+14,ZW]])ctx.fillRect(a,0,b-a,ZH)}
+function face(F,sx){const X=v=>F+sx*v;
   // chaînes de cellulose : unités glucose (hexagones) reliées par des O, groupes –OH vers l'éluant
-  for(const c of inn?[36]:[66,36])for(const y of OHY){const o=c===66?PIT/2:0;line(X(c),y+o+12,X(c),y+o+PIT-12,'#9b7b45',2);hexa(X(c),y+o,13,Math.PI/2,'#e2cb9d','#9b7b45')}
-  for(const y of OHY){if(!inn)ball(WO,X(66),y,4.5);ball(WO,X(36),y+PIT/2,4.5);line(X(23),y,X(14),y,'#9b7b45',2)}
+  for(const c of [66,36])for(const y of OHY){const o=c===66?PIT/2:0;line(X(c),y+o+12,X(c),y+o+PIT-12,'#9b7b45',2);hexa(X(c),y+o,13,Math.PI/2,'#e2cb9d','#9b7b45')}
+  for(const y of OHY){ball(WO,X(66),y,4.5);ball(WO,X(36),y+PIT/2,4.5);line(X(23),y,X(14),y,'#9b7b45',2)}
   for(const y of OHY){ball(WO,X(14),y,8.5);ball(WH,X(3),y,RHD);if($('oD').checked){txt('δ−',X(14),y+4,{s:11,b:1,a:'center',c:'#fff'});txt('δ+',X(3),y+3,{s:9,b:1,a:'center',c:'#13212b'})}}}
-function drawDye(d){const D=DY[d.k],col=d.k==='j'?YCOL:BCOL,ed=d.k==='j'?'#8a6a00':'#0f3f82',c=Math.cos(d.a),s=Math.sin(d.a);
+function drawDye(d){const D=DY[d.k],col=COL[d.k].c,ed=COL[d.k].ed,c=Math.cos(d.a),s=Math.sin(d.a);
   ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.lineCap='round';ctx.lineJoin='round';
-  const body=(w,cl)=>{ctx.strokeStyle=cl;ctx.lineWidth=w;ctx.beginPath();if(d.k==='j'){ctx.moveTo(-42,0);ctx.lineTo(42,0)}else for(let k=0;k<3;k++){const a=k*TAU/3;ctx.moveTo(0,0);ctx.lineTo(28*Math.cos(a),28*Math.sin(a))}ctx.stroke()};
+  const body=(w,cl)=>{ctx.strokeStyle=cl;ctx.lineWidth=w;ctx.beginPath();if(d.k!=='b'){ctx.moveTo(-42,0);ctx.lineTo(42,0)}else for(let k=0;k<3;k++){const a=k*TAU/3;ctx.moveTo(0,0);ctx.lineTo(28*Math.cos(a),28*Math.sin(a))}ctx.stroke()};
   for(const g of D.g){const l=Math.hypot(g[0],g[1]);line(g[0]*.4,g[1]*.4,g[0],g[1],ed,3)}
   body(35,ed);body(31,col);
-  const ic=d.k==='j'?'#6b5200':'#dbe9fb';
-  if(d.k==='j'){hexa(-40,0,11,0,null,ic);hexa(40,0,11,0,null,ic);line(-28,0,-20,0,ic,1.8);line(-19,-2.5,-9,-2.5,ic,1.8);line(-19,2.5,-9,2.5,ic,1.8);ctx.beginPath();for(let k=0;k<5;k++){const a=Math.PI+k*TAU/5;ctx[k?'lineTo':'moveTo'](12+10.5*Math.cos(a),10.5*Math.sin(a))}ctx.closePath();ctx.stroke();line(22,0,28,0,ic,1.8)}
+  const ic=COL[d.k].ic;
+  if(d.k==='r'){hexa(-40,0,11,0,null,ic);line(-28,0,-20,0,ic,1.8);line(-19,-2.5,-9,-2.5,ic,1.8);line(-19,2.5,-9,2.5,ic,1.8);line(-8,0,4,0,ic,1.8);hexa(15,0,11,Math.PI/2,null,ic);hexa(34,0,11,Math.PI/2,null,ic)}
+  else if(d.k==='j'){hexa(-40,0,11,0,null,ic);hexa(40,0,11,0,null,ic);line(-28,0,-20,0,ic,1.8);line(-19,-2.5,-9,-2.5,ic,1.8);line(-19,2.5,-9,2.5,ic,1.8);ctx.beginPath();for(let k=0;k<5;k++){const a=Math.PI+k*TAU/5;ctx[k?'lineTo':'moveTo'](12+10.5*Math.cos(a),10.5*Math.sin(a))}ctx.closePath();ctx.stroke();line(22,0,28,0,ic,1.8)}
   else for(let k=0;k<3;k++){const a=k*TAU/3;line(7*Math.cos(a),7*Math.sin(a),16*Math.cos(a),16*Math.sin(a),ic,1.8);hexa(27*Math.cos(a),27*Math.sin(a),10.5,a,null,ic)}
   ctx.restore();
   if(d.k==='b')txt('+',d.x,d.y+5,{s:15,b:1,a:'center',c:'#fff'});
@@ -413,15 +435,15 @@ function drawMicro(){const m=M,on=$('oCo').checked,FP=on&&$('oFp').checked,FE=on
   txt('Vue micro',10,28,{s:20,b:1,c:'#13212b'});txt('entre les fibres de papier (schéma)',110,28,{s:17,c:'#5b6b76'});
   ctx.save();ctx.beginPath();ctx.roundRect(0,YT,UW,YB-YT,10);ctx.clip();ctx.translate(0,YT);ctx.scale(ZM,ZM);PXS=K*ZM;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,ZW,ZH);const yf=Math.max(0,frontY(m));ctx.fillStyle='#e6f2fa';if(yf<ZH)for(const c of CH)ctx.fillRect(c[0]-14,yf,c[1]-c[0]+28,ZH-yf);
-  fond();face(CH[0][0],-1,0);face(CH[0][1],1,1);face(CH[1][0],-1,1);face(CH[1][1],1,0);
+  fond();face(CH[0][0],-1);face(CH[0][1],1);
   const L=links(m),nr=new Set(L.e.map(l=>l.w)),fd=$('oEf').checked;
   for(const w of m.w){if(w.y<-40||w.y>ZH+40)continue;const A=ats(w);ctx.globalAlpha=fd&&!nr.has(w)?0.2:1;
-    if(A.c.length){ball(CC,A.c[1][0],A.c[1][1],RC);ball(CC,A.c[0][0],A.c[0][1],RC)}ball(WO,w.x,w.y,RO);for(const h of A.h)ball(WH,h[0],h[1],RHD);
+    if(A.c.length){for(let i=A.c.length;i--;)ball(CC,A.c[i][0],A.c[i][1],RC)}if(w.e>3){ball(w.e===4?'#7e57c2':'#43a047',w.x,w.y,w.e===4?8:14);txt(w.e===4?'+':'−',w.x,w.y+5,{s:15,b:1,a:'center',c:'#fff'});continue}ball(WO,w.x,w.y,RO);for(const h of A.h)ball(WH,h[0],h[1],RHD);
     if($('oD').checked){txt('δ−',w.x-2*Math.cos(w.a),w.y-2*Math.sin(w.a)+4,{s:11,b:1,a:'center',c:'#fff'});for(const h of A.h)txt('δ+',h[0],h[1]+3,{s:9,b:1,a:'center',c:'#13212b'})}}
   ctx.globalAlpha=1;ctx.lineCap='butt';
   // ligne de départ et trajet de chaque colorant depuis cette ligne
   if($('oTj').checked){ctx.setLineDash([12,8]);line(0,Y0,ZW,Y0,'#13212b',2.5);ctx.setLineDash([]);
-    for(const d of m.d){if(d.d<12)continue;ctx.globalAlpha=.6;line(d.x,Y0,d.x,d.y,'#fff',17);ctx.globalAlpha=.85;line(d.x,Y0,d.x,d.y,d.k==='j'?'#d9ab00':BCOL,10);ctx.globalAlpha=1}
+    for(const d of m.d){if(d.d<12)continue;ctx.globalAlpha=.6;line(d.x,Y0,d.x,d.y,'#fff',17);ctx.globalAlpha=.85;line(d.x,Y0,d.x,d.y,COL[d.k].tj,10);ctx.globalAlpha=1}
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.roundRect(ZW/2-42,Y0-15,84,30,8);ctx.fill();txt('départ',ZW/2,Y0+7,{s:22,b:1,a:'center',c:'#13212b'})}
   for(const d of m.d)if(d.s!=='A')drawDye(d);for(const d of m.d)if(d.s==='A')drawDye(d);
   ctx.lineCap='round';if(FE)for(const l of L.e)seg(l.h,l.g,RHD-2,RG-1,ce.w,ce.c);
@@ -431,30 +453,39 @@ function drawMicro(){const m=M,on=$('oCo').checked,FP=on&&$('oFp').checked,FE=on
   // légende et temps passé dans l'éluant
   let y=YB+40;const le=(c,t)=>{ctx.lineCap='round';line(8,y-5,30,y-5,c.c,c.w*ZM+1);txt(t,40,y,{s:14.5});y+=20};
   if(FP||FE)txt('Forces de cohésion',6,YB+20,{s:14.5,b:1});if(FP)le(cp,'papier–colorant');if(FE)le(ce,'éluant–colorant');
-  if($('oTp').checked){txt('Temps passé dissous dans l\'éluant',330,YB+20,{s:14.5,b:1});['j','b'].forEach((k,i)=>{const yy=YB+28+i*24,f=mob(m,k);txt(k==='j'?'jaune':'bleu',330,yy+14,{s:14.5});ctx.fillStyle='#ecdcc0';ctx.fillRect(376,yy,158,17);ctx.fillStyle=k==='j'?YCOL:BCOL;ctx.fillRect(376,yy,158*(f||0),17);ctx.strokeStyle='#5b6b76';ctx.lineWidth=1;ctx.strokeRect(376,yy,158,17);txt(f===null?'–':Math.round(f*100)+' %',542,yy+14,{s:15.5,b:1})})}}
-const mob=(m,k)=>m.E<100?null:clamp(m.d.filter(d=>d.k===k).reduce((s,d)=>s+d.d,0)/2/m.E,0,1);
+  if($('oTp').checked){const ks=byRf(),st=ks.length>2?17:22;txt('Temps passé :',250,YB+20,{s:14.5,b:1});txt('dans l\'éluant',352,YB+20,{s:14.5});txt('sur le papier',540,YB+20,{s:14.5,a:'right',c:'#8a6a35'});
+    ks.forEach((k,i)=>{const yy=YB+27+i*st,f=mob(m,k),h=st-3;txt(COL[k].n,340,yy+h-2,{s:14.5,a:'right'});ctx.fillStyle='#e6cfa3';ctx.fillRect(350,yy,190,h);ctx.fillStyle=COL[k].c;ctx.fillRect(350,yy,190*(f||0),h);ctx.strokeStyle='#5b6b76';ctx.lineWidth=1;ctx.strokeRect(350,yy,190,h);txt(f===null?'–':Math.round(f*100)+' %',547,yy+h-2,{s:15,b:1})})}}
+const mob=(m,k)=>m.E<100?null:clamp(m.d.filter(d=>d.k===k).reduce((s,d)=>s+d.d,0)/m.E,0,1);
 function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);PXS=K;
   if(TAB!=='u'){ctx.setTransform(K,0,0,K,OX,OY);drawMacro()}
-  if(TAB==='a'&&!(S.f>0&&$('oRf').checked)){const yo=YO-lift(),x=PA.x+90;ctx.strokeStyle='rgba(43,79,115,.55)';ctx.lineWidth=1.3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x+4,yo-17);ctx.lineTo(MW+18,YT+4);ctx.moveTo(x+4,yo+17);ctx.lineTo(MW+18,YB-4);ctx.stroke();ctx.setLineDash([])}
+  if(TAB==='a'&&!(S.f>0&&$('oRf').checked)){const yo=YO-lift(),x=PA.x+mx();ctx.strokeStyle='rgba(43,79,115,.55)';ctx.lineWidth=1.3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x+4,yo-17);ctx.lineTo(MW+18,YT+4);ctx.moveTo(x+4,yo+17);ctx.lineTo(MW+18,YB-4);ctx.stroke();ctx.setLineDash([])}
   if(TAB!=='m'){const o=TAB==='a'?MW+18:0;ctx.setTransform(K,0,0,K,OX+o*K,OY);drawMicro()}}
 
 /* ---------- Panneau ---------- */
 const HC={};function setH(id,h){if(HC[id]!==h){HC[id]=h;$(id).innerHTML=h}}
-function obsText(){const e=ELU[EI];
-  if(S.ph==='prep')return 'Une tache de stylo <b>vert</b> est déposée sur la ligne de départ. Le papier va être plongé dans l\'éluant, la tache restant au-dessus du liquide.';
+const GR=n=>'<b>'+n+'</b>';
+function obsText(){const e=elu(),k=byRf(),n=k.map(q=>GR(COL[q].n)),z=e[k[0]]===0;
+  if(S.ph==='prep')return 'Une tache de stylo '+GR(sty().n)+' est déposée sur la ligne de départ. Le papier va être plongé dans l\'éluant, la tache restant au-dessus du liquide.';
   if(S.f<0.2)return 'L\'éluant monte dans le papier par <b>capillarité</b>.';
-  if(e.p===100)return 'L\'éluant monte, mais la tache <b>reste sur la ligne de départ</b> : le vert n\'est pas séparé.';
-  if(S.ph==='run')return (e.b-e.j)*S.f>0.8?'Le vert se <b>sépare</b> : le <b>bleu</b> monte plus vite que le <b>jaune</b>.':'L\'éluant entraîne les colorants.';
-  return 'Le front est à 8 cm du départ, l\'expérience est arrêtée. Le vert était un <b>mélange</b> de <b>jaune</b> et de <b>bleu</b>.'}
-function panel(){const m=M,e=ELU[EI];
-  $('ge').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===EI));
-  setH('obs',obsText());const k=ELU.filter(q=>RES[q.p]);
-  setH('res',k.length?'<div class="sub">Rf = d(colorant) / d(front)</div><table class="ftab"><tr><th>Éthanol</th><th>Rf jaune *</th><th>Rf bleu *</th></tr>'+k.map(q=>'<tr'+(q===e?' class="cur"':'')+'><td>'+q.p+' %</td><td>'+fmt(q.j,2)+'</td><td>'+fmt(q.b,2)+'</td></tr>').join('')+'</table>':'');
-  setH('pri','Chaque colorant est soumis à une <b>compétition</b> entre son <b>affinité pour le papier</b>, qui le retient, et son <b>affinité pour l\'éluant</b>, qui l\'entraîne vers le haut.<br>Cause microscopique de l\'affinité : les <b>forces de cohésion</b> entre les molécules. Plus elles sont fortes, plus l\'affinité est grande.<br>'+
-    (e.p===100?'<b>Ici</b> : l\'affinité pour le papier l\'emporte pour les deux colorants, ils restent sur la ligne de départ.':
-      '<b>Jaune</b> : plus d\'affinité pour le papier que le bleu. Sa molécule plate touche la fibre sur toute sa longueur. Il passe '+pc(1-e.j)+' de son temps fixé au papier.<br><b>Bleu</b> : moins d\'affinité pour le papier, sa molécule encombrée le touche peu. Il passe '+pc(e.b)+' de son temps dans l\'éluant, donc il monte plus haut.')+
-    (e.p>=80?'<br><b>Peu d\'eau dans l\'éluant</b> : les colorants ont moins d\'affinité pour lui, le papier les retient davantage.':''))}
-const pc=x=>(x>=0.995?'presque 100':'environ '+Math.round(x*100))+' %';
+  if(z)return 'L\'éluant monte, mais la tache <b>reste sur la ligne de départ</b> : les colorants ne sont pas séparés.';
+  if(S.ph==='run')return (e[k[0]]-e[k[k.length-1]])*S.f>0.8?'Les colorants se <b>séparent</b>. Du plus rapide au plus lent : '+n.join(', ')+'.':'L\'éluant entraîne les colorants.';
+  return 'Le front est à 8 cm du départ, l\'expérience est arrêtée. La couleur '+GR(sty().n)+' était un <b>mélange</b> de '+et(kin().map(q=>GR(COL[q].n)))+'.'}
+// comparaison des deux affinités, déduite du Rf
+const affi=R=>R===0?'affinité pour l\'éluant trop faible pour le détacher du papier : il ne bouge pas':R<0.15?'affinité pour le papier bien plus forte que pour l\'éluant : il avance très peu':R<0.4?'affinité pour le papier plus forte que pour l\'éluant : il avance lentement':
+  R<=0.6?'affinités semblables pour le papier et pour l\'éluant':R<0.85?'affinité pour l\'éluant plus forte que pour le papier : il est bien entraîné':'affinité pour l\'éluant bien plus forte que pour le papier : il suit presque le front';
+function panel(){const e=elu(),k=byRf(),F=FAM[FI],a=k[0],z=k[k.length-1];
+  $('gs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===PI));
+  $('gf').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.f===FI);const no=!okF(b.dataset.f);b.disabled=no;b.title=no?'Pas de Rf mesuré pour le rouge avec cet éluant':''});
+  $('gp').hidden=FI==='s';$('gpt').textContent=F.a?F.a[0].toUpperCase()+F.a.slice(1)+' (% en volume)':'';
+  $('ge').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===EI));$('hf').hidden=!sty().k.includes('r');
+  setH('obs',obsText());
+  const R=Object.values(RES).sort((x,y)=>x.f<y.f?-1:x.f>y.f?1:x.p-y.p),cs=['b','j','r'].filter(c=>R.some(q=>q[c]!==undefined)),cu=RES[FI+e.p];
+  setH('res',R.length?'<div class="sub">Rf = d(colorant) / d(front)</div><table class="ftab"><tr><th>Éluant</th>'+cs.map(c=>'<th>'+COL[c].n+' *</th>').join('')+'</tr>'+R.map(q=>'<tr'+(q===cu?' class="cur"':'')+'><td>'+(q.f==='s'?'eau salée':q.p+' % '+FAM[q.f].a)+'</td>'+cs.map(c=>'<td>'+(q[c]===undefined?'–':fmt(q[c],2))+'</td>').join('')+'</tr>').join('')+'</table>':'');
+  setH('pri','Chaque colorant est soumis à une <b>compétition</b> :<br>• son <b>affinité pour l\'éluant</b> l\'entraîne vers le haut ;<br>• son <b>affinité pour le papier</b> le retient.<br>'+
+    k.map(q=>'<b style="color:'+COL[q].tx+'">'+COL[q].n[0].toUpperCase()+COL[q].n.slice(1)+'</b> : '+affi(e[q])+'.').join('<br>')+
+    (e[a]>0?'<br>Les colorants se séparent parce que <b>les deux affinités diffèrent</b> : comparé au '+COL[z].n+', le '+COL[a].n+' est plus attiré par l\'éluant <b>et</b> moins retenu par le papier.':'')+
+    '<br>Cause microscopique de l\'affinité : les <b>forces de cohésion</b>, en <b style="color:#00856e">vert</b> avec l\'éluant, en <b style="color:#b04600">orange</b> avec le papier.'+
+    '<br><b>Changer d\'éluant</b> change l\'affinité des colorants pour l\'éluant, donc le résultat de la compétition'+(FI!=='s'?' : avec moins d\'eau, elle diminue et les colorants montent moins haut':'')+'.')}
 
 /* ---------- Boucle ---------- */
 let SPEED=1,last=performance.now(),lastP=0,lastE=0,STEP=0;
@@ -466,10 +497,16 @@ function loop(now){now=now||performance.now();const fs=Math.min(0.05,(now-last)/
   requestAnimationFrame(loop)}
 
 /* ---------- Événements ---------- */
-$('ge').innerHTML=ELU.map(e=>'<button>'+e.p+' %</button>').join('');
+const okF=f=>kin().every(k=>FAM[f].L[0][k]!==undefined);   // Rf connus pour tous les colorants du stylo ?
+$('ge').innerHTML=FAM.e.L.map(e=>'<button>'+e.p+' %</button>').join('');
+$('gs').innerHTML=STY.map(q=>'<button><i class="pt" style="background:'+q.c+'"></i>'+q.n+'</button>').join('');
+$('gf').innerHTML=Object.keys(FAM).map(f=>'<button data-f="'+f+'">'+FAM[f].b+'</button>').join('');
 function bigUI(){const p=$('oPa').checked;$('bplay').lastChild.textContent=p?'Pause':'En marche';$('bplay').classList.toggle('pz',p)}
 const restart=()=>{reset();$('oPa').checked=true;bigUI();panel()};
 $('ge').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{EI=i;restart()});
+let EA=2;const setF=f=>{if(FI!=='s')EA=EI;FI=f;EI=f==='s'?0:EA};
+$('gs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{PI=i;if(!okF(FI))setF('s');restart()});
+$('gf').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(okF(b.dataset.f)){setF(b.dataset.f);restart()}});
 $('breset').onclick=restart;$('oTe').addEventListener('change',()=>{if(!ELEVE)restart()});
 $('bplay').onclick=()=>{$('oPa').checked=!$('oPa').checked;bigUI()};
 const gUI=()=>$('gCo').classList.toggle('off',!$('oCo').checked);$('oCo').addEventListener('change',gUI);gUI();
@@ -523,9 +560,9 @@ function showPtr(v){const d=$('eptr');let q=null,r;
 const CBX=['oPa','oTe','oCo','oTj','oFp','oFe','oEf','oD','oTp','oRf'];
 let PTR=null;
 const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
-function elState(){const m=M;return JSON.stringify({ei:EI,tab:TAB,cb:CBX.map(id=>$(id).checked),s:S,ptr:PTR,ic:+$('sCo').value,E:r1(m.E),f:r3(m.f),
+function elState(){const m=M;return JSON.stringify({ei:EI,fi:FI,pi:PI,tab:TAB,cb:CBX.map(id=>$(id).checked),s:S,ptr:PTR,ic:+$('sCo').value,E:r1(m.E),f:r3(m.f),
   d:m.d.map(d=>[d.k,[d.c,d.w],r1(d.x),r1(d.y),r3(d.a),d.s,r3(d.q),r1(d.d)]),w:m.w.filter(w=>w.y<ZH+45).map(w=>[r1(w.x),r1(w.y),r3(w.a),w.e])})}
-function elApply(o){EI=o.ei;if(o.tab!==TAB)setTab(o.tab);CBX.forEach((id,i)=>$(id).checked=o.cb[i]);S=o.s;
+function elApply(o){EI=o.ei;FI=o.fi;PI=o.pi;if(o.tab!==TAB)setTab(o.tab);CBX.forEach((id,i)=>$(id).checked=o.cb[i]);S=o.s;
   $('sCo').value=o.ic;M={E:o.E,f:o.f,d:o.d.map(a=>({k:a[0],c:a[1][0],w:a[1][1],x:a[2],y:a[3],a:a[4],s:a[5],q:a[6],d:a[7]})),w:o.w.map(a=>({x:a[0],y:a[1],a:a[2],e:a[3]}))};showPtr(o.ptr)}
 if(!ELEVE){
   const elUI=()=>{const on=!!(EW&&!EW.closed);$('belp').hidden=$('belf').hidden=!on;$('bel').textContent=on?'✕ Vue élève':'Vue élève ↗';$('bel').classList.toggle('on',on);
