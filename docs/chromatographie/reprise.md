@@ -1,6 +1,6 @@
 # Chromatographie sur papier — reprise
 
-Fichier : `chromatographie/index.html` (un seul fichier). Version 1.0.5, sur `dev` (pas en production). Carte sur l'accueil de `dev` : à retirer de l'index si on publie l'accueil avant elle.
+Fichier : `chromatographie/index.html` (un seul fichier). Version 1.0.5, en production depuis le 23.12.2026.
 
 ## Organisation du code
 - Données : `FAM` (éluants e / p / s : Rf par % d'alcool, `tr` = traînée), `COL` (colorants j / b / r : couleurs, absorption), `STY` (stylos : colorants `k`, quantité `q`) ; choix courant `FI`, `EI`, `PI` ; `elu()`, `sty()`, `kin()`, `byRf()` ; `okF` : Rf connus pour tous les colorants du stylo ; `xAl` (fraction de molécules d'alcool) ; `affi(Rf)` : phrase de comparaison des affinités.

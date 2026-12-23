@@ -19,7 +19,7 @@ Simulations interactives pour les cours de chimie du Gymnase de Nyon (niveau gym
 | [`dissolution/`](dissolution/) | La dissolution d'un sel : cristal ionique dans l'eau (coupe 2D, loupe 3D), choix du cation et de l'anion, liaisons ion-dipôle, ponts H, ions hydratés, loupe, sels peu solubles | utilisable |
 | [`extraction/`](extraction/) | Extraction solide-liquide : mélange de solides (iode, sable, sel, sulfate de cuivre), solvant (eau, cyclohexane, éthanol), agitation, filtration, évaporation, extractions successives ; gros plan semi-micro de la dissolution | en développement |
 | [`soxhlet/`](soxhlet/) | Extracteur de Soxhlet : arômes et colorants de pelures de citron, solvant (éthanol, cyclohexane), cycles de siphonnage, comparaison avec une macération, évaporation du solvant | utilisable |
-| [`chromatographie/`](chromatographie/) | Chromatographie sur papier de stylos vert, violet, orange ou brun : éluants éthanol + eau, propan-1-ol + eau, eau salée, témoins, Rf ; vue micro avec les forces de cohésion papier–colorant et éluant–colorant | en développement |
+| [`chromatographie/`](chromatographie/) | Chromatographie sur papier de stylos vert, violet, orange ou brun : éluants éthanol + eau, propan-1-ol + eau, eau salée, témoins, Rf ; vue micro avec les forces de cohésion papier–colorant et éluant–colorant | utilisable |
 
 ## Utilisation en classe
 
