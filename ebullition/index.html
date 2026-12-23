@@ -197,7 +197,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script>
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
-const VERSION='1.0.19'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.20'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u;
@@ -286,6 +286,7 @@ function mstep(dt){M.mt+=dt;const Tk=S.Tw+273;M.ph+=dt*AGV();
   // air dissous qui diffuse vers la poche (proportionnel à sa surface)
   if(ex>0)M.nA+=dt*ex*260*(1+Math.pow(M.s/RC,2));
   let pr=press(),ds=0.7*(pr.pin-pr.pout);ds=clamp(ds,-80,M.s<RC?25:45);
+  if(M.rise)ds=Math.min(ds,0);   // (Pascal, 23.12) la poche ne regrossit qu'une fois la bulle précédente sortie de la vue
   M.s=clamp(M.s+ds*dt,SMIN,SMAX);
   if(M.s>=SMAX){ // détachement
     const g=capGeo(M.s);M.rise={x:CX,y:g.cap.y,r:g.cap.r,vy:0,c0:{x:CX,y:g.cap.y,r:g.cap.r,a:g.cap.a},t0:M.mt};for(const m of M.g)if(!m.b)m.b=1;
@@ -462,7 +463,8 @@ function lposS(i,raw){const q=GS[i],ph=MS.ph,u=AGAs(),A1=2.5+3*u,A2=0.8+2.4*u,b=
 function inDome(x,y){const b=MS.b;return b&&b.ph==='rise'&&b.y-b.r<SURF+20&&Math.hypot(x-b.x,y-b.y)<b.r+16}
 function sstep(dt){MS.mt+=dt;for(const k in MS.an)if(MS.mt-MS.an[k][3]>ANT)delete MS.an[k];MS.gh=MS.gh.filter(g=>MS.mt-g.t<ANT);MS.pt-=dt;if(MS.pt<=0){MS.pt=0.08;pendS()}MS.ph+=dt*AGVs();const P=pext(),Tb=tebOf(P),Tk=S.T+273,boil=S.T>=Tb-0.3&&S.vb.length>0;
   // une bulle de vapeur arrive par le bas quand l'eau bout
-  MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0){const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
+  MS.nx-=dt;if(!MS.b&&boil&&MS.nx<=0&&!MS.d.length&&!MS.g.some(m=>m.k==='w')){   // (Pascal, 23.12) seulement quand la précédente (vapeur, gouttelettes) a quitté la vue
+    const r=105+Math.random()*40,b={x:CX+(Math.random()-.5)*160,y:MY1+r+8,r,vy:130,ph:'rise'};MS.b=b;
     const n=Math.round(Math.PI*r*r*2.1e-4*(P/1013)*(373/Tk));
     for(let i=0;i<n;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(r-14);MS.g.push({x:b.x+Math.cos(a)*d,y:b.y+Math.sin(a)*d,vx:Math.cos(a*3),vy:Math.sin(a*3),k:'w',a:Math.random()*TAU,b:1})}}
   const b=MS.b;
@@ -735,7 +737,7 @@ $('bfs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen()
 window.addEventListener('resize',resize);
 $('ver').textContent='Version '+VERSION;
 
-const DRL={k:()=>'',t:()=>S.t,dt:2,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[1,2,5,10,30,60],sl:v=>'1 s = '+(v<60?v+' s':'1 min'),ss:v=>{SPEED=v},tx:mmss,
+const DRL={k:()=>'',t:()=>S.t,dt:0.2,nm:1500,pz:()=>$('oPa').checked,tg:()=>$('oPa').click(),sp:[1,2,5,10,30,60],sl:v=>'1 s = '+(v<60?v+' s':'1 min'),ss:v=>{SPEED=v},tx:mmss,
   get:()=>{const h=S.hist;S.hist=null;const o=copie({S,M,MS,lastH});S.hist=h;o.h=h.slice();o.pk=PK;o.p=$('sP').value;return o},   // puissance et pression de cet instant comprises
   set:o=>{S=o.S;S.hist=o.h;M=o.M;MS=o.MS;lastH=o.lastH;PK=o.pk;$('sP').value=o.p;ui();panel()}};
 /* ---------- Barre du bas : marche / pause, temps, vitesse (bloc commun, docs/contexte.md) ----------
@@ -750,7 +752,7 @@ var TLS={},TDRAG=false,TREAL=0,TUI=0;   // par clé : s = instantanés [{t,o}], 
 function tlGet(){const k=DRL.k();return k===null?null:TLS[k]||(TLS[k]={s:[],dt:DRL.dt,bk:null})}
 function tlNew(){if(TLS){const L=tlGet();if(L){L.s=[];L.dt=DRL.dt;L.bk=null}}}   // après « Recommencer »
 function tlPut(L){const t=DRL.t(),s=L.s;while(s.length&&s[s.length-1].t>=t-1e-6)s.pop();s.push({t,o:DRL.get()});
-  if(s.length>300){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
+  if(s.length>(DRL.nm||300)){L.s=s.filter((q,i)=>i%2===0||i===s.length-1);L.dt*=2}}   // au plus 300 instantanés : on en garde un sur deux
 function tlTick(now){if(ELEVE)return;const L=tlGet(),pz=DRL.pz();
   if($('bpb').classList.contains('pz')!==pz){$('bpb').classList.toggle('pz',pz);$('bpt').textContent=pz?'Pause':'En marche'}
   if($('rT').hidden!==!L){$('rT').hidden=!L;$('rT').style.display=L?'':'none'}if(!L)return;
