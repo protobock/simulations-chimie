@@ -218,7 +218,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 window.addEventListener('error',e=>{let b=document.getElementById('jserr');if(!b){b=document.createElement('div');b.id='jserr';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;background:#fde8ef;color:#8a1040;border:1px solid #c2185b;border-radius:8px;padding:6px 10px;font:13px sans-serif';document.body.appendChild(b)}b.textContent='Erreur : '+(e.message||e)+(e.lineno?' (ligne '+e.lineno+')':'')});
 
 
-const VERSION='1.0.4'; // à incrémenter à chaque commit sur dev
+const VERSION='1.0.5'; // à incrémenter à chaque commit sur dev
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -247,13 +247,20 @@ let gs=null;function gauss(){if(gs!==null){const g=gs;gs=null;return g}let u,v,s
 const adiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
 const rnd=(a,b)=>a+(b-a)*Math.random();
 
+const MW=440,UW=600,H=712;
+/* ---------- Géométrie de la vue micro (la vue macro est calée dessus) ---------- */
+const YT=46,YB=632,ZM=0.65,ZW=UW/ZM,ZH=(YB-YT)/ZM;     // fenêtre à l'écran ; échelle du dessin des molécules ; monde des molécules ZW × ZH
+const CH=[[62,ZW-62]],PIT=40;                          // espace entre deux fibres : faces gauche et droite ; pas des unités glucose
+const Y0=ZH-98,SPAN=Y0-90,EPC=SPAN/8;         // ligne de départ, trajet de l'éluant pendant toute l'élution (8 cm), unités par cm
+
 /* ---------- Vue macro : géométrie (monde 440 × 712) et montée de l'éluant ---------- */
-const MW=440,UW=600,H=712,CM=46;                    // 46 unités par cm
-const PA={x:70,w:180,y0:160,y1:640},YL=600,YO=554;  // papier en place, surface de l'éluant, ligne de départ (1 cm plus haut)
+// même ligne de départ et même échelle que la vue micro : une tache et sa molécule sont à la même hauteur
+const YO=YT+Y0*ZM,CM=SPAN*ZM/8,YL=YO+CM;            // ligne de départ, unités par cm, surface de l'éluant (1 cm plus bas)
+const PA={x:70,w:180,y0:84,y1:656};                 // papier en place
 const FEND=8,TLOW=1,T8=60,DW=81/T8;                 // front arrêté à 8 cm du départ ; h² = DW·t (Lucas-Washburn), durée accélérée
 // S : ph = prep (papier hors de l'éluant) / run / fin ; t = temps depuis le départ ; f = distance front – ligne de départ (cm, < 0 avant)
 let S=null;const RES={};
-const lift=()=>S.ph==='prep'?70:70*(1-clamp(S.t/TLOW,0,1))**2;
+const lift=()=>S.ph==='prep'?40:40*(1-clamp(S.t/TLOW,0,1))**2;
 const frontAt=t=>t<=TLOW?-1.9:Math.min(FEND,Math.sqrt(DW*(t-TLOW))-1);
 const dK=k=>elu()[k]*Math.max(0,S.f);
 function stepMac(dt){if(S.ph!=='run')return;S.t+=dt;S.f=frontAt(S.t);
@@ -262,9 +269,6 @@ function stepMac(dt){if(S.ph!=='run')return;S.t+=dt;S.f=frontAt(S.t);
 /* ---------- Vue micro : modèle (monde 600 × 712, fenêtre YT–YB) ---------- */
 // Une molécule de colorant est soit fixée au papier (immobile), soit dissoute (avance avec l'éluant).
 // Elle change d'état de sorte que son trajet reste, en moyenne, Rf × le trajet de l'éluant.
-const YT=46,YB=632,ZM=0.65,ZW=UW/ZM,ZH=(YB-YT)/ZM;     // fenêtre à l'écran ; échelle du dessin des molécules ; monde des molécules ZW × ZH
-const CH=[[62,ZW-62]],PIT=40;                          // espace entre deux fibres : faces gauche et droite ; pas des unités glucose
-const Y0=ZH-98,SPAN=Y0-90,LEAD=80,EPC=SPAN/8;         // ligne de départ, trajet de l'éluant pendant toute l'élution (8 cm), avance du front dessiné, unités par cm
 const RO=11,RHD=5.6,HA=52.25*Math.PI/180,LOHD=11.1,RC=11.5; // eau comme dans la dissolution ; RC : groupe CH₂ / CH₃
 const RG=14,GI=9;                                   // groupe chargé du colorant, écart ajouté pour voir les liaisons
 // colorants : c = cercles du squelette [u,v,r], g = groupes chargés [u,v]
@@ -276,7 +280,7 @@ const loc=(d,u,v)=>{const c=Math.cos(d.a),s=Math.sin(d.a);return [d.x+u*c-v*s,d.
 const wallX=d=>{const o=d.k!=='b'?17+GI+3:52+RG+GI,c=CH[d.c];return d.w?c[1]-o:c[0]+o};
 function wallA(d){if(d.k!=='b')return d.w?Math.PI/2:-Math.PI/2;                 // molécule plate, à plat le long de la fibre, COO⁻ vers l'éluant
   const t=d.w?0:Math.PI;let b=0,m=9;for(let k=0;k<3;k++){const a=t-k*TAU/3,e=Math.abs(adiff(d.a,a));if(e<m){m=e;b=a}}return b} // molécule en hélice : un seul bras touche
-function newDye(k,c,w){const d={k,c,w,y:Y0,x:0,a:k!=='b'?0:rnd(0,TAU),s:'A',q:0,d:0,ph:rnd(0,TAU),dl:rnd(6,20),ln:0};d.x=wallX(d);d.a=wallA(d);return d}
+function newDye(k,c,w){const d={k,c,w,y:Y0,x:0,a:k!=='b'?0:rnd(0,TAU),s:'A',q:0,d:0,ph:rnd(0,TAU),dl:rnd(4,14),ln:0};d.x=wallX(d);d.a=wallA(d);return d}
 // eau : e = 0 ; éthanol : 1 ; propan-1-ol : 2 ; Na⁺ : 4 ; Cℓ⁻ : 5 (rayons 102 et 181 pm à l'échelle de l'eau) ; a = direction O → milieu (H, H) ou (H, CH₂)
 const ats=w=>{const c=Math.cos,s=Math.sin,a1=w.a+HA,a2=w.a-HA;if(w.e>3)return {h:[],c:[]};
   const C=[];if(w.e){let x=w.x,y=w.y;for(let i=0;i<=w.e;i++){const a=i%2?w.a+.25:a2;x+=15*c(a);y+=15*s(a);C.push([x,y])}}
@@ -291,9 +295,12 @@ function newMic(){const m={d:[],w:[],E:0,t:0,f:-1.9,h:0};
       m.w.push({c,x:CH[c][0]+(q+.5+(r%2?.2:-.2))*wd/col,y:yf+(r+.5)*PE/row,vx:0,vy:0,a:rnd(0,TAU),om:0,e:t<ne?F.e:t<ni?4:t<2*ni?5:0})})}
   for(let i=0;i<60;i++)eluStep(m,1/100,0,1);
   return m}
-const frontY=m=>Y0-LEAD-m.f*EPC;   // front de l'éluant dans la vue micro, synchronisé avec le front de la vue macro
+const frontY=m=>Y0-m.f*EPC;   // front de l'éluant, à la même hauteur que celui de la vue macro
+// près d'un colorant dissous qui dépasse le front, l'éluant qui l'entoure monte avec lui
+function bosses(m,yf){const B=[];for(const d of m.d){const w=d.s==='D'?1:d.s==='R'?smo(d.q):d.s==='T'?1-smo(d.q):0,h=w*(yf-d.y+88);if(h>0)B.push([d.x,h])}return B}
+const plaf=(B,yf,x)=>{let h=0;for(const b of B){const u=(x-b[0])/78;h=Math.max(h,b[1]*Math.exp(-u*u*u*u))}return yf-h};
 const CELL=44,key=(x,y)=>(Math.floor(x/CELL)+20)*1000+Math.floor(y/CELL)+50;
-function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,LIM=all?1e9:ZH+90,ws=m.w,n=ws.length,F=new Float64Array(n*2),Tq=new Float64Array(n),C=[],G=new Map();
+function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,BO=bosses(m,yf),LIM=all?1e9:ZH+90,ws=m.w,n=ws.length,F=new Float64Array(n*2),Tq=new Float64Array(n),C=[],G=new Map();
   const add=(i,x,y,r)=>{const k=key(x,y);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(C.length);C.push([i,x,y,r])};
   ws.forEach((w,i)=>{if(w.y>LIM)return;add(i,w.x,w.y,w.e===4?9:w.e===5?15:RO+1.5);for(const c of ats(w).c)add(i,c[0],c[1],RC+0.5)});const nc=C.length;
   const push=(i,x,y,fx,fy)=>{F[i*2]+=fx;F[i*2+1]+=fy;Tq[i]+=((x-ws[i].x)*fy-(y-ws[i].y)*fx)*0.02};
@@ -302,7 +309,7 @@ function eluStep(m,dt,u,all){const yf=frontY(m),yb=yf+m.h,LIM=all?1e9:ZH+90,ws=m
       if(d<dm){const f=800*(dm-d)/d;push(i,x,y,-f*dx,-f*dy);push(o[0],o[1],o[2],f*dx,f*dy)}
       else if(d<dm+16){const f=16*(dm+16-d)/d;F[i*2]-=f*dx;F[i*2+1]-=f*dy;F[o[0]*2]+=f*dx;F[o[0]*2+1]+=f*dy}}}   // faible répulsion : l'éluant remplit tout l'espace
     const [L,R]=CH[ws[i].c];if(x<L+r)push(i,x,y,900*(L+r-x),0);else if(x>R-r)push(i,x,y,-900*(x-R+r),0);
-    if(y<yf+r)push(i,x,y,0,900*(yf+r-y));else if(y>yb-r)push(i,x,y,0,-900*(y-yb+r))}
+    const yc=BO.length?plaf(BO,yf,x):yf;if(y<yc+r)push(i,x,y,0,900*Math.min(20,yc+r-y));else if(y>yb-r)push(i,x,y,0,-900*(y-yb+r))}
   // colorants : ils repoussent l'éluant au contact ; leurs groupes chargés (−) attirent les H (δ+), l'eau plus fortement que l'éthanol
   const near=(x,y,R,f)=>{const gx=Math.floor(x/CELL)+20,gy=Math.floor(y/CELL)+50,k=Math.ceil(R/CELL);for(let a=-k;a<=k;a++)for(let b=-k;b<=k;b++){const l=G.get((gx+a)*1000+gy+b);if(l)for(const q of l)f(q)}};
   for(const d of m.d){const D=DY[d.k];
@@ -321,12 +328,12 @@ const smo=q=>q*q*(3-2*q);
 function stepMic(m,dt){m.t+=dt;const f=S.f,u=(f-m.f)*EPC/dt;m.f=f;eluStep(m,dt,u);
   const E=Math.max(0,f)*EPC,dE=E-m.E,e=elu();m.E=E;   // dE : trajet de l'éluant pendant dt (nul quand l'expérience est arrêtée)
   for(const d of m.d){const R=e[d.k],ex=d.d-R*m.E,fr=w=>!m.d.some(b=>b!==d&&b.w===w&&(b.s==='A'||b.s==='T')&&Math.abs(b.y-d.y)<(d.k==='b'||b.k==='b'?142:168)),lane=()=>d.w?CH[0][1]-rnd(130,200):CH[0][0]+rnd(130,200);let vf=0;
-    if(d.s==='A'){d.x+=(wallX(d)-d.x)*Math.min(1,dt*8);d.a=wallA(d)+0.03*Math.sin(m.t*3+d.ph);if(R>0&&dE>0&&ex<-d.dl){d.s='R';d.q=0;d.ln=lane();d.dl=rnd(6,20)}}
+    if(d.s==='A'){d.x+=(wallX(d)-d.x)*Math.min(1,dt*8);d.a=wallA(d)+0.03*Math.sin(m.t*3+d.ph);if(R>0&&dE>0&&ex<-d.dl){d.s='R';d.q=0;d.ln=lane();d.dl=rnd(4,14)}}
     else if(d.s==='P'){if(R>0&&dE>0&&m.E>8){d.s='R';d.q=0;d.ln=CH[0][0]+rnd(170,230)}}
     else if(d.s==='R'){d.q=Math.min(1,d.q+dt/0.7);vf=smo(d.q);d.x+=(d.ln-d.x)*dt*2.2*vf;if(d.q>=1)d.s='D'}
     else if(d.s==='D'){vf=1;d.x+=(d.ln-d.x)*dt*1.2+7*Math.sqrt(dt)*gauss();d.a+=0.4*Math.sqrt(dt)*gauss();
       if(R<0.995&&dE>0&&ex>d.dl){if(fr(d.w)){d.s='T';d.q=0}else vf=R}}   // fibre déjà occupée : il attend
-    else{d.q=Math.min(1,d.q+dt/0.8);vf=1-smo(d.q);const v=Math.min(1,dt*(2+9*d.q));d.x+=(wallX(d)-d.x)*v;d.a+=adiff(d.a,wallA(d))*v;if(d.q>=1){d.s='A';d.dl=rnd(6,20)}}
+    else{d.q=Math.min(1,d.q+dt/0.8);vf=1-smo(d.q);const v=Math.min(1,dt*(2+9*d.q));d.x+=(wallX(d)-d.x)*v;d.a+=adiff(d.a,wallA(d))*v;if(d.q>=1){d.s='A';d.dl=rnd(4,14)}}
     if(d.s==='D'||d.s==='R')for(const b of m.d){if(b===d||b.c!==d.c)continue;const dx=d.x-b.x,dy=d.y-b.y,r=Math.hypot(dx,dy)||1;if(r<118)d.x+=(118-r)*1.1*dt*dx/r}
     if(d.s==='D')d.x=clamp(d.x,CH[d.c][0]+50,CH[d.c][1]-50);
     if(d.s==='D'&&ex<-2)vf=Math.min(1.6,1-ex*0.03);   // rattrape le retard pris pendant la fixation
@@ -378,7 +385,7 @@ function paperImg(){const k=[S.f.toFixed(3),FI,EI,PI,$('oTe').checked].join();if
     if(wet||f===0)for(const l of L){const u=(X-l.x)/l.sx,dy=Y-l.y,v=dy/(dy>0?l.sb:l.sy),e=u*u+v*v;if(e<14){const k=l.c*Math.exp(-e/2);a0+=k*l.A[0];a1+=k*l.A[1];a2+=k*l.A[2]}}
     const n=((c*7919+r*104729)%13)/13*3,i=(r*w+c)*4,B=wet?[229,236,240]:[252,251,246];D[i]=(B[0]-n)*Math.exp(-a0);D[i+1]=(B[1]-n)*Math.exp(-a1);D[i+2]=(B[2]-n)*Math.exp(-a2);D[i+3]=255}}
   pg.putImageData(im,0,0)}
-function drawMacro(){const up=lift(),y0=PA.y0-up,x0=PA.x,x1=PA.x+PA.w,b={x0:36,x1:404,y0:140,y1:668};
+function drawMacro(){const up=lift(),y0=PA.y0-up,x0=PA.x,x1=PA.x+PA.w,b={x0:36,x1:404,y0:70,y1:690};
   txt('Vue macro',16,28,{s:20,b:1,c:'#13212b'});txt('éluant : '+eluTxt(),124,28,{s:17,c:'#5b6b76'});
   // éluant dans le bécher
   ctx.fillStyle='#d9ecf6';ctx.beginPath();ctx.moveTo(b.x0+4,YL);ctx.lineTo(b.x1-4,YL);ctx.lineTo(b.x1-4,b.y1-14);ctx.quadraticCurveTo(b.x1-4,b.y1-4,b.x1-16,b.y1-4);ctx.lineTo(b.x0+16,b.y1-4);ctx.quadraticCurveTo(b.x0+4,b.y1-4,b.x0+4,b.y1-14);ctx.fill();
@@ -390,15 +397,14 @@ function drawMacro(){const up=lift(),y0=PA.y0-up,x0=PA.x,x1=PA.x+PA.w,b={x0:36,x
   if($('oTe').checked)spots().forEach(q=>txt(q[1].length>1?sty().n:COL[q[1]].n,x0+q[0],yo+26,{s:14,a:'center',c:'#5b6b76'}));
   const yf=YO-S.f*CM;if(S.f>0&&S.ph!=='prep'){ctx.setLineDash(S.ph==='fin'?[]:[5,4]);line(x0+4,yf,x1-4,yf,S.ph==='fin'?'#7d868c':'#6fa8c7',1.4);ctx.setLineDash([])}
   // éluant devant le bas du papier, puis verre
-  if(up<30){ctx.fillStyle='rgba(190,222,240,.45)';ctx.fillRect(b.x0+4,YL,b.x1-b.x0-8,b.y1-YL-6)}
+  if(up<28){ctx.fillStyle='rgba(190,222,240,.45)';ctx.fillRect(b.x0+4,YL,b.x1-b.x0-8,b.y1-YL-6)}
   line(b.x0+4,YL,b.x1-4,YL,'#8dbbd4',2);
   ctx.strokeStyle='#8fa3b0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x0-7,b.y0);ctx.quadraticCurveTo(b.x0+1,b.y0+2,b.x0+1,b.y0+14);ctx.lineTo(b.x0+1,b.y1-14);ctx.quadraticCurveTo(b.x0+1,b.y1,b.x0+15,b.y1);ctx.lineTo(b.x1-15,b.y1);ctx.quadraticCurveTo(b.x1-1,b.y1,b.x1-1,b.y1-14);ctx.lineTo(b.x1-1,b.y0+14);ctx.quadraticCurveTo(b.x1-1,b.y0+2,b.x1+7,b.y0);ctx.stroke();
   txt('éluant',b.x1-14,b.y1-24,{s:15,a:'right',c:'#3f7391'});
   if(S.ph==='prep'){pen(x0+mx(),yo);txt('stylo '+sty().n,x0+mx()+115,yo-128,{s:16,b:1,c:sty().c})}
   else if(S.f<0)txt('ligne de départ',x1+12,yo+5,{s:14,c:'#5b6b76'});
   else if($('oRf').checked)ruler(x1+14);
-  else if(S.f>0.6)txt('front de l\'éluant',x1+10,yf+5,{s:15,c:'#3f7391'});
-  if(TAB==='a'){ctx.strokeStyle='#2b4f73';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x0+mx(),yo,17,0,TAU);ctx.stroke()}}
+  else if(S.f>0.6)txt('front de l\'éluant',x1+10,yf+5,{s:15,c:'#3f7391'})}
 function pen(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(0.72);const pc=sty().c;ctx.fillStyle=pc;ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(3,-2);ctx.lineTo(6,-16);ctx.lineTo(-6,-16);ctx.fill();
   ctx.fillStyle='#e8edf0';ctx.strokeStyle='#8a99a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-6,-16);ctx.lineTo(6,-16);ctx.lineTo(12,-36);ctx.lineTo(-12,-36);ctx.closePath();ctx.fill();ctx.stroke();
   const g=ctx.createLinearGradient(-12,0,12,0);g.addColorStop(0,pc);g.addColorStop(.35,mix(pc,255,.4));g.addColorStop(1,mix(pc,0,.3));ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-12,-165,24,129,5);ctx.fill();ctx.restore()}
@@ -434,7 +440,7 @@ const coh=c=>{const v=+$('sCo').value/100;return {c:'rgba('+c+','+Math.min(1,.12
 function drawMicro(){const m=M,on=$('oCo').checked,FP=on&&$('oFp').checked,FE=on&&$('oFe').checked,cp=coh(CPA),ce=coh(CEL);
   txt('Vue micro',10,28,{s:20,b:1,c:'#13212b'});txt('entre les fibres de papier (schéma)',110,28,{s:17,c:'#5b6b76'});
   ctx.save();ctx.beginPath();ctx.roundRect(0,YT,UW,YB-YT,10);ctx.clip();ctx.translate(0,YT);ctx.scale(ZM,ZM);PXS=K*ZM;
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,ZW,ZH);const yf=Math.max(0,frontY(m));ctx.fillStyle='#e6f2fa';if(yf<ZH)for(const c of CH)ctx.fillRect(c[0]-14,yf,c[1]-c[0]+28,ZH-yf);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,ZW,ZH);const yf=frontY(m);if(yf<ZH){const B=bosses(m,yf),a=CH[0][0]-14,z=CH[0][1]+14;ctx.fillStyle='#e6f2fa';ctx.beginPath();ctx.moveTo(a,ZH);for(let x=a;x<=z;x+=6)ctx.lineTo(x,plaf(B,yf,x));ctx.lineTo(z,plaf(B,yf,z));ctx.lineTo(z,ZH);ctx.fill()}
   fond();face(CH[0][0],-1);face(CH[0][1],1);
   const L=links(m),nr=new Set(L.e.map(l=>l.w)),fd=$('oEf').checked;
   for(const w of m.w){if(w.y<-40||w.y>ZH+40)continue;const A=ats(w);ctx.globalAlpha=fd&&!nr.has(w)?0.2:1;
@@ -458,7 +464,6 @@ function drawMicro(){const m=M,on=$('oCo').checked,FP=on&&$('oFp').checked,FE=on
 const mob=(m,k)=>m.E<100?null:clamp(m.d.filter(d=>d.k===k).reduce((s,d)=>s+d.d,0)/m.E,0,1);
 function drawScene(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);PXS=K;
   if(TAB!=='u'){ctx.setTransform(K,0,0,K,OX,OY);drawMacro()}
-  if(TAB==='a'&&!(S.f>0&&$('oRf').checked)){const yo=YO-lift(),x=PA.x+mx();ctx.strokeStyle='rgba(43,79,115,.55)';ctx.lineWidth=1.3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x+4,yo-17);ctx.lineTo(MW+18,YT+4);ctx.moveTo(x+4,yo+17);ctx.lineTo(MW+18,YB-4);ctx.stroke();ctx.setLineDash([])}
   if(TAB!=='m'){const o=TAB==='a'?MW+18:0;ctx.setTransform(K,0,0,K,OX+o*K,OY);drawMicro()}}
 
 /* ---------- Panneau ---------- */

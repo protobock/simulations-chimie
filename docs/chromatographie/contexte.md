@@ -7,6 +7,8 @@ Précisions (23.12.2026, 1.0.3) : ne pas distinguer dipôle-dipôle et London, d
 
 Précisions (23.12.2026, 1.0.4) : insister autant sur la différence d'affinité pour **l'éluant** que pour le papier ; permettre d'autres mélanges (compris au sens large : stylos et éluants) ; pas de fibre de papier au milieu de la vue micro.
 
+Précisions (23.12.2026, 1.0.5) : pas de rond ni de traits de loupe entre les vues ; une tache de la vue macro et sa molécule de la vue micro doivent être **à la même hauteur**.
+
 ## Choix
 | Choix | Raison |
 |---|---|
